@@ -158,6 +158,9 @@ function main() {
   for (const patch of PHASE1_PEDAGOGY_PATCHES) appJs = applyExactPatch(appJs, patch);
   console.log(`  ✓ Applied ${PHASE1_PEDAGOGY_PATCHES.length} Phase 1 pedagogical, assessment & scoring patches`);
 
+  // Phase 3 keeps the existing scene and journal, with a separate learner-scoped trail.
+  appJs = insertBeforeExact(appJs, "function vF({Scene:e})", readFile("src/features/phase3.js")+"\n", "Inquiry trail");
+  appJs = insertBeforeExact(appJs, "t<3&&W.jsx(iF,{mode:c})", "W.jsx(KoderaJourney,{lab:ff[t]},ff[t]+U.who),", "Lab trail mount");
   // 5. Combine data modules (including upgraded 144-question bilingual bank) + patched app bundle
   const qbChunk1 = readFile("src/data/qb-labs-1-6.js").trim();
   const qbChunk2 = readFile("src/data/qb-labs-7-12.js").trim();
