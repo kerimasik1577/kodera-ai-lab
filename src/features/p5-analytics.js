@@ -438,6 +438,7 @@ function p5CollectMistakes(user) {
       if (wrongChoiceIdx !== 1 && wrongChoiceIdx !== 2) wrongChoiceIdx = 1;
       let wrongCount = Number(a.wrongN) > 0 ? Number(a.wrongN) : (a.last !== 0 ? Math.max(1, Number(a.n) || 1) : 1);
       let outcome = p5FindOutcomeForQuestion(labIdx, qi);
+      let opts = [q[1], q[2], q[3]];
       let choiceFeedback = wrongChoiceIdx === 1 && q[5] ? q[5] : wrongChoiceIdx === 2 && q[6] ? q[6] : q[4];
       list.push({
         key: labIdx + ":" + qi,
@@ -446,10 +447,10 @@ function p5CollectMistakes(user) {
         outcomeId: outcome.id,
         outcomeText: outcome.text,
         stem: q[0],
-        options: q[1],
-        correctText: q[1][0],
+        options: opts,
+        correctText: opts[0],
         wrongChoiceIdx,
-        wrongText: q[1][wrongChoiceIdx],
+        wrongText: opts[wrongChoiceIdx],
         feedback: choiceFeedback,
         correctFeedback: q[4],
         wrongCount,
@@ -1049,3 +1050,326 @@ function p5MergeStudentPacket(targetState, packet, mode = "device", targetGroupO
 
   return { status, name, group };
 }
+
+// ---------------------------------------------------------------------------
+// 33.9 — Teacher Class Outcome Analytics Engine (Real Data Only, Filterable)
+// ---------------------------------------------------------------------------
+function p5ComputeClassAnalytics(rows, groupKey, filters = {}, mode = "device") {
+  let fStudent = filters.student || "all";
+  let fLab = filters.lab != null && filters.lab !== "all" ? Number(filters.lab) : "all";
+  let fOutcome = filters.outcome || "all";
+  let fRange = filters.range || "all"; // all | 7d | 30d | 90d
+  let now = Date.now();
+  let cutoff = fRange === "7d" ? now - 7 * 864e5 : fRange === "30d" ? now - 30 * 864e5 : fRange === "90d" ? now - 90 * 864e5 : 0;
+
+  let filteredRows = (rows || []).filter(([name]) => fStudent === "all" || name === fStudent);
+  let allRubrics = typeof p5ReadAllRubrics === "function" ? p5ReadAllRubrics() : {};
+  let qb = typeof uF !== "undefined" ? uF : window.__KODERA_QB__ || [];
+  let teacherPack = window.__KODERA_P5_TEACHER__ || {};
+
+  // Build range-filtered user view for quiz attempts (so date filter really filters metrics!)
+  function filterUserByRange(user) {
+    if (!cutoff) return user;
+    return {
+      ...user,
+      labs: (user.labs || []).map(lb => {
+        let nextAtt = {};
+        for (let [qi, a] of Object.entries(lb?.attempts || {})) {
+          if (a && Number(a.ts || 0) >= cutoff) nextAtt[qi] = a;
+        }
+        return { ...lb, attempts: nextAtt };
+      })
+    };
+  }
+
+  let studentSummaries = [];
+  let labAcc = Array.from({ length: 12 }, (_, labIdx) => ({
+    labIdx,
+    compSum: 0,
+    compN: 0,
+    mastSum: 0,
+    mastN: 0,
+    coreDoneSum: 0,
+    p3PassCount: 0,
+    p4PassCount: 0,
+    unfinishedCore: 0,
+    rubricPctSum: 0,
+    rubricN: 0
+  }));
+
+  let outcomeAcc = {};
+  let questionAcc = {}; // key "labIdx:qi" -> { labIdx, qi, right, wrong, total, wrongCountSum }
+  let dayAcc = new Map();
+  let rubricCriteriaGrowth = {};
+  let rubricTotalCount = 0;
+  let rubricPctTotal = 0;
+
+  for (let [name, rawUser] of filteredRows) {
+    let user = filterUserByRange(rawUser);
+    let an = p5ComputeStudentAnalytics(user, name, mode);
+    let fl = p5ComputeFirstVsLatest(user);
+    let mistakes = p5CollectMistakes(user);
+    let pendingMistakes = mistakes.filter(m => !m.resolved).length;
+
+    // Collect student rubrics for this group
+    let stRubricPcts = [];
+    let stRubricGrowth = 0;
+    for (let labIdx = 0; labIdx < 12; labIdx++) {
+      let rk = JSON.stringify([String(groupKey || rawUser.group || ""), String(name), labIdx]);
+      let rec = allRubrics[rk];
+      if (rec && rec.scores && Object.keys(rec.scores).length > 0 && typeof p5ScoreRubric === "function") {
+        let criteria = window.__KODERA_P5_MATERIALS__?.[labIdx]?.rubric || [];
+        if (criteria.length) {
+          let sc = p5ScoreRubric(criteria, rec.scores);
+          if (sc.ratedCount > 0) {
+            stRubricPcts.push(sc.pct100);
+            stRubricGrowth += sc.growthAreas.length;
+            labAcc[labIdx].rubricPctSum += sc.pct100;
+            labAcc[labIdx].rubricN++;
+            rubricTotalCount++;
+            rubricPctTotal += sc.pct100;
+            sc.growthAreas.forEach(g => {
+              rubricCriteriaGrowth[g.id] = (rubricCriteriaGrowth[g.id] || 0) + 1;
+            });
+          }
+        }
+      }
+    }
+    let rubricAvgPct = stRubricPcts.length ? Math.round(stRubricPcts.reduce((a, b) => a + b, 0) / stRubricPcts.length) : null;
+
+    // Aggregate labs
+    for (let lb of an.labs) {
+      let la = labAcc[lb.labIdx];
+      la.compSum += lb.completionPct;
+      la.compN++;
+      la.coreDoneSum += lb.coreDone;
+      if (lb.coreDone < 4) la.unfinishedCore++;
+      if (lb.p3Done) la.p3PassCount++;
+      if (lb.p4Pass) la.p4PassCount++;
+      if (lb.masteryPct != null) {
+        la.mastSum += lb.masteryPct;
+        la.mastN++;
+      }
+    }
+
+    // Aggregate outcomes
+    for (let o of an.outcomes) {
+      if (!outcomeAcc[o.id]) {
+        outcomeAcc[o.id] = {
+          id: o.id,
+          labIdx: o.labIdx,
+          text: o.text,
+          assessedN: 0,
+          mastSum: 0,
+          counts: { unassessed: 0, beginning: 0, developing: 0, proficient: 0, advanced: 0 }
+        };
+      }
+      let oa = outcomeAcc[o.id];
+      oa.counts[o.status]++;
+      if (o.masteryPct != null) {
+        oa.assessedN++;
+        oa.mastSum += o.masteryPct;
+      }
+    }
+
+    // Aggregate per-question accuracy & time series
+    for (let labIdx = 0; labIdx < 12; labIdx++) {
+      if (fLab !== "all" && labIdx !== fLab) continue;
+      let att = user.labs?.[labIdx]?.attempts || {};
+      for (let qi = 0; qi < 12; qi++) {
+        let a = att[qi];
+        if (!a || a.last == null) continue;
+        let qk = labIdx + ":" + qi;
+        if (!questionAcc[qk]) {
+          let outcome = p5FindOutcomeForQuestion(labIdx, qi);
+          questionAcc[qk] = {
+            key: qk,
+            labIdx,
+            qi,
+            outcomeId: outcome.id,
+            stem: qb[labIdx]?.[qi]?.[0] || ("Soru " + (qi + 1) + "|Question " + (qi + 1)),
+            right: 0,
+            wrong: 0,
+            total: 0,
+            everWrong: 0
+          };
+        }
+        let qa = questionAcc[qk];
+        qa.total++;
+        if (a.last === 0) qa.right++;
+        else qa.wrong++;
+        if (a.last !== 0 || a.first !== 0 || (Number(a.wrongN) || 0) > 0) qa.everWrong++;
+
+        if (a.ts) {
+          let dayKey = new Date(Number(a.ts)).toISOString().slice(0, 10);
+          let cur = dayAcc.get(dayKey) || { date: dayKey, ok: 0, n: 0 };
+          cur.ok += a.last === 0 ? 1 : 0;
+          cur.n += 1;
+          dayAcc.set(dayKey, cur);
+        }
+      }
+    }
+
+    let supportReasons = [];
+    if (an.masteryPct != null && an.masteryPct < 60) {
+      supportReasons.push("Ölçülen başarı %" + an.masteryPct + "|Assessed mastery " + an.masteryPct + "%");
+    }
+    if (pendingMistakes >= 3) {
+      supportReasons.push(pendingMistakes + " bekleyen yanlış soru|" + pendingMistakes + " pending mistakes");
+    }
+    if (stRubricGrowth >= 2) {
+      supportReasons.push(stRubricGrowth + " rubrik gelişim alanı|" + stRubricGrowth + " rubric growth areas");
+    }
+
+    studentSummaries.push({
+      name,
+      group: rawUser.group,
+      completionPct: an.completionPct,
+      masteryPct: an.masteryPct,
+      status: an.overallStatus,
+      xp: an.totalXp,
+      coreDone: an.totalCore,
+      extraDone: an.totalExtra,
+      p3Done: an.totalP3Done,
+      p4Pass: an.totalP4Pass,
+      qAnswered: an.totalQAns,
+      qCorrect: an.totalQCorrect,
+      pendingMistakes,
+      comparableCount: fl.comparableCount,
+      firstPct: fl.firstPct,
+      latestPct: fl.latestPct,
+      deltaPp: fl.deltaPp,
+      rubricAvgPct,
+      needsSupport: supportReasons.length > 0,
+      supportReasons,
+      outcomesById: Object.fromEntries(an.outcomes.map(o => [o.id, o]))
+    });
+  }
+
+  let studentCount = studentSummaries.length;
+  let avgCompletionPct = studentCount ? Math.round(studentSummaries.reduce((a, s) => a + s.completionPct, 0) / studentCount) : 0;
+  let assessedStudents = studentSummaries.filter(s => s.masteryPct != null);
+  let avgMasteryPct = assessedStudents.length ? Math.round(assessedStudents.reduce((a, s) => a + s.masteryPct, 0) / assessedStudents.length) : null;
+  let comparableStudents = studentSummaries.filter(s => s.deltaPp != null);
+  let avgDeltaPp = comparableStudents.length ? Math.round(comparableStudents.reduce((a, s) => a + s.deltaPp, 0) / comparableStudents.length) : null;
+
+  let labStats = labAcc.map(la => ({
+    labIdx: la.labIdx,
+    avgCompletionPct: la.compN ? Math.round(la.compSum / la.compN) : 0,
+    avgMasteryPct: la.mastN ? Math.round(la.mastSum / la.mastN) : null,
+    assessedCount: la.mastN,
+    p3PassCount: la.p3PassCount,
+    p4PassCount: la.p4PassCount,
+    unfinishedCore: la.unfinishedCore,
+    rubricAvgPct: la.rubricN ? Math.round(la.rubricPctSum / la.rubricN) : null,
+    rubricCount: la.rubricN
+  }));
+
+  let outcomeStats = Object.values(outcomeAcc)
+    .filter(o => (fLab === "all" || o.labIdx === fLab) && (fOutcome === "all" || o.id === fOutcome))
+    .map(o => {
+      let avg = o.assessedN ? Math.round(o.mastSum / o.assessedN) : null;
+      return {
+        ...o,
+        avgMasteryPct: avg,
+        status: p5MasteryLevel(avg)
+      };
+    });
+
+  let strongClassOutcomes = outcomeStats.filter(o => o.avgMasteryPct != null && o.avgMasteryPct >= 75).sort((a, b) => b.avgMasteryPct - a.avgMasteryPct);
+  let weakClassOutcomes = outcomeStats.filter(o => o.avgMasteryPct != null && o.avgMasteryPct < 65).sort((a, b) => a.avgMasteryPct - b.avgMasteryPct);
+
+  let questionList = Object.values(questionAcc)
+    .filter(q => fOutcome === "all" || q.outcomeId === fOutcome)
+    .map(q => ({
+      ...q,
+      accuracyPct: q.total ? Math.round((q.right / q.total) * 100) : null,
+      wrongRatePct: q.total ? Math.round((q.everWrong / q.total) * 100) : 0
+    }));
+
+  let mostMissedQuestions = questionList
+    .filter(q => q.everWrong > 0)
+    .sort((a, b) => b.everWrong - a.everWrong || (a.accuracyPct ?? 100) - (b.accuracyPct ?? 100))
+    .slice(0, 10);
+
+  // Link observed mistakes to topic misconceptions from Phase 5A (only for labs with real errors!)
+  let activeMisconceptions = [];
+  let seenLabMisc = new Set();
+  for (let mq of mostMissedQuestions) {
+    if (seenLabMisc.has(mq.labIdx)) continue;
+    seenLabMisc.add(mq.labIdx);
+    let mObj = teacherPack[mq.labIdx]?.misconceptions?.[0];
+    if (mObj) {
+      activeMisconceptions.push({
+        labIdx: mq.labIdx,
+        wrongCount: mq.everWrong,
+        belief: mObj.belief,
+        truth: mObj.truth,
+        fix: mObj.fix
+      });
+    }
+  }
+
+  let timeSeries = Array.from(dayAcc.values())
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map(d => ({ date: d.date, n: d.n, pct: Math.round((d.ok / d.n) * 100) }));
+
+  return {
+    studentCount,
+    assessedStudentCount: assessedStudents.length,
+    avgCompletionPct,
+    avgMasteryPct,
+    avgDeltaPp,
+    comparableStudentCount: comparableStudents.length,
+    students: studentSummaries,
+    supportNeeded: studentSummaries.filter(s => s.needsSupport),
+    labStats,
+    outcomeStats,
+    strongClassOutcomes,
+    weakClassOutcomes,
+    questionList,
+    mostMissedQuestions,
+    activeMisconceptions,
+    timeSeries,
+    rubricSummary: {
+      count: rubricTotalCount,
+      avgPct: rubricTotalCount ? Math.round(rubricPctTotal / rubricTotalCount) : null,
+      criteriaGrowth: rubricCriteriaGrowth
+    }
+  };
+}
+
+function p5BuildClassCsvRows(classAnalytics) {
+  let header = [
+    "Öğrenci",
+    "Sınıf",
+    "İlerleme (%)",
+    "Ölçülen Başarı (%)",
+    "XP",
+    "Ana Görev (/48)",
+    "Ek Deney (/24)",
+    "Aşama 3 Rota (/12)",
+    "Aşama 4 Uygulama (/12)",
+    "İlk-Son Değişim (yp)",
+    "Bekleyen Yanlış",
+    "Rubrik Ort (%)",
+    "Destek İhtiyacı"
+  ];
+  let rows = (classAnalytics.students || []).map(s => [
+    s.name,
+    s.group,
+    s.completionPct,
+    s.masteryPct == null ? "Ölçülmedi" : s.masteryPct,
+    s.xp,
+    s.coreDone,
+    s.extraDone,
+    s.p3Done,
+    s.p4Pass,
+    s.deltaPp == null ? "—" : (s.deltaPp >= 0 ? "+" : "") + s.deltaPp,
+    s.pendingMistakes,
+    s.rubricAvgPct == null ? "—" : s.rubricAvgPct,
+    s.needsSupport ? "Evet" : "Hayır"
+  ]);
+  return [header, ...rows];
+}
+

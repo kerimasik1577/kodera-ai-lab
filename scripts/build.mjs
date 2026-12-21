@@ -172,7 +172,9 @@ function main() {
     "src/features/p5-print.js",
     "src/features/p5-analytics.js",
     "src/features/p5-materials.js",
+    "src/features/p5-teacher-5d.js",
     "src/features/p5-teacher.js",
+    "src/features/p5-student-5d.js",
     "src/features/p5-student.js"
   ].filter(f => fs.existsSync(path.join(rootDir, f)));
   const p5FeaturesCode = p5FeatureFiles.map(readFile).join("\n");

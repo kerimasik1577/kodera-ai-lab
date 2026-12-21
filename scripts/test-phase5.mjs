@@ -559,6 +559,10 @@ test("5C · 34.4 Mistakes tracking, choice-specific feedback, deterministic opti
   assert.equal(mistakes[0].resolved, false);
   assert.equal(mistakes[0].wrongCount, 2);
   assert.equal(mistakes[0].outcomeId, "L0-O2");
+  assertBilingual(mistakes[0].correctText, "Mistake full correct option text");
+  assertBilingual(mistakes[0].wrongText, "Mistake full wrong option text");
+  assert.equal(mistakes[0].options.length, 3, "Mistake must preserve all 3 full option texts");
+  mistakes[0].options.forEach((opt, oi) => assertBilingual(opt, `Mistake option[${oi}]`));
   assertBilingual(mistakes[0].feedback, "Mistake choice-specific feedback");
 
   // Option shuffle preserves all 3 indices [0,1,2] without losing the correct answer index 0
@@ -619,5 +623,156 @@ test("5C · Built bundle embeds Student Growth Dashboard, 96 glossary terms & mi
   assert.ok(html.includes("progress:P5StudentDashboard"));
   assert.ok(html.includes("function p5RecordMistakeRetry("));
 });
+
+// ============================================================================
+// Phase 5D — Class Outcome Analytics (33.9), First vs. Latest (34.6),
+// 10 Mastery Badges (34.7), End-of-Term Portfolio (34.8) & Export/Bulk Import
+// ============================================================================
+test("5D · 34.6 First vs. Latest comparison compares ONLY multi-attempt items and guards single attempts", () => {
+  const { sb } = loadStudentAnalyticsRuntime();
+  const singleUser = makeEmptyUser("6A");
+  singleUser.labs[0].attempts[0] = { first: 0, last: 0, n: 1, ts: 1700000000000 };
+  singleUser.labs[0].attempts[1] = { first: 1, last: 1, n: 1, ts: 1700000001000 };
+
+  const flSingle = sb.p5ComputeFirstVsLatest(singleUser);
+  assert.equal(flSingle.canCompare, false, "Single attempt MUST NOT compute growth");
+  assert.equal(flSingle.comparableCount, 0);
+  assert.equal(flSingle.singleAttemptCount, 2);
+  assert.equal(flSingle.deltaPp, null);
+
+  // Add 5 retried questions: first try 1/5 right (20%), latest 4/5 right (80%) -> +60 pp
+  const growUser = makeEmptyUser("6A");
+  growUser.labs[0].attempts[0] = { first: 0, last: 0, n: 2, ts: 1700000000000 };
+  growUser.labs[0].attempts[1] = { first: 1, last: 0, n: 2, ts: 1700086400000 };
+  growUser.labs[0].attempts[2] = { first: 2, last: 0, n: 3, ts: 1700086401000 };
+  growUser.labs[0].attempts[3] = { first: 1, last: 0, n: 2, ts: 1700172800000 };
+  growUser.labs[0].attempts[4] = { first: 2, last: 2, n: 2, ts: 1700172801000 };
+  growUser.labs[0].attempts[5] = { first: 0, last: 0, n: 1, ts: 1700172802000 }; // single-try excluded from comparable
+
+  const flGrow = sb.p5ComputeFirstVsLatest(growUser);
+  assert.equal(flGrow.canCompare, true);
+  assert.equal(flGrow.comparableCount, 5);
+  assert.equal(flGrow.singleAttemptCount, 1);
+  assert.equal(flGrow.firstPct, 20);
+  assert.equal(flGrow.latestPct, 80);
+  assert.equal(flGrow.deltaPp, 60);
+  assert.ok(flGrow.series.length >= 2, "Multiple days must build a real time series");
+});
+
+test("5D · 34.7 10 real-learning mastery badges require genuine learning and resist page-visit/repeat gaming", () => {
+  const { sb } = loadStudentAnalyticsRuntime();
+  const defs = sb.window.__KODERA_P5_MASTERY_BADGES__;
+  assert.equal(defs.length, 10, "Must define exactly 10 new mastery badges");
+  for (const d of defs) {
+    assertBilingual(d.name, `${d.id} name`);
+    assertBilingual(d.desc, `${d.id} desc`);
+    assertBilingual(d.rule, `${d.id} rule`);
+  }
+
+  // Fresh student clicking nothing earns ZERO mastery badges
+  const fresh = makeEmptyUser("6A");
+  const resFresh = sb.p5EvaluateMasteryBadges(fresh, "Bos", "device");
+  assert.equal(resFresh.filter(b => b.earned).length, 0);
+
+  // Gaming test: repeating ONE question 20 times must NOT earn Hata Avcısı (needs 3 distinct resolved mistakes) or Gelişim Şampiyonu (needs >=5 comparable items)
+  const gamer = makeEmptyUser("6A");
+  gamer.labs[0].attempts[0] = { first: 1, last: 0, n: 20, wrongN: 1, ts: 100 };
+  const resGamer = sb.p5EvaluateMasteryBadges(gamer, "Gamer", "device");
+  assert.equal(resGamer.find(b => b.id === "mb-bug-hunter").earned, false);
+  assert.equal(resGamer.find(b => b.id === "mb-growth-champ").earned, false);
+
+  // Genuine learner resolving 3 distinct mistakes & gaining +60pp on 5 comparable items DOES earn both!
+  const realLearner = makeEmptyUser("6A");
+  for (let qi = 0; qi < 5; qi++) {
+    realLearner.labs[0].attempts[qi] = { first: qi === 0 ? 0 : 1, last: qi === 4 ? 1 : 0, n: 2, wrongN: 1, ts: 100 + qi };
+  }
+  const resReal = sb.p5EvaluateMasteryBadges(realLearner, "Gercek", "device");
+  assert.equal(resReal.find(b => b.id === "mb-bug-hunter").earned, true);
+  assert.equal(resReal.find(b => b.id === "mb-growth-champ").earned, true);
+});
+
+test("5D · 33.9 Class analytics (real data only), filters, CSV export, and validated duplicate-safe bulk import", () => {
+  const { sb } = loadStudentAnalyticsRuntime();
+  // Also load rubric helpers into sandbox
+  vm.runInNewContext(read("src/data/p5-worksheets-1.js"), sb, { filename: "p5-worksheets-1.js" });
+  vm.runInNewContext(read("src/data/p5-worksheets-2.js"), sb, { filename: "p5-worksheets-2.js" });
+  vm.runInNewContext(read("src/features/p5-materials.js"), sb, { filename: "p5-materials.js" });
+
+  const uAda = makeEmptyUser("7A");
+  uAda.labs[0].marks = { 0: 100, 1: 101 };
+  uAda.labs[0].attempts[0] = { first: 0, last: 0, n: 1, ts: Date.now() };
+  uAda.labs[0].attempts[3] = { first: 1, last: 0, n: 2, wrongN: 1, ts: Date.now() };
+
+  const uMert = makeEmptyUser("7A");
+  uMert.labs[0].attempts[0] = { first: 1, last: 1, n: 1, wrongN: 1, ts: Date.now() };
+  uMert.labs[0].attempts[3] = { first: 2, last: 2, n: 2, wrongN: 2, ts: Date.now() };
+  uMert.labs[0].attempts[5] = { first: 1, last: 1, n: 1, wrongN: 1, ts: Date.now() };
+
+  sb.p5SaveRubricEntry("7A", "Ada", 0, { scores: { concept: 4, design: 4, analysis: 3, evidence: 4, transfer: 3 }, feedback: "Çok iyi" });
+
+  const ca = sb.p5ComputeClassAnalytics([["Ada", uAda], ["Mert", uMert]], "7A", {}, "device");
+  assert.equal(ca.studentCount, 2);
+  assert.equal(ca.assessedStudentCount, 2);
+  assert.equal(ca.avgMasteryPct, 50); // Ada 100% + Mert 0% -> 50%
+  assert.equal(ca.supportNeeded.length, 1);
+  assert.equal(ca.supportNeeded[0].name, "Mert");
+  assert.equal(ca.rubricSummary.count, 1);
+  assert.equal(ca.rubricSummary.avgPct, 90); // 18/20 = 90%
+  assert.ok(ca.mostMissedQuestions.length >= 1);
+
+  // Filter by single student ("Ada") -> class mastery becomes 100% and 0 support alerts
+  const caAda = sb.p5ComputeClassAnalytics([["Ada", uAda], ["Mert", uMert]], "7A", { student: "Ada" }, "device");
+  assert.equal(caAda.studentCount, 1);
+  assert.equal(caAda.avgMasteryPct, 100);
+  assert.equal(caAda.supportNeeded.length, 0);
+
+  // CSV export rows match real students
+  const csvRows = sb.p5BuildClassCsvRows(ca);
+  assert.equal(csvRows.length, 3); // header + 2 students
+  assert.equal(csvRows[1][0], "Ada");
+  assert.equal(csvRows[2][0], "Mert");
+
+  // Portable student export -> validated teacher import -> duplicate protection -> corrupt packet rejection
+  const packet = sb.p5ExportStudentPacket("Ada", uAda, "device");
+  assert.equal(packet.schema, "kodera.student.export.v1");
+
+  const teacherState = { users: {}, groups: { "7A": { lab: 0, level: 0, mission: 0, desc: "", date: "", archived: false } } };
+  const firstImport = sb.p5MergeStudentPacket(teacherState, packet, "device", "7A");
+  assert.equal(firstImport.status, "imported");
+  assert.ok(teacherState.users.Ada);
+
+  const dupImport = sb.p5MergeStudentPacket(teacherState, packet, "device", "7A");
+  assert.equal(dupImport.status, "duplicate", "Re-importing identical file must be detected as duplicate");
+
+  // Corrupt/missing/malformed packets safely rejected without throwing or mutating existing users
+  assert.equal(sb.p5MergeStudentPacket(teacherState, null, "device", "7A").status, "error");
+  assert.equal(sb.p5MergeStudentPacket(teacherState, { schema: "wrong.v9" }, "device", "7A").status, "error");
+  assert.equal(sb.p5MergeStudentPacket(teacherState, { schema: "kodera.student.export.v1", studentName: "", userData: { labs: [] } }, "device", "7A").status, "error");
+  assert.ok(teacherState.users.Ada, "Rejected imports must never erase existing students");
+});
+
+test("5D · 34.8 Portfolio curation, self-reflection persistence & complete Phase 5D bundle symbols", () => {
+  const { sb } = loadStudentAnalyticsRuntime();
+  const st = sb.p5ReadStudentStore("Ada", "device");
+  st.portfolio = { selectedIds: ["p3:training:100"], reflection: "Veri dengesinin önemini kanıtladım.", goal: "Kendi veri setimi kurmak." };
+  assert.equal(sb.p5WriteStudentStore("Ada", "device", st).ok, true);
+
+  // Reload simulation (re-reading from storage)
+  const reloaded = sb.p5ReadStudentStore("Ada", "device");
+  assert.deepEqual(Array.from(reloaded.portfolio.selectedIds), ["p3:training:100"]);
+  assert.equal(reloaded.portfolio.reflection, "Veri dengesinin önemini kanıtladım.");
+  assert.equal(reloaded.portfolio.goal, "Kendi veri setimi kurmak.");
+
+  const html = read("index.html");
+  assert.ok(html.includes("function P5ClassAnalyticsView("));
+  assert.ok(html.includes("function P5StudentReportsView("));
+  assert.ok(html.includes("function P5TrendsView("));
+  assert.ok(html.includes("function P5MasteryBadgesView("));
+  assert.ok(html.includes("function P5PortfolioView("));
+  assert.ok(html.includes("function p5BuildPortfolioPrintPages("));
+  assert.ok(html.includes("__KODERA_P5_MASTERY_BADGES__"));
+  assert.ok(!html.includes(".map(G)"), "Zero .map(G) anywhere in final bundle");
+});
+
 
 
