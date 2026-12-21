@@ -166,17 +166,55 @@ function main() {
   appJs = insertBeforeExact(appJs, "function vF({Scene:e})", practice+"\n", "Practice models and controls");
   appJs = insertBeforeExact(appJs, "t<3&&W.jsx(iF,{mode:c})",
     "W.jsx(KoderaPractice,{lab:ff[t]},JSON.stringify([ff[t],U.who,xu])),", "Lab practice mount");
-  // 5. Combine data modules (including upgraded 144-question bilingual bank) + patched app bundle
+
+  // Phase 5 — Teacher Curriculum, Printable Materials, Student Growth & Learning Analytics
+  const p5FeatureFiles = ["src/features/p5-print.js", "src/features/p5-teacher.js"]
+    .filter(f => fs.existsSync(path.join(rootDir, f)));
+  const p5FeaturesCode = p5FeatureFiles.map(readFile).join("\n");
+  appJs = insertBeforeExact(appJs, "function sB(){", "\n" + p5FeaturesCode + "\n", "Phase 5 features");
+  appJs = applyExactPatch(appJs, {
+    name: "p5-mount-teacher-dashboard",
+    target: "{home:ep,progress:eB,teacher:Sz}[m]",
+    replacement: "{home:ep,progress:eB,teacher:P5TeacherDashboard}[m]"
+  });
+  console.log(`  ✓ Integrated Phase 5 modules (${p5FeatureFiles.length} feature files)`);
+
+  // 5. Combine data modules (including upgraded 144-question bilingual bank + Phase 5 data) + patched app bundle
   const qbChunk1 = readFile("src/data/qb-labs-1-6.js").trim();
   const qbChunk2 = readFile("src/data/qb-labs-7-12.js").trim();
-  const finalJs = catalogJs.trim() + "\n" + labDataChunks.join("\n") + "\n" + qbChunk1 + "\n" + qbChunk2 + "\n" + appJs;
+  const p5DataFiles = [
+    "src/data/p5-teacher-1.js",
+    "src/data/p5-teacher-2.js",
+    "src/data/p5-teacher-3.js",
+    "src/data/p5-teacher-4.js"
+  ].filter(f => fs.existsSync(path.join(rootDir, f)));
+  const p5DataChunks = p5DataFiles.map(f => readFile(f).trim());
+  const finalJs =
+    catalogJs.trim() +
+    "\n" +
+    labDataChunks.join("\n") +
+    "\n" +
+    qbChunk1 +
+    "\n" +
+    qbChunk2 +
+    "\n" +
+    p5DataChunks.join("\n") +
+    "\n" +
+    appJs;
 
   // 6. Verify JavaScript syntax via V8 Script parser
   new vm.Script(finalJs, { filename: "index.html:script" });
   console.log("  ✓ JavaScript syntax verified by V8 parser");
 
   // 7. Combine CSS
-  const finalCss = baseCss + "\n" + enhancementsCss + "\n" + readFile("src/styles/phase4.css");
+  const finalCss =
+    baseCss +
+    "\n" +
+    enhancementsCss +
+    "\n" +
+    readFile("src/styles/phase4.css") +
+    "\n" +
+    readFile("src/styles/phase5.css");
 
   // 8. Assemble single-file index.html
   if (!templateHtml.includes("/*__KODERA_CSS__*/") || !templateHtml.includes("/*__KODERA_JS__*/")) {

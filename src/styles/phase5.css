@@ -1,0 +1,763 @@
+/* ============================================================================
+ * Kodera AI Lab — Phase 5 Teacher & Student Systems Styles
+ * Responsive (375px–1440px), Keyboard-Accessible, Light/Dark & A4 Ink-Friendly Print
+ * ========================================================================== */
+
+.p5Shell {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Scrollable, accessible section navigation bar */
+.p5NavWrap {
+  background: var(--paper);
+  border: 1px solid var(--bord);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  padding: 6px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.p5Nav {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.p5NavBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 8px 13px;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink);
+  font-weight: 650;
+  font-size: 0.87rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+.p5NavBtn:hover {
+  background: var(--sub);
+}
+.p5NavBtn.active,
+.p5NavBtn[aria-selected="true"] {
+  background: var(--pale);
+  color: var(--ac);
+  border-color: color-mix(in srgb, var(--ac) 28%, transparent);
+}
+.p5NavBtn:focus-visible,
+.p5Btn:focus-visible,
+.p5LabPill:focus-visible,
+.p5FilterBtn:focus-visible,
+.p5CheckRow input:focus-visible,
+.p5Shell select:focus-visible,
+.p5Shell input:focus-visible,
+.p5Shell textarea:focus-visible {
+  outline: 3px solid var(--ac);
+  outline-offset: 2px;
+}
+.p5NavBadge {
+  font-size: 0.72rem;
+  font-weight: 760;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--sub);
+  color: var(--muted);
+}
+.p5NavBtn.active .p5NavBadge {
+  background: var(--ac);
+  color: #fff;
+}
+
+/* Lab selector rail (preserves exact 12-lab order 0..11 with Week tag) */
+.p5LabStrip {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  background: var(--paper);
+  border: 1px solid var(--bord);
+  border-radius: 15px;
+  padding: 7px;
+}
+.p5LabPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--sub);
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 650;
+  cursor: pointer;
+  min-height: 36px;
+}
+.p5LabPill .p5Wk {
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--muted);
+}
+.p5LabPill.active {
+  background: var(--pale);
+  color: var(--ac);
+  border-color: var(--ac);
+}
+.p5LabPill.active .p5Wk {
+  background: var(--ac);
+  color: #fff;
+}
+
+/* Cards, grids & section headers */
+.p5Card {
+  background: var(--paper);
+  border: 1px solid var(--bord);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+.p5Card + .p5Card {
+  margin-top: 14px;
+}
+.p5HeadRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.p5HeadRow h2 {
+  margin: 4px 0 0;
+  font-size: 1.32rem;
+  line-height: 1.3;
+}
+.p5HeadRow h3 {
+  margin: 0;
+  font-size: 1.08rem;
+}
+.p5Eyebrow {
+  font-size: 0.76rem;
+  font-weight: 760;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ac);
+}
+.p5Actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.p5Btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 8px 14px;
+  border-radius: 11px;
+  border: 1px solid var(--bord);
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 660;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+.p5Btn:hover {
+  background: var(--sub);
+}
+.p5Btn.primary {
+  background: var(--ac);
+  border-color: var(--ac);
+  color: #fff;
+}
+.p5Btn.primary:hover {
+  filter: brightness(1.06);
+}
+.p5Btn.soft {
+  background: var(--pale);
+  color: var(--ac);
+  border-color: color-mix(in srgb, var(--ac) 24%, transparent);
+}
+.p5Btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.p5Grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.p5Grid3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.p5Grid4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.p5Stat {
+  background: var(--sub);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 13px 15px;
+}
+.p5Stat small {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.p5Stat b {
+  font-size: 1.38rem;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.p5Stat span {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+/* Chips, badges & pills */
+.p5Chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 6px;
+}
+.p5Chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 660;
+  background: var(--sub);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.p5Chip.accent {
+  background: var(--pale);
+  color: var(--ac);
+  border-color: color-mix(in srgb, var(--ac) 28%, transparent);
+}
+.p5Chip.good {
+  background: color-mix(in srgb, var(--success) 14%, var(--paper));
+  color: var(--success);
+  border-color: color-mix(in srgb, var(--success) 32%, transparent);
+}
+.p5Chip.warn {
+  background: var(--warnBg, #fff7ed);
+  color: var(--warn, #b45309);
+  border-color: color-mix(in srgb, var(--warn, #b45309) 30%, transparent);
+}
+.p5Chip.danger {
+  background: color-mix(in srgb, #dc2626 12%, var(--paper));
+  color: #dc2626;
+  border-color: color-mix(in srgb, #dc2626 28%, transparent);
+}
+.p5Chip.muted {
+  background: var(--sub);
+  color: var(--muted);
+}
+
+/* Lesson plan timeline blocks */
+.p5SessionBox {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 15px;
+  background: var(--sub);
+  margin-top: 14px;
+}
+.p5SessionHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.p5SessionHead h3 {
+  margin: 0;
+  font-size: 1.02rem;
+}
+.p5StepRow {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: 12px;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+}
+.p5StepTime {
+  background: var(--paper);
+  border: 1px solid var(--bord);
+  color: var(--ac);
+  border-radius: 10px;
+  text-align: center;
+  padding: 7px 6px;
+  font-weight: 800;
+  font-size: 0.84rem;
+  align-self: start;
+}
+.p5StepBody h4 {
+  margin: 0 0 6px;
+  font-size: 0.94rem;
+}
+.p5ActPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.p5ActBox {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 11px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+.p5ActBox strong {
+  display: block;
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+
+/* Lists & interactive checklist */
+.p5List {
+  margin: 6px 0 0;
+  padding-left: 19px;
+  line-height: 1.58;
+  font-size: 0.9rem;
+}
+.p5List li + li {
+  margin-top: 5px;
+}
+.p5OutcomeRow {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--sub);
+  border: 1px solid var(--line);
+  margin-top: 7px;
+  font-size: 0.88rem;
+}
+.p5OutcomeId {
+  flex: none;
+  font-weight: 800;
+  font-size: 0.75rem;
+  padding: 2px 7px;
+  border-radius: 7px;
+  background: var(--pale);
+  color: var(--ac);
+}
+
+.p5CheckRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--sub);
+  margin-top: 7px;
+  cursor: pointer;
+  font-size: 0.89rem;
+}
+.p5CheckRow input {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  flex: none;
+  accent-color: var(--ac);
+}
+.p5CheckRow.checked span {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+/* Filter bar & Q&A cards */
+.p5FilterBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.p5FilterBtn {
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--bord);
+  background: var(--sub);
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 660;
+  cursor: pointer;
+  min-height: 34px;
+}
+.p5FilterBtn.active {
+  background: var(--ac);
+  border-color: var(--ac);
+  color: #fff;
+}
+.p5Search {
+  flex: 1 1 200px;
+  min-width: 160px;
+  min-height: 38px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--bord);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.88rem;
+}
+.p5Select {
+  min-height: 38px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--bord);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.86rem;
+}
+
+.p5QaCard {
+  border: 1px solid var(--bord);
+  border-radius: 14px;
+  padding: 15px 16px;
+  background: var(--paper);
+  margin-top: 11px;
+}
+.p5QaTop {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.p5QaQ {
+  margin: 0 0 10px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.48;
+}
+.p5QaAns {
+  margin-top: 11px;
+  padding-top: 11px;
+  border-top: 1px dashed var(--line);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.p5AnsCell {
+  background: var(--sub);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+.p5AnsCell.full {
+  grid-column: 1 / -1;
+}
+.p5AnsCell b {
+  display: block;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--ac);
+  margin-bottom: 4px;
+}
+.p5AnsCell.warnBox b {
+  color: var(--warn, #b45309);
+}
+
+/* Misconception cards */
+.p5MiscCard {
+  border: 1px solid var(--bord);
+  border-left: 4px solid var(--warn, #d97706);
+  border-radius: 14px;
+  padding: 15px 16px;
+  background: var(--paper);
+  margin-top: 12px;
+}
+.p5MiscBelief {
+  margin: 0 0 10px;
+  font-size: 0.99rem;
+  font-weight: 740;
+}
+.p5MiscGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+/* Rubric interactive matrix & tables */
+.p5TableWrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--bord);
+  border-radius: 12px;
+}
+.p5Table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+.p5Table th,
+.p5Table td {
+  padding: 9px 11px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.p5Table th {
+  background: var(--sub);
+  font-weight: 740;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.p5RubricCell {
+  cursor: pointer;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  padding: 8px;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.81rem;
+  line-height: 1.4;
+}
+.p5RubricCell:hover {
+  background: var(--sub);
+}
+.p5RubricCell.picked {
+  background: var(--pale);
+  border-color: var(--ac);
+  color: var(--ac);
+  font-weight: 660;
+}
+
+/* Progress bars & heatmaps */
+.p5Bar {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--sub);
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+.p5Bar > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--ac);
+}
+.p5Empty {
+  text-align: center;
+  padding: 26px 18px;
+  background: var(--sub);
+  border: 1px dashed var(--bord);
+  border-radius: 14px;
+  color: var(--muted);
+}
+.p5Empty h3 {
+  margin: 0 0 6px;
+  color: var(--ink);
+  font-size: 1.02rem;
+}
+.p5Empty p {
+  margin: 0 auto;
+  max-width: 520px;
+  font-size: 0.88rem;
+}
+
+/* Flashcards, badges, charts */
+.p5Flashcard {
+  border: 2px solid var(--ac);
+  border-radius: 18px;
+  padding: 24px 20px;
+  background: var(--paper);
+  text-align: center;
+  max-width: 640px;
+  margin: 12px auto;
+  box-shadow: var(--shadow);
+}
+.p5HeatCell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  padding: 4px 6px;
+  border-radius: 7px;
+  font-weight: 760;
+  font-size: 0.77rem;
+}
+.p5Heat-unassessed { background: var(--sub); color: var(--muted); }
+.p5Heat-beginning { background: #fee2e2; color: #991b1b; }
+.p5Heat-developing { background: #fef3c7; color: #92400e; }
+.p5Heat-proficient { background: #dcfce7; color: #166534; }
+.p5Heat-advanced { background: #dbeafe; color: #1e40af; }
+
+.p5BadgeGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+.p5BadgeCard {
+  border: 1px solid var(--bord);
+  border-radius: 14px;
+  padding: 14px;
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.p5BadgeCard.earned {
+  border-color: var(--success);
+  background: color-mix(in srgb, var(--success) 5%, var(--paper));
+}
+.p5Textarea {
+  width: 100%;
+  min-height: 76px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--bord);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.88rem;
+  resize: vertical;
+}
+
+/* ============================================================================
+ * A4 Print Pages (Ink-Friendly Black & White Safe inside .paperPage)
+ * ========================================================================== */
+.p5Paper {
+  color: #111827 !important;
+  background: #ffffff !important;
+}
+.p5Paper h2 {
+  font-size: 13.5pt;
+  margin: 10px 0 5px;
+  padding-bottom: 3px;
+  border-bottom: 1.5px solid #1f2937;
+  color: #111827;
+}
+.p5Paper h3 {
+  font-size: 11pt;
+  margin: 8px 0 4px;
+  color: #1f2937;
+}
+.p5Paper p,
+.p5Paper li,
+.p5Paper td,
+.p5Paper th {
+  font-size: 9.4pt;
+  line-height: 1.42;
+  color: #111827;
+}
+.p5PaperBox {
+  border: 1px solid #374151;
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin: 6px 0;
+  background: #fff;
+}
+.p5PaperTable {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 6px 0;
+}
+.p5PaperTable th,
+.p5PaperTable td {
+  border: 1px solid #4b5563;
+  padding: 5px 7px;
+  text-align: left;
+  vertical-align: top;
+}
+.p5PaperTable th {
+  background: #f3f4f6;
+  font-weight: 700;
+}
+.p5WriteLines {
+  margin: 6px 0;
+}
+.p5WriteLines i {
+  display: block;
+  height: 22px;
+  border-bottom: 1px dotted #6b7280;
+}
+.p5KeyBanner {
+  border: 2px solid #111827;
+  padding: 6px 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 9.5pt;
+  margin-bottom: 8px;
+  background: #f3f4f6;
+}
+.p5PrintSvg {
+  width: 100%;
+  max-height: 150px;
+  display: block;
+  margin: 6px 0;
+}
+
+/* ============================================================================
+ * Responsive Breakpoints (1440 / 1280 / 768 / 375px — Zero Horizontal Overflow)
+ * ========================================================================== */
+@media (max-width: 1024px) {
+  .p5Grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .p5Grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 780px) {
+  .p5Grid2,
+  .p5Grid3,
+  .p5ActPair,
+  .p5QaAns,
+  .p5MiscGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .p5StepRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .p5StepTime {
+    justify-self: start;
+    padding: 4px 10px;
+  }
+  .p5Card {
+    padding: 15px;
+  }
+}
+@media (max-width: 480px) {
+  .p5Grid4 { grid-template-columns: minmax(0, 1fr); }
+  .p5Nav { flex-wrap: nowrap; }
+  .p5NavBtn { font-size: 0.82rem; padding: 7px 10px; }
+  .p5LabStrip { flex-wrap: nowrap; overflow-x: auto; }
+  .p5LabPill { white-space: nowrap; }
+  .p5HeadRow h2 { font-size: 1.14rem; }
+  .p5Btn { padding: 7px 11px; font-size: 0.82rem; }
+}
