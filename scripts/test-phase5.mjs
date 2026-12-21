@@ -377,3 +377,247 @@ test("5B · Built bundle embeds worksheets, separate answer keys, and rubrics", 
   assert.ok(!html.includes(".map(G)"), "Must never pass G directly to .map(G) because index becomes overrideLang");
 });
 
+// ============================================================================
+// Phase 5C — Student Growth System (34.1–34.5)
+// ============================================================================
+function loadStudentAnalyticsRuntime(storageMap = {}) {
+  const store = new Map(Object.entries(storageMap));
+  const localStorage = {
+    getItem: k => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => { store.set(k, String(v)); },
+    removeItem: k => { store.delete(k); }
+  };
+  const sb = {
+    window: {},
+    localStorage,
+    Date,
+    Number,
+    String,
+    Array,
+    Math,
+    JSON,
+    Set,
+    Map,
+    Object,
+    Boolean
+  };
+  for (let k = 1; k <= 4; k++) {
+    vm.runInNewContext(read(`src/data/p5-teacher-${k}.js`), sb, { filename: `p5-teacher-${k}.js` });
+  }
+  vm.runInNewContext(read("src/data/qb-labs-1-6.js"), sb, { filename: "qb-labs-1-6.js" });
+  vm.runInNewContext(read("src/data/qb-labs-7-12.js"), sb, { filename: "qb-labs-7-12.js" });
+  vm.runInNewContext(read("src/data/p5-glossary-1.js"), sb, { filename: "p5-glossary-1.js" });
+  vm.runInNewContext(read("src/data/p5-glossary-2.js"), sb, { filename: "p5-glossary-2.js" });
+  vm.runInNewContext(read("src/features/phase3.js"), sb, { filename: "phase3.js" });
+  vm.runInNewContext(read("src/features/p5-analytics.js"), sb, { filename: "p5-analytics.js" });
+  return { sb, store };
+}
+
+function makeEmptyUser(group = "5A") {
+  return {
+    group,
+    labs: Array.from({ length: 12 }, () => ({
+      marks: {},
+      attempts: {},
+      answers: {},
+      rounds: [],
+      journal: [],
+      forecasts: {},
+      plusForecasts: {},
+      events: [],
+      reflect: "",
+      note: "",
+      activeMs: 0
+    }))
+  };
+}
+
+test("5C · 34.1 48 outcomes partition all 144 questions, separate progress vs. mastery, and never mark unassessed as failed", () => {
+  const { sb } = loadStudentAnalyticsRuntime();
+  const oMap = sb.window.__KODERA_P5_OUTCOME_MAP__;
+  let totalOutcomes = 0;
+  for (let i = 0; i < 12; i++) {
+    const list = oMap[i];
+    assert.equal(list.length, 4, `Lab ${i} must have 4 mapped outcomes`);
+    const seenQ = new Set();
+    for (const o of list) {
+      totalOutcomes++;
+      assert.equal(o.qIdx.length, 3, `${o.id} must map to 3 quiz questions`);
+      o.qIdx.forEach(qi => {
+        assert.ok(qi >= 0 && qi < 12 && !seenQ.has(qi), `Duplicate or invalid qIdx ${qi} in Lab ${i}`);
+        seenQ.add(qi);
+      });
+    }
+    assert.equal(seenQ.size, 12, `Lab ${i} outcomes must partition all 12 questions`);
+  }
+  assert.equal(totalOutcomes, 48);
+
+  // Brand-new learner: 0% completion, masteryPct MUST be null (unassessed, never 0% failed!)
+  const freshUser = makeEmptyUser("5A");
+  const freshAn = sb.p5ComputeStudentAnalytics(freshUser, "Ada", "device");
+  assert.equal(freshAn.completionPct, 0);
+  assert.equal(freshAn.masteryPct, null);
+  assert.equal(freshAn.overallStatus, "unassessed");
+  assert.equal(freshAn.unassessedOutcomes.length, 48);
+  assert.equal(freshAn.growthOutcomes.length, 0);
+
+  // Learner with 3/3 right on L0-O1 (advanced 100%), 1/3 right on L0-O2 (beginning 33%), 2/3 right on L0-O3 (developing 67%)
+  freshUser.labs[0].marks = { 0: 1700000000000, 1: 1700000001000 };
+  // L0-O1: qIdx [0,2,10] all right
+  freshUser.labs[0].attempts[0] = { first: 0, last: 0, n: 1, ts: 100 };
+  freshUser.labs[0].attempts[2] = { first: 0, last: 0, n: 1, ts: 101 };
+  freshUser.labs[0].attempts[10] = { first: 0, last: 0, n: 1, ts: 102 };
+  // L0-O2: qIdx [3,5,7] -> 1 right, 2 wrong (33% beginning)
+  freshUser.labs[0].attempts[3] = { first: 0, last: 0, n: 1, ts: 103 };
+  freshUser.labs[0].attempts[5] = { first: 1, last: 1, n: 1, ts: 104 };
+  freshUser.labs[0].attempts[7] = { first: 2, last: 2, n: 1, ts: 105 };
+  // L0-O3: qIdx [1,4,8] -> 2 right, 1 wrong (67% developing)
+  freshUser.labs[0].attempts[1] = { first: 0, last: 0, n: 1, ts: 106 };
+  freshUser.labs[0].attempts[4] = { first: 0, last: 0, n: 1, ts: 107 };
+  freshUser.labs[0].attempts[8] = { first: 1, last: 1, n: 1, ts: 108 };
+
+  const an = sb.p5ComputeStudentAnalytics(freshUser, "Ada", "device");
+  assert.equal(an.masteryPct, 67); // 6/9 = 66.7 -> 67%
+  assert.ok(an.completionPct > 0 && an.completionPct !== an.masteryPct, "Completion % and Mastery % must be computed separately");
+  assert.equal(an.labs[0].outcomes[0].status, "advanced");
+  assert.equal(an.labs[0].outcomes[1].status, "beginning");
+  assert.equal(an.labs[0].outcomes[2].status, "developing");
+  assert.equal(an.labs[0].outcomes[3].status, "unassessed");
+  assert.equal(an.labs[0].outcomes[3].masteryPct, null);
+  assert.equal(an.strongOutcomes.length, 1);
+  assert.equal(an.growthOutcomes.length, 2);
+});
+
+test("5C · 34.2 Personal glossary has 96 unique bilingual concepts (8 per lab) with check questions & isolated profile store", () => {
+  const { sb } = loadStudentAnalyticsRuntime();
+  const G = sb.window.__KODERA_P5_GLOSSARY__;
+  assert.equal(G.length, 96, "Glossary must contain exactly 96 concepts (12 labs × 8)");
+  const perLab = Array(12).fill(0);
+  const seenIds = new Set();
+  for (const item of G) {
+    assert.ok(!seenIds.has(item.id), `Duplicate glossary id ${item.id}`);
+    seenIds.add(item.id);
+    assert.ok(item.labIdx >= 0 && item.labIdx < 12);
+    perLab[item.labIdx]++;
+    assert.ok(item.tr && item.tr.trim().length > 1);
+    assert.ok(item.en && item.en.trim().length > 1);
+    assertBilingual(item.def, `${item.id} def`);
+    assertBilingual(item.example, `${item.id} example`);
+    assertBilingual(item.checkQ, `${item.id} checkQ`);
+    assert.equal(item.checkOpts.length, 3, `${item.id} checkOpts must have 3 choices`);
+    item.checkOpts.forEach((opt, oi) => assertBilingual(opt, `${item.id} checkOpts[${oi}]`));
+    assertBilingual(item.checkFb, `${item.id} checkFb`);
+  }
+  assert.deepEqual(perLab, Array(12).fill(8), "Every lab must have exactly 8 glossary concepts");
+
+  // Verify student profile isolation in kodera.p5.student.v1
+  const sAda = sb.p5ReadStudentStore("Ada", "device");
+  sAda.glossary["g0-1"] = { status: "learned", fav: true };
+  assert.equal(sb.p5WriteStudentStore("Ada", "device", sAda).ok, true);
+
+  const sEge = sb.p5ReadStudentStore("Ege", "device");
+  assert.equal(sEge.glossary["g0-1"], undefined, "Ege must NOT see Ada's glossary status");
+  assert.equal(sb.p5ReadStudentStore("Ada", "device").glossary["g0-1"].status, "learned");
+});
+
+test("5C · 34.3 Unified notebook merges Phase 3 history, Phase 4 practice, and classic journal with personal notes", () => {
+  const k3 = "kodera.inquiry.v1:" + JSON.stringify(["device", "Ada", "training"]);
+  const k4 = "kodera.practice.v1:" + JSON.stringify(["device", "Ada", "training"]);
+  const initStorage = {
+    [k3]: JSON.stringify({
+      history: [{ a: 1, b: 8, pred: "Metal artınca azalır", ra: 9, rb: 2, note: "Sadece plastik bildi", hints: 1, at: 1700001000000 }]
+    }),
+    [k4]: JSON.stringify({ label: 0, mix: 4 })
+  };
+  const { sb } = loadStudentAnalyticsRuntime(initStorage);
+  const user = makeEmptyUser("5A");
+  user.labs[0].journal = [{ k: 0, text: "Dengeli veri çok fark yarattı", time: 1700002000000 }];
+  user.labs[0].forecasts = { 0: "Dengeli veri daha iyi olur" };
+
+  const st = sb.p5ReadStudentStore("Ada", "device");
+  st.notes["p3:training:1700001000000"] = "Kişisel notum kaydedildi";
+  sb.p5WriteStudentStore("Ada", "device", st);
+
+  const entries = sb.p5CollectNotebookEntries(user, "Ada", "device");
+  assert.ok(entries.some(e => e.source === "phase3" && e.valA === 9 && e.valB === 2 && e.personalNote === "Kişisel notum kaydedildi"));
+  assert.ok(entries.some(e => e.source === "phase4" && e.labIdx === 0));
+  assert.ok(entries.some(e => e.source === "journal" && e.explanation.includes("Dengeli veri")));
+});
+
+test("5C · 34.4 Mistakes tracking, choice-specific feedback, deterministic option shuffle, and ZERO duplicate XP on retry", () => {
+  const { sb } = loadStudentAnalyticsRuntime();
+  const user = makeEmptyUser("5A");
+  user.labs[0].marks = { 0: 1700000000000 }; // 50 XP
+  user.labs[0].attempts[3] = { first: 1, last: 1, n: 2, wrongN: 2, lastWrong: 1, ts: 1700000005000 };
+  user.labs[2].attempts[6] = { first: 2, last: 2, n: 1, wrongN: 1, lastWrong: 2, ts: 1700000006000 };
+
+  const xpBefore = sb.p5LabXp(user.labs[0]) + sb.p5LabXp(user.labs[2]);
+  assert.equal(xpBefore, 50);
+
+  const mistakes = sb.p5CollectMistakes(user);
+  assert.equal(mistakes.length, 2);
+  assert.equal(mistakes[0].resolved, false);
+  assert.equal(mistakes[0].wrongCount, 2);
+  assert.equal(mistakes[0].outcomeId, "L0-O2");
+  assertBilingual(mistakes[0].feedback, "Mistake choice-specific feedback");
+
+  // Option shuffle preserves all 3 indices [0,1,2] without losing the correct answer index 0
+  const ord = Array.from(sb.p5ShuffleOptionIndices(0, 3, 2));
+  assert.deepEqual([...ord].sort(), [0, 1, 2]);
+
+  // Retry question (lab 0, qi 3) correctly -> resolves mistake, preserves first=1, increments n=3, awards 0 extra XP!
+  const updated = sb.p5RecordMistakeRetry(user, 0, 3, 0);
+  assert.equal(updated.first, 1);
+  assert.equal(updated.last, 0);
+  assert.equal(updated.n, 3);
+  assert.equal(updated.wrongN, 2);
+
+  // Repeat solving same question right 5 more times -> STILL 0 extra XP!
+  for (let r = 0; r < 5; r++) sb.p5RecordMistakeRetry(user, 0, 3, 0);
+  const xpAfter = sb.p5LabXp(user.labs[0]) + sb.p5LabXp(user.labs[2]);
+  assert.equal(xpAfter, xpBefore, "Retrying mistakes must NEVER generate duplicate XP");
+
+  const afterList = sb.p5CollectMistakes(user);
+  const m03 = afterList.find(m => m.key === "0:3");
+  assert.equal(m03.resolved, true);
+  assert.equal(afterList.filter(m => !m.resolved).length, 1);
+});
+
+test("5C · 34.5 Recommendations cap at 3 explainable real-data items and do NOT assume gaps when data is empty", () => {
+  const { sb } = loadStudentAnalyticsRuntime();
+  const emptyUser = makeEmptyUser("5A");
+  const emptyRecs = sb.p5BuildRecommendations(emptyUser, "Yeni", "device");
+  assert.equal(emptyRecs.hasEnoughData, false);
+  assert.equal(emptyRecs.items.length, 0);
+
+  // Learner with multiple gaps across several labs -> strictly capped at 3 prioritized explainable items
+  const activeUser = makeEmptyUser("5A");
+  activeUser.labs[0].attempts[3] = { first: 1, last: 1, n: 2, wrongN: 2, ts: 100 };
+  activeUser.labs[1].attempts[2] = { first: 2, last: 2, n: 1, wrongN: 1, ts: 101 };
+  activeUser.labs[2].attempts[4] = { first: 1, last: 1, n: 1, wrongN: 1, ts: 102 };
+  activeUser.labs[3].marks = { 0: 100 }; // started lab 3 without trail
+  const st = sb.p5ReadStudentStore("Aktif", "device");
+  st.glossary["g0-1"] = { status: "review" };
+  sb.p5WriteStudentStore("Aktif", "device", st);
+
+  const recs = sb.p5BuildRecommendations(activeUser, "Aktif", "device");
+  assert.equal(recs.hasEnoughData, true);
+  assert.ok(recs.items.length >= 1 && recs.items.length <= 3, "Recommendations must show at most 3 items");
+  for (const item of recs.items) {
+    assertBilingual(item.title, "Rec title");
+    assertBilingual(item.reason, "Rec reason");
+    assertBilingual(item.difficulty, "Rec difficulty");
+    assert.ok(item.outcomeId && item.durationMin > 0);
+  }
+});
+
+test("5C · Built bundle embeds Student Growth Dashboard, 96 glossary terms & mistake retry", () => {
+  const html = read("index.html");
+  assert.ok(html.includes("__KODERA_P5_OUTCOME_MAP__"));
+  assert.ok(html.includes("__KODERA_P5_GLOSSARY__"));
+  assert.ok(html.includes("function P5StudentDashboard("));
+  assert.ok(html.includes("progress:P5StudentDashboard"));
+  assert.ok(html.includes("function p5RecordMistakeRetry("));
+});
+
+

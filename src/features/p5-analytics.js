@@ -1,0 +1,1051 @@
+/*
+ * Kodera AI Lab — Phase 5C & 5D Core Analytics, Student Store,
+ * Outcome Mastery, Unified Notebook, Mistakes Review, Recommendations,
+ * First-vs-Latest Trends, 10 Mastery Badges, and Portable Export/Import Engine
+ *
+ * Pure, deterministic logic with zero DOM coupling so it runs identically
+ * in the browser and under Node automated tests.
+ */
+
+const P5_SLUGS = ["training", "city", "llm", "social", "rl", "brain", "galaxy", "sound", "diff", "detective", "fair", "swarm"];
+
+function p5SafeText(val, maxLen = 600) {
+  return String(val == null ? "" : val).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").slice(0, maxLen);
+}
+
+function p5ModeTag(isSchool) {
+  return isSchool ? "school" : "device";
+}
+
+function p5StudentStoreKey(who, mode) {
+  return JSON.stringify([String(mode || "device"), String(who || "")]);
+}
+
+function p5EmptyStudentStore() {
+  return {
+    glossary: {},
+    notes: {},
+    portfolio: { selectedIds: [], reflection: "", goal: "" },
+    badgesEarned: {}
+  };
+}
+
+function p5ReadAllStudentStores() {
+  try {
+    let raw = JSON.parse(localStorage.getItem("kodera.p5.student.v1") || "{}");
+    return raw && typeof raw === "object" ? raw : {};
+  } catch {
+    return {};
+  }
+}
+
+function p5ReadStudentStore(who, mode) {
+  let all = p5ReadAllStudentStores();
+  let rec = all[p5StudentStoreKey(who, mode)];
+  let base = p5EmptyStudentStore();
+  if (!rec || typeof rec !== "object") return base;
+  return {
+    glossary: rec.glossary && typeof rec.glossary === "object" ? rec.glossary : {},
+    notes: rec.notes && typeof rec.notes === "object" ? rec.notes : {},
+    portfolio: {
+      selectedIds: Array.isArray(rec.portfolio?.selectedIds) ? rec.portfolio.selectedIds.map(String) : [],
+      reflection: typeof rec.portfolio?.reflection === "string" ? rec.portfolio.reflection : "",
+      goal: typeof rec.portfolio?.goal === "string" ? rec.portfolio.goal : ""
+    },
+    badgesEarned: rec.badgesEarned && typeof rec.badgesEarned === "object" ? rec.badgesEarned : {}
+  };
+}
+
+function p5WriteStudentStore(who, mode, nextStore) {
+  try {
+    let all = p5ReadAllStudentStores();
+    all[p5StudentStoreKey(who, mode)] = nextStore;
+    localStorage.setItem("kodera.p5.student.v1", JSON.stringify(all));
+    return { ok: !0 };
+  } catch (err) {
+    return { ok: !1, error: String(err?.message || "storage_error") };
+  }
+}
+
+// Read Phase 3 Inquiry Trail records for a specific learner & lab slug
+function p5ReadPhase3(who, mode, slug) {
+  try {
+    let key = "kodera.inquiry.v1:" + JSON.stringify([mode || "device", who || "", slug]);
+    let raw = JSON.parse(localStorage.getItem(key) || "null");
+    if (!raw || typeof raw !== "object") return { history: [], draft: null };
+    let history = Array.isArray(raw.history) ? raw.history.filter(h => h && typeof h === "object") : [];
+    return { history, draft: raw.d || null };
+  } catch {
+    return { history: [], draft: null };
+  }
+}
+
+// Read & evaluate Phase 4 Lab Practice state for a specific learner & lab slug
+function p5ReadPhase4(who, mode, slug) {
+  try {
+    let key = "kodera.practice.v1:" + JSON.stringify([mode || "device", who || "", slug]);
+    let raw = localStorage.getItem(key);
+    if (!raw) return { saved: !1, state: null, result: null, pass: !1 };
+    let state = JSON.parse(raw);
+    if (!state || typeof state !== "object") return { saved: !1, state: null, result: null, pass: !1 };
+    let models = typeof koderaPracticeModels === "function" ? koderaPracticeModels(window) : null;
+    let fn = models?.[slug];
+    let result = null;
+    if (typeof fn === "function") {
+      try { result = fn(state); } catch { result = null; }
+    }
+    return { saved: !0, state, result, pass: !!result?.pass };
+  } catch {
+    return { saved: !1, state: null, result: null, pass: !1 };
+  }
+}
+
+function p5LabCoreDone(lab) {
+  if (!lab || !lab.marks) return 0;
+  let n = 0;
+  for (let i = 0; i < 4; i++) if (lab.marks[i]) n++;
+  return n;
+}
+
+function p5LabExtraDone(lab) {
+  if (!lab || !lab.marks) return 0;
+  let n = 0;
+  for (let i = 4; i < 6; i++) if (lab.marks[i]) n++;
+  return n;
+}
+
+function p5LabXp(lab) {
+  return p5LabCoreDone(lab) * 50 + p5LabExtraDone(lab) * 25;
+}
+
+function p5MasteryLevel(pct) {
+  if (pct == null || !Number.isFinite(pct)) return "unassessed";
+  if (pct >= 90) return "advanced";
+  if (pct >= 70) return "proficient";
+  if (pct >= 50) return "developing";
+  return "beginning";
+}
+
+function p5LevelLabel(status) {
+  return {
+    unassessed: "Henüz değerlendirilmedi|Not yet assessed",
+    beginning: "Başlangıç|Beginning",
+    developing: "Gelişiyor|Developing",
+    proficient: "Yeterli|Proficient",
+    advanced: "İleri|Advanced"
+  }[status] || "Henüz değerlendirilmedi|Not yet assessed";
+}
+
+function p5OutcomeText(labIdx, outcomeId) {
+  let pack = window.__KODERA_P5_TEACHER__?.[labIdx];
+  let found = pack?.lesson?.outcomes?.find(o => o.id === outcomeId);
+  return found ? found.text : outcomeId + "|" + outcomeId;
+}
+
+// ---------------------------------------------------------------------------
+// 34.1 — Outcome-Based Progress vs. Mastery Analytics (Strictly Separated!)
+// ---------------------------------------------------------------------------
+function p5ComputeStudentAnalytics(user, who, mode = "device") {
+  let oMap = window.__KODERA_P5_OUTCOME_MAP__ || {};
+  let labsOut = [];
+  let allOutcomes = [];
+  let totalCore = 0, totalExtra = 0, totalP3Done = 0, totalP3Runs = 0, totalP4Pass = 0, totalP4Saved = 0;
+  let totalQAns = 0, totalQCorrect = 0, totalQFirst = 0, totalXp = 0;
+  let totalCompletedUnits = 0;
+  const UNITS_PER_LAB = 20; // 4 core + 2 extra + 1 Phase 3 trail + 1 Phase 4 practice + 12 quiz items
+
+  for (let labIdx = 0; labIdx < 12; labIdx++) {
+    let lab = user?.labs?.[labIdx] || { marks: {}, attempts: {}, rounds: [], journal: [], forecasts: {}, events: [] };
+    let slug = P5_SLUGS[labIdx];
+    let p3 = p5ReadPhase3(who, mode, slug);
+    let p4 = p5ReadPhase4(who, mode, slug);
+    let coreDone = p5LabCoreDone(lab);
+    let extraDone = p5LabExtraDone(lab);
+    let p3Runs = p3.history.length;
+    let p3Done = p3Runs > 0 ? 1 : 0;
+    let p4Pass = p4.pass ? 1 : 0;
+    let p4Saved = p4.saved ? 1 : 0;
+    let xp = p5LabXp(lab);
+
+    let attempts = lab.attempts || {};
+    let qAns = 0, qCor = 0, qFirst = 0;
+    for (let qi = 0; qi < 12; qi++) {
+      let a = attempts[qi];
+      if (a && typeof a === "object" && a.last != null) {
+        qAns++;
+        if (a.last === 0) qCor++;
+        if (a.first === 0) qFirst++;
+      }
+    }
+
+    let units = coreDone + extraDone + p3Done + p4Pass + qAns;
+    let completionPct = Math.min(100, Math.max(0, Math.round((units / UNITS_PER_LAB) * 100)));
+    let masteryPct = qAns > 0 ? Math.min(100, Math.max(0, Math.round((qCor / qAns) * 100))) : null;
+    let status = p5MasteryLevel(masteryPct);
+
+    let labOutcomes = (oMap[labIdx] || []).map(def => {
+      let oqAns = 0, oqCor = 0, oqFirst = 0;
+      for (let qi of def.qIdx) {
+        let a = attempts[qi];
+        if (a && typeof a === "object" && a.last != null) {
+          oqAns++;
+          if (a.last === 0) oqCor++;
+          if (a.first === 0) oqFirst++;
+        }
+      }
+      let mDone = def.marks.filter(mi => !!lab.marks?.[mi]).length;
+      let mTotal = def.marks.length;
+      let oMastery = oqAns > 0 ? Math.round((oqCor / oqAns) * 100) : null;
+      let oStatus = p5MasteryLevel(oMastery);
+      let outObj = {
+        id: def.id,
+        labIdx,
+        slug,
+        text: p5OutcomeText(labIdx, def.id),
+        qIdx: def.qIdx,
+        qAnswered: oqAns,
+        qTotal: def.qIdx.length,
+        qCorrect: oqCor,
+        qFirst: oqFirst,
+        mDone,
+        mTotal,
+        p3Done: p3Done > 0,
+        p4Pass: p4Pass > 0,
+        hasActivity: oqAns > 0 || mDone > 0 || p3Done > 0 || p4Pass > 0,
+        masteryPct: oMastery,
+        status: oStatus
+      };
+      allOutcomes.push(outObj);
+      return outObj;
+    });
+
+    labsOut.push({
+      labIdx,
+      slug,
+      coreDone,
+      extraDone,
+      p3Runs,
+      p3Done: p3Done > 0,
+      p4Saved: p4Saved > 0,
+      p4Pass: p4Pass > 0,
+      qAnswered: qAns,
+      qCorrect: qCor,
+      qFirst,
+      xp,
+      completionPct,
+      masteryPct,
+      status,
+      outcomes: labOutcomes
+    });
+
+    totalCore += coreDone;
+    totalExtra += extraDone;
+    totalP3Done += p3Done;
+    totalP3Runs += p3Runs;
+    totalP4Pass += p4Pass;
+    totalP4Saved += p4Saved;
+    totalQAns += qAns;
+    totalQCorrect += qCor;
+    totalQFirst += qFirst;
+    totalXp += xp;
+    totalCompletedUnits += units;
+  }
+
+  let completionPct = Math.min(100, Math.max(0, Math.round((totalCompletedUnits / (12 * UNITS_PER_LAB)) * 100)));
+  let masteryPct = totalQAns > 0 ? Math.min(100, Math.max(0, Math.round((totalQCorrect / totalQAns) * 100))) : null;
+  let firstPct = totalQAns > 0 ? Math.min(100, Math.max(0, Math.round((totalQFirst / totalQAns) * 100))) : null;
+  let strongOutcomes = allOutcomes.filter(o => o.status === "proficient" || o.status === "advanced");
+  let growthOutcomes = allOutcomes.filter(o => o.status === "beginning" || o.status === "developing");
+  let unassessedOutcomes = allOutcomes.filter(o => o.status === "unassessed");
+
+  return {
+    completionPct,
+    masteryPct,
+    firstPct,
+    overallStatus: p5MasteryLevel(masteryPct),
+    totalCore,
+    totalExtra,
+    totalMissions: totalCore + totalExtra,
+    totalP3Done,
+    totalP3Runs,
+    totalP4Pass,
+    totalP4Saved,
+    totalQAns,
+    totalQCorrect,
+    totalQFirst,
+    totalXp,
+    labs: labsOut,
+    outcomes: allOutcomes,
+    strongOutcomes,
+    growthOutcomes,
+    unassessedOutcomes
+  };
+}
+
+// ---------------------------------------------------------------------------
+// 34.3 — Unified Personal Experiment Notebook (Phase 3 + Phase 4 + Classic Journal)
+// ---------------------------------------------------------------------------
+function p5CollectNotebookEntries(user, who, mode = "device", store = null) {
+  let st = store || p5ReadStudentStore(who, mode);
+  let inv = typeof koderaInvestigations === "function" ? koderaInvestigations() : {};
+  let entries = [];
+
+  for (let labIdx = 0; labIdx < 12; labIdx++) {
+    let lab = user?.labs?.[labIdx] || {};
+    let slug = P5_SLUGS[labIdx];
+
+    // 1. Phase 3 Inquiry Trail history
+    let p3 = p5ReadPhase3(who, mode, slug);
+    let trail = inv?.[slug];
+    p3.history.forEach((h, hi) => {
+      let id = "p3:" + slug + ":" + (h.at || hi);
+      let maxV = trail ? Number(trail[5]) || 100 : Math.max(1, Number(h.ra) || 1, Number(h.rb) || 1);
+      entries.push({
+        id,
+        source: "phase3",
+        sourceLabel: "Aşama 3 · Deney Rotası|Phase 3 · Inquiry Trail",
+        labIdx,
+        slug,
+        date: Number(h.at) || 0,
+        question: trail ? trail[0] : "Kontrollü A/B deneyi|Controlled A/B experiment",
+        variable: trail ? trail[1] : "Değişken|Variable",
+        metric: trail ? trail[4] : "Sonuç|Result",
+        prediction: p5SafeText(h.pred || "", 300),
+        settingsSummary: "A = " + h.a + " · B = " + h.b,
+        valA: Number(h.ra),
+        valB: Number(h.rb),
+        maxVal: maxV,
+        explanation: p5SafeText(h.note || "", 400),
+        hints: Number(h.hints) || 0,
+        goalMet: !0,
+        personalNote: st.notes?.[id] || ""
+      });
+    });
+
+    // 2. Phase 4 Lab-Specific Practice
+    let p4 = p5ReadPhase4(who, mode, slug);
+    if (p4.saved && p4.state) {
+      let id = "p4:" + slug;
+      let pairs = Object.entries(p4.state)
+        .filter(([, v]) => typeof v !== "object")
+        .slice(0, 6)
+        .map(([k, v]) => k + "=" + v)
+        .join(", ");
+      entries.push({
+        id,
+        source: "phase4",
+        sourceLabel: "Aşama 4 · Laboratuvar Uygulaması|Phase 4 · Lab Practical",
+        labIdx,
+        slug,
+        date: Number(lab.events?.at?.(-1)?.time) || 0,
+        question: "Laboratuvara özgü uygulamalı görev|Lab-specific practical challenge",
+        variable: "Uygulama ayarları|Practice controls",
+        metric: "Hedef durumu|Goal status",
+        prediction: "",
+        settingsSummary: pairs || "Kayıtlı ayar|Saved state",
+        valA: null,
+        valB: null,
+        maxVal: null,
+        explanation: p4.pass
+          ? "Uygulama hedef koşulları doğrulandı.|Practical target criteria verified."
+          : "Deney kaydedildi; hedef koşul henüz tamamlanmadı.|Attempt saved; target condition not yet met.",
+        hints: 0,
+        goalMet: !!p4.pass,
+        personalNote: st.notes?.[id] || ""
+      });
+    }
+
+    // 3. Classic Lab Journal observations
+    (lab.journal || []).forEach((j, ji) => {
+      if (!j || !j.text) return;
+      let id = "jr:" + labIdx + ":" + (j.time || ji);
+      entries.push({
+        id,
+        source: "journal",
+        sourceLabel: "Laboratuvar Günlüğü|Lab Journal",
+        labIdx,
+        slug,
+        date: Number(j.time) || 0,
+        question: lab.forecasts?.[j.k] ? "Tahmin: " + p5SafeText(lab.forecasts[j.k], 160) : "Laboratuvar gözlemi|Laboratory observation",
+        variable: "",
+        metric: "",
+        prediction: p5SafeText(lab.forecasts?.[j.k] || "", 260),
+        settingsSummary: "",
+        valA: null,
+        valB: null,
+        maxVal: null,
+        explanation: p5SafeText(j.text, 500),
+        hints: 0,
+        goalMet: !!lab.marks?.[j.k],
+        personalNote: st.notes?.[id] || ""
+      });
+    });
+
+    // 4. Classic Lab Conclusion / Reflection if written without a separate journal entry
+    if (lab.reflect && String(lab.reflect).trim()) {
+      let id = "ref:" + labIdx;
+      entries.push({
+        id,
+        source: "journal",
+        sourceLabel: "Laboratuvar Sonucu|Lab Conclusion",
+        labIdx,
+        slug,
+        date: Number(lab.events?.at?.(-1)?.time) || 0,
+        question: "Öğrenci sonuç yazısı|Student conclusion",
+        variable: "",
+        metric: "",
+        prediction: "",
+        settingsSummary: "",
+        valA: null,
+        valB: null,
+        maxVal: null,
+        explanation: p5SafeText(lab.reflect, 500),
+        hints: 0,
+        goalMet: p5LabCoreDone(lab) >= 4,
+        personalNote: st.notes?.[id] || ""
+      });
+    }
+  }
+
+  entries.sort((a, b) => (b.date || 0) - (a.date || 0));
+  return entries;
+}
+
+// ---------------------------------------------------------------------------
+// 34.4 — Wrong Answers Review ("Yanlışlarım") & Safe Zero-Extra-XP Retry
+// ---------------------------------------------------------------------------
+function p5FindOutcomeForQuestion(labIdx, qi) {
+  let list = window.__KODERA_P5_OUTCOME_MAP__?.[labIdx] || [];
+  let hit = list.find(o => o.qIdx.includes(qi));
+  return hit ? { id: hit.id, text: p5OutcomeText(labIdx, hit.id) } : { id: "L" + labIdx + "-O1", text: "" };
+}
+
+function p5CollectMistakes(user) {
+  let qb = typeof uF !== "undefined" ? uF : window.__KODERA_QB__ || [];
+  let list = [];
+  for (let labIdx = 0; labIdx < 12; labIdx++) {
+    let lab = user?.labs?.[labIdx];
+    if (!lab || !lab.attempts) continue;
+    let bank = qb[labIdx] || [];
+    for (let qi = 0; qi < bank.length; qi++) {
+      let a = lab.attempts[qi];
+      if (!a || typeof a !== "object") continue;
+      let hadWrong = a.last !== 0 || a.first !== 0 || (Number(a.wrongN) || 0) > 0;
+      if (!hadWrong) continue;
+      let q = bank[qi];
+      if (!q) continue;
+      let wrongChoiceIdx = a.last !== 0 ? a.last : (a.lastWrong != null && a.lastWrong !== 0 ? a.lastWrong : (a.first !== 0 ? a.first : 1));
+      if (wrongChoiceIdx !== 1 && wrongChoiceIdx !== 2) wrongChoiceIdx = 1;
+      let wrongCount = Number(a.wrongN) > 0 ? Number(a.wrongN) : (a.last !== 0 ? Math.max(1, Number(a.n) || 1) : 1);
+      let outcome = p5FindOutcomeForQuestion(labIdx, qi);
+      let choiceFeedback = wrongChoiceIdx === 1 && q[5] ? q[5] : wrongChoiceIdx === 2 && q[6] ? q[6] : q[4];
+      list.push({
+        key: labIdx + ":" + qi,
+        labIdx,
+        qi,
+        outcomeId: outcome.id,
+        outcomeText: outcome.text,
+        stem: q[0],
+        options: q[1],
+        correctText: q[1][0],
+        wrongChoiceIdx,
+        wrongText: q[1][wrongChoiceIdx],
+        feedback: choiceFeedback,
+        correctFeedback: q[4],
+        wrongCount,
+        attempts: Number(a.n) || 1,
+        lastTs: Number(a.ts) || 0,
+        resolved: a.last === 0
+      });
+    }
+  }
+  // Pending mistakes first, then highest wrongCount, then newest
+  list.sort((a, b) => Number(a.resolved) - Number(b.resolved) || b.wrongCount - a.wrongCount || b.lastTs - a.lastTs);
+  return list;
+}
+
+// Updates ONLY attempts & answers — strictly ZERO changes to lab.marks or XP!
+function p5RecordMistakeRetry(user, labIdx, qi, pickedOptionIdx) {
+  let lab = user?.labs?.[labIdx];
+  if (!lab) return null;
+  if (!lab.attempts || typeof lab.attempts !== "object") lab.attempts = {};
+  if (!lab.answers || typeof lab.answers !== "object") lab.answers = {};
+  let prev = lab.attempts[qi];
+  let now = Date.now();
+  let prevWrongN = Number(prev?.wrongN) || (prev && (prev.first !== 0 || prev.last !== 0) ? 1 : 0);
+  let next = {
+    last: pickedOptionIdx,
+    first: prev?.first ?? pickedOptionIdx,
+    firstTs: prev?.firstTs ?? prev?.ts ?? now,
+    n: (Number(prev?.n) || 0) + 1,
+    ts: now,
+    wrongN: prevWrongN + (pickedOptionIdx !== 0 ? 1 : 0),
+    lastWrong: pickedOptionIdx !== 0 ? pickedOptionIdx : (prev?.lastWrong ?? (prev?.first !== 0 ? prev?.first : void 0)),
+    lastWrongTs: pickedOptionIdx !== 0 ? now : (prev?.lastWrongTs ?? prev?.ts)
+  };
+  lab.attempts[qi] = next;
+  lab.answers[qi] = pickedOptionIdx;
+  return next;
+}
+
+// Deterministic option shuffle matching Kodera's hF(labIdx, qi, attemptN)
+function p5ShuffleOptionIndices(labIdx, qi, attemptN = 0) {
+  if (typeof hF === "function") return hF(labIdx, qi, attemptN);
+  let r = ([2, 0, 1, 1, 0, 2, 0, 1, 2, 2, 1, 0][qi % 12] + labIdx + attemptN) % 3;
+  let arr = (qi + labIdx + attemptN) % 2 ? [1, 2] : [2, 1];
+  arr.splice(r, 0, 0);
+  return arr;
+}
+
+// ---------------------------------------------------------------------------
+// 34.5 — Explainable, Rule-Based Task Recommendations (Max 3, Empty-Data Safe)
+// ---------------------------------------------------------------------------
+function p5BuildRecommendations(user, who, mode = "device", store = null) {
+  let st = store || p5ReadStudentStore(who, mode);
+  let analytics = p5ComputeStudentAnalytics(user, who, mode);
+  let mistakes = p5CollectMistakes(user);
+  let pendingMistakes = mistakes.filter(m => !m.resolved);
+  let glossary = window.__KODERA_P5_GLOSSARY__ || [];
+  let reviewConcepts = glossary.filter(c => st.glossary?.[c.id]?.status === "review");
+  let notebook = p5CollectNotebookEntries(user, who, mode, st);
+  let highHintTrials = notebook.filter(e => e.source === "phase3" && e.hints >= 2);
+
+  // Guard: If no real performance data exists yet, DO NOT assume learning gaps!
+  let hasEnoughData =
+    analytics.totalQAns > 0 ||
+    analytics.totalMissions > 0 ||
+    analytics.totalP3Runs > 0 ||
+    analytics.totalP4Saved > 0 ||
+    reviewConcepts.length > 0;
+
+  if (!hasEnoughData) {
+    return { hasEnoughData: !1, items: [] };
+  }
+
+  let candidates = [];
+
+  // Rule 1 (Priority 100): Pending mistakes — especially repeated mistakes
+  if (pendingMistakes.length > 0) {
+    let top = pendingMistakes[0];
+    let sameLabCount = pendingMistakes.filter(m => m.labIdx === top.labIdx).length;
+    candidates.push({
+      priority: 100 + Math.min(20, top.wrongCount * 5),
+      id: "rec-mistakes-" + top.labIdx,
+      actionType: "mistakes",
+      labIdx: top.labIdx,
+      outcomeId: top.outcomeId,
+      outcomeText: top.outcomeText,
+      title: "Yanlışlarım Tekrar Testi · " + sameLabCount + " soru|Mistakes Retry Quiz · " + sameLabCount + " question(s)",
+      reason:
+        "Bu laboratuvarda düzeltilmeyi bekleyen " + sameLabCount + " yanlış cevap var (en sık tekrar: " + top.wrongCount + " kez).|" +
+        sameLabCount + " unresolved mistake(s) remain in this lab (highest repeat: " + top.wrongCount + "x).",
+      durationMin: Math.max(5, sameLabCount * 2),
+      difficulty: top.wrongCount >= 2 ? "Orta|Intermediate" : "Başlangıç|Starter"
+    });
+  }
+
+  // Rule 2 (Priority 90): Low assessed outcomes (< 70%)
+  for (let out of analytics.growthOutcomes) {
+    candidates.push({
+      priority: 90 - (out.masteryPct || 0) * 0.3,
+      id: "rec-outcome-" + out.id,
+      actionType: "lab",
+      labIdx: out.labIdx,
+      outcomeId: out.id,
+      outcomeText: out.text,
+      title: "Kazanımı Güçlendir · " + out.id + "|Strengthen Outcome · " + out.id,
+      reason:
+        "Bu kazanımda ölçülen başarı %" + out.masteryPct + " (" + out.qCorrect + "/" + out.qAnswered + " doğru). Simülasyonu tekrar inceleyip kısa testi yenile.|" +
+        "Measured mastery is " + out.masteryPct + "% (" + out.qCorrect + "/" + out.qAnswered + " correct). Re-test the simulation and refresh the quick check.",
+      durationMin: 10,
+      difficulty: out.masteryPct < 50 ? "Başlangıç|Starter" : "Orta|Intermediate"
+    });
+  }
+
+  // Rule 3 (Priority 80): Saved but unpassed Phase 4 practicals
+  for (let lb of analytics.labs) {
+    if (lb.p4Saved && !lb.p4Pass) {
+      let o0 = lb.outcomes[0];
+      candidates.push({
+        priority: 82,
+        id: "rec-p4-" + lb.labIdx,
+        actionType: "lab",
+        labIdx: lb.labIdx,
+        outcomeId: o0?.id || "L" + lb.labIdx + "-O1",
+        outcomeText: o0?.text || "",
+        title: "Aşama 4 Uygulamasını Tamamla|Complete Phase 4 Practical",
+        reason:
+          "Bu laboratuvarda uygulama kaydın var ancak hedef koşulu henüz geçmedi. Ayarları karşılaştırıp tekrar dene.|" +
+          "You saved a practical attempt in this lab, but the target condition is not passed yet. Compare settings and retry.",
+        durationMin: 12,
+        difficulty: "Orta|Intermediate"
+      });
+    }
+  }
+
+  // Rule 4 (Priority 72): High hint usage on Phase 3 trails
+  for (let tr of highHintTrials) {
+    let o0 = analytics.labs[tr.labIdx]?.outcomes?.[1] || analytics.labs[tr.labIdx]?.outcomes?.[0];
+    candidates.push({
+      priority: 72,
+      id: "rec-hints-" + tr.labIdx,
+      actionType: "lab",
+      labIdx: tr.labIdx,
+      outcomeId: o0?.id || "L" + tr.labIdx + "-O2",
+      outcomeText: o0?.text || "",
+      title: "Deney Rotasını İpucusuz Tekrarla|Re-run Inquiry Trail Independently",
+      reason:
+        "Son A/B deneyinde " + tr.hints + " ipucu kullandın. Aynı deneyi ipucu açmadan tekrar yürütmek kavramı pekiştirir.|" +
+        "You used " + tr.hints + " hints on your last A/B trial. Repeating it without hints will solidify the concept.",
+      durationMin: 8,
+      difficulty: "Orta|Intermediate"
+    });
+  }
+
+  // Rule 5 (Priority 65): Glossary concepts flagged for review
+  if (reviewConcepts.length > 0) {
+    let first = reviewConcepts[0];
+    let o0 = analytics.labs[first.labIdx]?.outcomes?.[0];
+    candidates.push({
+      priority: 66,
+      id: "rec-glossary",
+      actionType: "glossary",
+      labIdx: first.labIdx,
+      outcomeId: o0?.id || "L" + first.labIdx + "-O1",
+      outcomeText: o0?.text || "",
+      title: "Kavram Kartlarıyla Tekrar · " + reviewConcepts.length + " kavram|Review Flashcards · " + reviewConcepts.length + " term(s)",
+      reason:
+        "Sözlükte 'Tekrar etmem gerek' olarak işaretlediğin " + reviewConcepts.length + " kavram bekliyor (" + first.tr + ").|" +
+        reviewConcepts.length + " glossary term(s) are marked for review (starting with " + first.en + ").",
+      durationMin: 6,
+      difficulty: "Başlangıç|Starter"
+    });
+  }
+
+  // Rule 6 (Priority 55): Started labs with unfinished Phase 3 trail or core missions
+  for (let lb of analytics.labs) {
+    let started = lb.coreDone > 0 || lb.qAnswered > 0 || lb.p3Runs > 0 || lb.p4Saved;
+    if (started && !lb.p3Done) {
+      let o0 = lb.outcomes[0];
+      candidates.push({
+        priority: 56,
+        id: "rec-p3-" + lb.labIdx,
+        actionType: "lab",
+        labIdx: lb.labIdx,
+        outcomeId: o0?.id || "L" + lb.labIdx + "-O1",
+        outcomeText: o0?.text || "",
+        title: "Kontrollü A/B Deneyini Tamamla|Complete Controlled A/B Trail",
+        reason:
+          "Bu laboratuvarda çalışmaya başladın ancak Aşama 3 kontrollü A/B deney rotası henüz tamamlanmadı.|" +
+          "You started this lab, and its Phase 3 controlled A/B inquiry trail is still open.",
+        durationMin: 10,
+        difficulty: "Başlangıç|Starter"
+      });
+    } else if (started && lb.coreDone < 4) {
+      let o0 = lb.outcomes[Math.min(3, lb.coreDone)];
+      candidates.push({
+        priority: 52,
+        id: "rec-mission-" + lb.labIdx,
+        actionType: "lab",
+        labIdx: lb.labIdx,
+        outcomeId: o0?.id || "L" + lb.labIdx + "-O1",
+        outcomeText: o0?.text || "",
+        title: "Kalan Ana Görevleri Tamamla (" + lb.coreDone + "/4)|Finish Core Missions (" + lb.coreDone + "/4)",
+        reason:
+          "Bu laboratuvarda 4 ana görevden " + lb.coreDone + " tanesi tamamlandı; kalan " + (4 - lb.coreDone) + " görevle konuyu pekiştir.|" +
+          lb.coreDone + " of 4 core missions are complete in this lab; finish the remaining " + (4 - lb.coreDone) + ".",
+        durationMin: 10,
+        difficulty: "Orta|Intermediate"
+      });
+    }
+  }
+
+  candidates.sort((a, b) => b.priority - a.priority);
+  let picked = [];
+  let seenKeys = new Set();
+  for (let item of candidates) {
+    let dedupeKey = item.actionType + ":" + item.labIdx;
+    if (seenKeys.has(dedupeKey)) continue;
+    seenKeys.add(dedupeKey);
+    picked.push(item);
+    if (picked.length >= 3) break;
+  }
+
+  return { hasEnoughData: !0, items: picked };
+}
+
+// ---------------------------------------------------------------------------
+// 34.6 — First vs. Latest Comparable Assessments Engine (Phase 5D)
+// ---------------------------------------------------------------------------
+function p5ComputeFirstVsLatest(user) {
+  let perLab = [];
+  let perOutcome = [];
+  let comparableQ = 0, singleAttemptQ = 0, firstRight = 0, latestRight = 0, totalAttempts = 0;
+  let timeline = [];
+  let oMap = window.__KODERA_P5_OUTCOME_MAP__ || {};
+
+  for (let labIdx = 0; labIdx < 12; labIdx++) {
+    let lab = user?.labs?.[labIdx] || {};
+    let attempts = lab.attempts || {};
+    let rounds = Array.isArray(lab.rounds) ? lab.rounds : [];
+    let lComp = 0, lSingle = 0, lFirst = 0, lLast = 0, lAttSum = 0;
+
+    for (let qi = 0; qi < 12; qi++) {
+      let a = attempts[qi];
+      if (!a || typeof a !== "object" || a.last == null) continue;
+      let n = Number(a.n) || 1;
+      totalAttempts += n;
+      lAttSum += n;
+      if (n >= 2) {
+        comparableQ++;
+        lComp++;
+        if (a.first === 0) { firstRight++; lFirst++; }
+        if (a.last === 0) { latestRight++; lLast++; }
+      } else {
+        singleAttemptQ++;
+        lSingle++;
+      }
+      if (a.ts) timeline.push({ ts: Number(a.ts), labIdx, ok: a.last === 0 ? 1 : 0 });
+    }
+
+    // Round scores for highest score tracking (comparable rounds of same size or percentage)
+    let roundPcts = rounds.filter(r => r && r.n > 0).map(r => ({
+      pct: Math.round((r.ok / r.n) * 100),
+      ts: Number(r.time) || 0,
+      n: r.n
+    }));
+    let labFirstPct = lComp > 0 ? Math.round((lFirst / lComp) * 100) : null;
+    let labLatestPct = lComp > 0 ? Math.round((lLast / lComp) * 100) : null;
+    let labHighestPct = roundPcts.length
+      ? Math.max(...roundPcts.map(r => r.pct), labLatestPct ?? 0, labFirstPct ?? 0)
+      : (labLatestPct != null ? Math.max(labFirstPct, labLatestPct) : null);
+
+    perLab.push({
+      labIdx,
+      comparableCount: lComp,
+      singleAttemptCount: lSingle,
+      canCompare: lComp > 0,
+      firstPct: labFirstPct,
+      latestPct: labLatestPct,
+      highestPct: labHighestPct,
+      deltaPp: lComp > 0 ? labLatestPct - labFirstPct : null,
+      attempts: lAttSum,
+      roundsCount: rounds.length
+    });
+
+    for (let def of (oMap[labIdx] || [])) {
+      let oc = 0, ofr = 0, olr = 0;
+      for (let qi of def.qIdx) {
+        let a = attempts[qi];
+        if (a && (Number(a.n) || 1) >= 2) {
+          oc++;
+          if (a.first === 0) ofr++;
+          if (a.last === 0) olr++;
+        }
+      }
+      if (oc > 0) {
+        let fp = Math.round((ofr / oc) * 100);
+        let lp = Math.round((olr / oc) * 100);
+        perOutcome.push({
+          id: def.id,
+          labIdx,
+          text: p5OutcomeText(labIdx, def.id),
+          comparableCount: oc,
+          firstPct: fp,
+          latestPct: lp,
+          deltaPp: lp - fp
+        });
+      }
+    }
+  }
+
+  let canCompare = comparableQ > 0;
+  let firstPct = canCompare ? Math.round((firstRight / comparableQ) * 100) : null;
+  let latestPct = canCompare ? Math.round((latestRight / comparableQ) * 100) : null;
+  let highestPct = canCompare ? Math.max(firstPct, latestPct, ...perLab.map(l => l.highestPct ?? 0)) : null;
+  let deltaPp = canCompare ? latestPct - firstPct : null;
+
+  timeline.sort((a, b) => a.ts - b.ts);
+  // Group timeline by calendar day for clean progression line chart
+  let byDay = new Map();
+  for (let ev of timeline) {
+    let dayKey = new Date(ev.ts).toISOString().slice(0, 10);
+    let cur = byDay.get(dayKey) || { date: dayKey, ok: 0, n: 0 };
+    cur.ok += ev.ok;
+    cur.n += 1;
+    byDay.set(dayKey, cur);
+  }
+  let series = Array.from(byDay.values()).map(d => ({
+    date: d.date,
+    n: d.n,
+    pct: Math.round((d.ok / d.n) * 100)
+  }));
+
+  return {
+    canCompare,
+    comparableCount: comparableQ,
+    singleAttemptCount: singleAttemptQ,
+    totalAttempts,
+    firstPct,
+    latestPct,
+    highestPct,
+    deltaPp,
+    perLab,
+    perOutcome,
+    series
+  };
+}
+
+// ---------------------------------------------------------------------------
+// 34.7 — 10 Real-Learning Mastery Badges Evaluator (Anti-Gaming)
+// ---------------------------------------------------------------------------
+function p5EvaluateMasteryBadges(user, who, mode = "device", store = null) {
+  let st = store || p5ReadStudentStore(who, mode);
+  let defs = window.__KODERA_P5_MASTERY_BADGES__ || [];
+  let an = p5ComputeStudentAnalytics(user, who, mode);
+  let mistakes = p5CollectMistakes(user);
+  let resolvedMistakes = mistakes.filter(m => m.resolved).length;
+  let fl = p5ComputeFirstVsLatest(user);
+  let nb = p5CollectNotebookEntries(user, who, mode, st);
+  let learnedGlossary = Object.values(st.glossary || {}).filter(v => v && v.status === "learned").length;
+
+  function metricFor(id) {
+    let L = an.labs;
+    if (id === "mb-data-detective") {
+      let ok0 = (L[0].masteryPct ?? 0) >= 75 && L[0].coreDone >= 1;
+      let ok10 = (L[10].masteryPct ?? 0) >= 75 && L[10].coreDone >= 1;
+      let cur = (ok0 ? 1 : 0) + (ok10 ? 1 : 0);
+      return { cur, target: 2, earned: ok0 && ok10 };
+    }
+    if (id === "mb-exp-designer") {
+      return { cur: an.totalP3Done, target: 4, earned: an.totalP3Done >= 4 };
+    }
+    if (id === "mb-bug-hunter") {
+      return { cur: resolvedMistakes, target: 3, earned: resolvedMistakes >= 3 };
+    }
+    if (id === "mb-algo-expert") {
+      let idxs = [3, 4, 5, 6];
+      let hits = idxs.filter(i => L[i].p4Pass || ((L[i].masteryPct ?? 0) >= 75 && L[i].qAnswered >= 6)).length;
+      return { cur: hits, target: 3, earned: hits >= 3 };
+    }
+    if (id === "mb-source-checker") {
+      let qSum = L[2].qCorrect + L[9].qCorrect;
+      let pract = (L[2].p4Pass || L[9].p4Pass) ? 1 : 0;
+      let earned = qSum >= 16 && pract >= 1;
+      return { cur: Math.min(16, qSum) + pract, target: 17, earned };
+    }
+    if (id === "mb-ethics-pro") {
+      let mis = L[9].coreDone + L[9].extraDone + L[10].coreDone + L[10].extraDone;
+      let qOk = (L[9].masteryPct ?? 0) >= 70 && L[9].qAnswered >= 6 && (L[10].masteryPct ?? 0) >= 70 && L[10].qAnswered >= 6;
+      return { cur: Math.min(6, mis) + (qOk ? 1 : 0), target: 7, earned: mis >= 6 && qOk };
+    }
+    if (id === "mb-sci-thinker") {
+      let eCur = Math.min(5, nb.length);
+      let gCur = Math.min(16, learnedGlossary);
+      return { cur: eCur + gCur, target: 21, earned: nb.length >= 5 && learnedGlossary >= 16 };
+    }
+    if (id === "mb-problem-solver") {
+      return { cur: an.totalP4Pass, target: 4, earned: an.totalP4Pass >= 4 };
+    }
+    if (id === "mb-growth-champ") {
+      let earned = fl.canCompare && fl.comparableCount >= 5 && (fl.deltaPp ?? 0) >= 15;
+      let cur = fl.canCompare ? Math.max(0, Math.min(15, fl.deltaPp || 0)) : 0;
+      return { cur, target: 15, earned };
+    }
+    if (id === "mb-researcher") {
+      let oHit = Math.min(24, an.strongOutcomes.length);
+      let tHit = Math.min(6, an.totalP3Done);
+      let mHit = Math.min(24, an.totalMissions);
+      let earned = an.strongOutcomes.length >= 24 && an.totalP3Done >= 6 && an.totalMissions >= 24;
+      return { cur: oHit + tHit + mHit, target: 54, earned };
+    }
+    return { cur: 0, target: 1, earned: !1 };
+  }
+
+  let updatedEarned = { ...(st.badgesEarned || {}) };
+  let changed = !1;
+  let now = Date.now();
+  let list = defs.map(def => {
+    let m = metricFor(def.id);
+    if (m.earned && !updatedEarned[def.id]) {
+      updatedEarned[def.id] = now;
+      changed = !0;
+    }
+    let pct = Math.min(100, Math.max(0, Math.round((m.cur / Math.max(1, m.target)) * 100)));
+    return {
+      ...def,
+      cur: m.cur,
+      target: m.target,
+      pct,
+      earned: m.earned,
+      earnedAt: m.earned ? updatedEarned[def.id] || now : 0
+    };
+  });
+
+  if (changed && who) {
+    p5WriteStudentStore(who, mode, { ...st, badgesEarned: updatedEarned });
+  }
+  return list;
+}
+
+// ---------------------------------------------------------------------------
+// 33.9 — Portable Student Export & Teacher Validated Bulk Import (GitHub Pages Safe)
+// ---------------------------------------------------------------------------
+function p5ExportStudentPacket(who, user, mode = "device") {
+  let phase3 = {};
+  let phase4 = {};
+  for (let slug of P5_SLUGS) {
+    let p3Raw = null;
+    try { p3Raw = JSON.parse(localStorage.getItem("kodera.inquiry.v1:" + JSON.stringify([mode, who, slug])) || "null"); } catch {}
+    if (p3Raw) phase3[slug] = p3Raw;
+    let p4Raw = null;
+    try { p4Raw = JSON.parse(localStorage.getItem("kodera.practice.v1:" + JSON.stringify([mode, who, slug])) || "null"); } catch {}
+    if (p4Raw) phase4[slug] = p4Raw;
+  }
+  return {
+    schema: "kodera.student.export.v1",
+    exportedAt: new Date().toISOString(),
+    studentName: p5SafeText(who, 60),
+    groupName: p5SafeText(user?.group || "5A", 40),
+    userData: JSON.parse(JSON.stringify(user || {})),
+    phase3,
+    phase4,
+    p5Student: p5ReadStudentStore(who, mode)
+  };
+}
+
+function p5ValidateStudentPacket(obj) {
+  if (!obj || typeof obj !== "object") return { ok: !1, reason: "Geçersiz JSON nesnesi.|Invalid JSON object." };
+  if (obj.schema !== "kodera.student.export.v1") return { ok: !1, reason: "Desteklenmeyen dosya şeması.|Unsupported file schema." };
+  let name = p5SafeText(obj.studentName, 60).trim();
+  if (!name) return { ok: !1, reason: "Öğrenci adı eksik.|Missing student name." };
+  let group = p5SafeText(obj.groupName || obj.userData?.group || "5A", 40).trim();
+  if (!obj.userData || typeof obj.userData !== "object" || !Array.isArray(obj.userData.labs) || obj.userData.labs.length < 4) {
+    return { ok: !1, reason: "Laboratuvar kayıt dizisi eksik veya bozuk.|Laboratory records array missing or corrupt." };
+  }
+  return { ok: !0, name, group };
+}
+
+function p5MergeStudentPacket(targetState, packet, mode = "device", targetGroupOverride = "") {
+  let check = p5ValidateStudentPacket(packet);
+  if (!check.ok) return { status: "error", reason: check.reason };
+
+  let name = check.name;
+  let group = p5SafeText(targetGroupOverride || check.group || "5A", 40).trim() || "5A";
+  let incoming = packet.userData;
+  let existing = targetState.users?.[name];
+
+  if (!targetState.groups[group]) {
+    targetState.groups[group] = { lab: 0, level: 0, mission: 0, desc: "", date: "", archived: !1 };
+  }
+
+  let status = existing ? "updated" : "imported";
+  let baseLabs = Array.from({ length: 12 }, (_, idx) => {
+    let cur = existing?.labs?.[idx] || {};
+    let inc = incoming.labs?.[idx] || {};
+    let mergedMarks = { ...(cur.marks || {}) };
+    for (let [mk, mv] of Object.entries(inc.marks || {})) {
+      if (mv && (!mergedMarks[mk] || Number(mv) < Number(mergedMarks[mk]))) mergedMarks[mk] = mv;
+    }
+    let mergedAttempts = { ...(cur.attempts || {}) };
+    for (let [qi, ia] of Object.entries(inc.attempts || {})) {
+      if (!ia || typeof ia !== "object") continue;
+      let ca = mergedAttempts[qi];
+      if (!ca || (Number(ia.ts) || 0) >= (Number(ca.ts) || 0)) {
+        mergedAttempts[qi] = {
+          ...ia,
+          first: ca?.first ?? ia.first,
+          n: Math.max(Number(ca?.n) || 0, Number(ia.n) || 0)
+        };
+      }
+    }
+    let mergedAnswers = { ...(cur.answers || {}), ...(inc.answers || {}) };
+    // Deduplicate journal entries by time + text
+    let jSeen = new Set();
+    let mergedJournal = [...(cur.journal || []), ...(inc.journal || [])].filter(j => {
+      if (!j || !j.text) return !1;
+      let sig = String(j.time || 0) + ":" + String(j.text).slice(0, 60);
+      if (jSeen.has(sig)) return !1;
+      jSeen.add(sig);
+      return !0;
+    });
+    let rSeen = new Set();
+    let mergedRounds = [...(cur.rounds || []), ...(inc.rounds || [])].filter(r => {
+      if (!r || !r.n) return !1;
+      let sig = String(r.time || 0) + ":" + r.ok + "/" + r.n;
+      if (rSeen.has(sig)) return !1;
+      rSeen.add(sig);
+      return !0;
+    });
+    return {
+      ...inc,
+      ...cur,
+      marks: mergedMarks,
+      attempts: mergedAttempts,
+      answers: mergedAnswers,
+      journal: mergedJournal,
+      rounds: mergedRounds,
+      events: Array.isArray(cur.events) ? cur.events : (Array.isArray(inc.events) ? inc.events : []),
+      forecasts: { ...(cur.forecasts || {}), ...(inc.forecasts || {}) },
+      plusForecasts: { ...(cur.plusForecasts || {}), ...(inc.plusForecasts || {}) },
+      logs: Array.isArray(cur.logs) ? cur.logs : (Array.isArray(inc.logs) ? inc.logs : []),
+      rides: Array.isArray(cur.rides) ? cur.rides : (Array.isArray(inc.rides) ? inc.rides : []),
+      caseLog: { ...(cur.caseLog || {}), ...(inc.caseLog || {}) },
+      reflect: p5SafeText(inc.reflect || cur.reflect || "", 800),
+      note: p5SafeText(cur.note || inc.note || "", 800),
+      activeMs: Math.max(Number(cur.activeMs) || 0, Number(inc.activeMs) || 0)
+    };
+  });
+
+  // Check if nothing actually changed for duplicate detection
+  if (existing) {
+    let prevSig = JSON.stringify({ m: existing.labs?.map(l => l?.marks), a: existing.labs?.map(l => l?.attempts) });
+    let nextSig = JSON.stringify({ m: baseLabs.map(l => l.marks), a: baseLabs.map(l => l.attempts) });
+    if (prevSig === nextSig && existing.group === group) status = "duplicate";
+  }
+
+  targetState.users[name] = {
+    ...(existing || {}),
+    group,
+    labs: baseLabs
+  };
+
+  // Merge Phase 3 & Phase 4 records without losing existing runs
+  for (let slug of P5_SLUGS) {
+    if (packet.phase3?.[slug] && typeof packet.phase3[slug] === "object") {
+      try {
+        let k3 = "kodera.inquiry.v1:" + JSON.stringify([mode, name, slug]);
+        let cur3 = JSON.parse(localStorage.getItem(k3) || "null") || { history: [] };
+        let seenAt = new Set((cur3.history || []).map(h => h.at));
+        let mergedHist = [...(cur3.history || [])];
+        for (let h of (packet.phase3[slug].history || [])) {
+          if (h && !seenAt.has(h.at)) {
+            seenAt.add(h.at);
+            mergedHist.push(h);
+          }
+        }
+        localStorage.setItem(k3, JSON.stringify({ ...packet.phase3[slug], ...cur3, history: mergedHist.slice(-20) }));
+      } catch {}
+    }
+    if (packet.phase4?.[slug] && typeof packet.phase4[slug] === "object") {
+      try {
+        let k4 = "kodera.practice.v1:" + JSON.stringify([mode, name, slug]);
+        if (!localStorage.getItem(k4)) {
+          localStorage.setItem(k4, JSON.stringify(packet.phase4[slug]));
+        }
+      } catch {}
+    }
+  }
+
+  if (packet.p5Student && typeof packet.p5Student === "object") {
+    let curSt = p5ReadStudentStore(name, mode);
+    p5WriteStudentStore(name, mode, {
+      glossary: { ...packet.p5Student.glossary, ...curSt.glossary },
+      notes: { ...packet.p5Student.notes, ...curSt.notes },
+      portfolio: curSt.portfolio.reflection ? curSt.portfolio : (packet.p5Student.portfolio || curSt.portfolio),
+      badgesEarned: { ...(packet.p5Student.badgesEarned || {}), ...(curSt.badgesEarned || {}) }
+    });
+  }
+
+  return { status, name, group };
+}

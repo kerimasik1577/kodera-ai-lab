@@ -170,15 +170,22 @@ function main() {
   // Phase 5 — Teacher Curriculum, Printable Materials, Student Growth & Learning Analytics
   const p5FeatureFiles = [
     "src/features/p5-print.js",
+    "src/features/p5-analytics.js",
     "src/features/p5-materials.js",
-    "src/features/p5-teacher.js"
+    "src/features/p5-teacher.js",
+    "src/features/p5-student.js"
   ].filter(f => fs.existsSync(path.join(rootDir, f)));
   const p5FeaturesCode = p5FeatureFiles.map(readFile).join("\n");
   appJs = insertBeforeExact(appJs, "function sB(){", "\n" + p5FeaturesCode + "\n", "Phase 5 features");
   appJs = applyExactPatch(appJs, {
-    name: "p5-mount-teacher-dashboard",
+    name: "p5-mount-teacher-and-student-dashboards",
     target: "{home:ep,progress:eB,teacher:Sz}[m]",
-    replacement: "{home:ep,progress:eB,teacher:P5TeacherDashboard}[m]"
+    replacement: "{home:ep,progress:P5StudentDashboard,teacher:P5TeacherDashboard}[m]"
+  });
+  appJs = applyExactPatch(appJs, {
+    name: "p5-track-attempt-wrong-metadata",
+    target: "let r=t.attempts[g],i=Date.now(),a={last:e,first:r?.first??e,n:(r?.n||0)+1,ts:i};",
+    replacement: "let r=t.attempts[g],i=Date.now(),a={last:e,first:r?.first??e,firstTs:r?.firstTs??r?.ts??i,n:(r?.n||0)+1,ts:i,wrongN:(r?.wrongN||(r&&(r.first!==0||r.last!==0)?1:0))+(e!==0?1:0),lastWrong:e!==0?e:(r?.lastWrong??(r?.first!==0?r?.first:void 0)),lastWrongTs:e!==0?i:(r?.lastWrongTs??r?.ts)};"
   });
   console.log(`  ✓ Integrated Phase 5 modules (${p5FeatureFiles.length} feature files)`);
 
@@ -191,7 +198,9 @@ function main() {
     "src/data/p5-teacher-3.js",
     "src/data/p5-teacher-4.js",
     "src/data/p5-worksheets-1.js",
-    "src/data/p5-worksheets-2.js"
+    "src/data/p5-worksheets-2.js",
+    "src/data/p5-glossary-1.js",
+    "src/data/p5-glossary-2.js"
   ].filter(f => fs.existsSync(path.join(rootDir, f)));
   const p5DataChunks = p5DataFiles.map(f => readFile(f).trim());
   const finalJs =
