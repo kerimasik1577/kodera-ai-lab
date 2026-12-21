@@ -44,7 +44,13 @@ const checks = [
   ["Teacher Panel 12-lab columns (Ses..Sürü)", html.includes("`Galaksi|Galaxy`,`Ses|Sound`,`Sanat|Diff`,`Dedektif|Detect`,`Adalet|Fair`,`Sürü|Swarm`")],
   ["Labs 5–12 themes (.tone4..tone11) CSS", [".tone4", ".tone5", ".tone6", ".tone7", ".tone8", ".tone9", ".tone10", ".tone11"].every(t => html.includes(t + " {") || html.includes(t + "{"))],
   ["3D label collision stacking fix", html.includes("for(let k=0;k<4&&e.some(([px,py,pw])")],
-  ["Mission pill disambiguated aria-label", html.includes("G(`Görev|Mission`)+` `+(t+1)+` · `+G(e)")]
+  ["Mission pill disambiguated aria-label", html.includes("G(`Görev|Mission`)+` `+(t+1)+` · `+G(e)")],
+  ["Phase 1 144-question bilingual bank bundled", html.includes("__KODERA_QB__") && html.includes("window.__KODERA_QB__?.[t]||e")],
+  ["Phase 1 choice-specific quiz feedback active", html.includes("v===1&&_[5]?_[5]:v===2&&_[6]?_[6]:_[4]")],
+  ["Phase 1 scoring/XP deduplication guard active", html.includes("typeof e.marks[k]===`number`?e.marks[k]:Date.now()")],
+  ["Phase 1 Sound 6 unseen test clips active", html.includes("evaluateCommandBatch") && html.includes("TEST_UTTERANCES")],
+  ["Phase 1 Detective insufficient-evidence scenes active", html.includes("shadow_ambiguous") && html.includes("mirror_ambiguous")],
+  ["Phase 1 Swarm deterministic rescue physics active", html.includes("simulateRescueMission") && !html.includes("(step + 1) * 320")]
 ];
 
 let failed = 0;

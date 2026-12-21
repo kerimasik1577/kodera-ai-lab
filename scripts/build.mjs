@@ -20,6 +20,7 @@ import { RL_LAB_PATCHES } from "../src/patches/rl-lab-integration.js";
 import { NN_LAB_PATCHES } from "../src/patches/nn-lab-integration.js";
 import { GAL_LAB_PATCHES } from "../src/patches/gal-lab-integration.js";
 import { ACADEMY12_PATCHES } from "../src/patches/academy12-integration.js";
+import { PHASE1_PEDAGOGY_PATCHES } from "../src/patches/phase1-pedagogy.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
@@ -154,9 +155,13 @@ function main() {
   console.log(`  ✓ Applied ${GAL_LAB_PATCHES.length} Lab 7 integration patches`);
   for (const patch of ACADEMY12_PATCHES) appJs = applyExactPatch(appJs, patch);
   console.log(`  ✓ Applied ${ACADEMY12_PATCHES.length} 12-Week Academy integration patches`);
+  for (const patch of PHASE1_PEDAGOGY_PATCHES) appJs = applyExactPatch(appJs, patch);
+  console.log(`  ✓ Applied ${PHASE1_PEDAGOGY_PATCHES.length} Phase 1 pedagogical, assessment & scoring patches`);
 
-  // 5. Combine data modules + patched app bundle
-  const finalJs = catalogJs.trim() + "\n" + labDataChunks.join("\n") + "\n" + appJs;
+  // 5. Combine data modules (including upgraded 144-question bilingual bank) + patched app bundle
+  const qbChunk1 = readFile("src/data/qb-labs-1-6.js").trim();
+  const qbChunk2 = readFile("src/data/qb-labs-7-12.js").trim();
+  const finalJs = catalogJs.trim() + "\n" + labDataChunks.join("\n") + "\n" + qbChunk1 + "\n" + qbChunk2 + "\n" + appJs;
 
   // 6. Verify JavaScript syntax via V8 Script parser
   new vm.Script(finalJs, { filename: "index.html:script" });

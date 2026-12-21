@@ -3,10 +3,11 @@
   "version": "1.1.0",
   "private": true,
   "type": "module",
-  "description": "5–8. sınıflar için dört etkileşimli yapay zekâ laboratuvarı (Instagram Reels gerçek video entegrasyonlu sosyal medya algoritması dahil)",
+  "description": "5–8. sınıflar için 12 haftalık etkileşimli yapay zekâ akademisi (12 3B WebGL laboratuvarı, 144 değerlendirme sorusu ve öğretmen paneli)",
   "scripts": {
     "build": "node scripts/build.mjs",
     "verify": "node scripts/verify.mjs",
+    "test": "node scripts/test-phase1.mjs",
     "dev": "python3 -m http.server 8080 --bind 127.0.0.1"
   }
 }
