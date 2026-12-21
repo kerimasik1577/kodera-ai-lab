@@ -21,10 +21,13 @@ const checks = [
   ["Lab 5 RL engine initialized", html.includes("__KODERA_RL__")],
   ["Lab 5 Three.js 3D WebGL Arena", html.includes("function rl3DBoard(") && html.includes("new mT({ antialias")],
   ["Lab 5 3D WebP cover & badge embedded", !html.includes("__KODERA_RL_COVER_WEBP__") && !html.includes("__KODERA_RL_BADGE_WEBP__")],
-  ["Lab 5 route registered", html.includes("ff=[`training`,`city`,`llm`,`social`,`rl`]")],
-  ["Lab 5 rlScene wired to router", html.includes("k=[hI,EL,xP,sm,rlScene][_]")],
-  ["Lab 5 Teacher Panel Ajan column", html.includes("`Sosyal|Social`,`Ajan|Arena`")],
-  ["Lab 5 tone4 emerald theme CSS", html.includes(".tone4{") || html.includes(".tone4 {")],
+  ["Lab 6 Neural Net engine initialized", html.includes("__KODERA_NN__")],
+  ["Lab 6 Three.js 3D Neural Brain & Surface", html.includes("function nn3DStage(") && html.includes("function nnScene(")],
+  ["Lab 6 3D WebP cover & badge embedded", !html.includes("__KODERA_NN_COVER_WEBP__") && !html.includes("__KODERA_NN_BADGE_WEBP__")],
+  ["All 6 lab routes registered", html.includes("ff=[`training`,`city`,`llm`,`social`,`rl`,`brain`]")],
+  ["Lab 5 & Lab 6 wired to router", html.includes("k=[hI,EL,xP,sm,rlScene,nnScene][_]")],
+  ["Teacher Panel 6-lab columns (Ajan + Beyin)", html.includes("`Sosyal|Social`,`Ajan|Arena`,`Beyin|Brain`")],
+  ["Lab 5 tone4 & Lab 6 tone5 theme CSS", (html.includes(".tone4{") || html.includes(".tone4 {")) && (html.includes(".tone5{") || html.includes(".tone5 {"))],
   ["3D label collision stacking fix", html.includes("for(let k=0;k<4&&e.some(([px,py,pw])")],
   ["Mission pill disambiguated aria-label", html.includes("G(`Görev|Mission`)+` `+(t+1)+` · `+G(e)")]
 ];

@@ -4,21 +4,21 @@
    2. Teacher Panel 10-column Student Roster Table Alignment Fix
    ========================================================================== */
 
-/* --- 1. Teacher Panel Roster Grid Fix (5 labs: Model, Şehir, Dil, Sosyal, Ajan) --- */
+/* --- 1. Teacher Panel Roster Grid Fix (6 labs: Model, Şehir, Dil, Sosyal, Ajan, Beyin) --- */
 .learnerLine {
-  grid-template-columns: minmax(128px, 1.35fr) .82fr .55fr .55fr .55fr .55fr .55fr .98fr .52fr .92fr 18px;
+  grid-template-columns: minmax(118px, 1.3fr) .76fr repeat(6, minmax(42px, .5fr)) .92fr .48fr .86fr 18px;
 }
 
-@media (max-width: 1020px) {
+@media (max-width: 1080px) {
   .learnerLine {
-    grid-template-columns: minmax(112px, 1.2fr) .78fr repeat(5, minmax(42px, .52fr)) .88fr .48fr .85fr 16px;
-    gap: 5px;
-    padding: 10px 10px;
-    font-size: .8rem;
+    grid-template-columns: minmax(104px, 1.15fr) .72fr repeat(6, minmax(38px, .46fr)) .82fr .45fr .78fr 16px;
+    gap: 4px;
+    padding: 9px 8px;
+    font-size: .78rem;
   }
 }
 
-/* --- 1b. Lab 5 Emerald Theme (.tone4) & 5-Lab Responsive Grids --- */
+/* --- 1b. Lab 5 Emerald (.tone4), Lab 6 Sapphire (.tone5) & 6-Lab / 9-Badge Grids --- */
 .tone4 {
   --ac: #0c8566;
   --pale: #e6fbf4;
@@ -34,6 +34,33 @@
 
 .printTone4 {
   --ac: #0c8566;
+}
+
+.tone5 {
+  --ac: #1d57d6;
+  --pale: #e8f1ff;
+  --solid: #2463eb;
+  --glow: #60a5fa;
+}
+
+.dark .tone5 {
+  --ac: #60b6ff;
+  --pale: #12284e;
+  --solid: #2b6df0;
+}
+
+.printTone5 {
+  --ac: #1d57d6;
+}
+
+.badgesRack {
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+}
+
+@media (max-width: 960px) {
+  .badgesRack {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .three.fourLabs {
@@ -215,14 +242,17 @@
 }
 
 .rlLegend {
+  display: flex;
+  align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px 14px;
   font-size: .78rem;
   color: var(--muted);
   flex-wrap: wrap;
 }
 
-.rlChartWrap {
+.rlChartWrap,
+.rlChartBox {
   background: var(--sub);
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -231,14 +261,89 @@
 
 .rlChartSvg {
   width: 100%;
-  height: 92px;
+  height: 90px;
   display: block;
 }
 
 .rlChartMeta {
-  margin-top: 4px;
-  font-size: .74rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+  font-size: .75rem;
+  font-weight: 650;
   color: var(--muted);
+}
+
+.rlStatsRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.rlStatCard {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: var(--sub);
+  border: 1px solid var(--line);
+}
+
+.rlStatCard small {
+  font-size: .73rem;
+  color: var(--muted);
+  font-weight: 650;
+}
+
+.rlStatCard strong {
+  font-size: 1.12rem;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.rlStatCard span {
+  font-size: .74rem;
+  color: var(--ac);
+  font-weight: 650;
+}
+
+.rlToggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 11px;
+  background: var(--sub);
+  border: 1px solid var(--line);
+  font-size: .83rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.rlToggle input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--ac);
+  flex: 0 0 auto;
+}
+
+.rlLab button.activeTab,
+.nnLab button.activeTab {
+  background: var(--pale);
+  border-color: var(--ac);
+  color: var(--ac);
+  font-weight: 800;
+  box-shadow: inset 0 0 0 1px var(--ac);
+}
+
+.nn3DStage:not(.compact) {
+  aspect-ratio: 16 / 10.2;
+  min-height: 310px;
+  max-height: 392px;
 }
 
 .rlChartEmpty {
@@ -421,6 +526,86 @@
 .rlDot.dotHazard { background: #ef4444; box-shadow: 0 0 6px #ef4444; }
 .rlDot.dotWall { background: #477980; border-radius: 3px; }
 .rlDot.dotErase { background: transparent; border: 1.5px dashed currentColor; }
+.rlDot.dotCyan { background: #06b6d4; box-shadow: 0 0 7px #22d3ee; }
+.rlDot.dotCoral { background: #fb7185; box-shadow: 0 0 7px #fb7185; }
+.rlDot.dotGold { background: #fbbf24; box-shadow: 0 0 7px #fbbf24; }
+
+/* --- 1e. Lab 6: Yapay Beyin Stüdyosu (3B Sinir Ağı & Karar Yüzeyi) --- */
+.nn3DPill i {
+  background: #38bdf8;
+  box-shadow: 0 0 8px #38bdf8;
+}
+
+.nn3DCamGroup button.active {
+  background: #38bdf8;
+  color: #061834;
+}
+
+.nnFormulaBox {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--sub);
+  border: 1px solid var(--line);
+}
+
+.nnFormulaBox small {
+  color: var(--muted);
+  font-weight: 700;
+  font-size: .74rem;
+}
+
+.nnFormulaBox code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: .82rem;
+  font-weight: 700;
+  color: var(--ac);
+  word-break: break-word;
+}
+
+.nnDeltaList {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.nnDeltaRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--sub);
+  border: 1px solid var(--line);
+  font-size: .78rem;
+}
+
+.nnDeltaRow b.pos {
+  color: #0284c7;
+}
+
+.dark .nnDeltaRow b.pos {
+  color: #38bdf8;
+}
+
+.nnDeltaRow b.neg {
+  color: #e11d48;
+}
+
+.dark .nnDeltaRow b.neg {
+  color: #fb7185;
+}
+
+.nnFallback {
+  padding: 24px 16px;
+  border-radius: 16px;
+  background: var(--sub);
+  border: 1px solid var(--line);
+  text-align: center;
+}
 
 /* --- 2. Social Media Instagram Reels 9:16 Feed Layout --- */
 .page-social .labTitle {
