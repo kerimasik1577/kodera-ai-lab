@@ -139,26 +139,44 @@ function det3DStage({
           : darkMode ? 0x1a1e34 : 0xe5ecf8
       );
 
-      if (st.sceneKind === "shadow_fake" || st.sceneKind === "shadow_real") {
+      if (st.sceneKind === "shadow_fake" || st.sceneKind === "shadow_real" || st.sceneKind === "shadow_ambiguous") {
         let isFake = st.sceneKind === "shadow_fake";
-        // Bright 3D Sun hovering top-left
-        let sun = new E3(new Cb(0.46, 20, 14), new c8({ color: 0xfde047, emissive: 0xf59e0b, shininess: 110 }));
-        sun.position.set(-2.6, 3.15, -0.5);
-        let sunHalo = new E3(new wb(0.66, 0.04, 8, 28), new m3({ color: 0xfef08a, transparent: !0, opacity: 0.78 }));
-        sun.add(sunHalo);
-        propRoot.add(sun);
-        animatedRefs.sun = sun;
+        let isAmb = st.sceneKind === "shadow_ambiguous";
+        if (isAmb) {
+          // Soft overcast clouds instead of a single directional sun
+          let cloudMat = new c8({ color: 0xe2e8f0, emissive: 0x94a3b8, emissiveIntensity: 0.2, shininess: 40 });
+          let c1 = new E3(new Cb(0.55, 16, 12), cloudMat);
+          c1.position.set(-0.5, 3.05, -0.35);
+          let c2 = new E3(new Cb(0.48, 16, 12), cloudMat);
+          c2.position.set(0.15, 3.15, -0.25);
+          let c3 = new E3(new Cb(0.45, 16, 12), cloudMat);
+          c3.position.set(0.75, 3.0, -0.35);
+          propRoot.add(c1, c2, c3);
+        } else {
+          // Bright 3D Sun hovering top-left
+          let sun = new E3(new Cb(0.46, 20, 14), new c8({ color: 0xfde047, emissive: 0xf59e0b, shininess: 110 }));
+          sun.position.set(-2.6, 3.15, -0.5);
+          let sunHalo = new E3(new wb(0.66, 0.04, 8, 28), new m3({ color: 0xfef08a, transparent: !0, opacity: 0.78 }));
+          sun.add(sunHalo);
+          propRoot.add(sun);
+          animatedRefs.sun = sun;
+        }
 
-        // Miniature 3D Park Tree (back-center) + CORRECT right-pointing shadow
+        // Miniature 3D Park Tree (back-center)
         let trunk = new E3(new _b(0.16, 0.22, 1.0, 12), new c8({ color: 0x854d0e, shininess: 25 }));
         trunk.position.set(-0.35, 0.56, -1.25);
         let crown1 = new E3(new Cb(0.68, 18, 14), new c8({ color: 0x22c55e, shininess: 38 }));
         crown1.position.set(-0.35, 1.38, -1.25);
         let crown2 = new E3(new Cb(0.48, 16, 12), new c8({ color: 0x4ade80, shininess: 38 }));
         crown2.position.set(-0.02, 1.72, -1.1);
-        let treeShadow = new E3(new _b(0.55, 0.65, 0.03, 20), new m3({ color: 0x1e293b, transparent: !0, opacity: 0.52 }));
-        treeShadow.scale.set(1.75, 1, 0.72);
-        treeShadow.position.set(0.85, 0.09, -1.05); // Away from sun (RIGHT!)
+        let treeShadow = new E3(new _b(0.55, 0.65, 0.03, 20), new m3({ color: 0x1e293b, transparent: !0, opacity: isAmb ? 0.22 : 0.52 }));
+        if (isAmb) {
+          treeShadow.scale.set(1.05, 1, 1.05);
+          treeShadow.position.set(-0.35, 0.09, -1.25);
+        } else {
+          treeShadow.scale.set(1.75, 1, 0.72);
+          treeShadow.position.set(0.85, 0.09, -1.05); // Away from sun (RIGHT!)
+        }
         propRoot.add(trunk, crown1, crown2, treeShadow);
 
         // Cute 3D Koda Robot (front)
@@ -179,102 +197,109 @@ function det3DStage({
         rob.position.set(0.15, 0.06, 0.95);
         propRoot.add(rob);
 
-        // Robot Shadow: RIGHT (away from sun) if real, LEFT (IMPOSSIBLY TOWARD SUN!) if AI Fake!
-        let robShadowX = isFake ? -0.95 : 1.25;
-        let robShadow = new E3(new _b(0.42, 0.48, 0.035, 20), new m3({ color: isFake ? 0x1e1b2e : 0x1e293b, transparent: !0, opacity: 0.62 }));
-        robShadow.scale.set(1.7, 1, 0.68);
+        // Robot Shadow: diffuse underneath when overcast, RIGHT when real sun, LEFT when inconsistent
+        let robShadowX = isAmb ? 0.15 : isFake ? -0.95 : 1.25;
+        let robShadow = new E3(new _b(0.42, 0.48, 0.035, 20), new m3({ color: isFake ? 0x1e1b2e : 0x1e293b, transparent: !0, opacity: isAmb ? 0.24 : 0.62 }));
+        robShadow.scale.set(isAmb ? 1.0 : 1.7, 1, isAmb ? 1.0 : 0.68);
         robShadow.position.set(robShadowX, 0.095, 0.95);
         propRoot.add(robShadow);
 
-        anc1.set(-2.5, 3.85, -0.5);
+        anc1.set(isAmb ? 0.15 : -2.5, 3.65, -0.4);
         anc2.set(robShadowX, 0.55, 0.95);
 
         if (st.scannerOn || st.clueFound) {
-          // Golden sun-ray arrows + glowing cyan/red holographic inspection ring!
-          let rayMat = new v6({ color: 0xfbbf24, transparent: !0, opacity: 0.9 });
-          let rGeo = new n3();
-          rGeo.setAttribute("position", new _4(new Float32Array([-2.6, 3.15, -0.5, 0.95, 0.12, -1.05, -2.6, 3.15, -0.5, 1.35, 0.12, 0.95]), 3));
-          scanRoot.add(new rb(rGeo, rayMat));
-
-          let ringCol = isFake ? 0xf43f5e : 0x10b981;
+          if (!isAmb) {
+            let rayMat = new v6({ color: 0xfbbf24, transparent: !0, opacity: 0.9 });
+            let rGeo = new n3();
+            rGeo.setAttribute("position", new _4(new Float32Array([-2.6, 3.15, -0.5, 0.95, 0.12, -1.05, -2.6, 3.15, -0.5, 1.35, 0.12, 0.95]), 3));
+            scanRoot.add(new rb(rGeo, rayMat));
+          }
+          let ringCol = isAmb ? 0xf59e0b : isFake ? 0xf43f5e : 0x10b981;
           let ring = new E3(new wb(0.88, 0.055, 10, 36), new m3({ color: ringCol, transparent: !0, opacity: 0.92 }));
           ring.rotation.x = Math.PI / 2;
           ring.position.set(robShadowX, 0.2, 0.95);
-          let beam = new E3(new _b(0.55, 0.85, 1.6, 20, 1, !0), new m3({ color: isFake ? 0x38bdf8 : 0x34d399, transparent: !0, opacity: 0.24, depthWrite: !1, side: 2 }));
+          let beam = new E3(new _b(0.55, 0.85, 1.6, 20, 1, !0), new m3({ color: isAmb ? 0xfbbf24 : isFake ? 0x38bdf8 : 0x34d399, transparent: !0, opacity: 0.22, depthWrite: !1, side: 2 }));
           beam.position.set(robShadowX, 0.95, 0.95);
           scanRoot.add(ring, beam);
           animatedRefs.alertRing = ring;
           animatedRefs.scanBeam = beam;
         }
-      } else if (st.sceneKind === "mirror_fake" || st.sceneKind === "mirror_real") {
+      } else if (st.sceneKind === "mirror_fake" || st.sceneKind === "mirror_real" || st.sceneKind === "mirror_ambiguous") {
         let isFake = st.sceneKind === "mirror_fake";
+        let isAmb = st.sceneKind === "mirror_ambiguous";
         // Sleek 3D standing glass mirror frame along z = 0
         let frameMat = new c8({ color: 0xe2e8f0, shininess: 110 });
-        let glassMat = new c8({ color: 0xbae6fd, emissive: 0x0284c7, emissiveIntensity: 0.15, transparent: !0, opacity: 0.34, shininess: 140 });
-        let glass = new E3(new gb(3.5, 2.35, 0.06), glassMat);
-        glass.position.set(0, 1.28, 0);
-        let topBar = new E3(new gb(3.7, 0.14, 0.14), frameMat);
-        topBar.position.set(0, 2.48, 0);
-        let botBar = new E3(new gb(3.7, 0.14, 0.14), frameMat);
-        botBar.position.set(0, 0.12, 0);
+        let glassMat = new c8({ color: isAmb ? 0xcbd5e1 : 0xbae6fd, emissive: isAmb ? 0x475569 : 0x0284c7, emissiveIntensity: 0.15, transparent: !0, opacity: isAmb ? 0.68 : 0.34, shininess: isAmb ? 35 : 140 });
+        let glass = new E3(new gb(isAmb ? 2.1 : 3.5, 2.35, 0.06), glassMat);
+        glass.position.set(isAmb ? 0.55 : 0, 1.28, 0);
+        let topBar = new E3(new gb(isAmb ? 2.3 : 3.7, 0.14, 0.14), frameMat);
+        topBar.position.set(isAmb ? 0.55 : 0, 2.48, 0);
+        let botBar = new E3(new gb(isAmb ? 2.3 : 3.7, 0.14, 0.14), frameMat);
+        botBar.position.set(isAmb ? 0.55 : 0, 0.12, 0);
         let leftBar = new E3(new gb(0.14, 2.48, 0.14), frameMat);
-        leftBar.position.set(-1.8, 1.3, 0);
+        leftBar.position.set(isAmb ? -0.55 : -1.8, 1.3, 0);
         let rightBar = new E3(new gb(0.14, 2.48, 0.14), frameMat);
-        rightBar.position.set(1.8, 1.3, 0);
+        rightBar.position.set(isAmb ? 1.65 : 1.8, 1.3, 0);
         propRoot.add(glass, topBar, botBar, leftBar, rightBar);
 
         // Front REAL objects (z = +1.15): Electric Cyan Sphere + Golden Star Cone
         let realSphere = new E3(new Cb(0.46, 20, 14), new c8({ color: 0x06b6d4, emissive: 0x0284c7, shininess: 120 }));
-        realSphere.position.set(-0.72, 0.56, 1.15);
+        realSphere.position.set(isAmb ? -1.15 : -0.72, 0.56, 1.15);
         let realStar = new E3(new vb(0.36, 0.72, 5), new c8({ color: 0xfbbf24, emissive: 0xb45309, shininess: 120 }));
         realStar.position.set(0.85, 0.46, 1.1);
         propRoot.add(realSphere, realStar);
 
-        // Mirror REFLECTED objects (z = -1.15): Cyan if real, CORAL RED GLITCH if AI Fake!
-        let refCol = isFake ? 0xf43f5e : 0x06b6d4;
-        let refEm = isFake ? 0xbe123c : 0x0284c7;
-        let refSphere = new E3(new Cb(0.46, 20, 14), new c8({ color: refCol, emissive: refEm, shininess: 120 }));
-        refSphere.position.set(-0.72, 0.56, -1.15);
-        let refStar = new E3(new vb(0.36, 0.72, 5), new c8({ color: 0xfbbf24, emissive: 0xb45309, shininess: 120 }));
+        // Mirror REFLECTED objects (z = -1.15): In ambiguous case, sphere sits outside the narrow frosted mirror!
+        if (!isAmb) {
+          let refCol = isFake ? 0xf43f5e : 0x06b6d4;
+          let refEm = isFake ? 0xbe123c : 0x0284c7;
+          let refSphere = new E3(new Cb(0.46, 20, 14), new c8({ color: refCol, emissive: refEm, shininess: 120 }));
+          refSphere.position.set(-0.72, 0.56, -1.15);
+          propRoot.add(refSphere);
+        }
+        let refStar = new E3(new vb(0.36, 0.72, 5), new c8({ color: 0xfbbf24, emissive: 0xb45309, shininess: 120, transparent: isAmb, opacity: isAmb ? 0.55 : 1 }));
         refStar.position.set(0.85, 0.46, -1.1);
-        propRoot.add(refSphere, refStar);
+        propRoot.add(refStar);
 
-        anc1.set(-0.72, 1.35, 1.15);
-        anc2.set(-0.72, 1.35, -1.15);
+        anc1.set(isAmb ? -1.15 : -0.72, 1.35, 1.15);
+        anc2.set(isAmb ? 0.55 : -0.72, 1.35, -1.15);
 
         if (st.scannerOn || st.clueFound) {
-          let ring = new E3(new wb(0.68, 0.052, 10, 32), new m3({ color: isFake ? 0xf43f5e : 0x10b981, transparent: !0, opacity: 0.94 }));
+          let ring = new E3(new wb(0.68, 0.052, 10, 32), new m3({ color: isAmb ? 0xf59e0b : isFake ? 0xf43f5e : 0x10b981, transparent: !0, opacity: 0.94 }));
           ring.rotation.x = Math.PI / 2;
-          ring.position.set(-0.72, 0.56, -1.15);
+          ring.position.set(isAmb ? 0.55 : -0.72, 0.56, -1.15);
           let lineGeo = new n3();
-          lineGeo.setAttribute("position", new _4(new Float32Array([-0.72, 0.56, 1.15, -0.72, 0.56, -1.15]), 3));
-          scanRoot.add(ring, new rb(lineGeo, new v6({ color: 0x38bdf8 })));
+          lineGeo.setAttribute("position", new _4(new Float32Array([isAmb ? -1.15 : -0.72, 0.56, 1.15, isAmb ? 0.55 : -0.72, 0.56, -1.15]), 3));
+          scanRoot.add(ring, new rb(lineGeo, new v6({ color: isAmb ? 0xf59e0b : 0x38bdf8 })));
           animatedRefs.alertRing = ring;
         }
       } else if (st.sceneKind === "watermark") {
         // Floating 3D Holographic Photo Card with live Laser C2PA/Watermark Scanner
         let card = new Ey();
         let plate = new E3(new gb(3.4, 2.35, 0.14), new c8({ color: 0xf8fafc, shininess: 90 }));
-        let pic = new E3(new gb(3.05, 1.98, 0.16), new c8({ color: st.watermarkPattern === "clean" ? 0x38bdf8 : st.watermarkPattern === "grid" ? 0xa855f7 : 0xf43f5e, shininess: 85 }));
+        let picCol = st.watermarkPattern === "clean" ? 0x38bdf8 : st.watermarkPattern === "grid" ? 0xa855f7 : st.watermarkPattern === "missing" ? 0x64748b : 0xf43f5e;
+        let pic = new E3(new gb(3.05, 1.98, 0.16), new c8({ color: picCol, shininess: 85 }));
         card.add(plate, pic);
         card.position.set(0, 1.55, 0);
         propRoot.add(card);
         animatedRefs.card = card;
 
         if (st.scannerOn) {
-          let beamCol = st.watermarkPattern === "clean" ? 0x10b981 : st.watermarkPattern === "grid" ? 0xfbbf24 : 0xf43f5e;
+          let beamCol = st.watermarkPattern === "clean" ? 0x10b981 : st.watermarkPattern === "grid" ? 0xfbbf24 : st.watermarkPattern === "missing" ? 0x94a3b8 : 0xf43f5e;
           let scanBar = new E3(new gb(3.6, 0.1, 0.28), new m3({ color: beamCol, transparent: !0, opacity: 0.92 }));
           scanBar.position.set(0, 1.55, 0.16);
           scanRoot.add(scanBar);
           animatedRefs.scanBeam = scanBar;
-          // Hidden watermark pattern dots revealed by the scanner!
-          let dotCol = beamCol;
-          for (let ix = -2; ix <= 2; ix++) {
-            for (let iy = -1; iy <= 1; iy++) {
-              if (st.watermarkPattern === "broken" && (ix + iy) % 2 === 0) continue;
-              let dot = new E3(new Cb(0.08, 10, 8), new m3({ color: dotCol }));
-              dot.position.set(ix * 0.58, 1.55 + iy * 0.58, 0.14);
-              scanRoot.add(dot);
+          // Hidden watermark pattern dots revealed only when watermark/C2PA is present
+          if (st.watermarkPattern !== "missing") {
+            let dotCol = beamCol;
+            for (let ix = -2; ix <= 2; ix++) {
+              for (let iy = -1; iy <= 1; iy++) {
+                if (st.watermarkPattern === "broken" && (ix + iy) % 2 === 0) continue;
+                let dot = new E3(new Cb(0.08, 10, 8), new m3({ color: dotCol }));
+                dot.position.set(ix * 0.58, 1.55 + iy * 0.58, 0.14);
+                scanRoot.add(dot);
+              }
             }
           }
         }
@@ -411,24 +436,32 @@ function det3DStage({
   }
 
   let lbl1Text =
-    sceneKind.startsWith("shadow")
+    sceneKind === "shadow_ambiguous"
+      ? G("Bulutlu / Dağınık Işık|Overcast / Diffuse Light")
+      : sceneKind.startsWith("shadow")
       ? G("Güneş (Sol üst)|Sun (Top-left)")
+      : sceneKind === "mirror_ambiguous"
+      ? G("Dar & Buğulu Ayna|Narrow Frosted Mirror")
       : sceneKind.startsWith("mirror")
       ? G("Gerçek Top: Mavi|Real Sphere: Cyan")
       : sceneKind === "watermark"
       ? G("C2PA / Filigran Kartı|C2PA / Watermark Card")
       : isBotAccount
-      ? G("Eşzamanlı Bot Ağı!|Sync Bot Swarm!")
-      : G("Doğal İnsan Hesabı|Natural Human Hub");
+      ? G("Yüksek Hızlı Senkron Ağ|High-Speed Sync Network")
+      : G("Aralıklı Hesap Akışı|Irregular Account Flow");
   let lbl2Text =
-    sceneKind === "shadow_fake"
-      ? G("Şüpheli Ters Gölge!|Suspicious Reverse Shadow!")
+    sceneKind === "shadow_ambiguous"
+      ? G("Yönsüz Yumuşak Gölge|Soft Non-Directional Shadow")
+      : sceneKind === "shadow_fake"
+      ? G("Robot Gölgesi (Sol)|Robot Shadow (Left)")
       : sceneKind === "shadow_real"
-      ? G("Doğru Gölge Yönü|Consistent Shadow")
+      ? G("Robot Gölgesi (Sağ)|Robot Shadow (Right)")
+      : sceneKind === "mirror_ambiguous"
+      ? G("Kısmi Yansıma Alanı|Partial Reflection Area")
       : sceneKind === "mirror_fake"
-      ? G("Ayna Yansıması: Mercan?!|Mirror: Coral?!")
+      ? G("Ayna Yansıması: Mercan|Mirror Reflection: Coral")
       : sceneKind === "mirror_real"
-      ? G("Uyumlu Yansıma|Matching Reflection")
+      ? G("Ayna Yansıması: Mavi|Mirror Reflection: Cyan")
       : G("Dijital Adli Tarayıcı|Forensic Scanner");
 
   return W.jsxs("div", {

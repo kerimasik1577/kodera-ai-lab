@@ -306,7 +306,7 @@ function fair3DStage({
                 W.jsxs("span", {
                   ref: lblTopRef,
                   className: "nn3DTag " + (fair ? "tagOut" : "tagHill"),
-                  children: [W.jsx("b", { children: fair ? G("Adil Denge!|Balanced!") : G("Eğik Terazi!|Tilted!") }), " Δ%", gap]
+                  children: [W.jsx("b", { children: fair ? G("Adil Denge!|Balanced!") : G("Eğik Terazi!|Tilted!") }), " Δ", gap, " ", G("yp|pp")]
                 })
               ]
             }),

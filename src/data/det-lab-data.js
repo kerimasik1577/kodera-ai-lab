@@ -9,30 +9,68 @@
  *   - 6 missions, 12 bilingual quizzes, and Teacher Lesson Guide
  */
 (function initKoderaDet() {
+  var SHADOW_CASES = [
+    {
+      id: "sh1",
+      title: "Vaka A · Güneşli Park|Case A · Sunlit Park",
+      sceneKind: "shadow_fake",
+      answer: "contradiction",
+      prompt: "Tek güneş sol üstteyken gölgeler hakkında hangi kanıt yargısı doğrudur?|With one sun at top-left, which evidence judgment is sound?",
+      clue: "Ağacın gölgesi sağa düşerken robotun gölgesi güneşe doğru (sola) uzanıyor. Bu fiziksel bir çelişki gösterir; ancak tek başına AI mı yoksa fotoğraf montajı mı olduğunu ayırt etmek için kaynak kontrolü de gerekir.|The tree shadow goes right while the robot shadow points toward the sun. This shows a physical inconsistency, though source checks are still needed to distinguish AI from manual editing."
+    },
+    {
+      id: "sh2",
+      title: "Vaka B · Bulutlu Kapalı Hava|Case B · Overcast Diffuse Sky",
+      sceneKind: "shadow_ambiguous",
+      answer: "insufficient",
+      prompt: "Bulutlu gökyüzü altında gölgeler çok yumuşak ve belirsiz. Ne karar vermelisin?|Under overcast clouds, shadows are soft and faint. What verdict fits?",
+      clue: "Doğru! Kapalı havada dağınık ışık yönlü gölge oluşturmaz; yalnızca gölgelere bakarak görselin gerçek ya da yapay olduğuna karar verilemez — Kanıt yetersizdir, kaynak ve bağlam araştırılmalıdır.|Correct! Overcast diffuse light casts no sharp directional shadow; shadows alone cannot prove real or AI — Evidence is insufficient, so verify the source and context."
+    }
+  ];
+
+  var MIRROR_CASES = [
+    {
+      id: "mr1",
+      title: "Vaka A · Tam Boy Ayna Odası|Case A · Full Mirror Room",
+      sceneKind: "mirror_fake",
+      answer: "contradiction",
+      prompt: "Ön sahne ile tam boy aynadaki yansımayı karşılaştırdığında ne görüyorsun?|Comparing the front scene with the full mirror reflection, what do you observe?",
+      clue: "Öndeki mavi küre aynada mercan kırmızı görünüyor! Bu güçlü bir yansıma tutarsızlığıdır; sentetik üretim veya dijital düzenleme ihtimalini artırır.|The front cyan sphere reflects as coral red! This clear reflection contradiction raises suspicion of AI generation or digital editing."
+    },
+    {
+      id: "mr2",
+      title: "Vaka B · Dar & Buğulu Ayna|Case B · Narrow Frosted Mirror",
+      sceneKind: "mirror_ambiguous",
+      answer: "insufficient",
+      prompt: "Mavi top dar buğulu aynada görünmüyor. Sadece bu görüntüye bakıp kesin AI diyebilir misin?|The cyan sphere does not appear in the narrow frosted mirror. Can you declare AI from this alone?",
+      clue: "Doğru! Dar ayna açısı ve buğu nedeniyle top görüş açısının dışında kalmış olabilir. Bir nesnenin aynada görünmemesi her zaman AI kanıtı değildir — Kanıt yetersizdir!|Correct! Viewing angle and frosted glass can naturally keep an object out of the reflection. A missing reflection alone does not prove AI — Evidence is insufficient!"
+    }
+  ];
+
   var WATERMARK_CARDS = [
     {
       id: "cam",
       title: "Kart 1 · Okul Bahçesi Fotoğrafı|Card 1 · Schoolyard Photo",
-      status: "real",
-      signature: "C2PA Kamera İmzası Doğrulandı (Lens + Tarih)|C2PA Camera Signature Verified",
+      status: "verified_cam",
+      signature: "C2PA Kamera Kaydı Doğrulandı (Cihaz + Tarih) — Not: Bağlam yine de kontrol edilir|C2PA Camera Credential Verified — Note: Still check context",
       pattern: "clean",
-      explain: "Kamera sensörünün şifreli dijital imzası eksiksiz ve bozulmamış — bu gerçek bir fotoğraf!|The camera’s cryptographic signature is intact — this is an authentic photo!"
+      explain: "Doğru! Uyumlu kameranın kriptografik C2PA kaydı dosyanın üretim geçmişini doğrular; yine de fotoğrafın doğru olayla paylaşıldığını kontrol etmek iyi alışkanlıktır.|Correct! A valid C2PA camera signature confirms provenance, though checking that the caption matches the real event is still wise."
     },
     {
       id: "ai_honest",
       title: "Kart 2 · Bilim Kurgu Afişi|Card 2 · Sci-Fi Poster",
-      status: "ai",
-      signature: "Görünmez AI Filigranı (SynthID / C2PA: AI Üretimi)|Invisible AI Watermark Detected",
+      status: "declared_ai",
+      signature: "C2PA & Görünmez Filigran (SynthID): Yapay Zekâ Üretimi Bildirimi|C2PA & Invisible Watermark: Declared AI Generation",
       pattern: "grid",
-      explain: "Tarayıcı piksel frekansında görünmez AI filigran ızgarasını yakaladı — dürüstçe etiketlenmiş yapay zekâ üretimi!|The scanner revealed an invisible AI watermark grid — transparently marked AI art!"
+      explain: "Doğru! Görünmez filigran ve C2PA kaydı görselin üretken yapay zekâ aracıyla oluşturulduğunu şeffaf biçimde bildiriyor.|Correct! The invisible watermark and C2PA record transparently disclose AI generation."
     },
     {
-      id: "tampered",
-      title: "Kart 3 · 'Şok Haber' Görseli|Card 3 · 'Breaking Viral' Post",
-      status: "suspect",
-      signature: "Uyarı: Meta veri silinmiş + Kenar doku kırılması!|Warning: Metadata stripped + Edge splice!",
-      pattern: "broken",
-      explain: "İmza bilerek silinmiş ve nesne kenarında yapay yapıştırma izi var — doğrulamadan ASLA paylaşma!|Signature was stripped and splice artifacts appear — NEVER share without verifying!"
+      id: "no_c2pa_context",
+      title: "Kart 3 · 'Dünkü Fırtına' Sosyal Paylaşımı|Card 3 · 'Yesterday’s Storm' Post",
+      status: "insufficient",
+      signature: "C2PA / EXIF Kaydı Yok — Eski bir gerçek fotoğraf başka bir olay başlığıyla paylaşılıyor olabilir!|No C2PA / EXIF Found — A real older photo may be recycled out of context!",
+      pattern: "missing",
+      explain: "Doğru! C2PA veya meta verinin olmaması tek başına yapay zekâ ya da sahtecilik kanıtı DEĞİLDİR (pek çok kamera ve sosyal medya uygulaması kaydı siler). Ayrıca gerçek bir eski fotoğraf yanlış başlıkla (bağlam dışı) paylaşılabilir — tersine görsel arama ve güvenilir kaynak kontrolü gerekir!|Correct! Missing C2PA/metadata NEVER proves AI or fakeness alone (many cameras and platforms strip it). Real old photos can also be shared out of context — reverse image search and source verification are required!"
     }
   ];
 
@@ -44,7 +82,7 @@
       postsPerHour: 1.2,
       nightActivity: 8,
       copyPasteRate: 12,
-      clue: "Günde birkaç paylaşım, gece uyku aralığı ve özgün yorumlar — gerçek bir öğrenci hesabı!|A few posts per day, sleeps at night and writes original comments — real human!"
+      clue: "Günde birkaç paylaşım, gece dinlenme aralığı ve özgün yorumlar insan davranışıyla uyumlu görünüyor.|A few daily posts, night rest gaps and original comments align with human activity."
     },
     {
       id: "bot1",
@@ -53,7 +91,7 @@
       postsPerHour: 84,
       nightActivity: 98,
       copyPasteRate: 96,
-      clue: "7/24 hiç uyumadan saatte 84 kez aynı kopyala-yapıştır linki paylaşıyor — OTOMATİK BOT AĞI!|Posts the exact copy-paste link 84 times/hour 24/7 without sleeping — BOT NETWORK!"
+      clue: "7/24 kesintisiz biçimde saatte 84 kez aynı kopyala-yapıştır linki paylaşması otomatik bot ağına güçlü işaret eder.|Posting the same link 84 times/hour 24/7 strongly indicates an automated bot network."
     },
     {
       id: "bot2",
@@ -62,7 +100,7 @@
       postsPerHour: 62,
       nightActivity: 94,
       copyPasteRate: 91,
-      clue: "Diğer 20 şüpheli hesapla aynı saniyede aynı sahte başlığı yayıyor — koordineli bot kampanyası!|Blasts the exact fake headline in sync with 20 accounts — coordinated bot swarm!"
+      clue: "Çok sayıda hesapla aynı saniyede birebir aynı metni yayması koordineli bot kampanyası belirtisidir.|Broadcasting identical text simultaneously across many accounts signals a coordinated bot campaign."
     }
   ];
 
@@ -71,29 +109,33 @@
       id: "c1",
       title: "Vaka 1 · Güneşli Park|Case 1 · Sunlit Park",
       sceneKind: "shadow_fake",
-      isFake: true,
-      clue: "Güneş soldayken robotun gölgesi imkânsız biçimde güneşe doğru (sola) uzanıyor — Yapay Zekâ hatası!|Sun is on the left, yet the robot’s shadow points toward the sun — AI physics error!"
+      expected: "suspect",
+      contextNote: "Başlık: 'Okul bahçesindeki yeni robot'|Caption: 'New robot in the schoolyard'",
+      clue: "Güneş soldayken robotun gölgesi güneşe doğru (sola) düşüyor — fiziksel çelişki var! Bu, AI üretimi veya montaj ihtimalini gösterir; kaynak doğrulanmalıdır.|With the sun left, the robot shadow points toward the sun — a physical contradiction indicating possible AI or editing; verify the source."
     },
     {
       id: "c2",
-      title: "Vaka 2 · Doğru Park|Case 2 · Real Park",
+      title: "Vaka 2 · Tutarlı Park|Case 2 · Consistent Park",
       sceneKind: "shadow_real",
-      isFake: false,
-      clue: "Hem ağacın hem robotun gölgesi güneşin tersine (sağa) tutarlı uzanıyor — fizik kuralları doğru!|Both tree and robot cast consistent shadows away from the sun — physics checks out!"
+      expected: "consistent",
+      contextNote: "Başlık: 'Güvenilir okul bülteni fotoğrafı (C2PA doğrulandı)'|Caption: 'Trusted school newsletter photo (C2PA verified)'",
+      clue: "Hem gölgeler güneşin tersine tutarlı uzanıyor hem de güvenilir kaynak + C2PA kaydı var — görsel ve kaynak kanıtları uyumlu!|Shadows point consistently away from the sun and the trusted source + C2PA match — visual and source evidence align!"
     },
     {
       id: "c3",
-      title: "Vaka 3 · Ayna Odası|Case 3 · Mirror Room",
-      sceneKind: "mirror_fake",
-      isFake: true,
-      clue: "Öndeki top Mavi iken aynadaki yansıması Mercan Kırmızı — üretken AI yansıma tutarsızlığı!|The sphere is Cyan in front, yet Coral Red inside the mirror — AI reflection glitch!"
+      title: "Vaka 3 · Bulutlu Park (Eski Başlık)|Case 3 · Overcast Park (Recycled Caption)",
+      sceneKind: "shadow_ambiguous",
+      expected: "insufficient",
+      contextNote: "Başlık: 'Bugün şehrimizde çekildi!' — C2PA kaydı yok, hava kapalı.|Caption: 'Taken in our city today!' — No C2PA record, overcast sky.",
+      clue: "Doğru! Kapalı havada gölge ipucu yoktur ve C2PA eksikliği tek başına sahtelik kanıtı değildir; üstelik gerçek bir eski fotoğraf yanlış bağlamda paylaşılmış olabilir. Karar: Kanıt yetersiz — tersine arama ve kaynak kontrolü yap!|Correct! Overcast lighting gives no shadow cue, missing C2PA does not prove AI, and a real photo could be used out of context. Verdict: Insufficient evidence — verify via reverse search and trusted sources!"
     },
     {
       id: "c4",
-      title: "Vaka 4 · Temiz Ayna|Case 4 · True Mirror",
-      sceneKind: "mirror_real",
-      isFake: false,
-      clue: "Nesnenin rengi, konumu ve altın yıldızın yansıması aynayla birebir uyumlu — gerçek sahne!|Color, position and golden star match cleanly inside the mirror — authentic scene!"
+      title: "Vaka 4 · Ayna Odası|Case 4 · Mirror Room",
+      sceneKind: "mirror_fake",
+      expected: "suspect",
+      contextNote: "Başlık: 'Filtresiz gerçek ayna fotoğrafı'|Caption: 'Unedited real mirror photo'",
+      clue: "Öndeki küre Mavi iken aynadaki yansıması Mercan Kırmızı — açık yansıma tutarsızlığı! Görsel şüpheli (AI veya düzenleme olabilir).|The cyan sphere reflects as coral red — a clear reflection inconsistency flagging possible AI generation or editing."
     }
   ];
 
@@ -103,39 +145,39 @@
   var DET_MISSIONS = [
     [
       "Işık ve gölge|Light & shadow",
-      "3B Güneşli Parkta 'Işık Işını Tarayıcısı'nı aç, fizik kurallarına aykırı ters gölgeyi tespit et ve suçluyu işaretle!|Turn on the Light Ray Scanner in the 3D Sunlit Park, spot the impossible reverse shadow and flag it!",
-      "Aynı güneş altındaki iki nesnenin gölgeleri neden zıt yönlere bakamaz?|Why can’t two objects under the same sun cast shadows in opposite directions?",
-      "'Işık Tarayıcısını Aç'a bas, sonra gölgesi güneşe doğru bakan nesneyi seç.|Press 'Enable Light Scanner', then flag the object whose shadow points toward the sun."
+      "2 farklı 3B park vakasını incele: fiziksel gölge çelişkisini yakala ve bulutlu havada neden 'Kanıt yetersiz' dememiz gerektiğini keşfet!|Inspect 2 3D park cases: spot a clear shadow contradiction and recognise when overcast light means 'Insufficient evidence'!",
+      "Bir görüntüde görsel tuhaflık görmemek veya gölge bulamamak o görüntünün kesin gerçek ya da yapay olduğunu kanıtlar mı?|Does missing directional shadows or seeing an odd visual detail alone prove an image is real or AI?",
+      "Vaka A (Güneşli) ve Vaka B (Bulutlu) vakalarının ikisini de kanıta göre doğru değerlendir (2/2).|Evaluate both Case A (Sunlit) and Case B (Overcast) based on the evidence (2/2)."
     ],
     [
       "Yansıma dedektifi|Mirror detective",
-      "3B Ayna Odasını döndürerek ön sahne ile aynadaki yansımayı karşılaştır ve yapay zekânın yaptığı renk hatasını yakala!|Orbit the 3D Mirror Room, compare the real scene to its reflection and catch the AI colour mismatch!",
-      "Üretken yapay zekâ modelleri neden aynalarda, yazılarda ve ellerde sık hata yapar?|Why do generative AI models often make mistakes in mirrors, text and hands?",
-      "'Yansıma Tarayıcısını Aç' ve aynada rengi tutmayan nesneyi işaretle.|Enable Mirror Scanner and flag the mismatched reflection."
+      "2 farklı 3B Ayna Odası vakasını döndürüp karşılaştır: gerçek yansıma tutarsızlığı ile açı/buğu nedeniyle 'Kanıt yetersiz' durumunu ayır!|Orbit 2 3D Mirror Room cases to separate a clear reflection mismatch from an angled frosted view with 'Insufficient evidence'!",
+      "Aynada bir nesnenin görünmemesi neden tek başına yapay zekâ kanıtı sayılmaz?|Why is a missing object in a mirror not automatic proof of AI generation?",
+      "Vaka A ve Vaka B'yi inceleyip her ikisinde doğru kanıt kararını ver (2/2).|Inspect both Case A and Case B and pick the evidence-backed verdict (2/2)."
     ],
     [
-      "Dijital filigran|Digital watermark",
-      "3 hologram fotoğraf kartını C2PA / Görünmez Filigran Tarayıcısı ile tara ve her birinin (Gerçek / AI / Şüpheli) durumunu doğru sınıflandır!|Scan all 3 holographic photo cards with the C2PA / Watermark Scanner and classify each correctly!",
-      "Görünmez dijital filigranlar ve C2PA imzaları sahte medyaya karşı neden önemlidir?|Why are invisible watermarks and C2PA credentials helpful against fake media?",
-      "Her 3 kartı seçip 'Filigran Tara'ya bas ve doğru etikete tıkla.|Select all 3 cards, scan each and pick the right classification."
+      "Dijital filigran & C2PA|Digital watermark & C2PA",
+      "3 kartı tara: doğrulanmış C2PA kamera kaydını, AI filigranını ve kaydı olmayan / bağlam dışı olabilecek fotoğrafı ('Kanıt yetersiz') doğru ayır!|Scan 3 cards: distinguish verified C2PA camera provenance, declared AI watermark, and missing metadata ('Insufficient evidence')!",
+      "Bir fotoğrafta C2PA kaydının bulunmaması o fotoğrafın sahte veya yapay zekâ olduğunu tek başına kanıtlar mı?|Does the absence of a C2PA record alone prove that a photo is fake or AI-generated?",
+      "Her 3 kartı tarayıp doğru kanıt kategorisini seç (3/3).|Scan all 3 cards and pick the right evidence category (3/3)."
     ],
     [
       "Bot avı|Bot hunter",
-      "3 sosyal medya hesabının 3B aktivite ağını incele: saatlik paylaşım, gece uykusu ve kopyala-yapıştır oranından 3/3 doğru karar ver!|Inspect the 3D activity network of 3 accounts (posts/hour, sleep, copy-paste) and score 3/3!",
+      "3 sosyal medya hesabının 3B aktivite ağını incele: saatlik paylaşım, gece uykusu ve kopyala-yapıştır oranından 3/3 doğru karar ver!|Inspect the 3D activity network of 3 accounts (posts/hour, rest gaps, copy-paste) and score 3/3!",
       "Koordineli bot hesaplarını gerçek insanlardan ayıran en belirgin davranış izi nedir?|What behavioural clues separate coordinated bot accounts from real humans?",
-      "3 hesabın tamamını inceleyip 'Gerçek Hesap' veya 'Bot Ağı' seçimini yap.|Review all 3 accounts and classify each as Human or Bot Network."
+      "3 hesabın tamamını inceleyip davranış kanıtına göre sınıflandır (3/3).|Review all 3 accounts and classify each from behavioural evidence (3/3)."
     ],
     [
       "Dedektif sınavı|Detective exam",
-      "4 hızlı 3B adli bilişim vakasını incele (gölge & ayna fiziği) ve en az 4/4 doğru karar vererek Dedektif unvanı kazan!|Inspect 4 rapid-fire 3D forensic cases and get 4/4 right to earn your Detective check!",
-      "Şüpheli bir fotoğraf gördüğünde paylaşmadan önce kontrol edeceğin ilk 3 şey nedir?|What are the first 3 things you should check before sharing a suspicious photo?",
-      "Her vakada 3B sahneyi döndür, ışığa/aynaya bak ve 'Gerçek' ya da 'Yapay Zekâ' kararını ver.|Orbit each 3D case, check light/mirror consistency and pick Real or AI Fake."
+      "4 3B adli bilişim vakasında 'Tutarlı', 'Şüpheli (Tutarsız)' ve 'Kanıt Yetersiz' kararlarını kanıta göre doğru ver (4/4)!|Evaluate 4 3D forensic cases choosing 'Consistent', 'Suspicious' or 'Insufficient Evidence' based on actual proof (4/4)!",
+      "Gerçek bir fotoğraf bile yanlış bir haber başlığıyla paylaşıldığında neden insanları yanıltabilir?|Why can even a real photograph mislead people when shared with a false headline?",
+      "Her vakada 3B sahneyi ve bağlam notunu inceleyip kanıt kararını ver (4/4).|Inspect each 3D scene and context note and submit your evidence verdict (4/4)."
     ],
     [
       "Işık düellosu|Physics duel",
-      "Yan yana 3B sahnede Gerçek Fizik ile Yapay Hata parklarını karşılaştır ve soruyu yanıtla.|Compare Real Physics vs AI Glitch parks side-by-side in 3D and answer the reflection question.",
-      "Gelecekte AI gölgeleri de kusursuz çizdiğinde doğrulamak için başka hangi araçlara güvenmeliyiz?|When AI eventually draws perfect shadows too, what else should we rely on to verify media?",
-      "'İki sahneyi 3B karşılaştır'a bas ve alttaki soruyu yanıtla.|Click 'Compare both in 3D' and answer the question below."
+      "Yan yana 3B sahnede Tutarlı Fizik ile Gölge Çelişkisi parklarını karşılaştır ve doğrulama sorusunu yanıtla.|Compare Consistent Physics vs Shadow Contradiction side-by-side in 3D and answer the verification question.",
+      "Görsel hatalar azaldığında ve eski gerçek fotoğraflar yanlış bağlamda kullanıldığında en güvenilir doğrulama yöntemi nedir?|When visual clues shrink or real photos are used out of context, what verification methods matter most?",
+      "'İki sahneyi 3B tara'ya bas ve alttaki soruyu yanıtla.|Click 'Scan both in 3D' and answer the question below."
     ]
   ];
 
@@ -251,9 +293,9 @@
     answer:
       "1) Resmi okul/MEB kaynağını kontrol ederim, 2) Görseldeki yazı/gölge/filigran ipuçlarına bakarım, 3) Doğrulanmadan asla iletmem.|1) Check official school/ministry channels, 2) Inspect visual/watermark clues, 3) Never forward unverified.",
     pitfall:
-      "Her garip fotoğraf kesin deepfake değildir; ışık yansımaları veya kamera açısı da yanıltıcı olabilir — bu yüzden kaynak doğrulaması şarttır.|Not every odd photo is a deepfake; lighting or angles can fool us too — source verification is essential.",
-    lower: "Güneşin olduğu taraftan ok çizip gölgenin her zaman güneşin ARKASINA düşmesi gerektiğini somutlaştırın.|Trace a line from the 3D Sun to show shadows always fall AWAY from the light.",
-    upper: "C2PA dijital imza zinciri ile görünmez piksel filigranları (SynthID) arasındaki teknik farkı tartışın.|Compare cryptographic C2PA provenance metadata against pixel-level invisible watermarks."
+      "Görsel hata tek başına kesin yapay zekâ kanıtı değildir; C2PA kaydının olmaması da sahtecilik kanıtı değildir. Üstelik gerçek bir fotoğraf bile yanlış bağlamda paylaşılabilir — her zaman kaynak ve bağlam doğrulaması şarttır.|A visual flaw alone never proves AI, and missing C2PA never proves fakeness. Even real photos can be shared out of context — always verify source and context.",
+    lower: "Güneşin olduğu taraftan ok çizip gölgenin her zaman güneşin ARKASINA düşmesi gerektiğini, bulutlu havada ise yönlü gölge oluşmadığını somutlaştırın.|Trace a line from the 3D Sun to show directional shadows, and contrast with overcast diffuse light.",
+    upper: "C2PA dijital imza zincirinin sınırlarını (platformların meta veriyi silebilmesi) ve tersine görsel aramayla bağlam doğrulamayı tartışın.|Discuss C2PA limits (platforms stripping metadata) and reverse image search for out-of-context real photos."
   };
 
   function detInitState() {
@@ -268,6 +310,8 @@
   }
 
   window.__KODERA_DET__ = {
+    SHADOW_CASES: SHADOW_CASES,
+    MIRROR_CASES: MIRROR_CASES,
     WATERMARK_CARDS: WATERMARK_CARDS,
     BOT_ACCOUNTS: BOT_ACCOUNTS,
     EXAM_CASES: EXAM_CASES,

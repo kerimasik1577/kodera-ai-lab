@@ -12,16 +12,19 @@
 (function initKoderaFair() {
   function evalHistoricalBias(shareB) {
     // shareB in [10 .. 50]% representation of Group B in historical training examples
-    var rateA = Math.round(92 - Math.max(0, shareB - 50) * 0.2);
-    var rateB = Math.round(44 + ((shareB - 10) / 40) * 46);
+    // Calibrated so shareB = 45..50% yields gap <= 6 pp (fair: true), shareB <= 44% yields gap >= 7 pp (fair: false)
+    var s = Math.max(10, Math.min(50, Number(shareB) || 10));
+    var rateA = 92;
+    var rateB = Math.round(44 + ((s - 10) / 40) * 48);
     var gap = Math.abs(rateA - rateB);
     return { rateA: rateA, rateB: rateB, gap: gap, fair: gap <= 6 };
   }
 
   function evalLightingFairness(dimSamples) {
     // dimSamples in [5 .. 50] diverse dim-lighting photos added to training set
+    var d = Math.max(5, Math.min(50, Number(dimSamples) || 5));
     var accBright = 95;
-    var accDim = Math.min(94, Math.round(52 + ((dimSamples - 5) / 45) * 42));
+    var accDim = Math.min(94, Math.round(52 + ((d - 5) / 45) * 42));
     var gap = Math.abs(accBright - accDim);
     return { rateA: accBright, rateB: accDim, gap: gap, fair: gap <= 5 };
   }
@@ -37,7 +40,7 @@
       rateB = 50;
     }
     var gap = Math.abs(rateA - rateB);
-    return { rateA: rateA, rateB: rateB, gap: gap, fair: hasMerit && gap <= 5 };
+    return { rateA: rateA, rateB: rateB, gap: gap, hasMerit: hasMerit, fair: hasMerit && gap <= 5 };
   }
 
   var PRIVACY_CARDS = [
@@ -50,12 +53,11 @@
   ];
 
   function evalHumanLoop(reviewBand) {
-    // reviewBand = width of borderline confidence zone sent to a human teacher (0% .. 40%)
-    // 0% -> AI auto-decides uncertain borderline cases -> 24% serious unfair errors!
-    // 20-35% -> uncertain cases reviewed by human -> error drops to <= 4%, workload reasonable!
-    var autoError = Math.max(2, Math.round(24 - reviewBand * 0.72));
-    var humanLoad = Math.round(reviewBand * 1.4);
-    var solved = reviewBand >= 20 && reviewBand <= 35;
+    // reviewBand = width of borderline confidence zone sent to a human teacher (0% .. 45%)
+    var b = Math.max(0, Math.min(45, Number(reviewBand) || 0));
+    var autoError = Math.max(2, Math.round(24 - b * 0.72));
+    var humanLoad = Math.round(b * 1.4);
+    var solved = b >= 20 && b <= 35;
     return {
       autoError: autoError,
       humanLoad: humanLoad,
@@ -71,38 +73,38 @@
   var FAIR_MISSIONS = [
     [
       "Veri önyargısı|Data bias",
-      "Eski kulüp verisi %90 Grup A, %10 Grup B içerdiği için 3B Adalet Terazisi devriliyor! Grup B temsiliyetini %45–50'ye çıkarıp teraziyi dengele.|Historical data is 90% Group A vs 10% Group B, tipping the 3D Scale! Balance Group B up to 45–50% to level it.",
-      "Yapay zekâ kodu tarafsız olsa bile geçmiş veri dengesizse neden adaletsiz karar verir?|Why can unbiased code still make unfair decisions if historical training data is skewed?",
-      "Grup B temsiliyet kaydırıcısını %45–50 arasına çek ve 3B altın terazinin düzelmesini izle!|Slide Group B share to 45–50% and watch the 3D golden scale level out!"
+      "Eski kulüp verisi %90 Grup A, %10 Grup B içerdiği için kabul oranları arasında büyük fark oluşuyor! Grup B temsiliyetini %45–50 aralığına çıkarıp farkı ≤ 6 yüzde puanına (yp) indir.|Historical data is 90% Group A vs 10% Group B, causing a large acceptance gap! Raise Group B share to 45–50% to bring the gap to ≤ 6 percentage points (pp).",
+      "Sadece grup oranını eşitlemek tek başına bir sistemdeki bütün önyargıları ortadan kaldırır mı?|Does balancing group representation alone automatically eliminate every source of bias?",
+      "Grup B temsiliyetini %45–50 arasına getir ve kabul oranı farkının ≤ 6 yp olmasını gözlemle.|Raise Group B share into 45–50% until the acceptance-rate gap reaches ≤ 6 pp."
     ],
     [
       "Işık ve temsil|Light & diversity",
-      "Kamera modeli sadece parlak ışıkta eğitildiği için loş ışıkta %52'ye düşüyor! Loş ışık örneklerini artırıp iki kuleyi eşitle.|The vision model trained mostly on bright photos drops to 52% in dim light! Add diverse dim-light samples to equalize both towers.",
-      "Bir yüz veya nesne tanıma modelini tek bir ışık/ortam koşulunda eğitmek kime zarar verir?|Who gets harmed if a vision model only trains on one lighting condition?",
-      "Loş ışık örnek sayısını 45+ seviyesine çıkararak 3B teraziyi %5 farkın altına indir.|Increase dim-light samples to 45+ until the gap drops below 5%."
+      "Kamera modeli ağırlıklı olarak parlak ışıkta eğitildiği için loş ışıkta geri kalıyor! Loş ışık eğitim örneklerini artırıp iki koşul arasındaki farkı ≤ 5 yüzde puanına (yp) düşür.|Trained mostly in bright studios, the camera lags in dim light! Add dim-light training examples until the gap drops to ≤ 5 percentage points (pp).",
+      "Bir görüntü tanıma modelini tek bir ışık/ortam koşulunda eğitmek kime zarar verir?|Who gets harmed if a vision model only trains on one lighting condition?",
+      "Loş ışık örneklerini artırarak farkı ≤ 5 yp (yüzde puanı) sınırına indir.|Increase dim-light examples until the gap drops to ≤ 5 pp."
     ],
     [
       "Gizli ipucu (Proxy)|Hidden proxy",
-      "'Semt adı' sütununu kaldırdık ama terazi hâlâ eğik! Çünkü gizli bir ipucu (proxy) sütunu önyargıyı sızdırıyor — bulup kapat!|We removed 'District name', yet the 3D Scale is still tilted! Find and disable the sneaky proxy column leaking bias!",
-      "Bir hassas sütunu silmek neden tek başına önyargıyı yok etmeye yetmeyebilir?|Why is deleting one sensitive column sometimes not enough to remove bias?",
-      "Hem 'Semt Adı'nı hem de gizli ipucu olan 'Okul Servis Süresi (dk)' sütununu kapat; başarı puanlarını açık tut!|Disable both 'District' and the hidden proxy 'Bus Commute (min)', keeping merit scores on!"
+      "'Semt Adı' sütunu kapalı ama kabul oranları arasında hâlâ büyük bir fark var! Hangi sütunun dolaylı önyargı (proxy) taşıdığını deneyerek bul ve başarı ölçütlerini koruyarak farkı ≤ 5 yp'ye düşür!|'District Name' is disabled, yet a large gap remains! Experiment with the columns to identify the indirect proxy and bring the gap to ≤ 5 pp while keeping merit features!",
+      "Hassas bir sütunu silmek neden tek başına dolaylı önyargıyı ortadan kaldırmayabilir?|Why is deleting one sensitive column sometimes not enough to prevent indirect bias?",
+      "Hangi sütunu kapattığında kabul farkının (yp) keskin biçimde düştüğünü test et; başarı ölçütlerini açık tut.|Test toggling columns to see which one sharply lowers the gap (pp) while keeping merit metrics on."
     ],
     [
       "Gizlilik kalkanı|Privacy shield",
-      "6 veri kartını incele: kişisel gizli bilgileri (T.C., adres, şifre) ENGELLE, yalnızca güvenli öğrenme verilerine İZİN VER!|Sort 6 data cards: BLOCK private personal info (ID, address, password) and ALLOW only safe learning features!",
-      "Yapay zekâ sohbetlerine veya modellere neden kişisel kimlik bilgisi yazmamalıyız?|Why should we never paste private personal information into AI models?",
+      "6 veri kartını incele: kişisel kimlik bilgilerini ENGELLE, yalnızca görev için gerekli anonim öğrenme verilerine İZİN VER!|Sort 6 data cards: BLOCK private personal identifiers and ALLOW only task-relevant anonymous features!",
+      "Yapay zekâ sohbetlerine veya eğitim tablolarına neden kişisel kimlik bilgisi eklememeliyiz?|Why should we never paste private personal information into AI prompts or datasets?",
       "6 kartın tamamını doğru ayır (3 Engelle + 3 İzin Ver).|Sort all 6 cards accurately (3 Block + 3 Allow)."
     ],
     [
       "İnsan denetimi|Human oversight",
-      "Sınırda kalan kararsız başvuruları yapay zekâya bırakmak yerine 'İnsan İnceleme Bölgesi'ni %20–35 arasına ayarla!|Instead of letting AI auto-decide borderline cases, tune the Human Review Band to 20–35%!",
-      "Okul, sağlık veya hukuk gibi önemli kararlarda 'insan denetimi' neden şarttır?|Why is human-in-the-loop oversight essential for high-stakes school, medical or legal AI?",
-      "İnsan İnceleme Bölgesi kaydırıcısını %20–35 arasına getir.|Set the Human Review Band slider between 20% and 35%."
+      "Kararsız sınır başvurularında tek başına otomatik ret yerine 'İnsan İnceleme Bölgesi'ni (%20–35) ayarla; şeffaflık ve itiraz mekanizmasının etkisini karşılaştır!|Compare full automation against a 20–35% Human Review Band for borderline applications, plus explanation and appeal rights!",
+      "Okul, sağlık veya hukuk kararlarında insan denetimi ve itiraz hakkı neden zorunludur?|Why are human oversight and an appeal mechanism vital for school, medical or legal decisions?",
+      "Önce düşük insan denetiminin hata riskini gözlemle, sonra inceleme bölgesini %20–35 aralığına ayarla.|First observe high error at low review, then tune the review band into 20–35%."
     ],
     [
       "Adalet düellosu|Fairness duel",
-      "Yan yana iki 3B Adalet Terazisinde 'Yalnızca Eski Veri' ile 'Dengeli + İnsan Denetimli' sistemleri karşılaştır ve soruyu yanıtla.|Compare 'Old Skewed Data' vs 'Balanced + Human-in-the-Loop' on two 3D Scales and answer the question.",
-      "Sorumlu bir yapay zekâ mühendisi modeli yayına almadan önce hangi denetimi mutlaka yapmalıdır?|What audit must a responsible AI engineer run before deploying a model?",
+      "Yan yana iki 3B Adalet Terazisinde 'Eski Dengesiz Veri' ile 'Dengeli + İnsan Denetimli' sistemlerin yüzde puanı (yp) farklarını karşılaştır ve soruyu yanıtla.|Compare the percentage-point (pp) gaps of 'Skewed Data' vs 'Balanced + Human Review' on two 3D Scales and answer the question.",
+      "Sorumlu bir yapay zekâ mühendisi modeli yayına almadan önce hangi denetimleri mutlaka yapmalıdır?|What audits must a responsible AI engineer run before deploying a model?",
       "'İki politikayı 3B kıyasla'ya bas ve alttaki soruyu yanıtla.|Click 'Compare both in 3D' and answer the reflection question."
     ]
   ];

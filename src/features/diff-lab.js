@@ -13,6 +13,7 @@ function diffDenoiseTab({ s, u, go }) {
   let DF = window.__KODERA_DIFF__;
   let [shapeKey, setShapeKey] = x.useState("rocket");
   let [noiseStep, setNoiseStep] = x.useState(20);
+  let [sawNoisy, setSawNoisy] = x.useState(!0);
   let [animating, setAnimating] = x.useState(!1);
   let [expanded, setExpanded] = x.useState(!1);
   let timerRef = x.useRef(null);
@@ -24,7 +25,8 @@ function diffDenoiseTab({ s, u, go }) {
   function runDenoise() {
     if (timerRef.current) clearInterval(timerRef.current);
     setAnimating(!0);
-    let cur = noiseStep < 6 ? 20 : noiseStep;
+    let cur = noiseStep < 10 ? 20 : noiseStep;
+    setSawNoisy(!0);
     setNoiseStep(cur);
     timerRef.current = setInterval(() => {
       cur -= 2;
@@ -33,7 +35,7 @@ function diffDenoiseTab({ s, u, go }) {
         timerRef.current = null;
         setNoiseStep(0);
         setAnimating(!1);
-        u({ denoised: !0, marks: { ...s.marks, 0: !0 } }, "diffDenoise", null, shapeKey);
+        u({ denoised: !0 }, "diffDenoise", 0, shapeKey);
       } else {
         setNoiseStep(cur);
       }
@@ -42,10 +44,10 @@ function diffDenoiseTab({ s, u, go }) {
 
   let story =
     noiseStep >= 16
-      ? "Adım " + noiseStep + ": Şu an saf 3B gürültü bulutu görüyorsun! 'Gürültüyü temizle'ye bas ve yapay zekânın bu tozdan 3B heykel oymasını izle!|Step " + noiseStep + ": Pure 3D noise dust! Press 'Denoise (20 → 0)' to watch AI sculpt a 3D toy from static!"
+      ? "Adım " + noiseStep + ": Öğretici 3B difüzyon simülasyonu! 'Gürültüyü temizle'ye basıp gürültünün adım adım nasıl azaldığını gözlemle.|Step " + noiseStep + ": Educational 3D diffusion simulation! Press 'Denoise (20 → 0)' to observe gradual noise removal."
       : noiseStep === 0
-      ? "Tebrikler! Adım 0'da gürültü tamamen temizlendi ve parlak 3B " + G(DF.SHAPES[shapeKey].name) + " ortaya çıktı!|Solved! At Step 0 all noise is gone and the crisp 3D " + G(DF.SHAPES[shapeKey].name) + " emerged!"
-      : "Temizleniyor (Adım " + noiseStep + ")... Parçacıklar adım adım gerçek 3B şekle yerleşiyor!|Denoising (Step " + noiseStep + ")... Orbs are snapping into the 3D sculpture!";
+      ? "Adım 0'da gürültü temizlendi ve 3B " + G(DF.SHAPES[shapeKey].name) + " netleşti. Gerçek modeller hazır fotoğraf geri getirmez; öğrendiği örüntülerle yeni pikseller üretir.|Noise cleared at Step 0 for the 3D " + G(DF.SHAPES[shapeKey].name) + ". Real diffusion models do not retrieve stored photos; they generate new pixels from learned patterns."
+      : "Temizleniyor (Adım " + noiseStep + ")... Her adımda gürültü payı küçülüp yapı netleşiyor.|Denoising (Step " + noiseStep + ")... Residual noise shrinks step-by-step as structure emerges.";
 
   return W.jsxs("div", {
     className: "nnMainGrid" + (expanded ? " expanded" : ""),
@@ -91,7 +93,7 @@ function diffDenoiseTab({ s, u, go }) {
               W.jsxs("button", {
                 type: "button",
                 disabled: animating,
-                onClick: () => setNoiseStep(20),
+                onClick: () => { setNoiseStep(20); setSawNoisy(!0); },
                 children: [W.jsx(ao, {}), G("Gürültüye dağıt (Adım 20)|Scatter noise (20)")]
               })
             ]
@@ -101,10 +103,10 @@ function diffDenoiseTab({ s, u, go }) {
       W.jsxs("aside", {
         className: "panel socFlow",
         children: [
-          W.jsx("h3", { children: G("Difüzyon nasıl çalışır?|How diffusion works") }),
+          W.jsx("h3", { children: G("Öğretici Difüzyon Simülasyonu|Educational Diffusion Simulation") }),
           W.jsx("p", {
             children: G(
-              "Görsel üreten yapay zekâ fırça kullanmaz! Rastgele gürültüyle (Adım 20) başlar ve her adımda biraz daha gürültüyü silerek gizli şekli ortaya çıkarır.|Image AI doesn’t use a brush! It starts with static noise (Step 20) and removes noise step-by-step to sculpt the shape."
+              "Bu 60 parçacıklı 3B sahne, difüzyonun gürültü temizleme mantığını göstermek için hazırlanmış basitleştirilmiş bir simülasyondur. Gerçek difüzyon modelleri hazır resmi arşivden geri getirmez; öğrendikleri görsel örüntülerle gürültüden yeni görüntüler oluşturur.|This 60-orb 3D stage is a simplified educational simulation of denoising. Real diffusion models do not retrieve stored pictures; they generate new images from learned visual patterns."
             )
           }),
           W.jsx(bd, {
@@ -116,13 +118,14 @@ function diffDenoiseTab({ s, u, go }) {
             format: v => G("Adım|Step") + " " + v + " (%" + Math.round((v / 20) * 100) + ")",
             set: v => {
               setNoiseStep(v);
-              if (v === 0) u({ denoised: !0, marks: { ...s.marks, 0: !0 } }, "diffDenoise", null, shapeKey);
+              if (v >= 14) setSawNoisy(!0);
+              if (v === 0 && sawNoisy) u({ denoised: !0 }, "diffDenoise", 0, shapeKey);
             }
           }),
           W.jsxs("div", {
             className: "rlStatsRow",
             children: [
-              W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: G("Kalan gürültü|Noise left") }), W.jsx("strong", { children: "%" + Math.round((noiseStep / 20) * 100) }), W.jsx("span", { children: noiseStep === 0 ? G("Tertemiz!|Clean!") : G("Temizleniyor|Noisy") })] }),
+              W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: G("Kalan gürültü|Noise left") }), W.jsx("strong", { children: "%" + Math.round((noiseStep / 20) * 100) }), W.jsx("span", { children: noiseStep === 0 ? G("Temizlendi|Cleaned") : G("Gürültülü|Noisy") })] }),
               W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: G("Şeklin netliği|Clarity") }), W.jsx("strong", { children: "%" + Math.round((1 - noiseStep / 20) * 100) }), W.jsx("span", { children: G(DF.SHAPES[shapeKey].name) })] })
             ]
           }),
@@ -147,20 +150,23 @@ function diffLatentTab({ s, u, go }) {
     ["heart", "cat", "Kalp ↔ Kedi|Heart ↔ Cat"]
   ];
   let [pairIdx, setPairIdx] = x.useState(0);
-  let [alpha, setAlpha] = x.useState(0.5);
-  let [moved, setMoved] = x.useState(!1);
+  let [alpha, setAlpha] = x.useState(0);
+  let [zones, setZones] = x.useState(() => new Set(["end"]));
   let [expanded, setExpanded] = x.useState(!1);
 
-  let [kA, kB, pairLabel] = pairs[pairIdx];
+  let [kA, kB] = pairs[pairIdx];
   let orbs = DF.computeDiffusedCloud(kA, kB, alpha, 0, 8, 101, "original");
   let pctB = Math.round(alpha * 100);
   let pctA = 100 - pctB;
 
   function changeAlpha(v) {
     setAlpha(v);
-    setMoved(!0);
-    if (v >= 0.25 && v <= 0.75) {
-      u({ morphed: !0, marks: { ...s.marks, 1: !0 } }, "diffLatent", null, kA + "-" + kB);
+    let next = new Set(zones);
+    if (v <= 0.15 || v >= 0.85) next.add("end");
+    if (v >= 0.3 && v <= 0.7) next.add("mid");
+    setZones(next);
+    if (next.has("end") && next.has("mid")) {
+      u({ morphed: !0 }, "diffLatent", 1, kA + "-" + kB + "@" + Math.round(v * 100));
     }
   }
 
@@ -180,8 +186,7 @@ function diffLatentTab({ s, u, go }) {
                   className: pairIdx === idx ? "activeTab" : "",
                   onClick: () => {
                     setPairIdx(idx);
-                    setMoved(!0);
-                    u({ morphed: !0, marks: { ...s.marks, 1: !0 } }, "diffLatent", null, p[0] + "-" + p[1]);
+                    setAlpha(0);
                   },
                   children: G(p[2])
                 },
@@ -198,7 +203,7 @@ function diffLatentTab({ s, u, go }) {
             onToggleExpand: () => setExpanded(v => !v),
             badgeText: G("Gizli Uzay|Latent") + " · %" + pctB,
             storyText:
-              "Kaydırıcıyı sürükle! Gizli uzay (Latent Space) içinde iki kavramın koordinatlarını karıştırınca 3B heykel canlı biçimde dönüşüyor!|Drag the slider! Blending coordinates inside Latent Space smoothly morphs the 3D sculpture!"
+              "Uç noktalardan (%0 veya %100) orta bölgeye (%30–%70) kaydırıp iki kavramın koordinat karışımını karşılaştır!|Slide between an endpoint (0% / 100%) and the midpoint (30–70%) to compare coordinate blending!"
           })
         ]
       }),
@@ -208,7 +213,7 @@ function diffLatentTab({ s, u, go }) {
           W.jsx("h3", { children: G("3B Gizli Uzay (Latent Space)|3D Latent Space") }),
           W.jsx("p", {
             children: G(
-              "Yapay zekâ her şekli gizli bir haritada sayısal bir nokta olarak saklar. İki noktanın tam ortası (%50), iki fikrin yepyeni bir birleşimidir!|AI stores every concept as a point on a hidden map. Halfway between two points (50%) creates a brand-new hybrid!"
+              "Gizli uzay, kavram özelliklerinin sayısal koordinatlara dönüştürüldüğü sürekli bir haritadır. Burada öğretici 3B noktalar arasında geçiş yaparak ara karışımı gözlemlersin.|Latent space maps learned features onto continuous coordinates. Here you compare pure concepts and hybrid midpoints in our 3D model."
             )
           }),
           W.jsx(bd, {
@@ -228,6 +233,13 @@ function diffLatentTab({ s, u, go }) {
               W.jsx("button", { type: "button", onClick: () => changeAlpha(1), children: G(DF.SHAPES[kB].name) + " (%100)" })
             ]
           }),
+          W.jsx("div", {
+            className: "line checkpoints",
+            children: [
+              [G("Uç kavramı gözlemle (%0/%100)|Observe endpoint (0%/100%)"), zones.has("end")],
+              [G("Ara melezi dene (%30–%70)|Explore hybrid midpoint (30–70%)"), zones.has("mid")]
+            ].map(([lbl, ok], idx) => W.jsxs("span", { className: ok ? "done" : "", children: [ok && W.jsx(H, {}), lbl] }, idx))
+          }),
           gf(s, 1) &&
             W.jsxs("button", {
               type: "button",
@@ -243,8 +255,8 @@ function diffLatentTab({ s, u, go }) {
 
 function diffCfgTab({ s, u, go }) {
   let DF = window.__KODERA_DIFF__;
-  let [cfg, setCfg] = x.useState(18);
-  let [sawBad, setSawBad] = x.useState(!0);
+  let [cfg, setCfg] = x.useState(16);
+  let [zones, setZones] = x.useState(() => new Set());
   let [expanded, setExpanded] = x.useState(!1);
 
   let orbs = DF.computeDiffusedCloud("robot", "robot", 0, 0, cfg, 101, "original");
@@ -252,11 +264,17 @@ function diffCfgTab({ s, u, go }) {
 
   function updateCfg(v) {
     setCfg(v);
-    if (v <= 3 || v >= 15) setSawBad(!0);
-    if (v >= 6 && v <= 10 && sawBad) {
-      u({ cfgSolved: !0, marks: { ...s.marks, 2: !0 } }, "diffCfg", null, "CFG=" + v);
+    let r = DF.evaluateCfgQuality(v);
+    let next = new Set(zones);
+    next.add(r.status); // "weak", "burn", or "ideal"
+    setZones(next);
+    let testedUnbalanced = next.has("weak") || next.has("burn");
+    if (r.solved && testedUnbalanced) {
+      u({ cfgSolved: !0 }, "diffCfg", 2, "CFG=" + v + " (" + r.score + "%)");
     }
   }
+
+  let testedBad = zones.has("weak") || zones.has("burn");
 
   return W.jsxs("div", {
     className: "nnMainGrid" + (expanded ? " expanded" : ""),
@@ -282,7 +300,7 @@ function diffCfgTab({ s, u, go }) {
           W.jsx("h3", { children: G("Prompt Gücü (CFG) Dengesi|Prompt Guidance (CFG)") }),
           W.jsx("p", {
             children: G(
-              "CFG, yapay zekânın komutuna ne kadar sıkı uyacağını belirler. Çok düşük (1–3) olursa dağılır; çok aşırı (15–20) olursa renkler yanar ve şekil diken gibi patlar!|CFG controls how tightly AI obeys your prompt. Too low (1–3) drifts; too high (15–20) burns colors and spikes the shape!"
+              "Kalite puanı iki bileşenden hesaplanır: İstem Uyumu ve Görsel Doğallık. Zayıf CFG'de uyum düşer; aşırı CFG'de doğallık bozulur. En az bir dengesiz bölgeyi (%90 altı) test edip dengeli aralığı (%90+) yakala!|Quality combines Prompt Adherence and Visual Naturalness. Weak CFG lowers adherence; excessive CFG hurts naturalness. Test at least one unbalanced zone (<90%) and find the balanced zone (90%+)!"
             )
           }),
           W.jsx(bd, {
@@ -295,14 +313,29 @@ function diffCfgTab({ s, u, go }) {
             set: updateCfg
           }),
           W.jsxs("div", {
-            className: "line wrapLine",
+            className: "rlStatsRow",
             children: [
-              W.jsx("button", { type: "button", className: cfg <= 3 ? "activeTab" : "", onClick: () => updateCfg(1), children: G("Çok zayıf (1)|Too weak (1)") }),
-              W.jsx("button", { type: "button", className: cfg >= 6 && cfg <= 10 ? "accent" : "", onClick: () => updateCfg(8), children: G("İdeal (8)|Ideal (8)") }),
-              W.jsx("button", { type: "button", className: cfg >= 15 ? "activeTab" : "", onClick: () => updateCfg(19), children: G("Aşırı yanık (19)|Burned (19)") })
+              W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: G("İstem uyumu|Adherence") }), W.jsx("strong", { children: "%" + ev.adherence }), W.jsx("span", { children: ev.adherence >= 85 ? G("Güçlü|Strong") : G("Zayıf|Weak") })] }),
+              W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: G("Görsel doğallık|Naturalness") }), W.jsx("strong", { children: "%" + ev.naturalness }), W.jsx("span", { children: ev.naturalness >= 85 ? G("Doğal|Natural") : G("Aşırı yanık|Over-cooked") })] }),
+              W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: G("Kalite puanı|Quality score") }), W.jsx("strong", { children: "%" + ev.score }), W.jsx("span", { children: ev.solved ? G("Hedef: %90+ ✓|Goal: 90%+ ✓") : G("Hedef: %90+|Goal: 90%+") })] })
             ]
           }),
-          W.jsx(q, { type: ev.status === "ideal" ? "good" : "warn", children: G(ev.text) }),
+          W.jsxs("div", {
+            className: "line wrapLine",
+            children: [
+              W.jsx("button", { type: "button", className: cfg <= 5 ? "activeTab" : "", onClick: () => updateCfg(3), children: G("Zayıf (3)|Weak (3)") }),
+              W.jsx("button", { type: "button", className: ev.solved ? "accent" : "", onClick: () => updateCfg(8), children: G("Dengeli (8)|Balanced (8)") }),
+              W.jsx("button", { type: "button", className: cfg >= 11 ? "activeTab" : "", onClick: () => updateCfg(16), children: G("Aşırı (16)|Extreme (16)") })
+            ]
+          }),
+          W.jsx("div", {
+            className: "line checkpoints",
+            children: [
+              [G("Dengesiz CFG dene (≤5 veya ≥11)|Test unbalanced CFG (≤5 or ≥11)"), testedBad],
+              [G("Kalite ≥ %90 dengeyi bul|Find 90%+ balanced CFG"), ev.solved]
+            ].map(([lbl, ok], idx) => W.jsxs("span", { className: ok ? "done" : "", children: [ok && W.jsx(H, {}), lbl] }, idx))
+          }),
+          W.jsx(q, { type: ev.solved ? "good" : "warn", children: G(ev.text) }),
           gf(s, 2) &&
             W.jsxs("button", {
               type: "button",
@@ -319,26 +352,32 @@ function diffCfgTab({ s, u, go }) {
 function diffSeedTab({ s, u, go }) {
   let DF = window.__KODERA_DIFF__;
   let seeds = [
-    { id: 101, label: "Tohum #101|Seed #101", pal: "original" },
-    { id: 202, label: "Tohum #202|Seed #202", pal: "neon" },
-    { id: 303, label: "Tohum #303|Seed #303", pal: "gold" },
-    { id: 404, label: "Tohum #404|Seed #404", pal: "ice" }
+    { id: 101, label: "Tohum #101|Seed #101" },
+    { id: 202, label: "Tohum #202|Seed #202" },
+    { id: 303, label: "Tohum #303|Seed #303" },
+    { id: 404, label: "Tohum #404|Seed #404" }
   ];
   let [seedIdx, setSeedIdx] = x.useState(0);
-  let [tried, setTried] = x.useState(() => new Set([0]));
+  let [tried, setTried] = x.useState(() => new Set());
+  let [reverified, setReverified] = x.useState(!1);
   let [expanded, setExpanded] = x.useState(!1);
 
   let cur = seeds[seedIdx];
-  let orbs = DF.computeDiffusedCloud("planet", "planet", 0, 0, 8, cur.id, cur.pal);
+  // Same prompt ("planet"), same palette ("original"), same CFG (8): ONLY Seed changes!
+  let orbs = DF.computeDiffusedCloud("planet", "planet", 0, 0, 8, cur.id, "original");
+  let sig = Math.round(orbs[0].x * 100) + "," + Math.round(orbs[0].y * 100) + "," + Math.round(orbs[0].z * 100);
 
   function pickSeed(idx) {
-    setSeedIdx(idx);
+    let wasTried = tried.has(idx);
     let next = new Set(tried);
     next.add(idx);
+    let nextRever = reverified || (wasTried && next.size >= 2);
+    setSeedIdx(idx);
     setTried(next);
+    setReverified(nextRever);
     let patch = { seedsTried: Math.max(s.seedsTried || 0, next.size) };
-    if (next.size >= 3) patch.marks = { ...s.marks, 3: !0 };
-    u(patch, "diffSeed", null, "#" + seeds[idx].id);
+    let done = next.size >= 3 && nextRever;
+    u(patch, "diffSeed", done ? 3 : null, "#" + seeds[idx].id);
   }
 
   return W.jsxs("div", {
@@ -354,15 +393,20 @@ function diffSeedTab({ s, u, go }) {
             cfgVal: 8,
             expanded: expanded,
             onToggleExpand: () => setExpanded(v => !v),
-            badgeText: G(cur.label),
-            storyText: "Aynı 'Gezegen' komutu, farklı Tohum (Seed) numaraları! Aynı numaraya geri dönersen birebir aynı eseri tekrar elde edersin.|Same 'Planet' prompt, different Seed numbers! Return to any seed number to reproduce that exact result."
+            badgeText: G(cur.label) + " · ID " + sig,
+            storyText: "Aynı 'Gezegen' komutu ve aynı renk paleti — yalnızca Tohum (Seed) değişiyor! Daha önce seçtiğin bir tohuma geri dönünce koordinat imzasının (ID) birebir aynı kaldığını gör!|Same 'Planet' prompt and palette — only the Seed changes! Revisit an earlier seed to verify the coordinate signature matches identically!"
           })
         ]
       }),
       W.jsxs("aside", {
         className: "panel socFlow",
         children: [
-          W.jsx("h3", { children: G("Rastgele Tohum (Seed) Seç|Pick a Random Seed") }),
+          W.jsx("h3", { children: G("Rastgele Tohum (Seed) ve Tekrarlanabilirlik|Seed Explorer & Reproducibility") }),
+          W.jsx("p", {
+            children: G(
+              "Tohum numarası başlangıçtaki rastgele gürültüyü sabitler. Farklı tohumlar aynı komuttan yeni pozlar üretir; aynı tohum ve ayarlar her zaman birebir aynı sonucu verir.|The seed fixes the initial noise. Different seeds yield fresh poses for the same prompt; reusing a seed with identical settings reproduces the exact same output."
+            )
+          }),
           W.jsx("div", {
             className: "socFlow",
             children: seeds.map((sd, idx) =>
@@ -372,15 +416,26 @@ function diffSeedTab({ s, u, go }) {
                   type: "button",
                   className: "wide " + (seedIdx === idx ? "activeTab" : ""),
                   onClick: () => pickSeed(idx),
-                  children: [W.jsx(dn, {}), G(sd.label) + " · " + G(DF.PALETTES[sd.pal].name)]
+                  children: [W.jsx(dn, {}), G(sd.label), tried.has(idx) ? " ✓" : ""]
                 },
                 sd.id
               )
             )
           }),
+          W.jsxs("div", {
+            className: "rlStatCard",
+            children: [
+              W.jsx("small", { children: G("3B koordinat imzası|3D coordinate signature") + " (#" + cur.id + ")" }),
+              W.jsx("strong", { children: sig }),
+              W.jsx("span", { children: G("Aynı tohum = her seferinde aynı imza|Same seed = identical signature") })
+            ]
+          }),
           W.jsx("div", {
             className: "line checkpoints",
-            children: [[G("En az 3 farklı tohum dene|Try 3+ seeds") + " (" + tried.size + "/3)", tried.size >= 3]].map(([lbl, ok], idx) =>
+            children: [
+              [G("En az 3 farklı tohum dene|Try 3+ distinct seeds") + " (" + tried.size + "/3)", tried.size >= 3],
+              [G("Bir tohuma dönüp tekrarlanabilirliği doğrula|Revisit a seed to verify repeatability"), reverified]
+            ].map(([lbl, ok], idx) =>
               W.jsxs("span", { className: ok ? "done" : "", children: [ok && W.jsx(H, {}), lbl] }, idx)
             )
           }),
@@ -403,19 +458,28 @@ function diffStudioTab({ s, u }) {
   let [palKey, setPalKey] = x.useState("neon");
   let [cfg, setCfg] = x.useState(8);
   let [step, setStep] = x.useState(0);
+  let [animating, setAnimating] = x.useState(!1);
   let [expanded, setExpanded] = x.useState(!1);
+  let ivRef = x.useRef(null);
+
+  x.useEffect(() => () => ivRef.current && clearInterval(ivRef.current), []);
 
   let orbs = DF.computeDiffusedCloud(shapeKey, shapeKey, 0, step, cfg, 707, palKey);
+  let cfgEv = DF.evaluateCfgQuality(cfg);
 
   function generateArt() {
+    if (ivRef.current) clearInterval(ivRef.current);
+    setAnimating(!0);
     setStep(18);
     let cur = 18;
-    let iv = setInterval(() => {
+    ivRef.current = setInterval(() => {
       cur -= 3;
       if (cur <= 0) {
-        clearInterval(iv);
+        clearInterval(ivRef.current);
+        ivRef.current = null;
         setStep(0);
-        u({ artCreated: !0, marks: { ...s.marks, 4: !0 } }, "diffArt", null, shapeKey + "-" + palKey);
+        setAnimating(!1);
+        u({ artCreated: !0 }, "diffArt", 4, shapeKey + "-" + palKey + "-CFG" + cfg);
       } else {
         setStep(cur);
       }
@@ -435,8 +499,8 @@ function diffStudioTab({ s, u }) {
             cfgVal: cfg,
             expanded: expanded,
             onToggleExpand: () => setExpanded(v => !v),
-            badgeText: G(DF.PALETTES[palKey].name),
-            storyText: "Şeklini ve stil paletini seçip '3B Eserimi Üret!'e bas — gürültüden kendi 3B sanatını yarat!|Pick your shape and style palette, then press 'Generate My 3D Art!'!"
+            badgeText: G(DF.PALETTES[palKey].name) + " · CFG " + cfg,
+            storyText: "Şeklini, stil paletini ve CFG ayarını seçip '3B Eserimi Üret!'e bas — bu öğretici simülasyonda gürültüden 3B sanat oluştur!|Pick your shape, style palette and CFG, then press 'Generate My 3D Art!' to denoise your custom piece!"
           })
         ]
       }),
@@ -457,10 +521,12 @@ function diffStudioTab({ s, u }) {
               W.jsx("button", { type: "button", className: palKey === k ? "activeTab" : "", onClick: () => setPalKey(k), children: G(DF.PALETTES[k].name) }, k)
             )
           }),
-          W.jsx(bd, { label: "Prompt Gücü (CFG)|CFG", value: cfg, min: 4, max: 14, step: 1, format: v => "CFG " + v, set: setCfg }),
+          W.jsx(bd, { label: "Prompt Gücü (CFG)|CFG", value: cfg, min: 3, max: 16, step: 1, format: v => "CFG " + v + " (%" + DF.evaluateCfgQuality(v).score + ")", set: setCfg }),
+          W.jsx(q, { type: cfgEv.solved ? "good" : "warn", children: G(cfgEv.text) }),
           W.jsxs("button", {
             type: "button",
             className: "accent wide",
+            disabled: animating,
             onClick: generateArt,
             children: [W.jsx(ys, {}), G("3B Eserimi Üret!|Generate My 3D Art!")]
           })
@@ -475,8 +541,10 @@ function diffDuelTab({ s, u }) {
   let [ran, setRan] = x.useState(!1);
   let [ans, setAns] = x.useState(-1);
 
-  let fastOrbs = DF.computeDiffusedCloud("rocket", "rocket", 0, ran ? 10 : 20, 8, 101, "original");
-  let detailOrbs = DF.computeDiffusedCloud("rocket", "rocket", 0, ran ? 0 : 20, 8, 101, "original");
+  let fastEval = DF.evaluateStepsQuality(4);
+  let detailEval = DF.evaluateStepsQuality(20);
+  let fastOrbs = DF.computeDiffusedCloud("rocket", "rocket", 0, ran ? fastEval.residualNoiseStep : 20, 8, 101, "original");
+  let detailOrbs = DF.computeDiffusedCloud("rocket", "rocket", 0, ran ? detailEval.residualNoiseStep : 20, 8, 101, "original");
 
   return W.jsxs("div", {
     className: "socFlow",
@@ -499,15 +567,15 @@ function diffDuelTab({ s, u }) {
           W.jsxs("section", {
             className: "panel socFlow",
             children: [
-              W.jsxs("div", { className: "line spread", children: [W.jsx("h3", { children: G("A · 4 Adım (Çok hızlı)|A · 4 Steps (Fast)") }), W.jsx("span", { className: "tag warn", children: ran ? G("Bulanık %55|Fuzzy 55%") : G("Hazır|Ready") })] }),
-              W.jsx(diff3DStage, { orbs: fastOrbs, noiseStep: ran ? 10 : 20, compact: !0, badgeText: G("4 Adım|4 Steps") })
+              W.jsxs("div", { className: "line spread", children: [W.jsx("h3", { children: G("A · 4 Adım (Hızlı)|A · 4 Steps (Fast)") }), W.jsx("span", { className: "tag warn", children: ran ? G("Netlik|Clarity") + ": %" + fastEval.clarity : G("Hazır|Ready") })] }),
+              W.jsx(diff3DStage, { orbs: fastOrbs, noiseStep: ran ? fastEval.residualNoiseStep : 20, compact: !0, badgeText: G("4 Adım|4 Steps") })
             ]
           }),
           W.jsxs("section", {
             className: "panel socFlow",
             children: [
-              W.jsxs("div", { className: "line spread", children: [W.jsx("h3", { children: G("B · 20 Adım (Detaylı)|B · 20 Steps (Crisp)") }), W.jsx("span", { className: "tag good", children: ran ? G("Net %98|Crisp 98%") : G("Hazır|Ready") })] }),
-              W.jsx(diff3DStage, { orbs: detailOrbs, noiseStep: ran ? 0 : 20, compact: !0, badgeText: G("20 Adım|20 Steps") })
+              W.jsxs("div", { className: "line spread", children: [W.jsx("h3", { children: G("B · 20 Adım (Detaylı)|B · 20 Steps (Detailed)") }), W.jsx("span", { className: "tag good", children: ran ? G("Netlik|Clarity") + ": %" + detailEval.clarity : G("Hazır|Ready") })] }),
+              W.jsx(diff3DStage, { orbs: detailOrbs, noiseStep: ran ? detailEval.residualNoiseStep : 20, compact: !0, badgeText: G("20 Adım|20 Steps") })
             ]
           })
         ]
@@ -521,9 +589,9 @@ function diffDuelTab({ s, u }) {
             W.jsx("div", {
               className: "line wrapLine",
               children: [
-                "Çünkü her ekstra adımda kalan gürültü biraz daha hassas temizlenir.|Because each extra step removes a little more residual noise.",
-                "Çünkü 4 adımda roket kelimesi yanlış yazıldı.|Because rocket was misspelled in 4 steps.",
-                "Çünkü 20 adımda daha fazla internet kullanıldı.|Because 20 steps downloaded more files."
+                "Her ekstra adımda kalan gürültünün bir kısmı daha hassas biçimde temizlendiği için|Because each extra step removes another portion of residual noise carefully",
+                "4 adımda model başlangıç gürültüsünü hiç değiştirmeden bıraktığı için|Because 4 steps leave the starting noise completely untouched",
+                "20 adımda model arşivden hazır bir roket fotoğrafı indirdiği için|Because 20 steps retrieve a stored rocket photo from memory"
               ].map((lbl, idx) =>
                 W.jsx(
                   "button",
@@ -532,7 +600,7 @@ function diffDuelTab({ s, u }) {
                     className: ans === idx ? (idx === 0 ? "accent" : "activeTab") : "",
                     onClick: () => {
                       setAns(idx);
-                      if (idx === 0) u({ duelDone: !0, marks: { ...s.marks, 5: !0 } }, "diffDuel", null, "correct");
+                      if (idx === 0) u({ duelDone: !0 }, "diffDuel", 5, "correct");
                     },
                     children: G(lbl)
                   },
@@ -540,7 +608,7 @@ function diffDuelTab({ s, u }) {
                 )
               )
             }),
-            ans >= 0 && W.jsx(q, { type: ans === 0 ? "good" : "warn", children: ans === 0 ? G("Doğru! Difüzyon adım sayısı arttıkça kalan gürültü azalır ve detaylar keskinleşir.|Correct! More denoising steps leave less noise and sharper details.") : G("A'da hâlâ dağılmış gürültü parçacıkları duruyor — B hepsini temizledi!|A still has leftover noise dust — B cleaned it away!") })
+            ans >= 0 && W.jsx(q, { type: ans === 0 ? "good" : "warn", children: ans === 0 ? G("Doğru! Difüzyon adım sayısı arttıkça kalan gürültü azalır ve ayrıntılar keskinleşir.|Correct! More denoising steps leave less residual noise and sharper details.") : ans === 1 ? G("4 adım da gürültüyü bir miktar temizledi (netlik %" + fastEval.clarity + "), ancak 20 adım kadar ayrıntı işleyemedi.|4 steps did remove some noise (" + fastEval.clarity + "% clarity), just not enough to refine all details.") : G("Difüzyon modelleri hazır fotoğraf indirmez; adım adım gürültü azaltarak üretir.|Diffusion models do not fetch stored photos; they refine shapes by gradual denoising.") })
           ]
         })
     ]
@@ -567,7 +635,7 @@ function diffScene({ s: e, u: t, k: n, go: r, openJournal: i }) {
         className: "line panel socialFooter",
         children: [
           W.jsx("span", { className: "socLogo", children: W.jsx(ys, {}) }),
-          W.jsx("small", { className: "growFlex", children: G("Gerçek 3B difüzyon gürültü çizelgesi, latent uzay dönüşümü ve CFG ayarı çevrim dışı çalışır.|Real 3D diffusion schedule, latent morphing and CFG tuning run offline.") }),
+          W.jsx("small", { className: "growFlex", children: G("Öğretici 3B difüzyon simülasyonu: gürültü çizelgesi, gizli uzay, CFG ve tohum deneyleri çevrim dışı çalışır.|Educational 3D diffusion simulation: noise schedule, latent space, CFG and seed experiments run offline.") }),
           W.jsxs("button", { type: "button", onClick: i, children: [W.jsx(z, {}), G("Gözlem yaz|Record an observation")] }),
           gf(e, n) && n < 5 && W.jsxs("button", { type: "button", className: "accent", onClick: () => r(n + 1), children: [G(af[8][n + 1]), W.jsx(F, {})] })
         ]

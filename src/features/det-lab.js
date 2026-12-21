@@ -10,17 +10,31 @@
  */
 
 function detShadowTab({ s, u, go }) {
+  let DT = window.__KODERA_DET__;
+  let [caseIdx, setCaseIdx] = x.useState(0);
   let [scan, setScan] = x.useState(!1);
-  let [pick, setPick] = x.useState(-1);
+  let [picks, setPicks] = x.useState({});
   let [expanded, setExpanded] = x.useState(!1);
 
-  function choose(idx) {
-    setPick(idx);
-    if (idx === 1) {
-      setScan(!0);
-      u({ shadowFound: !0, marks: { ...s.marks, 0: !0 } }, "detShadow", null, "found");
+  let cur = DT.SHADOW_CASES[caseIdx];
+  let curPick = picks[cur.id];
+  let okCount = DT.SHADOW_CASES.filter(c => picks[c.id] === c.answer).length;
+
+  function choose(val) {
+    let next = { ...picks, [cur.id]: val };
+    setPicks(next);
+    setScan(!0);
+    let cnt = DT.SHADOW_CASES.filter(c => next[c.id] === c.answer).length;
+    if (cnt === DT.SHADOW_CASES.length) {
+      u({ shadowFound: !0 }, "detShadow", 0, "2/2");
     }
   }
+
+  let options = [
+    ["consistent", "Gölgeler ışık kaynağıyla tutarlı|Shadows match the light source"],
+    ["contradiction", "Gölge çelişkisi var (AI veya montaj olabilir — kaynağı kontrol et)|Shadow contradiction (possible AI or edit — verify source)"],
+    ["insufficient", "Kanıt yetersiz (Gölgeden kesin yargı verilemez)|Insufficient evidence (Cannot judge from shadows alone)"]
+  ];
 
   return W.jsxs("div", {
     className: "nnMainGrid" + (expanded ? " expanded" : ""),
@@ -28,17 +42,20 @@ function detShadowTab({ s, u, go }) {
       W.jsxs("section", {
         className: "panel socFlow",
         children: [
+          W.jsx("div", {
+            className: "line wrapLine",
+            children: DT.SHADOW_CASES.map((c, idx) =>
+              W.jsx("button", { type: "button", className: caseIdx === idx ? "activeTab" : "", onClick: () => { setCaseIdx(idx); setScan(!1); }, children: G(c.title) + (picks[c.id] === c.answer ? " ✓" : "") }, c.id)
+            )
+          }),
           W.jsx(det3DStage, {
-            sceneKind: "shadow_fake",
+            sceneKind: cur.sceneKind,
             scannerOn: scan,
-            clueFound: pick === 1,
+            clueFound: curPick === cur.answer,
             expanded: expanded,
             onToggleExpand: () => setExpanded(v => !v),
-            badgeText: pick === 1 ? G("Hata yakalandı!|Glitch caught!") : G("Vaka: Güneşli Park|Case: Sunlit Park"),
-            storyText:
-              pick === 1
-                ? "Bravo Dedektif! Güneş sol üstteyken ağacın gölgesi sağa düşüyor ama robotun gölgesi imkânsız biçimde güneşe (sola) uzanıyor!|Bravo Detective! The sun is top-left so the tree shadow goes right, yet the robot’s shadow impossibly points left toward the sun!"
-                : "3B parkı incele ve 'Işık Tarayıcısını Aç'a bas: Bu sahnede fizik kurallarına aykırı olan şey ne?|Inspect the 3D park and enable Light Scanner: What breaks the laws of physics here?"
+            badgeText: G("Değerlendirilen|Evaluated") + ": " + okCount + "/2",
+            storyText: curPick ? cur.clue : "3B parkı döndür, ışık kaynağını ve gölgeleri incele. Unutma: Her sahnede kesin görsel kanıt bulunmayabilir!|Orbit the 3D park and inspect light and shadows. Remember: Not every scene provides decisive visual proof!"
           }),
           W.jsxs("button", {
             type: "button",
@@ -51,19 +68,21 @@ function detShadowTab({ s, u, go }) {
       W.jsxs("aside", {
         className: "panel socFlow",
         children: [
-          W.jsx("h3", { children: G("Sahte ipucunu yakala!|Catch the AI flaw!") }),
-          W.jsx("p", { children: G("Güneş sol üstte parlıyor. Hangi nesnenin gölgesi fizik kurallarına aykırı?|The sun shines from top-left. Which object’s shadow breaks physics?") }),
+          W.jsx("h3", { children: G(cur.title) }),
+          W.jsx("p", { children: G(cur.prompt) }),
           W.jsx("div", {
             className: "socFlow",
-            children: [
-              "Ağacın gölgesi yanlış yönde|The tree’s shadow is wrong",
-              "Robotun gölgesi güneşe doğru (ters) düşüyor!|The robot’s shadow points toward the sun!",
-              "Her şey tamamen normal|Everything looks totally normal"
-            ].map((lbl, idx) =>
-              W.jsx("button", { type: "button", className: "wide " + (pick === idx ? (idx === 1 ? "accent" : "activeTab") : ""), onClick: () => choose(idx), children: G(lbl) }, idx)
+            children: options.map(([val, lbl]) =>
+              W.jsx("button", { type: "button", className: "wide " + (curPick === val ? (val === cur.answer ? "accent" : "activeTab") : ""), onClick: () => choose(val), children: G(lbl) }, val)
             )
           }),
-          pick >= 0 && W.jsx(q, { type: pick === 1 ? "good" : "warn", children: pick === 1 ? G("Kesinlikle! Tek bir güneş altında tüm gölgeler aynı yöne (güneşin tersine) uzanmalıdır.|Exactly! Under one sun, every shadow must point away from the light.") : G("Sarı güneş ışınlarını takip et: Ağacın gölgesi sağda, peki robotun gölgesi ne tarafta?|Follow the yellow sun rays: the tree shadow goes right — which side is the robot’s shadow on?") }),
+          curPick && W.jsx(q, { type: curPick === cur.answer ? "good" : "warn", children: G(cur.clue) }),
+          W.jsx("div", {
+            className: "line checkpoints",
+            children: [[G("2 vakayı kanıta göre değerlendir|Evaluate both cases from evidence") + " (" + okCount + "/2)", okCount === 2]].map(([lbl, ok], idx) =>
+              W.jsxs("span", { className: ok ? "done" : "", children: [ok && W.jsx(H, {}), lbl] }, idx)
+            )
+          }),
           gf(s, 0) && W.jsxs("button", { type: "button", className: "wide accent", onClick: () => go(1), children: [G("Sonraki: Yansıma dedektifi|Next: Mirror detective"), W.jsx(F, {})] })
         ]
       })
@@ -72,17 +91,31 @@ function detShadowTab({ s, u, go }) {
 }
 
 function detMirrorTab({ s, u, go }) {
+  let DT = window.__KODERA_DET__;
+  let [caseIdx, setCaseIdx] = x.useState(0);
   let [scan, setScan] = x.useState(!1);
-  let [pick, setPick] = x.useState(-1);
+  let [picks, setPicks] = x.useState({});
   let [expanded, setExpanded] = x.useState(!1);
 
-  function choose(idx) {
-    setPick(idx);
-    if (idx === 0) {
-      setScan(!0);
-      u({ mirrorFound: !0, marks: { ...s.marks, 1: !0 } }, "detMirror", null, "found");
+  let cur = DT.MIRROR_CASES[caseIdx];
+  let curPick = picks[cur.id];
+  let okCount = DT.MIRROR_CASES.filter(c => picks[c.id] === c.answer).length;
+
+  function choose(val) {
+    let next = { ...picks, [cur.id]: val };
+    setPicks(next);
+    setScan(!0);
+    let cnt = DT.MIRROR_CASES.filter(c => next[c.id] === c.answer).length;
+    if (cnt === DT.MIRROR_CASES.length) {
+      u({ mirrorFound: !0 }, "detMirror", 1, "2/2");
     }
   }
+
+  let options = [
+    ["contradiction", "Açık yansıma çelişkisi (AI veya düzenleme şüphesi)|Clear reflection contradiction (AI or edit suspected)"],
+    ["consistent", "Yansıma tamamen eksiksiz ve tutarlı|Reflection is complete and consistent"],
+    ["insufficient", "Kanıt yetersiz (Ayna açısı/buğu nedeniyle karar verilemez)|Insufficient evidence (Angle/frost prevents a firm verdict)"]
+  ];
 
   return W.jsxs("div", {
     className: "nnMainGrid" + (expanded ? " expanded" : ""),
@@ -90,17 +123,20 @@ function detMirrorTab({ s, u, go }) {
       W.jsxs("section", {
         className: "panel socFlow",
         children: [
+          W.jsx("div", {
+            className: "line wrapLine",
+            children: DT.MIRROR_CASES.map((c, idx) =>
+              W.jsx("button", { type: "button", className: caseIdx === idx ? "activeTab" : "", onClick: () => { setCaseIdx(idx); setScan(!1); }, children: G(c.title) + (picks[c.id] === c.answer ? " ✓" : "") }, c.id)
+            )
+          }),
           W.jsx(det3DStage, {
-            sceneKind: "mirror_fake",
+            sceneKind: cur.sceneKind,
             scannerOn: scan,
-            clueFound: pick === 0,
+            clueFound: curPick === cur.answer,
             expanded: expanded,
             onToggleExpand: () => setExpanded(v => !v),
-            badgeText: pick === 0 ? G("Yansıma hatası bulundu!|Reflection flaw caught!") : G("Vaka: Ayna Odası|Case: Mirror Room"),
-            storyText:
-              pick === 0
-                ? "Süper gözlem! Öndeki küre Mavi iken aynanın içindeki yansıması Mercan Kırmızı — yapay zekâ ayna tutarlılığını unuttu!|Sharp eye! The real sphere is Cyan, yet its reflection is Coral Red — classic AI mirror glitch!"
-                : "3B Ayna Odasını sürükleyip döndür! Öndeki nesneler ile aynadaki yansımaları arasında hangi imkânsız fark var?|Orbit the 3D Mirror Room! What impossible mismatch sits between the real objects and the reflection?"
+            badgeText: G("Değerlendirilen|Evaluated") + ": " + okCount + "/2",
+            storyText: curPick ? cur.clue : "3B Ayna Odasını döndür! Her iki vakada da kanıtın yeterli olup olmadığını dikkatle kontrol et.|Orbit the 3D Mirror Room! Check whether visual evidence is decisive in each case."
           }),
           W.jsxs("button", {
             type: "button",
@@ -113,18 +149,21 @@ function detMirrorTab({ s, u, go }) {
       W.jsxs("aside", {
         className: "panel socFlow",
         children: [
-          W.jsx("h3", { children: G("Aynadaki hatayı bul!|Spot the mirror mistake!") }),
+          W.jsx("h3", { children: G(cur.title) }),
+          W.jsx("p", { children: G(cur.prompt) }),
           W.jsx("div", {
             className: "socFlow",
-            children: [
-              "Mavi top aynada Mercan Kırmızı yansıyor!|The Cyan sphere reflects as Coral Red!",
-              "Altın yıldız aynada yok|The golden star is missing",
-              "Ayna kusursuz ve gerçek|The mirror looks completely real"
-            ].map((lbl, idx) =>
-              W.jsx("button", { type: "button", className: "wide " + (pick === idx ? (idx === 0 ? "accent" : "activeTab") : ""), onClick: () => choose(idx), children: G(lbl) }, idx)
+            children: options.map(([val, lbl]) =>
+              W.jsx("button", { type: "button", className: "wide " + (curPick === val ? (val === cur.answer ? "accent" : "activeTab") : ""), onClick: () => choose(val), children: G(lbl) }, val)
             )
           }),
-          pick >= 0 && W.jsx(q, { type: pick === 0 ? "good" : "warn", children: pick === 0 ? G("Doğru! Üretken modeller 3B fizik hesaplamadığı için aynalarda renk veya şekil kaydırabilir.|Correct! Pixel-based AI often drops 3D reflection consistency.") : G("Sol taraftaki kürenin rengini aynanın önü ve arkasıyla karşılaştır!|Compare the left sphere’s colour in front vs behind the glass!") }),
+          curPick && W.jsx(q, { type: curPick === cur.answer ? "good" : "warn", children: G(cur.clue) }),
+          W.jsx("div", {
+            className: "line checkpoints",
+            children: [[G("2 ayna vakasını değerlendir|Evaluate both mirror cases") + " (" + okCount + "/2)", okCount === 2]].map(([lbl, ok], idx) =>
+              W.jsxs("span", { className: ok ? "done" : "", children: [ok && W.jsx(H, {}), lbl] }, idx)
+            )
+          }),
           gf(s, 1) && W.jsxs("button", { type: "button", className: "wide accent", onClick: () => go(2), children: [G("Sonraki: Dijital filigran|Next: Watermark"), W.jsx(F, {})] })
         ]
       })
@@ -135,20 +174,25 @@ function detMirrorTab({ s, u, go }) {
 function detWatermarkTab({ s, u, go }) {
   let DT = window.__KODERA_DET__;
   let [cardIdx, setCardIdx] = x.useState(0);
-  let [scanned, setScanned] = x.useState(!1);
+  let [scannedMap, setScannedMap] = x.useState({});
   let [answers, setAnswers] = x.useState({});
   let [expanded, setExpanded] = x.useState(!1);
 
   let card = DT.WATERMARK_CARDS[cardIdx];
+  let scanned = !!scannedMap[card.id];
   let okCount = DT.WATERMARK_CARDS.filter(c => answers[c.id] === c.status).length;
+
+  function scanCard() {
+    setScannedMap(prev => ({ ...prev, [card.id]: !0 }));
+  }
 
   function pickStatus(st) {
     let next = { ...answers, [card.id]: st };
     setAnswers(next);
-    setScanned(!0);
+    setScannedMap(prev => ({ ...prev, [card.id]: !0 }));
     let cnt = DT.WATERMARK_CARDS.filter(c => next[c.id] === c.status).length;
     if (cnt === DT.WATERMARK_CARDS.length) {
-      u({ watermarksSolved: !0, marks: { ...s.marks, 2: !0 } }, "detWatermark", null, "3/3");
+      u({ watermarksSolved: !0 }, "detWatermark", 2, "3/3");
     }
   }
 
@@ -161,7 +205,7 @@ function detWatermarkTab({ s, u, go }) {
           W.jsx("div", {
             className: "line wrapLine",
             children: DT.WATERMARK_CARDS.map((c, idx) =>
-              W.jsx("button", { type: "button", className: cardIdx === idx ? "activeTab" : "", onClick: () => { setCardIdx(idx); setScanned(!1); }, children: G(c.title) }, c.id)
+              W.jsx("button", { type: "button", className: cardIdx === idx ? "activeTab" : "", onClick: () => setCardIdx(idx), children: G(c.title) + (answers[c.id] === c.status ? " ✓" : "") }, c.id)
             )
           }),
           W.jsx(det3DStage, {
@@ -171,12 +215,12 @@ function detWatermarkTab({ s, u, go }) {
             expanded: expanded,
             onToggleExpand: () => setExpanded(v => !v),
             badgeText: G("Çözülen|Solved") + ": " + okCount + "/3",
-            storyText: scanned ? card.signature : "Gözle bakınca her 3 fotoğraf da normal duruyor! 'C2PA / Filigran Tara'ya basıp görünmez dijital imzayı ortaya çıkar!|All 3 cards look normal by eye! Press 'Scan C2PA / Watermark' to reveal the hidden digital signature!"
+            storyText: scanned ? card.signature : "'C2PA / Filigran Tara'ya bas! Unutma: C2PA kaydının olmaması fotoğrafın sahte olduğunu tek başına kanıtlamaz.|Press 'Scan C2PA / Watermark'! Remember: Missing C2PA never proves a photo is fake on its own."
           }),
           W.jsxs("button", {
             type: "button",
             className: scanned ? "activeTab" : "accent",
-            onClick: () => setScanned(!0),
+            onClick: scanCard,
             children: [W.jsx(So, {}), G("C2PA / Görünmez Filigran Tara|Scan C2PA / Watermark")]
           })
         ]
@@ -185,15 +229,20 @@ function detWatermarkTab({ s, u, go }) {
         className: "panel socFlow",
         children: [
           W.jsx("h3", { children: G(card.title) }),
+          W.jsx("p", {
+            children: G(
+              "C2PA dijital imzaları uyumlu cihazların üretim geçmişini kaydeder; ancak birçok platform meta veriyi siler ve gerçek eski fotoğraflar yanlış bağlamda paylaşılabilir.|C2PA records provenance from compatible tools, yet platforms often strip metadata and real old photos can be shared out of context."
+            )
+          }),
           scanned && W.jsx(q, { children: G(card.signature) }),
           W.jsx("div", {
             className: "socFlow",
             children: [
-              ["real", "Gerçek Fotoğraf (Kamera İmzalı)|Real Photo (Camera Signed)"],
-              ["ai", "AI Üretimi (Filigranlı)|AI Generated (Watermarked)"],
-              ["suspect", "Şüpheli / Manipüle (İmza Silinmiş!)|Suspicious (Metadata Stripped!)"]
+              ["verified_cam", "Doğrulanmış Kamera C2PA Kaydı|Verified Camera C2PA Record"],
+              ["declared_ai", "AI Üretimi Bildirimi (Filigran / C2PA)|Declared AI Generation (Watermark / C2PA)"],
+              ["insufficient", "Kanıt Yetersiz (C2PA yok — Kaynak & Bağlamı Doğrula!)|Insufficient Evidence (No C2PA — Verify Source & Context!)"]
             ].map(([val, lbl]) =>
-              W.jsx("button", { type: "button", className: "wide " + (answers[card.id] === val ? "accent" : ""), onClick: () => pickStatus(val), children: G(lbl) }, val)
+              W.jsx("button", { type: "button", className: "wide " + (answers[card.id] === val ? (val === card.status ? "accent" : "activeTab") : ""), onClick: () => pickStatus(val), children: G(lbl) }, val)
             )
           }),
           answers[card.id] && W.jsx(q, { type: answers[card.id] === card.status ? "good" : "warn", children: G(card.explain) }),
@@ -218,7 +267,7 @@ function detBotTab({ s, u, go }) {
     setVotes(next);
     let cnt = DT.BOT_ACCOUNTS.filter(a => next[a.id] === a.isBot).length;
     if (cnt === DT.BOT_ACCOUNTS.length) {
-      u({ botsSolved: !0, marks: { ...s.marks, 3: !0 } }, "detBot", null, "3/3");
+      u({ botsSolved: !0 }, "detBot", 3, "3/3");
     }
   }
 
@@ -231,7 +280,7 @@ function detBotTab({ s, u, go }) {
           W.jsx("div", {
             className: "line wrapLine",
             children: DT.BOT_ACCOUNTS.map((a, i) =>
-              W.jsx("button", { type: "button", className: idx === i ? "activeTab" : "", onClick: () => setIdx(i), children: a.name }, a.id)
+              W.jsx("button", { type: "button", className: idx === i ? "activeTab" : "", onClick: () => setIdx(i), children: a.name + (votes[a.id] === a.isBot ? " ✓" : "") }, a.id)
             )
           }),
           W.jsx(det3DStage, {
@@ -240,7 +289,7 @@ function detBotTab({ s, u, go }) {
             expanded: expanded,
             onToggleExpand: () => setExpanded(v => !v),
             badgeText: acc.name + " · " + okCnt + "/3",
-            storyText: votes[acc.id] !== undefined ? acc.clue : "3B sosyal ağ akışına bak: Sinyaller doğal ve sakin mi, yoksa tüm düğümler aynı anda spam mı ateşliyor?|Watch the 3D network hub: calm natural activity, or synchronized 24/7 spam pulses?"
+            storyText: votes[acc.id] !== undefined ? acc.clue : "3B sosyal ağ akışına ve saatlik metriklere bak: davranış kanıtları insan mı yoksa otomatik bot ağı mı gösteriyor?|Check the 3D network flow and hourly metrics: do behavioural clues point to a human or a bot network?"
           })
         ]
       }),
@@ -251,15 +300,15 @@ function detBotTab({ s, u, go }) {
           W.jsxs("div", {
             className: "rlStatsRow",
             children: [
-              W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: G("Saatlik paylaşım|Posts / hour") }), W.jsx("strong", { children: String(acc.postsPerHour) }), W.jsx("span", { children: acc.postsPerHour > 20 ? G("İnsan üstü hız!|Superhuman!") : G("Normal hız|Normal pace") })] }),
+              W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: G("Saatlik paylaşım|Posts / hour") }), W.jsx("strong", { children: String(acc.postsPerHour) }), W.jsx("span", { children: acc.postsPerHour > 20 ? G("Çok yüksek hız|Very high rate") : G("Normal hız|Normal pace") })] }),
               W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: G("Kopyala-yapıştır|Copy-paste") }), W.jsx("strong", { children: "%" + acc.copyPasteRate }), W.jsx("span", { children: G("Gece aktifliği|Night active") + ": %" + acc.nightActivity })] })
             ]
           }),
           W.jsxs("div", {
             className: "line wrapLine",
             children: [
-              W.jsx("button", { type: "button", className: votes[acc.id] === !1 ? "accent" : "", onClick: () => vote(!1), children: G("Gerçek İnsan Hesabı|Real Human") }),
-              W.jsx("button", { type: "button", className: votes[acc.id] === !0 ? "accent" : "", onClick: () => vote(!0), children: G("Otomatik Bot Ağı!|Bot Network!") })
+              W.jsx("button", { type: "button", className: votes[acc.id] === !1 ? "accent" : "", onClick: () => vote(!1), children: G("İnsan Davranışı|Human Pattern") }),
+              W.jsx("button", { type: "button", className: votes[acc.id] === !0 ? "accent" : "", onClick: () => vote(!0), children: G("Otomatik Bot Ağı|Bot Network") })
             ]
           }),
           votes[acc.id] !== undefined && W.jsx(q, { type: votes[acc.id] === acc.isBot ? "good" : "warn", children: G(acc.clue) }),
@@ -277,16 +326,21 @@ function detExamTab({ s, u }) {
   let [expanded, setExpanded] = x.useState(!1);
 
   let cur = DT.EXAM_CASES[cIdx];
-  let score = DT.EXAM_CASES.filter(c => votes[c.id] === c.isFake).length;
+  let score = DT.EXAM_CASES.filter(c => votes[c.id] === c.expected).length;
 
-  function decide(fakeGuess) {
-    let next = { ...votes, [cur.id]: fakeGuess };
+  function decide(verdict) {
+    let next = { ...votes, [cur.id]: verdict };
     setVotes(next);
-    let sc = DT.EXAM_CASES.filter(c => next[c.id] === c.isFake).length;
+    let sc = DT.EXAM_CASES.filter(c => next[c.id] === c.expected).length;
     let patch = { examScore: Math.max(s.examScore || 0, sc) };
-    if (sc === 4) patch.marks = { ...s.marks, 4: !0 };
-    u(patch, "detExam", null, sc + "/4");
+    u(patch, "detExam", sc === 4 ? 4 : null, sc + "/4");
   }
+
+  let verdictButtons = [
+    ["consistent", "Tutarlı Kanıt (Fizik + Kaynak Uyumlu)|Consistent Evidence (Physics + Source)"],
+    ["suspect", "Şüpheli / Tutarsız (AI veya Montaj — Doğrula)|Suspicious / Inconsistent (Possible AI or Edit)"],
+    ["insufficient", "Kanıt Yetersiz (Kaynak & Bağlam Kontrolü Gerekir)|Insufficient Evidence (Verify Source & Context)"]
+  ];
 
   return W.jsxs("div", {
     className: "nnMainGrid" + (expanded ? " expanded" : ""),
@@ -297,7 +351,7 @@ function detExamTab({ s, u }) {
           W.jsx("div", {
             className: "line wrapLine",
             children: DT.EXAM_CASES.map((c, i) =>
-              W.jsx("button", { type: "button", className: cIdx === i ? "activeTab" : "", onClick: () => setCIdx(i), children: G(c.title) }, c.id)
+              W.jsx("button", { type: "button", className: cIdx === i ? "activeTab" : "", onClick: () => setCIdx(i), children: G(c.title) + (votes[c.id] === c.expected ? " ✓" : "") }, c.id)
             )
           }),
           W.jsx(det3DStage, {
@@ -305,8 +359,8 @@ function detExamTab({ s, u }) {
             scannerOn: votes[cur.id] !== undefined,
             expanded: expanded,
             onToggleExpand: () => setExpanded(v => !v),
-            badgeText: G("Sınav skoru|Score") + ": " + score + "/4",
-            storyText: votes[cur.id] !== undefined ? cur.clue : "3B sahneyi döndür, güneş/gölge veya ayna yansımasını dikkatle kontrol et ve kararını ver!|Orbit the 3D scene, check light/mirror physics and submit your verdict!"
+            badgeText: G("Kanıt puanı|Evidence score") + ": " + score + "/4",
+            storyText: votes[cur.id] !== undefined ? cur.clue : "3B sahneyi döndür, bağlam notunu oku ve eldeki kanıtların hangi kararı desteklediğini seç!|Orbit the 3D scene, read the context note and pick the verdict supported by the evidence!"
           })
         ]
       }),
@@ -314,17 +368,17 @@ function detExamTab({ s, u }) {
         className: "panel socFlow",
         children: [
           W.jsx("h3", { children: G(cur.title) }),
-          W.jsxs("div", {
-            className: "line wrapLine",
-            children: [
-              W.jsx("button", { type: "button", className: votes[cur.id] === !1 ? "accent" : "", onClick: () => decide(!1), children: G("Gerçek Sahne|Real Scene") }),
-              W.jsx("button", { type: "button", className: votes[cur.id] === !0 ? "accent" : "", onClick: () => decide(!0), children: G("Yapay Zekâ Hatası!|AI Fake!") })
-            ]
+          W.jsx(q, { children: G(cur.contextNote) }),
+          W.jsx("div", {
+            className: "socFlow",
+            children: verdictButtons.map(([val, lbl]) =>
+              W.jsx("button", { type: "button", className: "wide " + (votes[cur.id] === val ? (val === cur.expected ? "accent" : "activeTab") : ""), onClick: () => decide(val), children: G(lbl) }, val)
+            )
           }),
-          votes[cur.id] !== undefined && W.jsx(q, { type: votes[cur.id] === cur.isFake ? "good" : "warn", children: G(cur.clue) }),
+          votes[cur.id] !== undefined && W.jsx(q, { type: votes[cur.id] === cur.expected ? "good" : "warn", children: G(cur.clue) }),
           W.jsx("div", {
             className: "line checkpoints",
-            children: [[G("4/4 vaka çöz|Solve 4/4 cases") + " (" + score + "/4)", score === 4]].map(([lbl, ok], i) =>
+            children: [[G("4/4 vaka kanıt değerlendirmesi|4/4 evidence evaluations") + " (" + score + "/4)", score === 4]].map(([lbl, ok], i) =>
               W.jsxs("span", { className: ok ? "done" : "", children: [ok && W.jsx(H, {}), lbl] }, i)
             )
           })
@@ -344,7 +398,7 @@ function detDuelTab({ s, u }) {
       W.jsxs("div", {
         className: "panel line spread wrapLine",
         children: [
-          W.jsx("b", { children: G("Gerçek Fizik vs Yapay Zekâ Gölge Hatası!|Real Physics vs AI Shadow Glitch!") }),
+          W.jsx("b", { children: G("Tutarlı Fizik vs Gölge Çelişkisi Karşılaştırması|Consistent Physics vs Shadow Contradiction") }),
           W.jsxs("button", {
             type: "button",
             className: "accent",
@@ -359,15 +413,15 @@ function detDuelTab({ s, u }) {
           W.jsxs("section", {
             className: "panel socFlow",
             children: [
-              W.jsxs("div", { className: "line spread", children: [W.jsx("h3", { children: G("A · Gerçek Fizik|A · Real Physics") }), W.jsx("span", { className: "tag good", children: G("Tutarlı gölge|Consistent") })] }),
-              W.jsx(det3DStage, { sceneKind: "shadow_real", scannerOn: scan, compact: !0, badgeText: G("Gerçek|Real") })
+              W.jsxs("div", { className: "line spread", children: [W.jsx("h3", { children: G("A · Tutarlı Fizik|A · Consistent Physics") }), W.jsx("span", { className: "tag good", children: G("Aynı yönlü gölge|Aligned shadows") })] }),
+              W.jsx(det3DStage, { sceneKind: "shadow_real", scannerOn: scan, compact: !0, badgeText: G("Tutarlı|Consistent") })
             ]
           }),
           W.jsxs("section", {
             className: "panel socFlow",
             children: [
-              W.jsxs("div", { className: "line spread", children: [W.jsx("h3", { children: G("B · Yapay Hata|B · AI Glitch") }), W.jsx("span", { className: "tag warn", children: G("Ters gölge!|Reverse!") })] }),
-              W.jsx(det3DStage, { sceneKind: "shadow_fake", scannerOn: scan, compact: !0, badgeText: G("Yapay Hata|AI Glitch") })
+              W.jsxs("div", { className: "line spread", children: [W.jsx("h3", { children: G("B · Gölge Çelişkisi|B · Shadow Contradiction") }), W.jsx("span", { className: "tag warn", children: G("Ters yönlü gölge|Opposing shadow") })] }),
+              W.jsx(det3DStage, { sceneKind: "shadow_fake", scannerOn: scan, compact: !0, badgeText: G("Çelişkili|Inconsistent") })
             ]
           })
         ]
@@ -377,13 +431,13 @@ function detDuelTab({ s, u }) {
           className: "panel socFlow",
           children: [
             W.jsx("h3", { children: G("Dedektif sorusu|Detective question") }),
-            W.jsx("p", { children: G("Gelecekte yapay zekâ gölgeleri de kusursuz çizmeye başlarsa sahte haber/görselleri nasıl ayırt edeceğiz?|When AI eventually renders perfect shadows too, how will we verify fake media?") }),
+            W.jsx("p", { children: G("Görsel hatalar azaldığında ve eski gerçek fotoğraflar yanlış başlıkla paylaşıldığında en güvenilir doğrulama yolu nedir?|When visual clues disappear or real photos are recycled with false captions, what is the most reliable verification approach?") }),
             W.jsx("div", {
               className: "line wrapLine",
               children: [
-                "Güvenilir kaynak kontrolü, C2PA dijital imzaları ve çapraz doğrulama ile|With trusted source checks, C2PA cryptographic signatures and cross-verification",
-                "Sadece en çok beğeni alan paylaşıma inanarak|By trusting whichever post gets the most likes",
-                "Yalnızca resmin renk parlaklığına bakarak|Only by checking image brightness"
+                "Güvenilir kaynak kontrolü, tersine görsel arama ve varsa C2PA kaydıyla çapraz doğrulama|Cross-checking trusted sources, reverse image search and any available C2PA records",
+                "Meta verisi (C2PA/EXIF) olmayan her görüntüyü doğrudan yapay zekâ ilan etmek|Declaring every image without C2PA/EXIF metadata to be AI-generated",
+                "Gölgeleri düzgün görünen her fotoğrafı kontrol etmeden gerçek kabul etmek|Accepting any photo with consistent shadows as real without checking context"
               ].map((lbl, idx) =>
                 W.jsx(
                   "button",
@@ -392,7 +446,7 @@ function detDuelTab({ s, u }) {
                     className: ans === idx ? (idx === 0 ? "accent" : "activeTab") : "",
                     onClick: () => {
                       setAns(idx);
-                      if (idx === 0) u({ duelDone: !0, marks: { ...s.marks, 5: !0 } }, "detDuel", null, "correct");
+                      if (idx === 0) u({ duelDone: !0 }, "detDuel", 5, "correct");
                     },
                     children: G(lbl)
                   },
@@ -400,7 +454,7 @@ function detDuelTab({ s, u }) {
                 )
               )
             }),
-            ans >= 0 && W.jsx(q, { type: ans === 0 ? "good" : "warn", children: ans === 0 ? G("Doğru! Dijital kimlik (C2PA) ve kaynak doğrulaması en kalıcı dijital kalkandır!|Correct! C2PA provenance and trusted source verification are the lasting shield!") : G("Beğeni sayısı veya parlaklık doğruluğu kanıtlamaz — kaynak ve dijital imza gerekir.|Likes or brightness never prove truth — verify source and digital credentials.") })
+            ans >= 0 && W.jsx(q, { type: ans === 0 ? "good" : "warn", children: ans === 0 ? G("Doğru! Kaynak, bağlam, tersine görsel arama ve C2PA kayıtları birlikte en güçlü savunmayı oluşturur.|Correct! Source, context, reverse search and C2PA together form the strongest defence.") : ans === 1 ? G("Birçok sosyal medya platformu meta veriyi otomatik siler; C2PA olmaması tek başına sahtelik kanıtı değildir.|Many platforms strip metadata automatically; missing C2PA never proves fakeness alone.") : G("Gerçek bir fotoğraf bile eski bir olaydan alınıp yanlış başlıkla paylaşılabilir — bağlamı mutlaka doğrula!|Even a real photo with accurate shadows can be shared under a false caption — always check context!") })
           ]
         })
     ]
@@ -427,7 +481,7 @@ function detScene({ s: e, u: t, k: n, go: r, openJournal: i }) {
         className: "line panel socialFooter",
         children: [
           W.jsx("span", { className: "socLogo", children: W.jsx(ss, {}) }),
-          W.jsx("small", { className: "growFlex", children: G("3B ışık/gölge fiziği, yansıma testi, C2PA filigran tarayıcısı ve bot dedektifi çevrim dışı çalışır.|3D shadow/mirror forensics, C2PA watermark scanner and bot detector run offline.") }),
+          W.jsx("small", { className: "growFlex", children: G("3B ışık/gölge ve yansıma incelemesi, C2PA kapsamı ve bağlam doğrulama deneyleri çevrim dışı çalışır.|3D light/mirror evidence checks, C2PA scope and context verification run offline.") }),
           W.jsxs("button", { type: "button", onClick: i, children: [W.jsx(z, {}), G("Gözlem yaz|Record an observation")] }),
           gf(e, n) && n < 5 && W.jsxs("button", { type: "button", className: "accent", onClick: () => r(n + 1), children: [G(af[9][n + 1]), W.jsx(F, {})] })
         ]

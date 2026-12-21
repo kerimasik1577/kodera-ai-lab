@@ -16,7 +16,7 @@ function swarmBoidsTab({ s, u, go }) {
     setAli(na);
     setCoh(nc);
     let r = SW.evalBoidsHarmony(ns, na, nc);
-    if (r.solved) u({ harmony: r.harmony, marks: { ...s.marks, 0: !0 } }, "swarmBoids", null, "%" + r.harmony);
+    if (r.solved) u({ harmony: r.harmony }, "swarmBoids", 0, "%" + r.harmony);
   }
 
   return W.jsxs("div", {
@@ -32,10 +32,10 @@ function swarmBoidsTab({ s, u, go }) {
             cohesion: coh,
             expanded: expanded,
             onToggleExpand: () => setExpanded(v => !v),
-            badgeText: G("Sürü uyumu|Harmony") + ": %" + ev.harmony,
+            badgeText: G("Uyum|Harmony") + ": %" + ev.harmony + " · " + G(ev.sepSafe ? "Güvenli|Safe" : "Çarpışma riski|Collision risk"),
             storyText: ev.solved
-              ? "Harika! Hiç merkezi lider olmadan 10 drone sadece 3 basit kural sayesinde uyumla uçuyor!|Awesome! With no central boss, 10 drones flock in smooth harmony using just 3 simple rules!"
-              : "Ayrılma, Hizalanma ve Birlik kaydırıcılarını yükseltip 10 drone'u %85+ uyumlu bir sürüye dönüştür!|Raise Separation, Alignment and Cohesion to synchronize the 10 drones above 85% harmony!"
+              ? "Harika! Hem sürü uyumu (%" + ev.harmony + ") hem çarpışma güvenliği (Ayrılma %" + sep + ") sağlandı!|Great! Both flock harmony (" + ev.harmony + "%) and collision safety (Separation " + sep + "%) are met!"
+              : ev.failReason
           })
         ]
       }),
@@ -43,17 +43,25 @@ function swarmBoidsTab({ s, u, go }) {
         className: "panel socFlow",
         children: [
           W.jsx("h3", { children: G("Doğadan İlham Alan 3 Boids Kuralı|3 Bio-Inspired Boids Rules") }),
-          W.jsx(bd, { label: "1. Ayrılma (Çarpışma önle)|1. Separation", value: sep, min: 0, max: 100, step: 5, format: v => "%" + v, set: v => updateBoids(v, ali, coh) }),
-          W.jsx(bd, { label: "2. Hizalanma (Aynı yöne uç)|2. Alignment", value: ali, min: 0, max: 100, step: 5, format: v => "%" + v, set: v => updateBoids(sep, v, coh) }),
-          W.jsx(bd, { label: "3. Birlik (Gruba yakın kal)|3. Cohesion", value: coh, min: 0, max: 100, step: 5, format: v => "%" + v, set: v => updateBoids(sep, ali, v) }),
+          W.jsx(bd, { label: "1. Ayrılma (Çarpışma önle · 40–90%)|1. Separation (40–90%)", value: sep, min: 0, max: 100, step: 5, format: v => "%" + v, set: v => updateBoids(v, ali, coh) }),
+          W.jsx(bd, { label: "2. Hizalanma (Aynı yön · 50%+)|2. Alignment (50%+)", value: ali, min: 0, max: 100, step: 5, format: v => "%" + v, set: v => updateBoids(sep, v, coh) }),
+          W.jsx(bd, { label: "3. Birlik (Gruba yakın kal · 40–92%)|3. Cohesion (40–92%)", value: coh, min: 0, max: 100, step: 5, format: v => "%" + v, set: v => updateBoids(sep, ali, v) }),
           W.jsxs("div", {
-            className: "rlStatCard",
+            className: "rlStatsRow",
             children: [
-              W.jsx("small", { children: G("Canlı sürü uyum skoru|Live flock harmony") }),
-              W.jsx("strong", { children: "%" + ev.harmony }),
-              W.jsx("span", { children: ev.solved ? G("Mükemmel sürü düzeni!|Harmonious flock!") : G("Hedef: %85+|Goal: 85%+") })
+              W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: G("Sürü uyumu|Flock harmony") }), W.jsx("strong", { children: "%" + ev.harmony }), W.jsx("span", { children: ev.harmony >= 85 ? G("Hedef %85+ ✓|Goal 85%+ ✓") : G("Hedef: %85+|Goal: 85%+") })] }),
+              W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: G("Çarpışma güvenliği|Collision safety") }), W.jsx("strong", { children: ev.sepSafe ? G("Güvenli|Safe") : G("Riskli!|At risk!") }), W.jsx("span", { children: G("Ayrılma|Sep") + " %" + sep + " (40–90)" })] })
             ]
           }),
+          W.jsx("div", {
+            className: "line checkpoints",
+            children: [
+              [G("Ayrılma güvenli (40–90)|Safe separation (40–90)"), ev.sepSafe],
+              [G("Hizalanma yeterli (50+)|Aligned heading (50+)"), ev.aliOk],
+              [G("Birlik dengeli (40–92)|Balanced cohesion (40–92)"), ev.cohOk]
+            ].map(([lbl, ok], idx) => W.jsxs("span", { className: ok ? "done" : "", children: [ok && W.jsx(H, {}), lbl] }, idx))
+          }),
+          !ev.solved && ev.failReason && W.jsx(q, { type: "warn", children: G(ev.failReason) }),
           gf(s, 0) && W.jsxs("button", { type: "button", className: "wide accent", onClick: () => go(1), children: [G("Sonraki: Fırtınadan kaç|Next: Dodge storms"), W.jsx(F, {})] })
         ]
       })
@@ -72,7 +80,7 @@ function swarmAvoidTab({ s, u, go }) {
     setRad(nextRad);
     setSensorOn(nextSen);
     let r = SW.evalStormSafety(nextRad, nextSen);
-    if (r.solved) u({ stormSafe: !0, marks: { ...s.marks, 1: !0 } }, "swarmAvoid", null, "0 collisions");
+    if (r.solved) u({ stormSafe: !0 }, "swarmAvoid", 1, "0 collisions");
   }
 
   return W.jsxs("div", {
@@ -89,9 +97,7 @@ function swarmAvoidTab({ s, u, go }) {
             expanded: expanded,
             onToggleExpand: () => setExpanded(v => !v),
             badgeText: G("Çarpışma|Collisions") + ": " + ev.collisions,
-            storyText: ev.solved
-              ? "Tebrikler! 3B fırtına sensörü ve güvenli yarıçapla tüm sürü kırmızı fırtına kürelerinin etrafından kavis çizerek geçiyor!|Congrats! The entire 3D fleet curves smoothly around both red storm domes with 0 collisions!"
-              : "Adada 2 kırmızı fırtına bölgesi var! Fırtına sensörünü aç ve kaçınma yarıçapını 1.30+ yap!|2 red storms hit the island! Enable the storm sensor and raise avoidance radius to 1.30+!"
+            storyText: ev.reason
           })
         ]
       }),
@@ -107,10 +113,11 @@ function swarmAvoidTab({ s, u, go }) {
           W.jsxs("div", {
             className: "rlStatsRow",
             children: [
-              W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: G("Fırtına çarpışması|Storm hits") }), W.jsx("strong", { children: String(ev.collisions) }), W.jsx("span", { children: ev.collisions === 0 ? G("Güvenli!|Safe!") : G("Tehlikeli!|Unsafe!") })] }),
-              W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: G("Filo güvenliği|Fleet safety") }), W.jsx("strong", { children: "%" + ev.safetyPct }), W.jsx("span", { children: G("Hedef: %98|Goal: 98%") })] })
+              W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: G("Fırtına çarpışması|Storm hits") }), W.jsx("strong", { children: String(ev.collisions) }), W.jsx("span", { children: ev.collisions === 0 ? G("Güvenli|Safe") : G("Tehlikeli|Unsafe") })] }),
+              W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: G("Filo güvenliği|Fleet safety") }), W.jsx("strong", { children: "%" + ev.safetyPct }), W.jsx("span", { children: G("Hedef: 0 çarpışma|Goal: 0 hits") })] })
             ]
           }),
+          W.jsx(q, { type: ev.solved ? "good" : "warn", children: G(ev.reason) }),
           gf(s, 1) && W.jsxs("button", { type: "button", className: "wide accent", onClick: () => go(2), children: [G("Sonraki: Kurtarma görevi|Next: Rescue mission"), W.jsx(F, {})] })
         ]
       })
@@ -120,29 +127,62 @@ function swarmAvoidTab({ s, u, go }) {
 
 function swarmRescueTab({ s, u, go }) {
   let SW = window.__KODERA_SWARM__;
+  // Student controls directly determine simulated flight outcome — NO automatic 4/4 timer!
+  let [sensorOn, setSensorOn] = x.useState(!1);
+  let [avoidRadius, setAvoidRadius] = x.useState(0.75);
+  let [strategy, setStrategy] = x.useState("single");
   let [mask, setMask] = x.useState([0, 0, 0, 0]);
+  let [lastRun, setLastRun] = x.useState(null);
   let [launching, setLaunching] = x.useState(!1);
   let [expanded, setExpanded] = x.useState(!1);
+  let timersRef = x.useRef([]);
+
+  function clearTimers() {
+    timersRef.current.forEach(id => clearTimeout(id));
+    timersRef.current = [];
+  }
+  x.useEffect(() => clearTimers, []);
 
   let doneCnt = mask.filter(Boolean).length;
 
   function launchRescue() {
     if (launching) return;
+    clearTimers();
     setLaunching(!0);
     setMask([0, 0, 0, 0]);
-    [0, 1, 2, 3].forEach((idx, step) => {
-      setTimeout(() => {
-        setMask(prev => {
-          let n = prev.slice();
-          n[idx] = 1;
-          return n;
-        });
-        if (step === 3) {
-          setLaunching(!1);
-          u({ rescued: !0, marks: { ...s.marks, 2: !0 } }, "swarmRescue", null, "4/4");
-        }
-      }, (step + 1) * 320);
+    setLastRun(null);
+
+    // Run deterministic real drone flight physics simulation!
+    let sim = SW.simulateRescueMission({ sensorOn: sensorOn, avoidRadius: avoidRadius, strategy: strategy });
+
+    // Play back ONLY the beacons genuinely reached at their simulated steps
+    let totalDurationMs = Math.max(420, Math.min(1400, sim.stepsUsed * 14));
+    sim.timeline.forEach(ev => {
+      let delayMs = Math.round((ev.step / Math.max(1, sim.stepsUsed)) * totalDurationMs);
+      timersRef.current.push(
+        setTimeout(() => {
+          setMask(prev => {
+            let n = prev.slice();
+            n[ev.beaconIdx] = 1;
+            return n;
+          });
+        }, delayMs)
+      );
     });
+
+    timersRef.current.push(
+      setTimeout(() => {
+        setMask(sim.rescuedMask.slice());
+        setLastRun(sim);
+        setLaunching(!1);
+        u(
+          { rescued: sim.solved || !!s.rescued },
+          "swarmRescue",
+          sim.solved ? 2 : null,
+          sim.rescuedCount + "/4 · " + sim.collisions + " hits"
+        );
+      }, totalDurationMs + 80)
+    );
   }
 
   return W.jsxs("div", {
@@ -152,38 +192,61 @@ function swarmRescueTab({ s, u, go }) {
         className: "panel socFlow",
         children: [
           W.jsx(swarm3DStage, {
-            droneCount: 12,
+            droneCount: strategy === "parallel" ? 12 : 1,
             showStorms: !0,
-            avoidStorms: !0,
-            avoidRadius: 1.4,
+            avoidStorms: sensorOn,
+            avoidRadius: avoidRadius,
             rescuedMask: mask,
             expanded: expanded,
             onToggleExpand: () => setExpanded(v => !v),
-            badgeText: G("Kurtarılan|Rescued") + ": " + doneCnt + "/4",
+            badgeText: G("Kurtarılan|Rescued") + ": " + doneCnt + "/4" + (lastRun ? " · " + G("Çarpışma|Hits") + ": " + lastRun.collisions : ""),
             storyText:
-              doneCnt === 4
-                ? "4/4 Görev Başarılı! 12'li Koda drone filosu tüm acil bölgelere eşzamanlı ulaşıp ışıkları zümrüt yeşiline çevirdi!|4/4 Mission Success! The 12-drone fleet reached every distress beacon simultaneously!"
-                : "Adada 4 acil sinyal ışığı yanıyor! 'Kurtarma Filosunu Gönder!' düğmesine bas ve 3B iş birliğini izle!|4 distress beacons are glowing on the island! Press 'Launch Rescue Fleet!' to watch cooperative 3D rescue!"
+              lastRun
+                ? lastRun.solved
+                  ? "4/4 Başarılı! 0 çarpışmayla tüm acil işaretçilere " + lastRun.stepsUsed + " adımda ulaşıldı!|4/4 Mission Success! Reached all beacons with 0 collisions in " + lastRun.stepsUsed + " steps!"
+                  : lastRun.failReason
+                : "Önce sensör, kaçınma yarıçapı ve görev paylaşımını ayarla, sonra uçuş simülasyonunu başlat — sonuç doğrudan kararlarına bağlıdır!|Configure sensor, avoidance radius and task strategy, then simulate — the outcome depends directly on your choices!"
           }),
           W.jsxs("button", {
             type: "button",
             className: "accent",
             disabled: launching,
             onClick: launchRescue,
-            children: [W.jsx(ba, {}), G("Kurtarma Filosunu Gönder!|Launch Rescue Fleet!")]
+            children: [W.jsx(ba, {}), G(launching ? "Uçuş simüle ediliyor...|Simulating flight..." : "Kurtarma Uçuşunu Simüle Et|Simulate Rescue Flight")]
           })
         ]
       }),
       W.jsxs("aside", {
         className: "panel socFlow",
         children: [
-          W.jsx("h3", { children: G("4 Acil Kurtarma Bölgesi|4 Distress Beacons") }),
+          W.jsx("h3", { children: G("Kurtarma Görev Ayarları|Rescue Flight Settings") }),
+          W.jsxs("label", {
+            className: "rlToggle",
+            children: [W.jsx("input", { type: "checkbox", checked: sensorOn, onChange: ev => { setSensorOn(ev.target.checked); setLastRun(null); } }), W.jsx("span", { children: G("Fırtına Sensörünü Aç|Enable Storm Sensor") })]
+          }),
+          W.jsx(bd, { label: "Kaçınma Yarıçapı|Avoidance Radius", value: +avoidRadius.toFixed(2), min: 0.6, max: 1.8, step: 0.05, format: v => Number(v).toFixed(2) + " m", set: v => { setAvoidRadius(v); setLastRun(null); } }),
+          W.jsxs("div", {
+            className: "line wrapLine",
+            children: [
+              W.jsx("button", { type: "button", className: strategy === "single" ? "activeTab" : "", onClick: () => { setStrategy("single"); setLastRun(null); }, children: G("Tek Drone (Sıralı)|Solo Drone (Sequential)") }),
+              W.jsx("button", { type: "button", className: strategy === "parallel" ? "accent" : "", onClick: () => { setStrategy("parallel"); setLastRun(null); }, children: G("Paralel Sürü Paylaşımı|Parallel Swarm Split") })
+            ]
+          }),
           W.jsx("div", {
             className: "nnDeltaList",
             children: SW.BEACONS.map((b, i) =>
-              W.jsxs("div", { className: "nnDeltaRow", children: [W.jsx("span", { children: G(b.name) }), W.jsx("b", { className: mask[i] ? "pos" : "neg", children: mask[i] ? G("Kurtarıldı ✓|Rescued ✓") : G("Bekliyor...|Waiting...") })] }, b.id)
+              W.jsxs("div", { className: "nnDeltaRow", children: [W.jsx("span", { children: G(b.name) }), W.jsx("b", { className: mask[i] ? "pos" : "neg", children: mask[i] ? G("Ulaşıldı ✓|Reached ✓") : G("Bekliyor|Waiting") })] }, b.id)
             )
           }),
+          lastRun &&
+            W.jsxs("div", {
+              className: "rlStatsRow",
+              children: [
+                W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: G("Kurtarılan|Rescued") }), W.jsx("strong", { children: lastRun.rescuedCount + "/4" }), W.jsx("span", { children: lastRun.stepsUsed + " " + G("adım|steps") })] }),
+                W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: G("Fırtına çarpışması|Collisions") }), W.jsx("strong", { children: String(lastRun.collisions) }), W.jsx("span", { children: lastRun.solved ? G("Başarılı ✓|Passed ✓") : G("Başarısız|Failed") })] })
+              ]
+            }),
+          lastRun && W.jsx(q, { type: lastRun.solved ? "good" : "warn", children: lastRun.solved ? G("Görev tamamlandı! Sensör, güvenli yarıçap ve paralel sürü dağılımıyla 4/4 hedefe çarpışmasız ulaştın.|Mission complete! Sensor, safe radius and parallel distribution achieved 4/4 with 0 collisions.") : G(lastRun.failReason) }),
           gf(s, 2) && W.jsxs("button", { type: "button", className: "wide accent", onClick: () => go(3), children: [G("Büyük Final: Kendi AI Sistemim|Grand Finale: My AI System"), W.jsx(F, {})] })
         ]
       })
@@ -193,7 +256,7 @@ function swarmRescueTab({ s, u, go }) {
 
 function swarmArchitectTab({ s, u, go }) {
   let SW = window.__KODERA_SWARM__;
-  let [picks, setPicks] = x.useState({ sensor: "blind", brain: "flat", reward: "hack", ethics: "none" });
+  let [picks, setPicks] = x.useState({ sensor: "timed_route", brain: "static_map", reward: "speed_only", ethics: "full_auto_all_data" });
   let [tested, setTested] = x.useState(!1);
   let [expanded, setExpanded] = x.useState(!1);
   let ev = SW.evalCapstone(picks);
@@ -206,8 +269,7 @@ function swarmArchitectTab({ s, u, go }) {
   function runTest() {
     setTested(!0);
     let patch = { capstoneScore: Math.max(s.capstoneScore || 0, ev.total) };
-    if (ev.ready) patch.marks = { ...s.marks, 3: !0 };
-    u(patch, "swarmCapstone", null, ev.total + "/100");
+    u(patch, "swarmCapstone", ev.ready ? 3 : null, ev.total + "/100");
   }
 
   return W.jsxs("div", {
@@ -219,15 +281,17 @@ function swarmArchitectTab({ s, u, go }) {
           W.jsx(swarm3DStage, {
             droneCount: ev.ready ? 12 : 6,
             showStorms: !0,
-            avoidStorms: picks.sensor === "cam",
-            avoidRadius: picks.sensor === "cam" ? 1.45 : 0.5,
+            avoidStorms: ev.hasStormSensor,
+            avoidRadius: ev.hasStormSensor ? 1.45 : 0.65,
             rescuedMask: tested && ev.ready ? [1, 1, 1, 1] : [0, 0, 0, 0],
             expanded: expanded,
             onToggleExpand: () => setExpanded(v => !v),
             badgeText: G("Sistem puanı|System score") + ": " + ev.total + "/100",
-            storyText: tested && ev.ready
-              ? "TEBRİKLER YAPAY ZEKÂ MUCİDİ! 12 haftanın 4 temel sütununu (Sensör + Beyin + Ödül + Etik) kusursuz birleştirdin!|CONGRATS AI INVENTOR! You united all 4 pillars of the 12-week academy (Sensors + Brain + Reward + Ethics)!"
-              : "12 Haftalık Büyük Final! Sağdaki 4 sütundan en akıllı ve güvenli parçaları seç, sonra 'Sistemimi 3B Sına!'ya bas!|12-Week Grand Finale! Choose the smartest, safest parts across all 4 pillars and press 'Test My System in 3D!'!"
+            storyText: tested
+              ? ev.ready
+                ? "Tebrikler! Savunulabilir bir sistem mimarisi kurdun (" + ev.total + "/100). Her geçerli tasarımın kendi mühendislik ödünleşimleri vardır!|Congrats! You built a sound AI architecture (" + ev.total + "/100). Every valid design balances real engineering trade-offs!"
+                : "Tasarım sınamadan geçemedi (" + ev.total + "/100) — sağdaki zayıf bileşen raporunu inceleyip mimarini güçlendir!|System did not pass (" + ev.total + "/100) — review the failure diagnostics on the right and refine your design!"
+              : "4 sütunun her birinde göreve uygun mühendislik parçasını seç — birden fazla geçerli çözüm vardır — sonra 'Sistemimi 3B Sına!'ya bas!|Select a sound component in each of the 4 pillars — multiple valid trade-offs exist — then press 'Test My System in 3D!'!"
           })
         ]
       }),
@@ -237,9 +301,9 @@ function swarmArchitectTab({ s, u, go }) {
           W.jsx("h3", { children: G("12 Haftalık Akıllı Sistem Tasarımı|12-Week AI System Builder") }),
           [
             ["sensor", "1. Duyular & Sensör|1. Sensors & Vision"],
-            ["brain", "2. Öğrenme Beyni|2. AI Brain"],
-            ["reward", "3. Ödül & Hedef Kuralı|3. Reward & Policy"],
-            ["ethics", "4. Etik & Güvenlik Kalkanı|4. Ethics & Safety"]
+            ["brain", "2. Öğrenme & Karar Modeli|2. Learning & Decision Model"],
+            ["reward", "3. Ödül & Görev Kuralı|3. Reward & Policy"],
+            ["ethics", "4. Etik, Gizlilik & İnsan Denetimi|4. Ethics, Privacy & Oversight"]
           ].map(([key, title]) =>
             W.jsxs(
               "div",
@@ -251,7 +315,7 @@ function swarmArchitectTab({ s, u, go }) {
                   W.jsx("div", {
                     className: "line wrapLine",
                     children: SW.CAPSTONE_PILLARS[key].map(opt =>
-                      W.jsx("button", { type: "button", className: picks[key] === opt.id ? "activeTab" : "", style: { fontSize: ".77rem", padding: "5px 9px" }, onClick: () => setPillar(key, opt.id), children: G(opt.label) }, opt.id)
+                      W.jsx("button", { type: "button", className: picks[key] === opt.id ? "activeTab" : "", style: { fontSize: ".75rem", padding: "5px 8px" }, onClick: () => setPillar(key, opt.id), children: G(opt.label) }, opt.id)
                     )
                   })
                 ]
@@ -260,7 +324,13 @@ function swarmArchitectTab({ s, u, go }) {
             )
           ),
           W.jsxs("button", { type: "button", className: "accent wide", onClick: runTest, children: [W.jsx(ys, {}), G("Sistemimi 3B Sına!|Test My System in 3D!")] }),
-          tested && W.jsx(q, { type: ev.ready ? "good" : "warn", children: ev.ready ? G("100/100 Mükemmel Sistem! Hem güçlü hem adil ve güvenli!|100/100 Masterpiece! Strong, fair and safe!") : G("Sistem puanı: " + ev.total + "/100. Eksik kalan sensör, beyin, ödül veya etik kalkanını güçlendir!|Score: " + ev.total + "/100. Upgrade any weak pillar above!") }),
+          tested &&
+            W.jsx(q, {
+              type: ev.ready ? "good" : "warn",
+              children: ev.ready
+                ? G("Geçerli Sistem Tasarımı (" + ev.total + "/100)! Seçtiğin mimari güvenlik ve etik sınırlarını karşılıyor. Farklı geçerli kombinasyonların ödünleşimlerini de deneyebilirsin.|Valid System Design (" + ev.total + "/100)! Your architecture satisfies safety and ethics standards. Try other valid trade-off combinations too!")
+                : G("Başarısız (" + ev.total + "/100 · " + ev.flawCount + " kritik risk): |Failed (" + ev.total + "/100 · " + ev.flawCount + " critical risk): ") + G(ev.reasons[0] || "")
+            }),
           gf(s, 3) && W.jsxs("button", { type: "button", className: "wide", onClick: () => go(4), children: [G("Sonraki: Sürü boyutu|Next: Swarm size"), W.jsx(F, {})] })
         ]
       })
@@ -269,11 +339,12 @@ function swarmArchitectTab({ s, u, go }) {
 }
 
 function swarmScaleTab({ s, u }) {
+  let SW = window.__KODERA_SWARM__;
   let [cnt, setCnt] = x.useState(2);
   let [tried, setTried] = x.useState(() => new Set([2]));
   let [expanded, setExpanded] = x.useState(!1);
 
-  let scanSec = cnt === 2 ? 22 : cnt === 8 ? 7 : 4;
+  let scaleEval = SW.evalSwarmScale(cnt);
 
   function pickCount(n) {
     setCnt(n);
@@ -281,8 +352,7 @@ function swarmScaleTab({ s, u }) {
     next.add(n);
     setTried(next);
     let patch = { sizesTried: Math.max(s.sizesTried || 0, next.size) };
-    if (next.size >= 3) patch.marks = { ...s.marks, 4: !0 };
-    u(patch, "swarmScale", null, n + " drones");
+    u(patch, "swarmScale", next.size >= 3 ? 4 : null, n + " drones");
   }
 
   return W.jsxs("div", {
@@ -295,8 +365,8 @@ function swarmScaleTab({ s, u }) {
             droneCount: cnt,
             expanded: expanded,
             onToggleExpand: () => setExpanded(v => !v),
-            badgeText: cnt + " drone · " + scanSec + " sn",
-            storyText: cnt + " drone ile adanın tamamını taramak yaklaşık " + scanSec + " saniye sürüyor! 2, 8 ve 14 drone farkını dene.|With " + cnt + " drones, scanning the island takes ~" + scanSec + " seconds! Try 2, 8 and 14 drones."
+            badgeText: cnt + " drone · " + scaleEval.scanSec + " sn",
+            storyText: cnt + " drone ile adanın tamamını taramak yaklaşık " + scaleEval.scanSec + " saniye sürüyor! 2, 8 ve 14 drone farkını karşılaştır.|With " + cnt + " drones, scanning the island takes ~" + scaleEval.scanSec + " seconds! Compare 2, 8 and 14 drones."
           })
         ]
       }),
@@ -313,8 +383,8 @@ function swarmScaleTab({ s, u }) {
           W.jsxs("div", {
             className: "rlStatsRow",
             children: [
-              W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: G("Ada tarama süresi|Island scan time") }), W.jsx("strong", { children: scanSec + " sn" }), W.jsx("span", { children: cnt >= 14 ? G("Çok hızlı!|Ultra fast!") : G("Daha fazla iş birliği|More teamwork") })] }),
-              W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: G("Denenen boyut|Sizes tested") }), W.jsx("strong", { children: tried.size + " / 3" }), W.jsx("span", { children: tried.size >= 3 ? G("Tamamlandı!|Done!") : G("3'ünü de dene|Try all 3") })] })
+              W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: G("Ada tarama süresi|Island scan time") }), W.jsx("strong", { children: scaleEval.scanSec + " sn" }), W.jsx("span", { children: cnt >= 14 ? G("En hızlı tarama|Fastest scan") : G("Daha fazla iş birliği|More teamwork") })] }),
+              W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: G("Denenen boyut|Sizes tested") }), W.jsx("strong", { children: tried.size + " / 3" }), W.jsx("span", { children: tried.size >= 3 ? G("Tamamlandı|Done") : G("3'ünü de dene|Try all 3") })] })
             ]
           })
         ]
@@ -324,8 +394,12 @@ function swarmScaleTab({ s, u }) {
 }
 
 function swarmDuelTab({ s, u }) {
+  let SW = window.__KODERA_SWARM__;
   let [ran, setRan] = x.useState(!1);
   let [ans, setAns] = x.useState(-1);
+
+  let soloSim = SW.simulateRescueMission({ sensorOn: !0, avoidRadius: 1.4, strategy: "single" });
+  let swarmSim = SW.simulateRescueMission({ sensorOn: !0, avoidRadius: 1.4, strategy: "parallel" });
 
   return W.jsxs("div", {
     className: "socFlow",
@@ -333,7 +407,7 @@ function swarmDuelTab({ s, u }) {
       W.jsxs("div", {
         className: "panel line spread wrapLine",
         children: [
-          W.jsx("b", { children: G("12. Hafta Final Yarışı: Tek Robot vs 10'lu İş Birlikçi Sürü!|Week 12 Finale Race: Solo Drone vs 10-Drone Swarm!") }),
+          W.jsx("b", { children: G("12. Hafta Final Yarışı: Tek Drone vs 10'lu İş Birlikçi Sürü|Week 12 Finale Race: Solo Drone vs 10-Drone Swarm") }),
           W.jsxs("button", {
             type: "button",
             className: "accent",
@@ -348,15 +422,15 @@ function swarmDuelTab({ s, u }) {
           W.jsxs("section", {
             className: "panel socFlow",
             children: [
-              W.jsxs("div", { className: "line spread", children: [W.jsx("h3", { children: G("A · Tek Robot (1 Drone)|A · Solo (1 Drone)") }), W.jsx("span", { className: "tag warn", children: ran ? "18 sn · 1/4" : G("Hazır|Ready") })] }),
-              W.jsx(swarm3DStage, { droneCount: 1, rescuedMask: ran ? [1, 0, 0, 0] : [0, 0, 0, 0], compact: !0, badgeText: G("Tek|Solo") })
+              W.jsxs("div", { className: "line spread", children: [W.jsx("h3", { children: G("A · Tek Drone (Sıralı)|A · Solo (Sequential)") }), W.jsx("span", { className: "tag warn", children: ran ? soloSim.stepsUsed + " " + G("adım|steps") + " · " + soloSim.rescuedCount + "/4" : G("Hazır|Ready") })] }),
+              W.jsx(swarm3DStage, { droneCount: 1, showStorms: !0, avoidStorms: !0, avoidRadius: 1.4, rescuedMask: ran ? soloSim.rescuedMask : [0, 0, 0, 0], compact: !0, badgeText: G("Tek|Solo") })
             ]
           }),
           W.jsxs("section", {
             className: "panel socFlow",
             children: [
-              W.jsxs("div", { className: "line spread", children: [W.jsx("h3", { children: G("B · 10'lu Sürü Zekâsı|B · 10-Drone Swarm") }), W.jsx("span", { className: "tag good", children: ran ? "4 sn · 4/4 ✓" : G("Hazır|Ready") })] }),
-              W.jsx(swarm3DStage, { droneCount: 10, rescuedMask: ran ? [1, 1, 1, 1] : [0, 0, 0, 0], compact: !0, badgeText: G("Sürü|Swarm") })
+              W.jsxs("div", { className: "line spread", children: [W.jsx("h3", { children: G("B · 10'lu Sürü (Paralel)|B · 10-Drone Swarm (Parallel)") }), W.jsx("span", { className: "tag good", children: ran ? swarmSim.stepsUsed + " " + G("adım|steps") + " · " + swarmSim.rescuedCount + "/4 ✓" : G("Hazır|Ready") })] }),
+              W.jsx(swarm3DStage, { droneCount: 10, showStorms: !0, avoidStorms: !0, avoidRadius: 1.4, rescuedMask: ran ? swarmSim.rescuedMask : [0, 0, 0, 0], compact: !0, badgeText: G("Sürü|Swarm") })
             ]
           })
         ]
@@ -366,13 +440,13 @@ function swarmDuelTab({ s, u }) {
           className: "panel socFlow",
           children: [
             W.jsx("h3", { children: G("Mezuniyet sorusu|Graduation question") }),
-            W.jsx("p", { children: G("Fırtınada bir drone arızalanırsa neden 10'lu sürü sistemi tek robota göre çok daha güvenilirdir?|If one drone fails during a storm, why is a 10-drone swarm far more reliable than a solo robot?") }),
+            W.jsx("p", { children: G("Fırtınada bir drone arızalanırsa neden 10'lu sürü sistemi tek drone'a göre daha dayanıklıdır?|If one drone fails during a storm, why is a 10-drone swarm more resilient than a solo drone?") }),
             W.jsx("div", {
               className: "line wrapLine",
               children: [
-                "Çünkü kalan 9 drone iş birliğiyle görevi kesintisiz tamamlayabilir (tek nokta arızası yok)!|Because the other 9 drones collaborate to finish the mission (no single point of failure)!",
-                "Çünkü sürüde hiç sensör gerekmez.|Because swarms need no sensors.",
-                "Çünkü tek robot hiç uçamaz.|Because a solo robot cannot fly."
+                "Kalan 9 drone görevi paylaşarak sürdürdüğü için tek nokta arızası oluşmaz|The remaining 9 drones share the workload, avoiding a single point of failure",
+                "Sürüdeki drone'lar sensör kullanmadan yalnızca sabit bir rota izlediği için|Swarm drones need no sensors because they fly a fixed pre-coded line",
+                "10 drone her zaman hiç enerji harcamadan sonsuza dek uçabildiği için|Ten drones can always fly forever without consuming battery power"
               ].map((lbl, idx) =>
                 W.jsx(
                   "button",
@@ -381,7 +455,7 @@ function swarmDuelTab({ s, u }) {
                     className: ans === idx ? (idx === 0 ? "accent" : "activeTab") : "",
                     onClick: () => {
                       setAns(idx);
-                      if (idx === 0) u({ duelDone: !0, marks: { ...s.marks, 5: !0 } }, "swarmDuel", null, "correct");
+                      if (idx === 0) u({ duelDone: !0 }, "swarmDuel", 5, "correct");
                     },
                     children: G(lbl)
                   },
@@ -389,7 +463,7 @@ function swarmDuelTab({ s, u }) {
                 )
               )
             }),
-            ans >= 0 && W.jsx(q, { type: ans === 0 ? "good" : "warn", children: ans === 0 ? G("Tebrikler! 12 Haftalık Yapay Zekâ Akademisi'nin büyük finalini başarıyla tamamladın!|Congratulations! You completed the 12-Week AI Academy Grand Finale!") : G("Sürü sisteminin sırrı görev paylaşımı ve arıza dayanıklılığıdır!|A swarm’s strength is teamwork and resilience against single failures!") })
+            ans >= 0 && W.jsx(q, { type: ans === 0 ? "good" : "warn", children: ans === 0 ? G("Doğru! Görev paylaşımı ve tek nokta arızasından kaçınmak dağıtık sürü sistemlerinin temel avantajıdır.|Correct! Workload sharing and avoiding a single point of failure make decentralised swarms resilient.") : ans === 1 ? G("Sürüdeki her drone yine yerel sensörlerle engelleri ve komşularını algılar.|Each swarm drone still relies on local sensors to detect obstacles and neighbours.") : G("Her drone sınırlı enerjiyle uçar; avantajı görevleri paralel paylaşması ve arıza toleransıdır.|Every drone has limited energy; the advantage is parallel task sharing and fault tolerance.") })
           ]
         })
     ]
@@ -416,7 +490,7 @@ function swarmScene({ s: e, u: t, k: n, go: r, openJournal: i }) {
         className: "line panel socialFooter",
         children: [
           W.jsx("span", { className: "socLogo", children: W.jsx(gc, {}) }),
-          W.jsx("small", { className: "growFlex", children: G("Gerçek 3B Boids sürü fiziği ve 12 haftalık Yapay Zekâ Akademisi bitirme stüdyosu çevrim dışı çalışır.|Real 3D Boids flocking physics and the 12-week AI Academy capstone run offline.") }),
+          W.jsx("small", { className: "growFlex", children: G("3B Boids sürü fiziği, deterministik kurtarma uçuşu simülasyonu ve 4 sütunlu final tasarımı çevrim dışı çalışır.|3D Boids flocking, deterministic rescue flight physics and 4-pillar capstone run offline.") }),
           W.jsxs("button", { type: "button", onClick: i, children: [W.jsx(z, {}), G("Gözlem yaz|Record an observation")] }),
           gf(e, n) && n < 5 && W.jsxs("button", { type: "button", className: "accent", onClick: () => r(n + 1), children: [G(af[11][n + 1]), W.jsx(F, {})] })
         ]

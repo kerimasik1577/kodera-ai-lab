@@ -192,11 +192,15 @@
     var sigScale = Math.sqrt(Math.max(0, alphaBar));
     var noiseScale = Math.sqrt(Math.max(0, 1 - alphaBar)) * 2.15;
 
-    var cfgVal = cfg !== undefined ? cfg : 7;
-    var weakDrift = cfgVal < 4 ? ((4 - cfgVal) / 3) * 0.85 : 0;
-    var overSpike = cfgVal > 12 ? ((cfgVal - 12) / 8) * 0.58 : 0;
+    var cfgVal = cfg !== undefined ? cfg : 8;
+    var weakDrift = cfgVal < 6 ? ((6 - cfgVal) / 5) * 0.88 : 0;
+    var overSpike = cfgVal > 10 ? ((cfgVal - 10) / 10) * 0.65 : 0;
     var rand = seededRand(seed || 101);
     var pal = PALETTES[paletteId || "original"] || PALETTES.original;
+    var seedNum = Number(seed) || 101;
+    var seedYaw = (((seedNum * 37) % 13) - 6) * 0.14;
+    var seedScaleY = 0.92 + ((seedNum * 17) % 9) * 0.022;
+    var seedTintShift = (seedNum * 11) % 3;
 
     var out = [];
     for (var i = 0; i < N_ORBS; i++) {
@@ -204,7 +208,7 @@
       var b = shB.orbs[i];
       // Latent space morph between A and B
       var bx = a.x * (1 - alpha) + b.x * alpha;
-      var by = a.y * (1 - alpha) + b.y * alpha;
+      var by = 1.65 + (a.y * (1 - alpha) + b.y * alpha - 1.65) * seedScaleY;
       var bz = a.z * (1 - alpha) + b.z * alpha;
       var bs = a.s * (1 - alpha) + b.s * alpha;
 
@@ -213,15 +217,15 @@
       var ey = (rand() + rand() + rand() - 1.5) * 1.05;
       var ez = (rand() + rand() + rand() - 1.5) * 1.15;
 
-      // Seed subtle pose/variation when clean
-      var seedTilt = ((seed || 101) % 7 - 3) * 0.04;
-      var rx = bx * Math.cos(seedTilt) - bz * Math.sin(seedTilt);
-      var rz = bx * Math.sin(seedTilt) + bz * Math.cos(seedTilt);
+      // Deterministic pose/micro-variation controlled solely by Seed
+      var rx = bx * Math.cos(seedYaw) - bz * Math.sin(seedYaw);
+      var rz = bx * Math.sin(seedYaw) + bz * Math.cos(seedYaw);
+      var seedJitter = ((rand() - 0.5) * 0.08);
 
-      // Apply forward/reverse diffusion + weak CFG wander + over-CFG spikes!
-      var cx = rx * sigScale + ex * (noiseScale + weakDrift);
-      var cy = Math.max(0.28, (by - 1.6) * sigScale + 1.65 + ey * (noiseScale + weakDrift));
-      var cz = rz * sigScale + ez * (noiseScale + weakDrift);
+      // Apply forward/reverse diffusion + weak CFG wander + over-CFG spikes
+      var cx = (rx + seedJitter) * sigScale + ex * (noiseScale + weakDrift);
+      var cy = Math.max(0.28, (by - 1.65) * sigScale + 1.65 + ey * (noiseScale + weakDrift));
+      var cz = (rz + seedJitter) * sigScale + ez * (noiseScale + weakDrift);
 
       if (overSpike > 0) {
         var spike = 1 + overSpike * (i % 2 === 0 ? 0.85 : -0.35);
@@ -231,8 +235,8 @@
       }
 
       var col = alpha < 0.5 ? a.c : b.c;
-      if (pal.remap) col = pal.remap[i % pal.remap.length];
-      if (overSpike > 0.25 && i % 3 === 0) col = 0xff1e56; // burned over-saturated artifact!
+      if (pal.remap) col = pal.remap[(i + seedTintShift) % pal.remap.length];
+      if (overSpike > 0.16 && i % 3 === 0) col = 0xff1e56; // burned over-saturated artifact
 
       out.push({ x: cx, y: cy, z: cz, c: col, s: bs * (0.85 + 0.15 * sigScale) });
     }
@@ -240,9 +244,64 @@
   }
 
   function evaluateCfgQuality(cfg) {
-    if (cfg < 4) return { score: 42 + cfg * 9, status: "weak", text: "Prompt gücü çok zayıf! Şekil gürültü içinde dağılıyor.|Guidance too weak! The shape wanders into noise." };
-    if (cfg > 12) return { score: Math.max(32, 95 - (cfg - 12) * 8), status: "burn", text: "Prompt gücü aşırı yüksek! Renkler yandı ve 3B şekil diken gibi bozuldu!|Guidance too high! Colors burned and the 3D shape warped into spikes!" };
-    return { score: 96, status: "ideal", text: "Mükemmel CFG dengesi (6–10)! 3B heykel hem net hem doğal!|Ideal CFG balance (6–10)! The 3D sculpture is crisp and clean!" };
+    var c = Math.max(1, Math.min(20, Math.round(Number(cfg) || 8)));
+    var adherence = Math.min(99, Math.round(20 + (1 - Math.exp(-c / 3.2)) * 80));
+    var naturalness =
+      c <= 7
+        ? 98
+        : c === 8
+        ? 97
+        : c === 9
+        ? 93
+        : c === 10
+        ? 88
+        : c === 11
+        ? 80
+        : c === 12
+        ? 72
+        : Math.max(22, 72 - (c - 12) * 7);
+    var score = Math.round(Math.min(adherence, naturalness) * 0.6 + ((adherence + naturalness) / 2) * 0.4);
+    var solved = score >= 90; // Exact 1-to-1 match with CFG 6..10!
+    if (c < 6) {
+      return {
+        cfg: c,
+        adherence: adherence,
+        naturalness: naturalness,
+        score: score,
+        status: "weak",
+        solved: false,
+        text: "İstem uyumu düşük (%" + adherence + "): Şekil gürültü içinde dağılıyor; CFG'yi biraz yükselt.|Low prompt adherence (" + adherence + "%): Shape drifts in noise; try raising CFG."
+      };
+    }
+    if (c > 10) {
+      return {
+        cfg: c,
+        adherence: adherence,
+        naturalness: naturalness,
+        score: score,
+        status: "burn",
+        solved: false,
+        text: "Görsel doğallık düştü (%" + naturalness + "): Aşırı CFG renkleri yakıp 3B şekli bozuyor!|Naturalness dropped (" + naturalness + "%): Excessive CFG burns colours and warps the shape!"
+      };
+    }
+    return {
+      cfg: c,
+      adherence: adherence,
+      naturalness: naturalness,
+      score: score,
+      status: "ideal",
+      solved: solved,
+      text: "Dengeli CFG (" + c + "): İstem uyumu %" + adherence + ", doğallık %" + naturalness + " — net ve doğal sonuç!|Balanced CFG (" + c + "): Adherence " + adherence + "%, naturalness " + naturalness + "% — crisp and natural!"
+    };
+  }
+
+  function evaluateStepsQuality(steps) {
+    var st = Math.max(1, Math.min(20, Math.round(Number(steps) || 20)));
+    var residualNoiseStep = Math.max(0, Math.round(20 - st * 1.0));
+    if (st <= 4) residualNoiseStep = 10;
+    else if (st >= 20) residualNoiseStep = 0;
+    var clarity = Math.round((1 - residualNoiseStep / 20) * 98);
+    return { steps: st, residualNoiseStep: residualNoiseStep, clarity: Math.max(20, Math.min(98, clarity)) };
   }
 
   var DIFF_COVER_SVG = "__KODERA_DIFF_COVER_WEBP__";
@@ -251,33 +310,33 @@
   var DIFF_MISSIONS = [
     [
       "Gürültüden şekle|Noise to shape",
-      "Önce 3B Roketi saf gürültüye dağıt (Adım 20), sonra 'Gürültüyü temizle (Denoising)' ile adım adım yeniden inşa et!|Scatter the 3D Rocket into pure noise (Step 20), then rebuild it step-by-step with Reverse Denoising!",
-      "Üretken görsel yapay zekâsı sıfırdan nasıl şekil çiziyor?|How does generative image AI create a sculpture from scratch?",
-      "'Gürültü ekle (20)'ye bas, sonra 'Gürültüyü temizle (20 → 0)' ile 3B mucizeyi izle!|Press 'Add noise (20)', then click 'Denoise (20 → 0)' to watch the 3D build!"
+      "Bu öğretici 3B difüzyon simülasyonunda şekli gürültüye dağıt (Adım 20), sonra 'Gürültüyü temizle' ile adım adım yeniden netleştir!|In this educational 3D diffusion simulation, scatter the shape into noise (Step 20), then rebuild it via reverse denoising!",
+      "Üretken görsel yapay zekâsı hazır resmi geri getirmek yerine sıfırdan nasıl şekil üretir?|How does generative image AI sculpt from noise rather than retrieving a stored picture?",
+      "Önce yüksek gürültüyü (16–20) gözlemle, sonra 'Gürültüyü temizle (20 → 0)' ile Adım 0'a ulaş.|Observe high noise (16–20), then run 'Denoise (20 → 0)' down to Step 0."
     ],
     [
       "Kavram uzayı|Latent space",
-      "3B Gizli Uzay (Latent Space) kaydırıcısıyla 'Kedi ↔ Robot' veya 'Roket ↔ Gezegen' arasında gezinip canlı 3B dönüşümü keşfet!|Slide through 3D Latent Space between 'Cat ↔ Robot' or 'Rocket ↔ Planet' to explore live 3D morphing!",
+      "3B Gizli Uzay (Latent Space) kaydırıcısıyla uç noktaları (%0 / %100) ve ara melez bölgeyi (%30–%70) karşılaştırarak canlı 3B dönüşümü keşfet!|Compare the endpoints (0% / 100%) and hybrid midpoint (30–70%) in 3D Latent Space to observe smooth morphing!",
       "İki kavramın tam ortasında (%50) durduğunda neden hem kediye hem robota benzeyen yeni bir tasarım ortaya çıktı?|Why does pausing at 50% create a hybrid design blending both concepts?",
-      "Kaydırıcıyı %0 → %50 → %100 arasında sürükle ve ikinci bir kavram çiftini de dene!|Drag the morph slider across 0% → 50% → 100% and try a second pair!"
+      "Kaydırıcıyı bir uç noktadan (%0 veya %100) orta melez bölgeye (%30–%70) getirerek iki durumu karşılaştır.|Move the blend slider between an endpoint (0% or 100%) and the midpoint (30–70%) to compare both."
     ],
     [
       "Prompt gücü (CFG)|Prompt guidance",
-      "CFG kaydırıcısında önce zayıf (1), sonra aşırı yüksek (19) ayarın şekli nasıl bozduğunu gör; ardından ideal aralığı (6–10) yakala!|Test weak CFG (1) and extreme CFG (19) to see distortion, then tune CFG into the sweet spot (6–10)!",
-      "Prompt gücü (CFG) çok düşük ya da çok aşırı yüksek olursa ne olur?|What happens when CFG guidance is too low vs too high?",
-      "Kaydırıcıyı önce 18+ yapıp aşırı bozulmayı gör, sonra 7–9 arasına getir.|Slide CFG above 15 to see over-saturation, then tune into 6–10."
+      "CFG kaydırıcısında önce düşük veya aşırı yüksek bir ayarın istem uyumu ve doğallığı nasıl etkilediğini ölç, sonra kalite skorunu %90+ yapan dengeyi bul!|Test how too-low or too-high CFG affects adherence and naturalness, then find the balanced zone scoring 90%+!",
+      "Prompt gücü (CFG) çok düşük ya da çok aşırı yüksek olursa istem uyumu ve doğallık nasıl değişir?|How do adherence and naturalness trade off when CFG is too low vs too high?",
+      "En az bir bozuk bölgeyi (CFG ≤ 5 veya ≥ 11) ve bir dengeli değeri deneyip iki sonucu kıyasla.|Test at least one unbalanced zone (CFG ≤ 5 or ≥ 11) and one balanced setting to compare."
     ],
     [
       "Tohum (Seed) avı|Seed explorer",
-      "Aynı komutta en az 3 farklı Rastgele Tohum (Seed) numarası deneyerek aynı kavramın nasıl farklı varyasyonlar ürettiğini keşfet.|Try at least 3 different Random Seeds on the same prompt to see unique variations of one concept.",
-      "Aynı prompt ve aynı tohum numarasıyla tekrar üretirsek sonuç değişir mi?|If we reuse the exact same prompt and seed number, does the output change?",
-      "3 farklı Tohum düğmesine (#101, #202, #303...) tıkla ve 'Üret'e bas.|Pick 3 different Seed presets and press Generate."
+      "Aynı komutta ve aynı renk paletinde 3 farklı Tohum (Seed) dene; sonra daha önce denediğin bir tohuma geri dönerek tekrarlanabilirliği doğrula!|Try 3 different Seeds with the same prompt and palette, then revisit an earlier seed to verify reproducibility!",
+      "Aynı prompt, aynı ayarlar ve aynı tohum numarasıyla tekrar üretirsek sonuç değişir mi?|If we reuse the exact same prompt, settings and seed number, does the output change?",
+      "3 farklı Tohum dene (#101, #202, #303/#404) ve birine tekrar tıklayarak aynı sonucun döndüğünü doğrula.|Try 3 distinct seeds and revisit one to confirm exact reproducibility."
     ],
     [
       "Kendi 3B sanatım|My 3D art",
-      "Kendi kavramını, stil paletini (Neon/Altın/Buz) ve ayarlarını seçip özel 3B eserini gürültüden üret!|Choose your concept, style palette (Neon/Gold/Ice) and settings to generate your own 3D art from noise!",
-      "Stil kelimesini değiştirmek 3B nesnenin şeklini mi yoksa doku/rengini mi değiştirdi?|Did changing the style palette change the shape or the colors/finish?",
-      "Bir şekil ve farklı bir stil paleti seçip 'Eserimi Üret!' düğmesine bas.|Pick a shape and style palette, then press 'Generate My Art!'."
+      "Kendi kavramını, stil paletini ve dengeli CFG ayarını seçip öğretici difüzyon simülasyonuyla özel 3B eserini gürültüden üret!|Choose your concept, style palette and balanced CFG to generate your own 3D piece from noise!",
+      "Stil kelimesini değiştirmek 3B nesnenin şeklini mi yoksa doku/rengini mi değiştirdi?|Did changing the style palette change the shape or the colours/finish?",
+      "Bir şekil, bir stil paleti seçip '3B Eserimi Üret!' düğmesine bas.|Pick a shape and style palette, then press 'Generate My 3D Art!'."
     ],
     [
       "Adım düellosu|Steps duel",
@@ -400,7 +459,7 @@
     answer:
       "Difüzyon modelleri hazır resim kopyalamaz; rastgele gürültü bulutuyla başlayıp öğrendiği örüntüler sayesinde gürültüyü adım adım temizleyerek yeni bir şekil oluşturur.|Diffusion does not copy-paste; it starts from random noise and denoises step-by-step using learned patterns.",
     pitfall:
-      "Latent uzay bir dosya klasörü değildir; benzer kavramların yakın koordinatlarda durduğu sürekli bir matematiksel haritadır.|Latent space is not a folder of files; it is a continuous mathematical coordinate map of features.",
+      "Bu 60 parçacıklı 3B sahne öğretici bir difüzyon simülasyonudur; gerçek difüzyon modelleri hazır resimleri geri getirmez, milyonlarca örnekten öğrendikleri örüntülerle gürültüyü piksel piksel yeni bir görüntüye dönüştürür.|This 60-orb 3D stage is an educational diffusion simulation; real diffusion models do not retrieve stored photos — they learn statistical patterns to denoise into brand-new images.",
     lower: "Gürültüyü temizle düğmesine basarken 20'den 0'a geri saydırıp roketin ortaya çıkışını izletin.|Count down 20 to 0 while watching the 3D rocket emerge from noise.",
     upper: "İleri difüzyon formülündeki sinyal (√ᾱ) ve gürültü (√(1−ᾱ)) dengesini tartışın.|Discuss the signal vs noise weighting across timesteps t=20 to t=0."
   };
@@ -422,6 +481,7 @@
     PALETTES: PALETTES,
     computeDiffusedCloud: computeDiffusedCloud,
     evaluateCfgQuality: evaluateCfgQuality,
+    evaluateStepsQuality: evaluateStepsQuality,
     DIFF_COVER_SVG: DIFF_COVER_SVG,
     DIFF_BADGE_SVG: DIFF_BADGE_SVG,
     DIFF_MISSIONS: DIFF_MISSIONS,

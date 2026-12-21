@@ -22,47 +22,246 @@
   ];
 
   function evalBoidsHarmony(sep, ali, coh) {
-    // Sweet spot: Separation >= 40, Alignment >= 50, Cohesion >= 45
-    var sepScore = sep < 30 ? sep * 2 : sep > 90 ? 100 - (sep - 90) * 1.5 : 96;
-    var aliScore = Math.min(100, ali * 1.25);
-    var cohScore = coh < 30 ? coh * 2 : coh > 92 ? 95 - (coh - 92) * 1.5 : 96;
-    var harmony = Math.round((sepScore + aliScore + cohScore) / 3);
-    return { harmony: Math.min(99, harmony), solved: harmony >= 85 && sep >= 40 && ali >= 50 && coh >= 40 };
+    // Explicit safety + alignment + cohesion evaluation — NEVER report 97% while unsafe!
+    var s = Math.max(0, Math.min(100, Number(sep) || 0));
+    var a = Math.max(0, Math.min(100, Number(ali) || 0));
+    var c = Math.max(0, Math.min(100, Number(coh) || 0));
+    var sepSafe = s >= 40 && s <= 90;
+    var aliOk = a >= 50;
+    var cohOk = c >= 40 && c <= 92;
+
+    var sepScore = s < 40 ? Math.round(s * 1.8) : s > 90 ? Math.max(40, Math.round(100 - (s - 90) * 3.5)) : 96;
+    var aliScore = a < 50 ? Math.round(a * 1.55) : Math.min(98, Math.round(80 + (a - 50) * 0.36));
+    var cohScore = c < 40 ? Math.round(c * 1.8) : c > 92 ? Math.max(40, Math.round(100 - (c - 92) * 3.5)) : 96;
+
+    var rawHarmony = Math.round((sepScore + aliScore + cohScore) / 3);
+    var collisionRisk = s < 40;
+    // Cap harmony whenever collision safety is violated so displayed score and pass check stay strictly consistent
+    var harmony = collisionRisk ? Math.min(76, rawHarmony) : Math.min(99, rawHarmony);
+    var solved = sepSafe && aliOk && cohOk && harmony >= 85;
+    var failReason = "";
+    if (!sepSafe) {
+      failReason =
+        s < 40
+          ? "Ayrılma (%" + s + ") güvenli alt sınırın (%40) altında: drone'lar çarpışma riskinde!|Separation (" + s + "%) is below the 40% safety floor: drones risk colliding!"
+          : "Ayrılma (%" + s + ") aşırı yüksek (>%90): drone'lar birbirinden çok uzaklaşıyor.|Separation (" + s + "%) is too high (>90%): drones scatter apart.";
+    } else if (!aliOk) {
+      failReason = "Hizalanma (%" + a + ") düşük (<%50): drone'lar ortak yön tutturamıyor.|Alignment (" + a + "%) is below 50%: drones cannot hold a common heading.";
+    } else if (!cohOk) {
+      failReason =
+        c < 40
+          ? "Birlik (%" + c + ") düşük (<%40): sürü bütünlüğü dağılıyor.|Cohesion (" + c + "%) is below 40%: the flock drifts apart."
+          : "Birlik (%" + c + ") aşırı yüksek (>%92): drone'lar merkeze sıkışıyor.|Cohesion (" + c + "%) is above 92%: drones crowd the center.";
+    }
+    return {
+      harmony: harmony,
+      sepScore: sepScore,
+      aliScore: aliScore,
+      cohScore: cohScore,
+      sepSafe: sepSafe,
+      aliOk: aliOk,
+      cohOk: cohOk,
+      collisionRisk: collisionRisk,
+      solved: solved,
+      failReason: failReason
+    };
   }
 
   function evalStormSafety(avoidRadius, sensorOn) {
-    if (!sensorOn) return { collisions: 7, safetyPct: 38, solved: false };
-    var collisions = avoidRadius >= 1.25 ? 0 : avoidRadius >= 0.9 ? 2 : 5;
-    var safetyPct = collisions === 0 ? 98 : collisions === 2 ? 78 : 52;
-    return { collisions: collisions, safetyPct: safetyPct, solved: collisions === 0 };
+    var rad = Math.max(0.5, Math.min(2.0, Number(avoidRadius) || 0.75));
+    if (!sensorOn) {
+      return {
+        collisions: 7,
+        safetyPct: 38,
+        solved: false,
+        reason: "Fırtına sensörü kapalı olduğu için drone'lar kırmızı fırtına bölgelerini algılayamıyor!|Storm sensor is off, so drones cannot detect red storm zones!"
+      };
+    }
+    var collisions = rad >= 1.25 ? 0 : rad >= 0.95 ? 2 : 5;
+    var safetyPct = collisions === 0 ? 98 : collisions === 2 ? 76 : 50;
+    return {
+      collisions: collisions,
+      safetyPct: safetyPct,
+      solved: collisions === 0,
+      reason:
+        collisions === 0
+          ? "Tüm drone'lar fırtına kürelerinden güvenli yay çizerek geçti (0 çarpışma)!|All drones curved safely around both storm domes (0 collisions)!"
+          : "Kaçınma yarıçapı (" + rad.toFixed(2) + " m) dar kaldığı için " + collisions + " fırtına çarpışması yaşandı — yarıçapı ≥ 1.25 m yap!|Avoidance radius (" + rad.toFixed(2) + " m) is too tight (" + collisions + " collisions) — raise radius to ≥ 1.25 m!"
+    };
   }
 
+  // Deterministic step-by-step flight physics simulator tying rescue outcomes directly to drone paths & storm avoidance!
+  function simulateRescueMission(opts) {
+    var cfg = opts || {};
+    var sensorOn = !!cfg.sensorOn;
+    var avoidRadius = Math.max(0.5, Math.min(2.0, Number(cfg.avoidRadius) || 0.75));
+    var strategy = cfg.strategy === "single" ? "single" : "parallel";
+    var maxSteps = 96;
+    var speed = 0.072;
+    var arrivalTol = 0.28;
+    var stormCoreScale = 0.88;
+
+    // Launch positions chosen so direct routes cross storm paths if avoidance is off/too small
+    var squads =
+      strategy === "parallel"
+        ? [
+            { x: 0.58, z: -0.62, targets: [0], tIdx: 0, alive: true },
+            { x: -0.68, z: -0.82, targets: [1], tIdx: 0, alive: true },
+            { x: -0.22, z: 0.28, targets: [2], tIdx: 0, alive: true },
+            { x: 1.28, z: 0.68, targets: [3], tIdx: 0, alive: true }
+          ]
+        : [{ x: 0.58, z: -0.62, targets: [0, 1, 2, 3], tIdx: 0, alive: true }];
+
+    var rescuedMask = [0, 0, 0, 0];
+    var timeline = [];
+    var collisions = 0;
+    var stepsUsed = 0;
+
+    for (var step = 1; step <= maxSteps; step++) {
+      stepsUsed = step;
+      var anyActive = false;
+      for (var d = 0; d < squads.length; d++) {
+        var dr = squads[d];
+        if (!dr.alive || dr.tIdx >= dr.targets.length) continue;
+        anyActive = true;
+
+        var bIdx = dr.targets[dr.tIdx];
+        var tgt = BEACONS[bIdx];
+        var dx = tgt.x - dr.x;
+        var dz = tgt.z - dr.z;
+        var distT = Math.hypot(dx, dz) + 1e-6;
+        var vx = dx / distT;
+        var vz = dz / distT;
+
+        if (sensorOn) {
+          for (var si = 0; si < STORMS.length; si++) {
+            var stm = STORMS[si];
+            var sx = dr.x - stm.x;
+            var sz = dr.z - stm.z;
+            var sd = Math.hypot(sx, sz) + 1e-6;
+            // Effective sensor buffer scales with avoidRadius, capped so nearby beacons stay reachable
+            var detectR = Math.min(stm.r + 0.56, stm.r + Math.max(0.05, (avoidRadius - 0.55) * 0.85));
+            if (sd < detectR) {
+              var nearGoalAtten = distT < 0.65 ? Math.max(0.35, distT / 0.65) : 1;
+              var strength = ((detectR - sd) / detectR) * (avoidRadius >= 1.25 ? 2.9 : 0.72) * nearGoalAtten;
+              var rx = sx / sd;
+              var rz = sz / sd;
+              // Tangential swirl around storm dome so drone curves smoothly instead of stalling
+              var tx = -rz;
+              var tz = rx;
+              vx += (rx + tx * 0.85) * strength;
+              vz += (rz + tz * 0.85) * strength;
+            }
+          }
+        }
+
+        var vMag = Math.hypot(vx, vz) + 1e-6;
+        dr.x += (vx / vMag) * speed;
+        dr.z += (vz / vMag) * speed;
+
+        // Real storm collision check
+        var hitStorm = false;
+        for (var si2 = 0; si2 < STORMS.length; si2++) {
+          var stm2 = STORMS[si2];
+          if (Math.hypot(dr.x - stm2.x, dr.z - stm2.z) < stm2.r * stormCoreScale) {
+            hitStorm = true;
+            break;
+          }
+        }
+        if (hitStorm) {
+          collisions++;
+          dr.alive = false;
+          continue;
+        }
+
+        // Real beacon arrival check
+        if (Math.hypot(dr.x - tgt.x, dr.z - tgt.z) <= arrivalTol) {
+          if (!rescuedMask[bIdx]) {
+            rescuedMask[bIdx] = 1;
+            timeline.push({ step: step, beaconIdx: bIdx });
+          }
+          dr.tIdx++;
+        }
+      }
+      if (!anyActive || rescuedMask[0] + rescuedMask[1] + rescuedMask[2] + rescuedMask[3] === 4) break;
+    }
+
+    var rescuedCount = rescuedMask[0] + rescuedMask[1] + rescuedMask[2] + rescuedMask[3];
+    var solved = rescuedCount === 4 && collisions === 0;
+    var failReason = "";
+    if (!solved) {
+      if (!sensorOn) {
+        failReason = "Fırtına sensörü kapalı olduğu için " + collisions + " drone fırtına bölgesine girdi ve yalnızca " + rescuedCount + "/4 hedefe ulaşılabildi.|Storm sensor was off: " + collisions + " drone(s) crashed into storms, reaching only " + rescuedCount + "/4 beacons.";
+      } else if (collisions > 0) {
+        failReason = "Kaçınma yarıçapı (" + avoidRadius.toFixed(2) + " m) dar kaldığı için " + collisions + " çarpışma oldu (" + rescuedCount + "/4 kurtarıldı). Yarıçapı ≥ 1.25 m yap!|Avoidance radius (" + avoidRadius.toFixed(2) + " m) was too small: " + collisions + " collision(s), " + rescuedCount + "/4 rescued. Raise radius to ≥ 1.25 m!";
+      } else if (strategy === "single") {
+        failReason = "Tek sıralı uçuş pil/süre sınırında (" + maxSteps + " adım) yalnızca " + rescuedCount + "/4 hedefe yetişebildi! Filoyu paralel görev paylaşımına geçir.|A single sequential drone ran out of battery/time (" + maxSteps + " steps) at " + rescuedCount + "/4 beacons! Switch to parallel swarm assignment.";
+      } else {
+        failReason = "Tüm hedeflere ulaşılamadı (" + rescuedCount + "/4). Sensör, yarıçap ve paralel görev ayarlarını kontrol et.|Not all beacons reached (" + rescuedCount + "/4). Check sensor, radius and parallel strategy.";
+      }
+    }
+
+    return {
+      rescuedMask: rescuedMask,
+      rescuedCount: rescuedCount,
+      collisions: collisions,
+      stepsUsed: stepsUsed,
+      timeline: timeline,
+      solved: solved,
+      failReason: failReason
+    };
+  }
+
+  function evalSwarmScale(count) {
+    var c = Math.max(1, Math.min(20, Math.round(Number(count) || 2)));
+    // Realistic parallel speedup with diminishing returns from coordination overhead
+    var scanSec = Math.max(3, Math.round(36 / (1 + (c - 1) * 0.58)));
+    return { count: c, scanSec: scanSec };
+  }
+
+  // 3 realistic neutral options per pillar (2 valid engineering trade-offs + 1 flawed choice) -> 16 passing designs!
   var CAPSTONE_PILLARS = {
     sensor: [
-      { id: "blind", label: "Sensör yok (Kör uçuş)|No sensor (Blind)", score: 8, note: "Fırtınaları göremez!|Cannot see storms!" },
-      { id: "cam", label: "3B Görü + Sis Radar Sensörü (Lab 2)|3D Vision + Fog Radar (Lab 2)", score: 25, note: "Engelleri ve fırtınaları net görür!|Spots obstacles and storms clearly!" }
+      { id: "timed_route", label: "Zamanlayıcılı Sabit Rota|Fixed Timed Route", score: 8, flaw: true, note: "Fırtına ve engelleri anlık algılayamadığı için uçuşta çarpışma riski taşır.|Cannot sense moving storms or obstacles, causing collision risk." },
+      { id: "vision_radar", label: "Kamera + Fırtına Radarı|Camera + Storm Radar", score: 25, flaw: false, note: "Görsel nesne tanıma ve fırtına mesafe ölçümünü dengeler; biraz daha fazla enerji kullanır.|Balances visual recognition and storm ranging with slightly higher battery draw." },
+      { id: "lidar_thermal", label: "LiDAR + Termal Tarayıcı|LiDAR + Thermal Scanner", score: 23, flaw: false, note: "Gece ve yoğun siste yüksek güvenlik sağlar; renk ayrıntıları daha sınırlıdır.|Strong in fog and darkness, trading off fine colour detail." }
     ],
     brain: [
-      { id: "flat", label: "Tek sabit kural (Esnek değil)|Single rigid rule", score: 10, note: "Yeni ada düzenine uyum sağlayamaz.|Cannot adapt to new layouts." },
-      { id: "deep", label: "3B Sinir Ağı + Kümeleme (Lab 6–7)|3D Neural Net + Clustering (Lab 6–7)", score: 25, note: "Sinyalleri gruplar ve hızlı karar verir!|Clusters beacons and adapts quickly!" }
+      { id: "static_map", label: "Eski Harita Ezberi|Memorised Static Map", score: 9, flaw: true, note: "Yeni hava koşullarına ve değişen hedef konumlarına uyum sağlayamaz.|Overfits to past maps and fails when hazards shift." },
+      { id: "nn_cluster", label: "Sinir Ağı + Kümeleme Planlayıcı|Neural Net + Cluster Planner", score: 25, flaw: false, note: "Hedefleri bölgelere ayırıp engelleri anlık sınıflandırır; eğitim verisi kalitesine bağlıdır.|Clusters targets and classifies hazards live; requires well-balanced training data." },
+      { id: "hybrid_ml", label: "Hibrit Kural + Hafif ML Modeli|Hybrid Rules + Compact ML", score: 22, flaw: false, note: "Düşük işlem gücüyle açıklanabilir ve hızlı kararlar verir; karmaşık şekillerde daha sadedir.|Fast, interpretable decisions on low power with simpler perception." }
     ],
     reward: [
-      { id: "hack", label: "Sadece hız puanı (Ödül tuzağı!)|Speed points only (Trap!)", score: 9, note: "Güvenliği boşverip fırtınaya dalar!|Ignores safety for speed!" },
-      { id: "balanced", label: "Kurtarma + Güvenli Uçuş Ödülü (Lab 5)|Rescue + Safe Flight Reward (Lab 5)", score: 25, note: "Hem hızlı hem güvenli kurtarma!|Fast and safe cooperative rescue!" }
+      { id: "speed_only", label: "Yalnızca En Kısa Süre Puanı|Fastest Time Only", score: 8, flaw: true, note: "Güvenlik cezası olmadığı için drone'ları fırtına içinden kestirmeye iter.|Without safety penalties, drones cut dangerously through storms." },
+      { id: "rescue_safety", label: "Kurtarma + Güvenli Uçuş Dengesi|Rescue + Safe Flight Balance", score: 25, flaw: false, note: "Hedef kurtarmayı ödüllendirirken çarpışma ve aşırı pil tüketimini cezalandırır.|Rewards rescues while penalising collisions and excessive battery drain." },
+      { id: "energy_coop", label: "Enerji Tasarruflu İş Birliği|Energy-Aware Cooperation", score: 22, flaw: false, note: "En yakın drone'u görevlendirip menzili uzatır; biraz daha temkinli hızda uçar.|Assigns the nearest drone to extend range at slightly slower speed." }
     ],
     ethics: [
-      { id: "none", label: "İnsan denetimi ve gizlilik filtresi yok|No human review or privacy shield", score: 8, note: "Kişisel veriler ve acil durumlar korumasız!|Privacy & emergencies unprotected!" },
-      { id: "guard", label: "Gizlilik Kalkanı + İnsan Onayı (Lab 10–11)|Privacy Shield + Human Oversight (Lab 10–11)", score: 25, note: "Adil, şeffaf ve insan denetimli!|Fair, transparent and human-supervised!" }
+      { id: "full_auto_all_data", label: "Tam Otomatik + Sınırsız Kayıt|Full Auto + Unrestricted Data", score: 8, flaw: true, note: "Kişisel veriyi sınırlamaz ve uç durumlarda insan durdurma/itiraz mekanizması içermez.|Lacks data minimization and provides no human override in edge cases." },
+      { id: "privacy_human", label: "Gizlilik Kalkanı + İnsan Onayı|Privacy Shield + Human Override", score: 25, flaw: false, note: "Yüz/kimlik verisini korur ve belirsiz acil kararlarda insan operatörü devrede tutar.|Protects privacy and keeps a human operator in charge of uncertain cases." },
+      { id: "minimal_audit", label: "Veri Minimizasyonu + Şeffaf Günlük|Data Minimization + Audit Log", score: 23, flaw: false, note: "Yalnızca görev verisi toplar, kararları kaydeder ve acil insan durdurma freni sunar.|Collects minimal data, logs decisions transparently and offers an emergency stop." }
     ]
   };
 
   function evalCapstone(picks) {
-    var s = (CAPSTONE_PILLARS.sensor.find(function (x) { return x.id === picks.sensor; }) || CAPSTONE_PILLARS.sensor[0]).score;
-    var b = (CAPSTONE_PILLARS.brain.find(function (x) { return x.id === picks.brain; }) || CAPSTONE_PILLARS.brain[0]).score;
-    var r = (CAPSTONE_PILLARS.reward.find(function (x) { return x.id === picks.reward; }) || CAPSTONE_PILLARS.reward[0]).score;
-    var e = (CAPSTONE_PILLARS.ethics.find(function (x) { return x.id === picks.ethics; }) || CAPSTONE_PILLARS.ethics[0]).score;
-    var total = s + b + r + e;
-    return { total: total, ready: total >= 90 };
+    var p = picks || {};
+    var sObj = CAPSTONE_PILLARS.sensor.find(function (x) { return x.id === p.sensor; }) || CAPSTONE_PILLARS.sensor[0];
+    var bObj = CAPSTONE_PILLARS.brain.find(function (x) { return x.id === p.brain; }) || CAPSTONE_PILLARS.brain[0];
+    var rObj = CAPSTONE_PILLARS.reward.find(function (x) { return x.id === p.reward; }) || CAPSTONE_PILLARS.reward[0];
+    var eObj = CAPSTONE_PILLARS.ethics.find(function (x) { return x.id === p.ethics; }) || CAPSTONE_PILLARS.ethics[0];
+    var total = sObj.score + bObj.score + rObj.score + eObj.score;
+    var flaws = [sObj, bObj, rObj, eObj].filter(function (o) { return o.flaw; });
+    var ready = flaws.length === 0 && total >= 88;
+    var tradeoffs = [sObj, bObj, rObj, eObj].map(function (o) { return o.note; });
+    var reasons = flaws.map(function (o) { return o.label + " → " + o.note; });
+    return {
+      total: total,
+      ready: ready,
+      flawCount: flaws.length,
+      reasons: reasons,
+      tradeoffs: tradeoffs,
+      hasStormSensor: !sObj.flaw
+    };
   }
 
   var SWARM_COVER_SVG = "__KODERA_SWARM_COVER_WEBP__";
@@ -71,37 +270,37 @@
   var SWARM_MISSIONS = [
     [
       "Sürü kuralları|Swarm rules",
-      "Ayrılma, Hizalanma ve Birlik kaydırıcılarını ayarlayarak 10 adet 3B Koda kurtarma drone'unu uyumlu bir sürüye (%85+) dönüştür!|Tune Separation, Alignment and Cohesion sliders to turn 10 chaotic 3D Koda drones into a harmonious flock (85%+)!",
-      "Hiç merkezi lider olmadan 10 drone sadece 3 basit kuralla nasıl birlikte uçabildi?|How did 10 drones fly together smoothly using only 3 simple local rules and no central boss?",
-      "Ayrılma, Hizalanma ve Birlik kaydırıcılarını 55–75 aralığına getir ve 3B sürünün hizalanmasını izle!|Set all three Boids sliders around 55–75 and watch the 3D flock synchronize!"
+      "Ayrılma (%40–90), Hizalanma (%50+) ve Birlik (%40–92) koşullarının tamamını sağlayarak 10 3B drone'u çarpışmasız ve uyumlu (%85+) bir sürüye dönüştür!|Meet Separation (40–90%), Alignment (50%+) and Cohesion (40–92%) to guide 10 3D drones into a safe, harmonious flock (85%+)!",
+      "Ayrılma %40'ın altında kalırsa neden diğer ayarlar yüksek olsa bile sürü güvenli sayılmaz?|Why is a swarm unsafe when Separation is below 40%, even if Alignment and Cohesion are high?",
+      "Üç koşulun da yeşil onay aldığını kontrol et: Ayrılma 40–90, Hizalanma ≥ 50, Birlik 40–92.|Check all three live conditions: Separation 40–90, Alignment ≥ 50, Cohesion 40–92."
     ],
     [
       "Fırtınadan kaç|Dodge storms",
       "Fırtına Sensörünü aç ve 3B Kaçınma Yarıçapını ayarlayarak tüm drone filosunun kırmızı fırtına kürelerinden 0 çarpışmayla geçmesini sağla!|Turn on the Storm Sensor and tune the 3D Avoidance Radius so the fleet flies with 0 collisions!",
       "Sensör kapalıyken veya kaçınma yarıçapı çok küçükken sürüye ne oldu?|What happened to the swarm when the sensor was off or avoidance radius was too small?",
-      "'Fırtına Sensörünü Aç' kutusunu işaretle ve yarıçapı 1.30+ yap.|Enable 'Storm Sensor' and slide avoidance radius to 1.30+."
+      "'Fırtına Sensörünü Aç' kutusunu işaretle ve yarıçapı ≥ 1.25 m yap.|Enable 'Storm Sensor' and set avoidance radius to ≥ 1.25 m."
     ],
     [
       "Kurtarma görevi|Rescue mission",
-      "3B Eko-Ada üzerindeki 4 acil kurtarma işaretçisine (beacon) drone filosunu yönlendir ve tüm 4 bölgeyi güvenle tamamla!|Deploy the 3D rescue fleet to reach all 4 glowing distress beacons on the Eco-Island!",
-      "Birden fazla drone aynı anda farklı bölgelere gidince kurtarma süresi nasıl değişti?|How did splitting multiple drones across different beacons affect rescue time?",
-      "'Kurtarma Filosunu Gönder!' düğmesine bas ve 4 işaretçinin yeşile dönmesini izle!|Press 'Launch Rescue Fleet!' and watch all 4 beacons turn green!"
+      "Sensör, kaçınma yarıçapı ve görev paylaşımı ayarlarını belirleyip uçuş simülasyonunu çalıştır: 0 çarpışma ile 4/4 hedefe ulaş!|Configure sensor, avoidance radius and task-sharing strategy, then simulate the rescue flight to reach 4/4 beacons with 0 collisions!",
+      "Ayarların eksik olduğunda (ör. sensör kapalı veya tek sıralı uçuş) görev neden başarısız oldu?|Why did the rescue fail when the sensor was off, radius was tight or drones flew sequentially?",
+      "Fırtına sensörünü aç, yarıçapı ≥ 1.25 m yap, 'Paralel Görev Paylaşımı'nı seç ve simülasyonu çalıştır!|Enable storm sensor, set radius ≥ 1.25 m, select 'Parallel Swarm Split' and run the simulation!"
     ],
     [
       "Kendi AI sistemim|My AI system",
-      "12 Haftalık Büyük Final! Sensör, Yapay Beyin, Ödül Kuralı ve Etik Kalkanı parçalarını seçerek %90+ puanlı kendi Akıllı Sistemini kur!|12-Week Capstone! Combine Sensor, AI Brain, Reward Rule and Ethics Shield to build a 90%+ Smart System!",
-      "Güçlü bir yapay zekâ sisteminde sadece 'akıllı model' değil neden 'etik ve güvenlik kalkanı' da gerekir?|Why does a great AI system need both a strong model AND an ethics/safety shield?",
-      "4 bileşenin her birinde akıllı ve güvenli seçeneği belirleyip 'Sistemi 3B Sına!'ya bas.|Select the smart, safe option in all 4 pillars and press 'Test System in 3D!'."
+      "12 Haftalık Final! Sensör, Öğrenme Modeli, Ödül Kuralı ve Etik Kalkanı için dengeli mühendislik seçimleri yap — birden fazla geçerli mimari çözümü var!|12-Week Finale! Design a balanced system across Sensor, Model, Reward and Ethics — multiple valid engineering trade-offs can succeed!",
+      "Geçerli iki farklı tasarım arasında hangi ödünleşimler (hız, pil, açıklanabilirlik) bulunuyor?|What engineering trade-offs (speed, battery, interpretability) differ between two valid designs?",
+      "4 sütunun her birinde riskleri önleyen bir seçenek belirle ve 'Sistemimi 3B Sına!'ya bas.|Choose a sound engineering option in each of the 4 pillars and press 'Test My System in 3D!'."
     ],
     [
       "Sürü boyutu|Swarm size",
-      "Aynı adada 2, 8 ve 14 drone boyutlarını deneyerek iş birliği ölçeğinin tarama hızına etkisini keşfet.|Test 2, 8 and 14 drones on the same island to explore how swarm size accelerates area coverage.",
-      "Drone sayısını 2'den 12'ye çıkarmak adayı tarama süresini neden çok kısalttı?|Why did growing the fleet from 2 to 12 drones slash island coverage time?",
+      "Aynı adada 2, 8 ve 14 drone boyutlarını deneyerek iş birliği ölçeğinin tarama süresine etkisini keşfet.|Test 2, 8 and 14 drones on the same island to explore how swarm size accelerates area coverage.",
+      "Drone sayısını artırmak tarama süresini neden doğrusal değil azalan hızla kısalttı?|Why does adding more drones shorten scan time with diminishing returns?",
       "3 farklı sürü boyutu düğmesinin hepsini dene (2, 8, 14).|Try all three swarm sizes (2, 8 and 14 drones)."
     ],
     [
       "Tek vs Sürü|Solo vs Swarm",
-      "Yan yana 3B Eko-Ada sahnesinde 'Tek Robot' ile '10'lu İş Birlikçi Sürü'yü yarıştır ve mezuniyet sorusunu çöz!|Race 'Solo Drone' vs '10-Drone Cooperative Swarm' side-by-side in 3D and answer the finale question!",
+      "Yan yana 3B Eko-Ada sahnesinde gerçek simülasyonla 'Tek Drone' ve '10'lu İş Birlikçi Sürü'yü yarıştır ve mezuniyet sorusunu çöz!|Race 'Solo Drone' vs '10-Drone Cooperative Swarm' using the live flight simulation and answer the finale question!",
       "Bir drone arızalandığında tek robotlu sistem mi yoksa sürü zekâsı mı göreve devam edebilir?|If one drone fails, can a solo system or a swarm keep completing the rescue?",
       "'Final Yarışını Başlat'a bas ve mezuniyet sorusunu yanıtla.|Press 'Start Finale Race' and answer the graduation reflection."
     ]
@@ -240,6 +439,8 @@
     CAPSTONE_PILLARS: CAPSTONE_PILLARS,
     evalBoidsHarmony: evalBoidsHarmony,
     evalStormSafety: evalStormSafety,
+    simulateRescueMission: simulateRescueMission,
+    evalSwarmScale: evalSwarmScale,
     evalCapstone: evalCapstone,
     SWARM_COVER_SVG: SWARM_COVER_SVG,
     SWARM_BADGE_SVG: SWARM_BADGE_SVG,
