@@ -2,13 +2,14 @@
 
 [Uygulamayı aç](https://kerimasik1577.github.io/kodera-ai-lab/)
 
-5–8. sınıflar için üç etkileşimli yapay zekâ laboratuvarı. Arayüz Türkçe ve İngilizce kullanılabilir.
+5–8. sınıflar için dört etkileşimli yapay zekâ laboratuvarı. Arayüz Türkçe ve İngilizce kullanılabilir.
 
 | Laboratuvar | Deney |
 | --- | --- |
 | [Model Atölyesi](https://kerimasik1577.github.io/kodera-ai-lab/#training) | Nesneleri etiketle, geri dönüşüm robotunu eğit ve veri dengesinin etkisini karşılaştır. |
 | [Otonom Şehir](https://kerimasik1577.github.io/kodera-ai-lab/#city) | **Eğit ve sür** ile başla. Tabela modelini farklı hava koşullarında sına. |
 | [Dil Modelinin İçinde](https://kerimasik1577.github.io/kodera-ai-lab/#llm) | Sözcük olasılıklarını değiştir, metin üret ve iddiaları kurgusal okul arşivindeki belgelerle karşılaştır. |
+| [Sosyal Medya Algoritması](https://kerimasik1577.github.io/kodera-ai-lab/#social/feed) | Kısa animasyonları izle, önerilerin nasıl değiştiğini incele ve kendi sıralama kuralını oluştur. |
 
 ## Yeni deneyleri doğrudan aç
 
@@ -32,7 +33,20 @@
 - [Haber dedektifinde](https://kerimasik1577.github.io/kodera-ai-lab/#llm/news) 20 kurgusal haber taslağını okul belgeleriyle karşılaştırın. Kanıt yetersizliğini çelişkiden ayırın.
 - [Dikkat haritasında](https://kerimasik1577.github.io/kodera-ai-lab/#llm/attention) dört parçalı örnekler üzerinde sorgu ağırlıklarını, keskinliği ve gelecek maskesini değiştirin.
 
-Tüm hesaplamalar tarayıcıda çalışır. Dil ve sürüş deneyleri öğretim amaçlı basitleştirilmiş modeller kullanır. Keşiflerin tamamlanma durumu öğrenci ve öğretmen raporlarında, ayrıca CSV çıktısında yer alır.
+### Sosyal Medya Algoritması
+
+Ders için hazırlanmış sekiz animasyon sahnesinin sekizer çeşidiyle 64 kısa klip oluşturulur. Animasyonlar tarayıcıda çizilir. Gerçek sosyal medya hesaplarına bağlanılmaz. Puanlama kuralları bu deney için tasarlanmıştır.
+
+1. [Akışım](https://kerimasik1577.github.io/kodera-ai-lab/#social/feed) bölümünde oynat tuşuna basın. Beğeni, kaydetme ve takip kararlarını **Sonraki klip** ile onaylayın. **Geç** ve **Daha az** hemen uygulanır. **Neden bu klip?** düğmesi önerinin puanını açıklar.
+2. [Süre deneyinde](https://kerimasik1577.github.io/kodera-ai-lab/#social/signals) aynı klibin %20 ve %90 izlenmesiyle oluşacak ilgi puanlarını tahmin edip ölçün.
+3. [Filtre balonunda](https://kerimasik1577.github.io/kodera-ai-lab/#social/bubble) iki akışı 12 tur izleyin. Soruyu yanıtlayıp konu sınırının önerileri nasıl değiştirdiğini deneyin.
+4. [Algoritmam](https://kerimasik1577.github.io/kodera-ai-lab/#social/build) bölümünde beş ağırlığı ve konu sınırını ayarlayın. İki profil üzerinde test edip sonucu kendi akışınıza uygulayın. **Kural kodu** ile ayarlarınızı sınıfta paylaşabilirsiniz. Kod sadece altı sayıyı taşır.
+5. [A/B testinde](https://kerimasik1577.github.io/kodera-ai-lab/#social/compare) aynı içerik havuzunu iki farklı kuralla sıralayın ve ortak kartları bulun.
+6. [Dijital izlerde](https://kerimasik1577.github.io/kodera-ai-lab/#social/history) tek bir kararı bir kopyadan çıkarın. İlk sekiz önerinin nasıl değiştiğini inceleyin.
+
+Akış son 50 kararı kullanır. İleri sarılan bölümler izlenmiş sayılmaz ve tekrar oynatılan aynı saniyeler ikinci kez puan getirmez. **Dijital izler** bölümünden akış geçmişini temizleyebilirsiniz. Görev ilerlemesi, notlar ve testler korunur.
+
+Tüm hesaplamalar tarayıcıda çalışır. Dil, sürüş ve sosyal medya deneyleri öğretim amaçlı basitleştirilmiş modeller kullanır. Keşiflerin tamamlanma durumu öğrenci ve öğretmen raporlarında, ayrıca CSV çıktısında yer alır.
 
 ## Sınıfta kullanım
 
