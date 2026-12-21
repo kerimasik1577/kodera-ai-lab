@@ -4,37 +4,40 @@
    2. Teacher Panel 10-column Student Roster Table Alignment Fix
    ========================================================================== */
 
-/* --- 1. Teacher Panel Roster Grid Fix (7 labs: Model, Şehir, Dil, Sosyal, Ajan, Beyin, Galaksi) --- */
-.learnerLine {
-  grid-template-columns: minmax(110px, 1.25fr) .72fr repeat(7, minmax(38px, .46fr)) .88fr .46fr .82fr 16px;
+/* --- 1. Teacher Panel Roster Grid Fix (12 labs: Model..Sürü, scrollable on narrower screens) --- */
+.learnerGrid {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
-@media (max-width: 1120px) {
+.learnerLine {
+  min-width: 1180px;
+  grid-template-columns: minmax(110px, 1.25fr) .76fr repeat(12, minmax(44px, .46fr)) .92fr .48fr .86fr 16px;
+}
+
+@media (max-width: 1240px) {
   .learnerLine {
-    grid-template-columns: minmax(98px, 1.1fr) .68fr repeat(7, minmax(34px, .42fr)) .78fr .42fr .74fr 14px;
+    min-width: 1080px;
+    grid-template-columns: minmax(98px, 1.15fr) .7fr repeat(12, minmax(40px, .42fr)) .82fr .44fr .76fr 14px;
     gap: 4px;
     padding: 8px 7px;
-    font-size: .75rem;
+    font-size: .74rem;
   }
 }
 
-/* --- 1b. Lab 5 Emerald (.tone4), Lab 6 Sapphire (.tone5), Lab 7 Astral Cyan (.tone6) --- */
+/* --- 1b. Lab 5–12 Themes (.tone4..tone11) & 12-Week 4-Unit Academy Layout --- */
 .tone4 {
   --ac: #0c8566;
   --pale: #e6fbf4;
   --solid: #0e8e6c;
   --glow: #6ee7b7;
 }
-
 .dark .tone4 {
   --ac: #52e5b8;
   --pale: #103d34;
   --solid: #109974;
 }
-
-.printTone4 {
-  --ac: #0c8566;
-}
+.printTone4 { --ac: #0c8566; }
 
 .tone5 {
   --ac: #1d57d6;
@@ -42,16 +45,12 @@
   --solid: #2463eb;
   --glow: #60a5fa;
 }
-
 .dark .tone5 {
   --ac: #60b6ff;
   --pale: #12284e;
   --solid: #2b6df0;
 }
-
-.printTone5 {
-  --ac: #1d57d6;
-}
+.printTone5 { --ac: #1d57d6; }
 
 .tone6 {
   --ac: #0a7da6;
@@ -59,15 +58,145 @@
   --solid: #0c89b6;
   --glow: #38e0ff;
 }
-
 .dark .tone6 {
   --ac: #4be4ff;
   --pale: #0c3446;
   --solid: #1097c7;
 }
+.printTone6 { --ac: #0a7da6; }
 
-.printTone6 {
-  --ac: #0a7da6;
+.tone7 {
+  --ac: #b5179e;
+  --pale: #fce8f9;
+  --solid: #c21da9;
+  --glow: #f472b6;
+}
+.dark .tone7 {
+  --ac: #f472df;
+  --pale: #3f133b;
+  --solid: #cf2ab6;
+}
+.printTone7 { --ac: #b5179e; }
+
+.tone8 {
+  --ac: #d9480f;
+  --pale: #fff0e6;
+  --solid: #e8590c;
+  --glow: #fb923c;
+}
+.dark .tone8 {
+  --ac: #ff925c;
+  --pale: #451d0e;
+  --solid: #ea580c;
+}
+.printTone8 { --ac: #d9480f; }
+
+.tone9 {
+  --ac: #be123c;
+  --pale: #ffe4ec;
+  --solid: #e11d48;
+  --glow: #fb7185;
+}
+.dark .tone9 {
+  --ac: #fb7185;
+  --pale: #451020;
+  --solid: #e11d48;
+}
+.printTone9 { --ac: #be123c; }
+
+.tone10 {
+  --ac: #7e22ce;
+  --pale: #f3e8ff;
+  --solid: #9333ea;
+  --glow: #c084fc;
+}
+.dark .tone10 {
+  --ac: #c084fc;
+  --pale: #30124d;
+  --solid: #9333ea;
+}
+.printTone10 { --ac: #7e22ce; }
+
+.tone11 {
+  --ac: #a16207;
+  --pale: #fef7db;
+  --solid: #ca8a04;
+  --glow: #fbbf24;
+}
+.dark .tone11 {
+  --ac: #fbbf24;
+  --pale: #3f2d08;
+  --solid: #d97706;
+}
+.printTone11 { --ac: #a16207; }
+
+/* 4-Unit × 3-Week Home Page Curriculum Sections */
+.unitStack {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.unitSection {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.unitHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 13px;
+  border-radius: 13px;
+  background: var(--sub);
+  border: 1px solid var(--line);
+}
+
+.unitHead h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -.01em;
+}
+
+.unitBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: .72rem;
+  font-weight: 850;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  color: #fff;
+  background: #2463eb;
+}
+
+.unit0 .unitBadge { background: linear-gradient(135deg, #2563eb, #0891b2); }
+.unit1 .unitBadge { background: linear-gradient(135deg, #0c8566, #b5179e); }
+.unit2 .unitBadge { background: linear-gradient(135deg, #7c3aed, #d9480f); }
+.unit3 .unitBadge { background: linear-gradient(135deg, #be123c, #ca8a04); }
+
+.unitProgress {
+  margin-left: auto;
+  font-size: .76rem;
+  font-weight: 750;
+  color: var(--muted);
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+
+.quickModes {
+  flex-wrap: wrap;
+}
+
+.wrapLine {
+  flex-wrap: wrap;
 }
 
 .badgesRack {
@@ -857,6 +986,32 @@
   min-height: 34px;
   font-size: .84rem;
 }
+
+/* --- 1g. Labs 8–12 3D Stage & HUD Accents --- */
+.snd3DStage { background: radial-gradient(circle at 50% 25%, #f5d0fe 0%, #c084fc 100%); }
+.dark .snd3DStage { background: radial-gradient(circle at 50% 25%, #3b0d4c 0%, #14051e 100%); }
+.snd3DPill i { background: #f472b6; box-shadow: 0 0 8px #f472b6; }
+.snd3DCamGroup button.active { background: #f472b6; color: #300720; }
+
+.diff3DStage { background: radial-gradient(circle at 50% 25%, #fed7aa 0%, #fb923c 100%); }
+.dark .diff3DStage { background: radial-gradient(circle at 50% 25%, #43180a 0%, #1c0904 100%); }
+.diff3DPill i { background: #fb923c; box-shadow: 0 0 8px #fb923c; }
+.diff3DCamGroup button.active { background: #fb923c; color: #2b0f04; }
+
+.det3DStage { background: radial-gradient(circle at 50% 25%, #ffe4e6 0%, #fda4af 100%); }
+.dark .det3DStage { background: radial-gradient(circle at 50% 25%, #3f0e1f 0%, #18050d 100%); }
+.det3DPill i { background: #fb7185; box-shadow: 0 0 8px #fb7185; }
+.det3DCamGroup button.active { background: #fb7185; color: #2d0611; }
+
+.fair3DStage { background: radial-gradient(circle at 50% 25%, #f3e8ff 0%, #c084fc 100%); }
+.dark .fair3DStage { background: radial-gradient(circle at 50% 25%, #2b1048 0%, #110520 100%); }
+.fair3DPill i { background: #c084fc; box-shadow: 0 0 8px #c084fc; }
+.fair3DCamGroup button.active { background: #c084fc; color: #22063c; }
+
+.swarm3DStage { background: radial-gradient(circle at 50% 25%, #fef3c7 0%, #6ee7b7 100%); }
+.dark .swarm3DStage { background: radial-gradient(circle at 50% 25%, #16372d 0%, #071915 100%); }
+.swarm3DPill i { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; }
+.swarm3DCamGroup button.active { background: #fbbf24; color: #291802; }
 
 /* --- 2. Social Media Instagram Reels 9:16 Feed Layout --- */
 .page-social .labTitle {

@@ -19,6 +19,7 @@ import { BUGFIX_PATCHES } from "../src/patches/bugfixes.js";
 import { RL_LAB_PATCHES } from "../src/patches/rl-lab-integration.js";
 import { NN_LAB_PATCHES } from "../src/patches/nn-lab-integration.js";
 import { GAL_LAB_PATCHES } from "../src/patches/gal-lab-integration.js";
+import { ACADEMY12_PATCHES } from "../src/patches/academy12-integration.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
@@ -70,33 +71,37 @@ function readDataUri(relPath, mime) {
   return `data:${mime};base64,${buf.toString("base64")}`;
 }
 
+function loadLabDataWithArt(prefix, upper) {
+  const coverUri = readDataUri(`src/assets/${prefix}-cover.webp`, "image/webp");
+  const badgeUri = readDataUri(`src/assets/${prefix}-badge.webp`, "image/webp");
+  return readFile(`src/data/${prefix}-lab-data.js`)
+    .replace(`__KODERA_${upper}_COVER_WEBP__`, () => coverUri)
+    .replace(`__KODERA_${upper}_BADGE_WEBP__`, () => badgeUri);
+}
+
 function main() {
   const templateHtml = readFile("src/template.html");
   const baseCss = readFile("src/styles/base.css");
   const enhancementsCss = readFile("src/styles/enhancements.css");
   const catalogJs = readFile("src/data/reels-catalog.js");
-  const rlCoverUri = readDataUri("src/assets/rl-cover.webp", "image/webp");
-  const rlBadgeUri = readDataUri("src/assets/rl-badge.webp", "image/webp");
-  const rlDataJs = readFile("src/data/rl-lab-data.js")
-    .replace("__KODERA_RL_COVER_WEBP__", () => rlCoverUri)
-    .replace("__KODERA_RL_BADGE_WEBP__", () => rlBadgeUri);
-  const nnCoverUri = readDataUri("src/assets/nn-cover.webp", "image/webp");
-  const nnBadgeUri = readDataUri("src/assets/nn-badge.webp", "image/webp");
-  const nnDataJs = readFile("src/data/nn-lab-data.js")
-    .replace("__KODERA_NN_COVER_WEBP__", () => nnCoverUri)
-    .replace("__KODERA_NN_BADGE_WEBP__", () => nnBadgeUri);
-  const galCoverUri = readDataUri("src/assets/gal-cover.webp", "image/webp");
-  const galBadgeUri = readDataUri("src/assets/gal-badge.webp", "image/webp");
-  const galDataJs = readFile("src/data/gal-lab-data.js")
-    .replace("__KODERA_GAL_COVER_WEBP__", () => galCoverUri)
-    .replace("__KODERA_GAL_BADGE_WEBP__", () => galBadgeUri);
+
+  const labSpecs = [
+    ["rl", "RL"],
+    ["nn", "NN"],
+    ["gal", "GAL"],
+    ["snd", "SND"],
+    ["diff", "DIFF"],
+    ["det", "DET"],
+    ["fair", "FAIR"],
+    ["swarm", "SWARM"]
+  ];
+  const labDataChunks = labSpecs.map(([p, u]) => loadLabDataWithArt(p, u).trim());
+  const labFeatureChunks = labSpecs.flatMap(([p]) => [
+    readFile(`src/features/${p}-3d-scene.js`).trim(),
+    readFile(`src/features/${p}-lab.js`).trim()
+  ]);
+
   const socialReelsJs = readFile("src/features/social-reels.js");
-  const rl3DJs = readFile("src/features/rl-3d-scene.js");
-  const rlLabJs = readFile("src/features/rl-lab.js");
-  const nn3DJs = readFile("src/features/nn-3d-scene.js");
-  const nnLabJs = readFile("src/features/nn-lab.js");
-  const gal3DJs = readFile("src/features/gal-3d-scene.js");
-  const galLabJs = readFile("src/features/gal-lab.js");
   let appJs = readFile("src/core/app-base.js");
 
   // 1. Replace original mp() and bp() in Lab 4 with Instagram Reels 9:16 video module
@@ -125,26 +130,14 @@ function main() {
     "social-reels bp()"
   );
 
-  // 2. Inject Lab 5, Lab 6 & Lab 7 3D WebGL Scenes + UI AFTER Three.js is initialized (right before function vF)
+  // 2. Inject Labs 5–12 Three.js 3D WebGL Scenes + UIs AFTER Three.js is initialized (right before function vF)
   appJs = insertBeforeExact(
     appJs,
     "function vF({Scene:e}){",
-    "\n" +
-      rl3DJs.trim() +
-      "\n" +
-      rlLabJs.trim() +
-      "\n" +
-      nn3DJs.trim() +
-      "\n" +
-      nnLabJs.trim() +
-      "\n" +
-      gal3DJs.trim() +
-      "\n" +
-      galLabJs.trim() +
-      "\n",
-    "Lab 5 + Lab 6 + Lab 7 3D scenes & UI"
+    "\n" + labFeatureChunks.join("\n") + "\n",
+    "Labs 5–12 3D scenes & UIs"
   );
-  console.log("  ✓ Injected Lab 5 (RL), Lab 6 (Neural 3D) & Lab 7 (3D Galaxy) + WebP art");
+  console.log("  ✓ Injected Labs 5–12 Three.js 3D WebGL scenes, interactive labs & 3D WebP art");
 
   // 3. Apply verified bugfix patches
   for (const patch of BUGFIX_PATCHES) {
@@ -152,23 +145,18 @@ function main() {
     console.log(`  ✓ Applied bugfix: ${patch.name}`);
   }
 
-  // 4. Apply Lab 5, Lab 6 & Lab 7 core integration patches
-  for (const patch of RL_LAB_PATCHES) {
-    appJs = applyExactPatch(appJs, patch);
-  }
+  // 4. Apply Lab 5 -> Lab 6 -> Lab 7 -> Full 12-Lab / 4-Unit Academy patches
+  for (const patch of RL_LAB_PATCHES) appJs = applyExactPatch(appJs, patch);
   console.log(`  ✓ Applied ${RL_LAB_PATCHES.length} Lab 5 integration patches`);
-  for (const patch of NN_LAB_PATCHES) {
-    appJs = applyExactPatch(appJs, patch);
-  }
+  for (const patch of NN_LAB_PATCHES) appJs = applyExactPatch(appJs, patch);
   console.log(`  ✓ Applied ${NN_LAB_PATCHES.length} Lab 6 integration patches`);
-  for (const patch of GAL_LAB_PATCHES) {
-    appJs = applyExactPatch(appJs, patch);
-  }
+  for (const patch of GAL_LAB_PATCHES) appJs = applyExactPatch(appJs, patch);
   console.log(`  ✓ Applied ${GAL_LAB_PATCHES.length} Lab 7 integration patches`);
+  for (const patch of ACADEMY12_PATCHES) appJs = applyExactPatch(appJs, patch);
+  console.log(`  ✓ Applied ${ACADEMY12_PATCHES.length} 12-Week Academy integration patches`);
 
   // 5. Combine data modules + patched app bundle
-  const finalJs =
-    catalogJs.trim() + "\n" + rlDataJs.trim() + "\n" + nnDataJs.trim() + "\n" + galDataJs.trim() + "\n" + appJs;
+  const finalJs = catalogJs.trim() + "\n" + labDataChunks.join("\n") + "\n" + appJs;
 
   // 6. Verify JavaScript syntax via V8 Script parser
   new vm.Script(finalJs, { filename: "index.html:script" });
