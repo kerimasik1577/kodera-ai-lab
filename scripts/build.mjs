@@ -161,6 +161,11 @@ function main() {
   // Phase 3 keeps the existing scene and journal, with a separate learner-scoped trail.
   appJs = insertBeforeExact(appJs, "function vF({Scene:e})", readFile("src/features/phase3.js")+"\n", "Inquiry trail");
   appJs = insertBeforeExact(appJs, "t<3&&W.jsx(iF,{mode:c})", "W.jsx(KoderaJourney,{lab:ff[t]},ff[t]+U.who),", "Lab trail mount");
+  // Lab-specific practice, mounted alongside the inquiry trail without changing scores.
+  const practice = ["phase4-models", "phase4"].map(n => readFile(`src/features/${n}.js`)).join("\n");
+  appJs = insertBeforeExact(appJs, "function vF({Scene:e})", practice+"\n", "Practice models and controls");
+  appJs = insertBeforeExact(appJs, "t<3&&W.jsx(iF,{mode:c})",
+    "W.jsx(KoderaPractice,{lab:ff[t]},JSON.stringify([ff[t],U.who,xu])),", "Lab practice mount");
   // 5. Combine data modules (including upgraded 144-question bilingual bank) + patched app bundle
   const qbChunk1 = readFile("src/data/qb-labs-1-6.js").trim();
   const qbChunk2 = readFile("src/data/qb-labs-7-12.js").trim();
@@ -171,7 +176,7 @@ function main() {
   console.log("  ✓ JavaScript syntax verified by V8 parser");
 
   // 7. Combine CSS
-  const finalCss = baseCss + "\n" + enhancementsCss;
+  const finalCss = baseCss + "\n" + enhancementsCss + "\n" + readFile("src/styles/phase4.css");
 
   // 8. Assemble single-file index.html
   if (!templateHtml.includes("/*__KODERA_CSS__*/") || !templateHtml.includes("/*__KODERA_JS__*/")) {

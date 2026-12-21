@@ -96,7 +96,7 @@
     var sensorOn = !!cfg.sensorOn;
     var avoidRadius = Math.max(0.5, Math.min(2.0, Number(cfg.avoidRadius) || 0.75));
     var strategy = cfg.strategy === "single" ? "single" : "parallel";
-    var maxSteps = 96;
+    var maxSteps = Number.isInteger(cfg.maxSteps) ? Math.max(1, Math.min(96, cfg.maxSteps)) : 96;
     var speed = 0.072;
     var arrivalTol = 0.28;
     var stormCoreScale = 0.88;
