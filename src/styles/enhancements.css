@@ -340,12 +340,6 @@
   box-shadow: inset 0 0 0 1px var(--ac);
 }
 
-.nn3DStage:not(.compact) {
-  aspect-ratio: 16 / 10.2;
-  min-height: 310px;
-  max-height: 392px;
-}
-
 .rlChartEmpty {
   padding: 18px 12px;
   border-radius: 12px;
@@ -529,6 +523,185 @@
 .rlDot.dotCyan { background: #06b6d4; box-shadow: 0 0 7px #22d3ee; }
 .rlDot.dotCoral { background: #fb7185; box-shadow: 0 0 7px #fb7185; }
 .rlDot.dotGold { background: #fbbf24; box-shadow: 0 0 7px #fbbf24; }
+
+.rl3DStage:not(.compact) {
+  min-height: 380px;
+  max-height: 480px;
+}
+
+.nnMainGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.48fr) minmax(305px, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.nnMainGrid.expanded {
+  grid-template-columns: 1fr;
+}
+
+@media (max-width: 960px) {
+  .nnMainGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.nnStageWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nn3DStage:not(.compact) {
+  aspect-ratio: 16 / 10.6;
+  min-height: 435px;
+  max-height: 525px;
+  border-radius: 18px;
+}
+
+.nn3DStage.expanded:not(.compact) {
+  aspect-ratio: 16 / 9;
+  min-height: 535px;
+  max-height: 620px;
+}
+
+.nn3DStage.compact {
+  aspect-ratio: 16 / 10.5;
+  min-height: 315px;
+  max-height: 365px;
+  border-radius: 15px;
+}
+
+.nnTopRightCtrls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  pointer-events: auto;
+}
+
+.nnHudBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid rgba(255, 255, 255, .18);
+  background: rgba(6, 20, 38, .66);
+  backdrop-filter: blur(10px);
+  color: #e0f2fe;
+  padding: 5px 10px;
+  min-height: 30px;
+  border-radius: 10px;
+  font-size: .74rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.nnHudBtn svg {
+  width: 13px;
+  height: 13px;
+}
+
+.nnHudBtn.on {
+  background: rgba(56, 189, 248, .92);
+  border-color: transparent;
+  color: #061834;
+}
+
+.nn3DLabelsLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 3;
+}
+
+.nn3DTag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: .76rem;
+  font-weight: 700;
+  color: #0b1b34;
+  background: rgba(255, 255, 255, .92);
+  border: 1.5px solid rgba(36, 99, 235, .36);
+  box-shadow: 0 4px 14px rgba(10, 26, 62, .18);
+  transition: opacity .18s ease;
+  will-change: transform;
+}
+
+.dark .nn3DTag {
+  color: #eff6ff;
+  background: rgba(11, 27, 56, .88);
+  border-color: rgba(96, 182, 255, .5);
+}
+
+.nn3DTag b {
+  color: #1d4ed8;
+  font-weight: 850;
+}
+
+.dark .nn3DTag b {
+  color: #7dd3fc;
+}
+
+.nn3DTag.tagOut b {
+  color: #059669;
+}
+
+.dark .nn3DTag.tagOut b {
+  color: #34d399;
+}
+
+.nn3DTag.tagHill {
+  font-size: .73rem;
+  border-color: rgba(244, 114, 106, .45);
+}
+
+.nnStoryBar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--pale);
+  border: 1px solid color-mix(in srgb, var(--ac) 28%, transparent);
+  color: var(--ink);
+  font-size: .85rem;
+  font-weight: 650;
+  line-height: 1.38;
+}
+
+.nnStoryBar svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+.nnSynGuide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--sub);
+  border: 1px solid var(--line);
+  font-size: .79rem;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.nnSynGuide span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
 
 /* --- 1e. Lab 6: Yapay Beyin Stüdyosu (3B Sinir Ağı & Karar Yüzeyi) --- */
 .nn3DPill i {
