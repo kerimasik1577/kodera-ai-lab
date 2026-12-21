@@ -187,3 +187,21 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Mixkit Stock Video Clips (https://mixkit.co/license/)
+------------------------------------------------------------------------
+Mixkit Stock Video Free License (Envato)
+
+Curated short stock video clips referenced by URL in the Social Media
+Algorithm (Kodera Reels) simulation are used for educational purposes
+under the Mixkit Stock Video Free License. No video files are
+redistributed in this repository; clips stream directly from Mixkit's
+CDN with an offline procedural animation fallback.
+
+Pexels Stock Video Clips (https://www.pexels.com/license/)
+------------------------------------------------------------------------
+Pexels Free License
+
+Supplementary stock video clips referenced by URL are used under the
+Pexels Free License for educational purposes, with automatic fallback.
+

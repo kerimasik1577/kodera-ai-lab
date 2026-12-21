@@ -35,9 +35,9 @@
 
 ### Sosyal Medya Algoritması
 
-Ders için hazırlanmış sekiz animasyon sahnesinin sekizer çeşidiyle 64 kısa klip oluşturulur. Animasyonlar tarayıcıda çizilir. Gerçek sosyal medya hesaplarına bağlanılmaz. Puanlama kuralları bu deney için tasarlanmıştır.
+Dikey `9:16` **Kodera Reels** akışında sekiz konu (Uzay, Spor, Müzik, Doğa, Robotik, Sanat, Okyanus, Oyun) için açık lisanslı gerçek kısa MP4 videoları oynatılır. İnternet bağlantısı olmadığında ya da ağ engeli varsa sistem otomatik olarak tarayıcıda çizilen 64 prosedürel animasyon yedeğine geçer; istenirse **Video ekle** düğmesiyle cihazdaki `.mp4` / `.webm` dosyaları yalnızca tarayıcı belleğinde geçici olarak oynatılabilir. Gerçek sosyal medya hesaplarına bağlanılmaz. Puanlama kuralları bu deney için tasarlanmıştır.
 
-1. [Akışım](https://kerimasik1577.github.io/kodera-ai-lab/#social/feed) bölümünde oynat tuşuna basın. Beğeni, kaydetme ve takip kararlarını **Sonraki klip** ile onaylayın. **Geç** ve **Daha az** hemen uygulanır. **Neden bu klip?** düğmesi önerinin puanını açıklar.
+1. [Akışım](https://kerimasik1577.github.io/kodera-ai-lab/#social/feed) bölümünde oynat tuşuna basın, videoya çift tıklayarak beğenin veya yukarı kaydırarak / tekerlek çevirerek / `↓` tuşuyla sonraki klibe geçin. Sağ kenardaki Reels çubuğundan beğeni, kaydetme, daha az ve geç kararlarını verin; beğeni, kaydetme ve takip kararlarını **Sonraki klip** ile onaylayın. **Neden?** düğmesi önerinin puanını açıklar.
 2. [Süre deneyinde](https://kerimasik1577.github.io/kodera-ai-lab/#social/signals) aynı klibin %20 ve %90 izlenmesiyle oluşacak ilgi puanlarını tahmin edip ölçün.
 3. [Filtre balonunda](https://kerimasik1577.github.io/kodera-ai-lab/#social/bubble) iki akışı 12 tur izleyin. Soruyu yanıtlayıp konu sınırının önerileri nasıl değiştirdiğini deneyin.
 4. [Algoritmam](https://kerimasik1577.github.io/kodera-ai-lab/#social/build) bölümünde beş ağırlığı ve konu sınırını ayarlayın. İki profil üzerinde test edip sonucu kendi akışınıza uygulayın. **Kural kodu** ile ayarlarınızı sınıfta paylaşabilirsiniz. Kod sadece altı sayıyı taşır.
@@ -54,8 +54,16 @@ Her laboratuvarda dört ana görev ve iki ek deney bulunur. [Öğretmen paneli](
 
 Profil ve gözlemler tarayıcıda yerel olarak saklanır. Aynı tarayıcı profilini kullananlar kayıtları görebilir. Takma ad kullanın ve kişisel bilgi girmeyin. Öğretmen paneli cihazlar arasında otomatik eşitleme yapmaz.
 
-## Çevrim dışı kullanım
+## Çevrim dışı kullanım ve geliştirme
 
-`index.html` dosyasını indirip güncel bir tarayıcıda açın. Uygulama ek kurulum veya API anahtarı gerektirmez. WebGL kullanılamadığında şehir simülasyonu 2B haritayla çalışır.
+`index.html` dosyasını indirip güncel bir tarayıcıda açın. Uygulama ek kurulum veya API anahtarı gerektirmez. Çevrim dışı kullanımda Sosyal Medya Reels akışı otomatik olarak 64 yerleşik animasyon klibiyle, WebGL kullanılamadığında ise şehir simülasyonu 2B haritayla çalışır.
+
+Modüler kaynak dosyaları `src/` altında yer alır (`src/features/social-reels.js`, `src/data/reels-catalog.js`, `src/styles/enhancements.css`, `src/patches/bugfixes.js`):
+
+```bash
+npm run build   # src/ modüllerinden tek dosya index.html üretir ve V8 ile sözdizimini doğrular
+npm run verify  # üretilen index.html üzerinde otomatik kontrolleri çalıştırır
+npm run dev     # yerel HTTP sunucusunu 8080 portunda başlatır
+```
 
 [Üçüncü taraf bileşenler ve lisansları](THIRD-PARTY-NOTICES.txt)

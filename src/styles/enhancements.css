@@ -1,0 +1,491 @@
+/* ==========================================================================
+   Kodera AI Lab — Enhancements & Bug Fixes Stylesheet
+   1. Instagram Reels 9:16 Real Video Feed (fits cleanly at 1280x712)
+   2. Teacher Panel 10-column Student Roster Table Alignment Fix
+   ========================================================================== */
+
+/* --- 1. Teacher Panel Roster Grid Fix (adds 4th lab column: Sosyal) --- */
+.learnerLine {
+  grid-template-columns: minmax(136px, 1.42fr) .92fr .62fr .62fr .62fr .62fr 1.06fr .54fr .96fr 20px;
+}
+
+@media (max-width: 980px) {
+  .learnerLine {
+    grid-template-columns: minmax(120px, 1.3fr) .85fr repeat(4, minmax(46px, .58fr)) .95fr .52fr .9fr 18px;
+    gap: 6px;
+    padding: 11px 12px;
+    font-size: .82rem;
+  }
+}
+
+/* --- 2. Social Media Instagram Reels 9:16 Feed Layout --- */
+.page-social .labTitle {
+  margin-bottom: 6px;
+}
+
+.page-social .missionBox {
+  padding: 8px 12px;
+}
+
+.social.socFlow {
+  gap: 8px;
+}
+
+.social .reelsFeedGrid {
+  align-items: start;
+}
+
+@media (min-width: 1120px) {
+  .social .reelsFeedGrid {
+    grid-template-columns: minmax(320px, 1.04fr) minmax(275px, .98fr) minmax(265px, .98fr);
+    gap: 10px;
+  }
+}
+
+.social .reelsPanel {
+  gap: 7px;
+  padding: 10px 12px;
+}
+
+.social .reelsHeader {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.social .reelsTools {
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.social .reelsModeSwitch {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--sub);
+  border: 1px solid var(--line);
+  gap: 2px;
+}
+
+.social .reelsModeSwitch button {
+  border: 0;
+  background: transparent;
+  padding: 3px 8px;
+  min-height: 26px;
+  font-size: .74rem;
+  font-weight: 700;
+  border-radius: 8px;
+  color: var(--muted);
+}
+
+.social .reelsModeSwitch button.active {
+  background: var(--solid);
+  color: #fff;
+}
+
+.social .reelsMiniBtn {
+  padding: 4px 8px;
+  min-height: 30px;
+  font-size: .76rem;
+  gap: 4px;
+}
+
+.social .reelsNotice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: var(--pale);
+  color: var(--ac);
+  font-size: .76rem;
+  font-weight: 600;
+}
+
+.social .reelsTheater {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  animation: koderaReelIn .24s cubic-bezier(.2, .8, .2, 1);
+}
+
+@keyframes koderaReelIn {
+  from {
+    opacity: .6;
+    transform: translateY(10px) scale(.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.social .reelsFrame {
+  width: 100%;
+  max-width: 312px;
+  background: #070b18;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 2px solid color-mix(in srgb, var(--ac) 28%, #1e293b);
+  box-shadow: 0 12px 28px -16px rgba(2, 6, 23, .65);
+}
+
+.social .inCinema .reelsFrame {
+  max-width: min(92vw, calc((100dvh - 84px) * 9 / 16 + 76px), 480px);
+  width: auto;
+}
+
+.social .reelsViewport {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px;
+  background: #070b18;
+}
+
+.social button.reelsSurface,
+.social button.reelsSurface:not(:disabled):is(:hover, :active) {
+  position: relative;
+  height: clamp(276px, calc(100dvh - 428px), 472px);
+  width: auto;
+  aspect-ratio: 9 / 16;
+  max-width: calc(100% - 62px);
+  flex: 0 0 auto;
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: #0b1122;
+  color: #fff;
+  overflow: hidden;
+  transform: none;
+  cursor: pointer;
+}
+
+@media (max-height: 760px) {
+  .page-social .missionBox {
+    padding: 6px 10px;
+  }
+  .page-social .socialModes {
+    padding: 3px;
+  }
+  .page-social .socialModes button {
+    padding: 6px 10px;
+    min-height: 34px;
+  }
+  .social .reelsPanel {
+    gap: 5px;
+    padding: 8px 10px;
+  }
+  .social .reelsViewport {
+    padding: 4px 6px;
+  }
+  .social .reelsRail {
+    gap: 4px;
+  }
+  .social .reelsRail .railBtn {
+    padding: 4px 2px;
+  }
+}
+
+.social .inCinema button.reelsSurface {
+  height: calc(100dvh - 118px);
+  max-width: calc(92vw - 76px);
+}
+
+.social .reelsCanvas,
+.social .reelsVideo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.social .reelsCanvas.isHidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.social .reelsVideo {
+  opacity: 0;
+  transition: opacity .25s ease;
+}
+
+.social .reelsVideo.isReady {
+  opacity: 1;
+}
+
+.social .reelsTop {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  right: 7px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.social .reelsBadge,
+.social .reelsMetaPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: rgba(8, 13, 30, .72);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  font-size: .65rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.social .reelsBadge i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #94a3b8;
+  display: inline-block;
+}
+
+.social .reelsBadge.live i {
+  background: #22c55e;
+  box-shadow: 0 0 8px #22c55e;
+}
+
+.social .reelsBadge.local i {
+  background: #38bdf8;
+  box-shadow: 0 0 8px #38bdf8;
+}
+
+.social .reelsBadge.fallback i {
+  background: #f59e0b;
+}
+
+.social .reelsBadge.anim i {
+  background: #c084fc;
+}
+
+.social .reelsBadge.loading i {
+  background: #fbbf24;
+  animation: koderaPulse 1s infinite;
+}
+
+@keyframes koderaPulse {
+  0%, 100% { opacity: .35; }
+  50% { opacity: 1; }
+}
+
+.social .reelsPlayBtn {
+  z-index: 3;
+  width: 48px;
+  height: 48px;
+  background: rgba(8, 13, 30, .62);
+  backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(255, 255, 255, .32);
+}
+
+.social .reelsHeartBurst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 5;
+  color: #ff3b7f;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 18px rgba(255, 59, 127, .65));
+  animation: koderaHeartPop .62s cubic-bezier(.16, 1, .3, 1) forwards;
+}
+
+.social .reelsHeartBurst svg {
+  width: 64px;
+  height: 64px;
+}
+
+@keyframes koderaHeartPop {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.4); }
+  35% { opacity: 1; transform: translate(-50%, -50%) scale(1.18); }
+  100% { opacity: 0; transform: translate(-50%, -62%) scale(1.42); }
+}
+
+/* Right-side vertical Instagram Reels action rail (docked cleanly beside 9:16 video) */
+.social .reelsRail {
+  position: static;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex: 0 0 54px;
+}
+
+.social .reelsRail .railBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 54px;
+  padding: 5px 2px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, .16);
+  background: rgba(24, 34, 62, .85);
+  color: #fff;
+  font-size: .62rem;
+  font-weight: 700;
+  line-height: 1.1;
+  transition: transform .14s ease, background .14s ease, border-color .14s ease;
+}
+
+.social .reelsRail .railBtn:hover {
+  background: rgba(38, 52, 92, .96);
+  transform: scale(1.04);
+}
+
+.social .reelsRail .railBtn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.social .reelsRail .railBtn.railCompact {
+  width: 40px;
+  height: 32px;
+  padding: 0;
+  border-radius: 10px;
+}
+
+.social .reelsRail .railBtn.likeLit {
+  background: rgba(255, 59, 127, .94);
+  border-color: #ff9ec0;
+  color: #fff;
+}
+
+.social .reelsRail .railBtn.saveLit {
+  background: rgba(245, 158, 11, .94);
+  border-color: #fde68a;
+  color: #111827;
+}
+
+/* Bottom caption overlay inside 9:16 viewport */
+.social .reelsCaption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  padding: 26px 10px 9px 10px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  background: linear-gradient(to top, rgba(4, 7, 18, .92) 0%, rgba(4, 7, 18, .55) 62%, transparent 100%);
+  pointer-events: none;
+}
+
+.social .reelsTagChip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: .64rem;
+  font-weight: 800;
+  color: #fff;
+  background: color-mix(in srgb, var(--cat, #8156ff) 86%, #000);
+}
+
+.social .reelsCaption strong {
+  font-size: .84rem;
+  line-height: 1.2;
+  color: #fff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, .6);
+}
+
+.social .reelsSubNote {
+  font-size: .63rem;
+  color: rgba(226, 232, 240, .82);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.social .reelsBar {
+  background: #0d1429;
+  padding: 4px 8px;
+  gap: 5px;
+}
+
+.social .reelsBar .reelsTime {
+  font-size: .7rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.social .reelsCreatorRow {
+  gap: 6px;
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+.social .reelsCreatorInfo {
+  min-width: 0;
+  flex: 1;
+}
+
+.social .reelsCreatorInfo b,
+.social .reelsCreatorInfo small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.social .reelsFollowBtn {
+  padding: 5px 9px;
+  min-height: 32px;
+  font-size: .76rem;
+  white-space: nowrap;
+}
+
+.social .reelsNextBtn {
+  padding: 5px 10px;
+  min-height: 32px;
+  font-size: .78rem;
+  white-space: nowrap;
+}
+
+.social .reelsHintLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.social .reelsHintLine small {
+  font-size: .72rem;
+  line-height: 1.3;
+}
+
+@media (max-width: 560px) {
+  .social .reelsFrame {
+    max-width: 100%;
+  }
+  .social .reelsCreatorRow {
+    flex-wrap: wrap;
+  }
+  .social .reelsNextBtn {
+    width: 100%;
+    justify-content: center;
+  }
+}
