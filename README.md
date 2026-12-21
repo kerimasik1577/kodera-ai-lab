@@ -10,6 +10,30 @@
 | [Otonom Şehir](https://kerimasik1577.github.io/kodera-ai-lab/#city) | **Eğit ve sür** ile başla. Tabela modelini farklı hava koşullarında sına. |
 | [Dil Modelinin İçinde](https://kerimasik1577.github.io/kodera-ai-lab/#llm) | Sözcük olasılıklarını değiştir, metin üret ve iddiaları kurgusal okul arşivindeki belgelerle karşılaştır. |
 
+## Yeni deneyleri doğrudan aç
+
+### Model Atölyesi
+
+- [Fotoğraf stüdyosunda](https://kerimasik1577.github.io/kodera-ai-lab/#training/photo) iki nesne sınıfına en az ikişer örnek ekleyin. Kamera, dosya seçimi ve hazır görüntü seti kullanılabilir. En yakın komşular yöntemiyle yeni bir görüntüyü sınayın. Yalnızca nesneleri çekin. Görüntüler tarayıcı belleğinde işlenir ve bu bölümden çıkınca silinir.
+- [Fabrika görevlerinde](https://kerimasik1577.github.io/kodera-ai-lab/#training/factory) geri dönüşüm, ambalaj ve cam hatlarını iyileştirin. İlk görevde en fazla 40 örnekle %90 doğruluğu hedefleyin. Diğer hatlarda yanlış etiketleri ve sınıflar arasındaki farkı inceleyin.
+- [Model liginde](https://kerimasik1577.github.io/kodera-ai-lab/#training/league) aynı sınıftaki yerel profillerin modellerini 120 düz ve 88 eğik nesneyle karşılaştırın. Başka bir bilgisayar için **Model kodları** bölümünden A modelinin kodunu kopyalayın ve arkadaşınızın ekranında B alanına yapıştırın. Kod yalnızca hazır verideki örnek numaralarını, etiketleri ve eğitim ayarlarını taşır.
+
+### Otonom Şehir
+
+- [Açık şehirde](https://kerimasik1577.github.io/kodera-ai-lab/#city/town) kavşağa girmeden yön seçin. A ve D dönüşü, W ve S hız sınırını değiştirir. **Drone** kamerasında sahneyi sürükleyin veya haritayı kullanın. W, A, S, D ile uçun ve Q, E ile dönün. LiDAR ışınları, radar ve nesne kutularını açıp kapatabilirsiniz.
+- [Blokları](https://kerimasik1577.github.io/kodera-ai-lab/#city/code) sürükleyerek ya da oklarla sıralayın. İlk eşleşen koşul çalışır. Karar ağacını inceleyin ve sekiz senaryoyu deneyin.
+- [Okul servisinde](https://kerimasik1577.github.io/kodera-ai-lab/#city/bus) iki duraktan yolcu alıp okula ulaşın. Rota otomatiktir. Hız ve durma kararlarını bloklar yönetir. Simülasyonun güvenlik freni gerektiğinde müdahale eder.
+- [Olay tekrarında](https://kerimasik1577.github.io/kodera-ai-lab/#city/replay) örnek kaydı ya da aynı şehir oturumundaki son ani fren kaydını inceleyin. Açık şehirde **Ani geçiş deneyi** ile yeni kayıt oluşturabilirsiniz.
+
+### Dil Modelinin İçinde
+
+- [Mini modelde](https://kerimasik1577.github.io/kodera-ai-lab/#llm/mini) kendi metninizle küçük bir sözcük modeli eğitin. Eğitim kaybını ve her adımın olasılıklarını inceleyin.
+- [İstem ve RAG](https://kerimasik1577.github.io/kodera-ai-lab/#llm/rag) iki istemi aynı arşivde karşılaştırır. Hazır sorularda kaynağa bağlı kısa yanıtlar, serbest sorularda ilgili alıntılar sunar. Kendi kurgusal belgenizi de ekleyebilirsiniz.
+- [Haber dedektifinde](https://kerimasik1577.github.io/kodera-ai-lab/#llm/news) 20 kurgusal haber taslağını okul belgeleriyle karşılaştırın. Kanıt yetersizliğini çelişkiden ayırın.
+- [Dikkat haritasında](https://kerimasik1577.github.io/kodera-ai-lab/#llm/attention) dört parçalı örnekler üzerinde sorgu ağırlıklarını, keskinliği ve gelecek maskesini değiştirin.
+
+Tüm hesaplamalar tarayıcıda çalışır. Dil ve sürüş deneyleri öğretim amaçlı basitleştirilmiş modeller kullanır. Keşiflerin tamamlanma durumu öğrenci ve öğretmen raporlarında, ayrıca CSV çıktısında yer alır.
+
 ## Sınıfta kullanım
 
 Her laboratuvarda dört ana görev ve iki ek deney bulunur. [Öğretmen paneli](https://kerimasik1577.github.io/kodera-ai-lab/#teacher) ders planlarını, çalışma kâğıtlarını ve kısa testleri içerir. [Gelişimim](https://kerimasik1577.github.io/kodera-ai-lab/#progress) bölümünde deney sonuçları ve rozetler görüntülenir.
