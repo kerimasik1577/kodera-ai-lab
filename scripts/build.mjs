@@ -11,6 +11,7 @@
  * into the GitHub Pages single-file bundle: index.html
  */
 
+import {wire6} from "./phase6-build.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
@@ -205,7 +206,12 @@ function main() {
     "src/data/p5-glossary-2.js"
   ].filter(f => fs.existsSync(path.join(rootDir, f)));
   const p5DataChunks = p5DataFiles.map(f => readFile(f).trim());
-  const finalJs =
+  const offline = process.argv.includes("--offline");
+  appJs=wire6(appJs,readFile,rootDir,offline);
+  const pack=p5DataChunks.join("\n");
+  new vm.Script(pack);
+  if(!offline)fs.writeFileSync(path.join(rootDir,"samples/teaching.js"),pack);
+  let finalJs =
     catalogJs.trim() +
     "\n" +
     labDataChunks.join("\n") +
@@ -214,10 +220,18 @@ function main() {
     "\n" +
     qbChunk2 +
     "\n" +
-    p5DataChunks.join("\n") +
+    (offline ? pack : "/*load-teaching-pack*/") +
     "\n" +
     appJs;
 
+  if(!offline){
+    let n=0;
+    finalJs=finalJs.replace(/data:image\/webp;base64,([a-z0-9+/=]{10000,})/gi,(_,data)=>{
+      const file="samples/art-"+(n++)+".webp";
+      fs.writeFileSync(path.join(rootDir,file),Buffer.from(data,"base64"));
+      return file;
+    });
+  }
   // 6. Verify JavaScript syntax via V8 Script parser
   new vm.Script(finalJs, { filename: "index.html:script" });
   console.log("  ✓ JavaScript syntax verified by V8 parser");
@@ -230,7 +244,7 @@ function main() {
     "\n" +
     readFile("src/styles/phase4.css") +
     "\n" +
-    readFile("src/styles/phase5.css");
+    readFile("src/styles/phase5.css")+"\n"+readFile("src/styles/phase6.css");
 
   // 8. Assemble single-file index.html
   if (!templateHtml.includes("/*__KODERA_CSS__*/") || !templateHtml.includes("/*__KODERA_JS__*/")) {
@@ -240,10 +254,10 @@ function main() {
     .replace("/*__KODERA_CSS__*/", () => finalCss)
     .replace("/*__KODERA_JS__*/", () => finalJs);
 
-  const outPath = path.join(rootDir, "index.html");
+  const outPath = path.join(rootDir, offline?"offline.html":"index.html");
   fs.writeFileSync(outPath, outputHtml, "utf8");
   const sizeMb = (Buffer.byteLength(outputHtml, "utf8") / (1024 * 1024)).toFixed(2);
-  console.log(`✓ Built index.html (${sizeMb} MB) successfully.`);
+  console.log(`✓ Built ${path.basename(outPath)} (${sizeMb} MB) successfully.`);
 }
 
 main();

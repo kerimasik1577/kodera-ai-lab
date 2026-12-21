@@ -36,7 +36,7 @@ function rlGridBoard({
 
   return W.jsx("div", {
     className: "rlBoard" + (compact ? " compact" : ""),
-    role: "grid",
+    role: "group",
     "aria-label": G("6×6 yapay zekâ arenası|6×6 AI arena"),
     children: grid.map((cell, idx) => {
       let row = Q ? Q[idx] : [0, 0, 0, 0];
@@ -87,7 +87,7 @@ function rlGridBoard({
           className: cellCls,
           style: heatStyle,
           onClick: onTileClick ? () => onTileClick(idx) : void 0,
-          "aria-label": G(labelMap[cell]) + " " + (Math.floor(idx / 6) + 1) + "," + ((idx % 6) + 1),
+          "aria-label": (tileText ? tileText + " " : "") + (isAgent ? G("🤖 Ajan |🤖 Agent ") : "") + G(labelMap[cell]) + " " + (Math.floor(idx / 6) + 1) + "," + ((idx % 6) + 1),
           children: [
             tileText && W.jsx("span", { className: "rlGlyph", "aria-hidden": "true", children: tileText }),
             showArrows &&

@@ -556,6 +556,7 @@ function P5TeacherDashboard() {
   return W.jsxs("div", {
     className: "p5Shell",
     children: [
+      !xu && W.jsx(K6PilotEntry,{}),
       W.jsxs("div", {
         className: "deskTitle",
         children: [

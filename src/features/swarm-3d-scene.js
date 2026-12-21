@@ -62,18 +62,18 @@ function swarm3DStage({
 
   x.useEffect(() => {
     let container = mountRef.current;
-    if (!container) return;
+    if (!container || k6Flat() || webglFailed) return;
 
     let renderer;
     try {
-      renderer = new mT({ antialias: !0, alpha: !1, powerPreference: "high-performance" });
+      renderer = new mT({ antialias: !k6Low(), alpha: !1, powerPreference: "high-performance" });
     } catch {
       setWebglFailed(!0);
       return;
     }
 
     let darkMode = !!U.settings.dark;
-    renderer.shadowMap.enabled = !0;
+    renderer.shadowMap.enabled = !k6Low();
     renderer.shadowMap.type = 1;
     renderer.domElement.className = "rl3DCanvas nn3DCanvas";
     renderer.domElement.style.touchAction = "none";
@@ -581,6 +581,7 @@ function swarm3DStage({
     spGeo.setAttribute("position", new _4(spPos, 3));
     let sparkles = new lb(spGeo, new ib({ color: 0xfde047, size: 0.11, transparent: !0, opacity: 0.76 }));
     scene.add(sparkles);
+    let lastEco6;
 
     let orbitYaw = 0.52;
     let orbitPitch = 0.45;
@@ -615,15 +616,18 @@ function swarm3DStage({
     let t0 = performance.now();
     let rafId = 0;
 
+    const perf6=k6Clock(dom,renderer,()=>setWebglFailed(true));
     function animate(now) {
       rafId = requestAnimationFrame(animate);
-      let elapsed = (now - t0) * 0.001;
+      if(!perf6.advance(now)) return;
+      now=t0+perf6.time;
+      let elapsed = perf6.time / 1000;
       let st = stateRef.current;
 
       let w = container.clientWidth;
       let h = container.clientHeight;
       if (w > 0 && h > 0) {
-        let dpr = Math.min(1.75, window.devicePixelRatio || 1);
+        let dpr = Math.min(perf6.cap,1.75, window.devicePixelRatio || 1);
         let tw = Math.floor(w * dpr);
         let th = Math.floor(h * dpr);
         if (dom.width !== tw || dom.height !== th) {
@@ -634,6 +638,14 @@ function swarm3DStage({
         }
       }
 
+      if(lastEco6!==perf6.economy){
+        lastEco6=perf6.economy;
+        sparkles.visible=!lastEco6;
+        for(const d of drones)for(const part of d.group.children){
+          if(part.geometry===skidGeo||part.geometry===hubGeo||part.geometry===armGeo)part.visible=!lastEco6;
+          if(d.rotors.includes(part))part.children[1].visible=!lastEco6;
+        }
+      }
       oceanUniforms.uTime.value = elapsed;
       rotorHub.rotation.z = -elapsed * 2.4;
       sparkles.rotation.y = elapsed * 0.045;
@@ -670,6 +682,11 @@ function swarm3DStage({
         d.group.visible = i < activeN;
         if (i >= activeN) continue;
 
+        if(!perf6.delta&&d.group.userData.positioned){
+          centerSum.add(d.pos);
+          continue;
+        }
+        d.group.userData.positioned=true;
         let sepF = new Z();
         let aliF = new Z();
         let cohF = new Z();
@@ -729,7 +746,7 @@ function swarm3DStage({
         if (spd > 0.068) d.vel.multiplyScalar(0.068 / spd);
         else if (spd < 0.028) d.vel.multiplyScalar(0.028 / (spd + 0.001));
 
-        d.pos.add(d.vel);
+        d.pos.addScaledVector(d.vel, Math.min(3, perf6.delta * .06));
         d.pos.y = Math.max(1.25, Math.min(2.75, d.pos.y));
         d.group.position.copy(d.pos);
         d.group.position.y += Math.sin(elapsed * 4.5 + i) * 0.032;
@@ -770,6 +787,7 @@ function swarm3DStage({
     rafId = requestAnimationFrame(animate);
     return () => {
       cancelAnimationFrame(rafId);
+      perf6.close(scene);
       for (let i = 0; i < textures.length; i++) {
         try { textures[i].dispose(); } catch {}
       }
@@ -778,11 +796,9 @@ function swarm3DStage({
         renderer.forceContextLoss && renderer.forceContextLoss();
       } catch {}
     };
-  }, [compact, U.settings.dark]);
+  }, [compact, U.settings.dark, k6quality(), webglFailed]);
 
-  if (webglFailed) {
-    return W.jsx("div", { className: "nnFallback", children: G("3B WebGL desteklenmiyor|3D WebGL unavailable") });
-  }
+  if (webglFailed || k6Flat()) return W.jsx(K6Map,{kind:"swarm",droneCount,showStorms,avoidStorms,rescuedMask,separation,alignment,cohesion,avoidRadius,badgeText,storyText});
 
   return W.jsxs("div", {
     className: "nnStageWrap",
@@ -790,7 +806,7 @@ function swarm3DStage({
       W.jsxs("div", {
         className: "rl3DStage nn3DStage swarm3DStage" + (compact ? " compact" : "") + (expanded ? " expanded" : ""),
         children: [
-          W.jsx("div", { ref: mountRef, className: "rl3DMount", role: "application", "aria-label": G("3B Eko-Ada Kurtarma Drone Sürüsü|3D Eco-Island Rescue Drone Swarm") }),
+          W.jsx("div", { ref: mountRef, className: "rl3DMount", role: "img", "aria-label": G("3B Eko-Ada Kurtarma Drone Sürüsü|3D Eco-Island Rescue Drone Swarm") }),
           !compact &&
             W.jsxs("div", {
               className: "nn3DLabelsLayer",
@@ -803,7 +819,7 @@ function swarm3DStage({
           W.jsxs("div", {
             className: "rl3DOverlayTop",
             children: [
-              W.jsxs("span", { className: "rl3DPill swarm3DPill", children: [W.jsx("i", {}), "3B WebGL", badgeText ? " · " + badgeText : ""] }),
+              W.jsxs("span", { className: "rl3DPill swarm3DPill", children: [W.jsx("i", {}), G("3B WebGL|3D WebGL"), badgeText ? " · " + badgeText : ""] }),
               !compact &&
                 W.jsxs("div", {
                   className: "nnTopRightCtrls",

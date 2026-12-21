@@ -1,0 +1,98 @@
+.k6pref,.k6map {display:grid;gap:10px;min-width:0;padding:14px;margin:8px 0;border:1px solid #acc6e3;border-radius:16px;background:#f0f7ff;color:#17345d;overflow-wrap:anywhere}
+.k6map svg {width:100%;max-height:320px}
+.k6pref label,.k6map label {display:grid;gap:6px;font-weight:650}
+.k6row {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.k6map input,.k6map select,.k6pref select {width:100%;min-width:0;max-width:100%;font:inherit}
+.k6pref button,.k6map button,.k6map select,.k6pref select {padding:9px 12px;background:white;color:#163d68;border:1px solid #85a7d0;border-radius:10px;min-height:42px}
+.k6choices{display:grid;gap:10px}
+.k6choices label{display:flex;align-items:center;min-height:36px}
+.k6choices input{width:20px;height:20px;accent-color:#1c46a0}
+.k6ctrl,.k6board{border:1px solid #b8cee7;border-radius:14px;background:#f4f9ff;color:#143760;margin-block:10px;padding:8px 14px;overflow-wrap:anywhere}
+.k6ctrl summary{cursor:pointer;font-weight:700;padding:5px 0;min-height:30px}
+.k6row>:is(button,select),.k6row select{font:inherit;background:white;color:#163d68;border:1px solid #85a7d0;min-height:44px;border-radius:10px;padding:7px 12px}
+.k6row button:hover,.k6choices button:hover,.k6pref button:hover{background:#dfedff;color:#153d73}
+.k6row label{max-width:100%}
+.k6row button:disabled{opacity:.62}
+.k6ctrl small{display:block;margin-top:9px}
+:focus-visible{outline:3px solid #0060c9!important;outline-offset:3px;box-shadow:0 0 0 3px white!important}
+:where(button,a,input,textarea,select,summary){scroll-margin-block:100px}
+html:not(.dark) .tone4{--ac:#07634f;--solid:#056249}
+html:not(.dark) .tone6{--ac:#075f82;--solid:#066183}
+html:not(.dark) .tone8{--ac:#a63408;--solid:#a23809}
+html:not(.dark) .tone11{--ac:#804a00;--solid:#855100}
+html:not(.dark) .p5Chip.good{color:#12563c}
+.badgeCell{opacity:1!important}
+html:not(.dark) .badgeCell :is(span,small){color:#3c5069!important}
+body[data-board=true] :is(.navUser,.navInner nav,.profileMini,.miniScore,.littleTags,.labTitle button,.bottom,.welcome .line,.labCard .lastRow,.labCard .micro){display:none!important}
+body[data-board=true] .wrap{max-width:98vw}
+body[data-board=true] :is(h1,h2){font-size:clamp(24px,2.4vw,44px)}
+body[data-board=true] :is(button:not(.rlCell),input:not([type=checkbox]),select,summary){min-height:52px;touch-action:manipulation}
+body[data-board=true] :is(p,small,label,button:not(.rlCell)){font-size:max(1rem,18px);line-height:1.45}
+body[data-panels=true] :is(.missionBox,.socialFooter,.controlTower,.checkpoints,.taskBanner,.modeNav,.socFlow>aside){display:none!important}
+body[data-panels=true] :is(.nnMainGrid,.townGrid){grid-template-columns:1fr}
+body[data-explain=true] :is(.note,.missionHint,.answer,.feedback,.missionBox,.checkpoints,.toast,.solution,.correct,.wrong,.socialFooter,.rlStatsRow){visibility:hidden}
+body[data-contrast=true] :is(main,dialog,header,.k6board,.k6ctrl,.k6pref,.panel,.labCard){background:#fff!important;color:#081627!important;border-color:#142949!important}
+body[data-contrast=true] :is(button:not(.rlCell),select,textarea,input:not([type=range]),a:not(.labCard)){color:#07274e!important;background:#fff!important;border:2px solid #143256!important}
+body[data-contrast=true] :is(button[aria-pressed=true],button.chosen,button.activeTab,.btn,.picked){background:#082956!important;color:white!important;text-decoration:underline}
+body[data-contrast=true] :is(main,header,dialog) :is(h1,h2,h3,p,small,label){color:#091d34!important;background-color:white}
+body[data-palette=true] :is(.correct,.good,.isOn,.success,.chosen,.pass){outline:2px solid #0072b2;outline-offset:-2px}
+body[data-palette=true] :is(.wrong,.bad,.warn,.danger,.fail){outline:3px dashed #b14900;outline-offset:-3px}
+body[data-palette=true] :is(.webgl,.rl3DMount) canvas{filter:hue-rotate(32deg) saturate(1.18)}
+body[data-reduce=true] *,body[data-reduce=true] *::before,body[data-reduce=true] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important}}
+@media (max-width:768px){
+ .k6ctrl,.k6board,.k6pref{padding:10px}
+ .k6map {padding:6px}
+ .k6ctrl summary,.k6row button,main button:not(.rlCell,.number,.k6tiny),.k6pref button{min-height:42px}
+ main :is(button,.panel,label,summary,.socFlow,fieldset,figure,.flow,.kj,.kp,select){min-width:0;max-width:100%;overflow-wrap:anywhere}
+ main :is(.line,.kp-header,.kj-head,.k6row){flex-wrap:wrap}
+ main canvas{max-width:100%}
+}
+.k6backup summary{padding:10px 0;cursor:pointer;font-weight:750}
+.k6backup input{max-width:100%;min-width:0}
+.k6backup label{margin:12px 0}
+.k6notice{background:#fff2cd;border:2px solid #a75a08;color:#542c00;border-radius:12px;padding:14px;display:grid;gap:10px;margin-block:10px}
+.k6entry{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:8px 0 16px;padding:16px 20px;border-radius:18px;background:linear-gradient(112deg,#e4eeff,#def8f3);color:#143459;border:1px solid #bccfe5}
+.k6entry small,.k6cards small,.k6cards strong{display:block}
+.k6entry strong{font-size:1.15rem}
+.k6entry small{margin-top:4px;font-weight:500}
+.k6dialog.pop{width:min(940px,96vw);background:#f7faff;color:#102f55;max-height:92vh}
+.k6dialog .popTitle{color:#122e59;background:#f7faff}
+.k6pilot{display:grid;gap:14px;padding:4px;overflow-wrap:anywhere;grid-template-columns:minmax(0,1fr)}
+.k6pilot :is(h3,h4,p,blockquote){margin:0;line-height:1.52;color:#173453}
+.k6pilot h3{font-size:1.32rem}
+.k6pilot :is(button,select,textarea,input:not([type=radio])){font:inherit;min-width:0;max-width:100%;padding:10px 12px;min-height:44px;background:white;color:#163d68;border:1px solid #7e9bbc;border-radius:11px;white-space:normal;height:auto}
+.k6pilot button{font-weight:670;cursor:pointer}
+.k6pilot button.k6primary{background:#184cc0;color:white;border-color:#1941aa}
+.k6pilot button.k6danger,.k6pilot [role=alert]{color:#952534;border-color:#c56b76}
+.k6pilot button:disabled{background:#e1e8f4;color:#405572;cursor:default}
+.k6pilot button:enabled:hover{box-shadow:0 0 0 2px #3974bb}
+.k6pilot fieldset,.k6intro{display:grid;border:1px solid #bbd0e6;min-width:0;gap:12px;padding:16px;background:#fff;border-radius:16px}
+.k6intro{background:#e1eefb;font-weight:680;line-height:1.6}
+.k6pilot legend{font-weight:750;padding:0 5px;max-width:100%;white-space:normal}
+.k6field{display:grid;gap:7px;font-weight:600;min-width:0;flex:1 1 170px}
+.k6field textarea{width:100%}
+.k6option{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer;border:1px solid #ccd9ef;border-radius:12px;padding:8px 12px}
+.k6option:has(:checked){background:#e1efff;border-color:#1c57a3}
+.k6option input{width:20px;height:20px;flex:none;accent-color:#144fbb}
+.k6report{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.k6cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:10px}
+.k6cards>div{background:white;border:1px solid #bfd3e8;border-radius:12px;padding:12px}
+.k6cards strong{font-size:1.35rem;margin:8px 0}
+.k6scroll{overflow:auto}
+.k6report table{width:100%;border-collapse:collapse}
+.k6report :is(th,td){font-size:.94rem;border:1px solid #b2c8db;padding:6px;text-align:left;background:white;color:#183658}
+@media print{
+ body:has(.k6report) :is(header,footer,main,dialog) {max-height:none!important;overflow:visible!important}
+ body:has(.k6report) :is(header,footer,.popTitle,.k6row,button),body:has(.k6report) main> :not(:has(.k6report)),body:has(.k6report) .p5Shell> :not(:has(.k6report)),body:has(.k6report) .k6entry>div{display:none!important}
+ body:has(.k6report) :is(.k6entry,.k6report,.k6pilot,dialog[open]){display:block!important;position:static!important;max-height:none!important;width:auto!important;max-width:none!important;padding:0!important;margin:0!important;overflow:visible!important;transform:none!important;background:white!important;border:0!important;box-shadow:none!important}
+ .k6dialog::backdrop{background:none!important}
+ .k6cards{grid-template-columns:repeat(4,1fr)}
+ .k6cards>div,.k6report tr{break-inside:avoid}
+ .k6report{font-size:10pt}
+}
+.k6sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.k6pilot>.k6row:first-child strong{letter-spacing:.04em;font-size:.86rem;border-radius:8px;background:#dcf5ef;color:#105047;padding:7px 12px}
+.k6pilot summary{cursor:pointer;padding-block:10px}
+.k6intro{border-left:4px solid #1452b9}
+.k6pilot input[type=file]{width:100%}

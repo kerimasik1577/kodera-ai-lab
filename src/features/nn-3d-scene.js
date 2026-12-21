@@ -84,18 +84,18 @@ function nn3DStage({
 
   x.useEffect(() => {
     let container = mountRef.current;
-    if (!container) return;
+    if (!container || k6Flat() || webglFailed) return;
 
     let renderer;
     try {
-      renderer = new mT({ antialias: !0, alpha: !1, powerPreference: "high-performance" });
+      renderer = new mT({ antialias: !k6Low(), alpha: !1, powerPreference: "high-performance" });
     } catch {
       setWebglFailed(!0);
       return;
     }
 
     let darkMode = !!U.settings.dark;
-    renderer.shadowMap.enabled = !0;
+    renderer.shadowMap.enabled = !k6Low();
     renderer.shadowMap.type = 1;
     renderer.domElement.className = "rl3DCanvas nn3DCanvas";
     renderer.domElement.style.touchAction = "none";
@@ -708,7 +708,7 @@ function nn3DStage({
     sceneApiRef.current = {
       sync: syncAll,
       triggerWave: kind => {
-        activeWave = { kind: kind, startSec: (performance.now() - t0) * 0.001, duration: kind === "backprop" ? 1.35 : 1.0 };
+        activeWave = { kind: kind, startSec: perf6.time * 0.001, duration: kind === "backprop" ? 1.35 : 1.0 };
       }
     };
 
@@ -738,15 +738,18 @@ function nn3DStage({
     }
 
     let rafId = 0;
+    const perf6=k6Clock(dom,renderer,()=>setWebglFailed(true));
     function animate(now) {
       rafId = requestAnimationFrame(animate);
-      let elapsed = (now - t0) * 0.001;
+      if(!perf6.advance(now)) return;
+      now=t0+perf6.time;
+      let elapsed = perf6.time / 1000;
       let st = stateRef.current;
 
       let w = container.clientWidth;
       let h = container.clientHeight;
       if (w > 0 && h > 0) {
-        let dpr = Math.min(1.75, window.devicePixelRatio || 1);
+        let dpr = Math.min(perf6.cap,1.75, window.devicePixelRatio || 1);
         let tw = Math.floor(w * dpr);
         let th = Math.floor(h * dpr);
         if (dom.width !== tw || dom.height !== th) {
@@ -858,13 +861,14 @@ function nn3DStage({
 
     return () => {
       cancelAnimationFrame(rafId);
+      perf6.close(scene);
       sceneApiRef.current = null;
       try {
         renderer.dispose();
         renderer.forceContextLoss && renderer.forceContextLoss();
       } catch {}
     };
-  }, [compact, U.settings.dark]);
+  }, [compact, U.settings.dark, k6quality(), webglFailed]);
 
   x.useEffect(() => {
     sceneApiRef.current && sceneApiRef.current.sync();
@@ -877,24 +881,7 @@ function nn3DStage({
     }
   }, [waveSignal]);
 
-  if (webglFailed) {
-    return W.jsxs("div", {
-      className: "nnFallback",
-      children: [
-        W.jsx("b", { children: G("3B WebGL desteklenmiyor — özet modu|3D WebGL unavailable — summary") }),
-        W.jsx("p", {
-          children:
-            G("Mimari|Architecture") +
-            ": [" +
-            (net?.sizes || []).join(" → ") +
-            "] · " +
-            G("Adım|Epoch") +
-            ": " +
-            (net?.epoch || 0)
-        })
-      ]
-    });
-  }
+  if (webglFailed || k6Flat()) return W.jsx(K6Map,{kind:"nn",net,data,showTest,testData,onPointClick,onTerrainClick,sampleIdx,badgeText,storyText});
 
   return W.jsxs("div", {
     className: "nnStageWrap",
@@ -905,7 +892,7 @@ function nn3DStage({
           W.jsx("div", {
             ref: mountRef,
             className: "rl3DMount",
-            role: "application",
+            role: "img",
             "aria-label": G("3B etkileşimli Yapay Beyin Stüdyosu|3D interactive Neural Network Studio")
           }),
           !compact &&
@@ -950,7 +937,7 @@ function nn3DStage({
             children: [
               W.jsxs("span", {
                 className: "rl3DPill nn3DPill",
-                children: [W.jsx("i", {}), "3B WebGL", badgeText ? " · " + badgeText : ""]
+                children: [W.jsx("i", {}), G("3B WebGL|3D WebGL"), badgeText ? " · " + badgeText : ""]
               }),
               !compact &&
                 W.jsxs("div", {

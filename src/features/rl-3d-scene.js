@@ -72,18 +72,18 @@ function rl3DBoard({
 
   x.useEffect(() => {
     let container = mountRef.current;
-    if (!container) return;
+    if (!container || k6Flat() || webglFailed) return;
 
     let renderer;
     try {
-      renderer = new mT({ antialias: !0, alpha: !1, powerPreference: "high-performance" });
+      renderer = new mT({ antialias: !k6Low(), alpha: !1, powerPreference: "high-performance" });
     } catch {
       setWebglFailed(!0);
       return;
     }
 
     let darkMode = !!U.settings.dark;
-    renderer.shadowMap.enabled = !0;
+    renderer.shadowMap.enabled = !k6Low();
     renderer.shadowMap.type = 1;
     renderer.domElement.className = "rl3DCanvas";
     renderer.domElement.style.touchAction = "none";
@@ -569,16 +569,19 @@ function rl3DBoard({
     let rafId = 0;
     let t0 = performance.now();
 
+    const perf6=k6Clock(dom,renderer,()=>setWebglFailed(true));
     function animate(now) {
       rafId = requestAnimationFrame(animate);
-      let elapsed = (now - t0) * 0.001;
+      if(!perf6.advance(now)) return;
+      now=t0+perf6.time;
+      let elapsed = perf6.time / 1000;
       let st = stateRef.current;
 
       // Resize responsively
       let w = container.clientWidth;
       let h = container.clientHeight;
       if (w > 0 && h > 0) {
-        let dpr = Math.min(1.75, window.devicePixelRatio || 1);
+        let dpr = Math.min(perf6.cap,1.75, window.devicePixelRatio || 1);
         let tw = Math.floor(w * dpr);
         let th = Math.floor(h * dpr);
         if (dom.width !== tw || dom.height !== th) {
@@ -660,20 +663,21 @@ function rl3DBoard({
 
     return () => {
       cancelAnimationFrame(rafId);
+      perf6.close(scene);
       sceneApiRef.current = null;
       try {
         renderer.dispose();
         renderer.forceContextLoss && renderer.forceContextLoss();
       } catch {}
     };
-  }, [compact, U.settings.dark]);
+  }, [compact, U.settings.dark, k6quality(), webglFailed]);
 
   // Sync dynamic props into running Three.js scene without recreating WebGL context
   x.useEffect(() => {
     sceneApiRef.current && sceneApiRef.current.sync();
   }, [grid, qTable, trail, showHeat, showArrows, selectedTile]);
 
-  if (webglFailed) {
+  if (webglFailed || k6Flat()) {
     return W.jsx(rlGridBoard, {
       grid: grid,
       Q: qTable,
@@ -693,7 +697,7 @@ function rl3DBoard({
       W.jsx("div", {
         ref: mountRef,
         className: "rl3DMount",
-        role: "application",
+        role: "img",
         "aria-label": G("3B etkileşimli Oyun Zekâsı Arenası|3D interactive Game AI Arena")
       }),
       W.jsxs("div", {
@@ -701,7 +705,7 @@ function rl3DBoard({
         children: [
           W.jsxs("span", {
             className: "rl3DPill",
-            children: [W.jsx("i", {}), "3B WebGL", badgeText ? " · " + badgeText : ""]
+            children: [W.jsx("i", {}), G("3B WebGL|3D WebGL"), badgeText ? " · " + badgeText : ""]
           }),
           !compact &&
             W.jsxs("div", {

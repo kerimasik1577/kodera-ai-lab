@@ -365,9 +365,9 @@ function mp({
           W.jsxs("button", {
             type: "button",
             className: "screenClip reelsSurface",
-            "aria-label": G(playing ? "Klibi duraklat|Pause clip" : pos >= clipDur ? "Klibi tekrar oynat|Replay clip" : "Klibi oynat|Play clip"),
             onClick: handleStageClick,
             children: [
+              W.jsx("span", {className:"k6sr",children:G(playing ? "Klibi duraklat|Pause clip" : pos >= clipDur ? "Klibi tekrar oynat|Replay clip" : "Klibi oynat|Play clip")}),
               W.jsx("canvas", {
                 width: "864",
                 height: "648",
@@ -461,7 +461,7 @@ function mp({
             type: "button",
             onClick: () => setSpeed(speed === 1 ? 2 : speed === 2 ? 0.5 : 1),
             title: G("Oynatma hızı|Speed"),
-            "aria-label": G("Oynatma hızı|Playback speed"),
+            "aria-label": speed+"× · "+G("Oynatma hızı|Playback speed"),
             children: [speed, "×"]
           }),
           W.jsx("button", {

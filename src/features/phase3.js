@@ -103,26 +103,27 @@ function koderaInvestigations(){
   };
 }
 
-function KoderaJourney({lab}){
+function KoderaJourney({lab,pilot}){
   const h=x.createElement, tr=G;
   const [problem,variable,levels,fixed,metric,max,run,why,mis,challenge,yes,no]=koderaInvestigations()[lab];
   const key='kodera.inquiry.v1:'+JSON.stringify([xu?'school':'device',U.who,lab]);
   const fresh=()=>({a:levels[0],b:levels[1],stage:0,hints:0,flip:Math.random()<.5,note:''});
-  const [open,show]=x.useState(false),[warn,setWarn]=x.useState(false);
+  const [open,show]=x.useState(!!pilot),[warn,setWarn]=x.useState(false);
   const [data,set]=x.useState(()=>{
     try{
-      const obj=JSON.parse(localStorage.getItem(key));
+      const obj=pilot?pilot.data:JSON.parse(localStorage.getItem(key));
       if(obj && Array.isArray(obj.history)&&levels.includes(obj.d?.a)&&levels.includes(obj.d.b)&&obj.d.a!==obj.d.b&&Number.isInteger(obj.d.stage)&&obj.d.stage>=0&&obj.d.stage<=5)return obj;
     }catch{}
     return {d:fresh(),history:[]};
   });
   const {d,history}=data, {a,b,stage:s}=d;
-  function save(next,log=history){
+  function save(next,log=history,action){
     const v={d:next,history:log.slice(0,20)};
     set(v);
+    if(pilot){pilot.save(v,d,action);return}
     try{localStorage.setItem(key,JSON.stringify(v));setWarn(false)}catch{setWarn(true)}
   }
-  function edit(p){save({...d,...p})}
+  function edit(p){save({...d,...p},history,p.error?'error':p.hints>d.hints?'hint':'edit')}
   function next(p){edit({...p,stage:s+1,hints:0,error:false})}
   const button=(label,fn,primary=false,props={})=>h('button',{type:'button',className:primary?'primary':'',onClick:fn,...props},tr(label));
   const row=(...args)=>h('div',{className:'kj-row'},...args);
@@ -176,7 +177,7 @@ function KoderaJourney({lab}){
       h('div',null,h('small',null,tr('Örnek verilerle kontrollü deney|Controlled trial with sample data')),h('h3',null,tr(problem)),
       msg(fixed),h('b',null,tr(variable)),s===0?row(menu('A','a','b'),menu('B','b','a')):msg('A = '+a+'   ·   B = '+b),
       s>=2&&compare(),
-      h('details',null,h('summary',null,tr('Deney geçmişi|Experiment history')+' ('+history.length+')'),
+      !pilot&&h('details',null,h('summary',null,tr('Deney geçmişi|Experiment history')+' ('+history.length+')'),
         msg('Son 20 karşılaştırma bu tarayıcıda saklanır.|The last 20 comparisons are saved in this browser.'),
         history.map((v,i)=>h('article',{key:i},h('small',null,new Date(v.at).toLocaleString(U.settings.lang?'en':'tr')),
           msg(tr(variable)+' · '+v.a+' → '+v.b),msg(tr(metric)+' · '+v.ra+' → '+v.rb),msg(tr('Tahmin|Prediction')+' · '+tr(directions[v.pred])),v.note&&h('p',null,v.note),
@@ -193,7 +194,7 @@ function KoderaJourney({lab}){
         h('textarea',{rows:2,maxLength:260,value:d.note,placeholder:tr('A’da … B’de … Çünkü …|In A … In B … Because …'),onChange:e=>edit({note:e.target.value})})),
         d.note.trim().length<3?msg('Önce kısa bir gözlem yaz. Kişisel bilgi ekleme.|First write a short observation. Leave out personal details.'):choose(why,mis,d.flip,()=>next({}))),
       s===4&&h(x.Fragment,null,msg(why),h('h3',null,tr(challenge)),choose(yes,no,!d.flip,finish)),
-      s===5&&h(x.Fragment,null,h('h3',null,tr('Deney rotasını tamamladın!|Trail completed!')),msg(why),msg(challenge),h('b',null,tr(yes)),h('p',null,d.note),row(button('Yeni deney|New experiment',()=>save(fresh()),true),button('Laba dön|Back to lab',()=>show(false)))),
+      s===5&&h(x.Fragment,null,h('h3',null,tr('Deney rotasını tamamladın!|Trail completed!')),msg(why),msg(challenge),h('b',null,tr(yes)),h('p',null,d.note),!pilot&&row(button('Yeni deney|New experiment',()=>save(fresh()),true),button('Laba dön|Back to lab',()=>show(false)))),
       s<5&&h(x.Fragment,null,d.error&&h('p',{role:'alert'},tr('Bu seçim kanıtla uyuşmuyor. İpucuna bakıp tekrar dene.|That choice does not fit the evidence. Review the hint and retry.')),
         row(d.hints<3&&button('İpucu|Hint',()=>edit({hints:d.hints+1})),s>0&&button('Baştan başla|Start over',()=>save(fresh()))),
         d.hints>0&&h('div',{className:'kj-plot',role:'status'},tr(hints[d.hints-1]))))));
