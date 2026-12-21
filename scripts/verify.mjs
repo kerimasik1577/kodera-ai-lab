@@ -19,6 +19,8 @@ const checks = [
   ["9:16 Reels viewport CSS", html.includes("aspect-ratio: 9 / 16")],
   ["Local video file input", html.includes('accept: "video/mp4,video/webm')],
   ["Lab 5 RL engine initialized", html.includes("__KODERA_RL__")],
+  ["Lab 5 Three.js 3D WebGL Arena", html.includes("function rl3DBoard(") && html.includes("new mT({ antialias")],
+  ["Lab 5 3D WebP cover & badge embedded", !html.includes("__KODERA_RL_COVER_WEBP__") && !html.includes("__KODERA_RL_BADGE_WEBP__")],
   ["Lab 5 route registered", html.includes("ff=[`training`,`city`,`llm`,`social`,`rl`]")],
   ["Lab 5 rlScene wired to router", html.includes("k=[hI,EL,xP,sm,rlScene][_]")],
   ["Lab 5 Teacher Panel Ajan column", html.includes("`Sosyal|Social`,`Ajan|Arena`")],

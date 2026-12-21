@@ -291,42 +291,9 @@
     return arr;
   }
 
-  // Bespoke illustrated SVG cover for Lab 5 card (matches vibrant illustrated card style)
-  var RL_COVER_SVG =
-    "data:image/svg+xml," +
-    encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">' +
-        '<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#072b28"/><stop offset="55%" stop-color="#0d5446"/><stop offset="100%" stop-color="#147c64"/></linearGradient>' +
-        '<linearGradient id="glow" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#34d399"/><stop offset="100%" stop-color="#fbbf24"/></linearGradient></defs>' +
-        '<rect width="640" height="360" fill="url(#bg)"/>' +
-        '<g opacity="0.22" stroke="#6ee7b7" stroke-width="2">' +
-        '<path d="M120 40v280M200 40v280M280 40v280M360 40v280M440 40v280M520 40v280"/>' +
-        '<path d="M80 80h480M80 140h480M80 200h480M80 260h480"/>' +
-        '</g>' +
-        '<path d="M160 110 H320 V170 H400 V230 H480" fill="none" stroke="url(#glow)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 10"/>' +
-        '<rect x="220" y="150" width="60" height="40" rx="10" fill="#134e4a" stroke="#5eead4" stroke-width="2"/>' +
-        '<rect x="380" y="90" width="60" height="40" rx="10" fill="#134e4a" stroke="#5eead4" stroke-width="2"/>' +
-        '<circle cx="240" cy="230" r="22" fill="#ef4444" opacity="0.88"/><text x="240" y="238" text-anchor="middle" fill="#fff" font-size="22" font-family="system-ui" font-weight="800">!</text>' +
-        '<polygon points="320,90 327,104 342,106 331,117 334,132 320,124 306,132 309,117 298,106 313,104" fill="#fbbf24"/>' +
-        '<g transform="translate(160 110)"><circle r="28" fill="#10b981" stroke="#ecfdf5" stroke-width="4"/><circle cx="-9" cy="-4" r="4" fill="#fff"/><circle cx="9" cy="-4" r="4" fill="#fff"/><path d="M-9 8 Q0 15 9 8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>' +
-        '<g transform="translate(480 230)"><circle r="28" fill="#f59e0b" stroke="#fef3c7" stroke-width="4"/><path d="M-8 14 V-14 L14 -6 L-8 2" fill="#fff"/></g>' +
-        '<g fill="#a7f3d0" font-family="system-ui" font-weight="700" font-size="14"><text x="148" y="308">+50 HEDEF</text><text x="295" y="308">Q(s,a)</text><text x="435" y="308">ε · γ · α</text></g>' +
-      "</svg>"
-    );
-
-  // Bespoke illustrated SVG badge for Lab 5 ("Ajan tasarımcısı / Agent designer")
-  var RL_BADGE_SVG =
-    "data:image/svg+xml," +
-    encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">' +
-        '<defs><linearGradient id="m" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#047857"/></linearGradient></defs>' +
-        '<circle cx="60" cy="60" r="52" fill="url(#m)" stroke="#a7f3d0" stroke-width="6"/>' +
-        '<circle cx="60" cy="60" r="40" fill="none" stroke="#fef08a" stroke-width="2" stroke-dasharray="5 5"/>' +
-        '<path d="M34 74 L50 56 L66 64 L84 42" fill="none" stroke="#fef08a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>' +
-        '<circle cx="34" cy="74" r="7" fill="#fff"/>' +
-        '<polygon points="84,30 88,39 98,40 90,47 92,57 84,52 76,57 78,47 70,40 80,39" fill="#fbbf24"/>' +
-      "</svg>"
-    );
+  // 3D Clay Diorama Cover & Transparent 3D Gold-Emerald Enamel Badge (embedded as WebP data URIs at build time from src/assets/)
+  var RL_COVER_SVG = "__KODERA_RL_COVER_WEBP__";
+  var RL_BADGE_SVG = "__KODERA_RL_BADGE_WEBP__";
 
   // 4 core missions + 2 extra experiments (matching exact hf[] tuple shape: [title, task, question, hint])
   var RL_MISSIONS = [

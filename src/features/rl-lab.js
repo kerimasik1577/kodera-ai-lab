@@ -277,7 +277,7 @@ function rlArenaTab({ s, u, go }) {
               )
             )
           }),
-          W.jsx(rlGridBoard, {
+          W.jsx(rl3DBoard, {
             grid: grid,
             Q: Q,
             agentPos: agentPos,
@@ -285,16 +285,18 @@ function rlArenaTab({ s, u, go }) {
             showHeat: showHeat,
             showArrows: showArrows,
             selectedTile: selectedTile,
+            celebrate: !!rollout && rollout.goal && !playing,
+            badgeText: history.length + " " + G("tur|ep"),
             onTileClick: idx => setSelectedTile(idx === selectedTile ? -1 : idx)
           }),
           W.jsxs("div", {
             className: "line rlLegend",
             children: [
-              W.jsx("span", { children: "🤖 " + G("Ajan|Agent") }),
-              W.jsx("span", { children: "⚑ " + G("Hedef (+50)|Goal (+50)") }),
-              W.jsx("span", { children: "★ " + G("Yıldız (+8)|Star (+8)") }),
-              W.jsx("span", { children: "🔥 " + G("Tuzak (−30)|Hazard (−30)") }),
-              W.jsx("span", { children: "🧱 " + G("Duvar|Wall") })
+              W.jsxs("span", { children: [W.jsx("i", { className: "rlDot dotAgent" }), G("Koda Robot|Koda Robot")] }),
+              W.jsxs("span", { children: [W.jsx("i", { className: "rlDot dotGoal" }), G("Hedef (+50)|Goal (+50)")] }),
+              W.jsxs("span", { children: [W.jsx("i", { className: "rlDot dotStar" }), G("Kristal (+8)|Crystal (+8)")] }),
+              W.jsxs("span", { children: [W.jsx("i", { className: "rlDot dotHazard" }), G("Tuzak (−30)|Hazard (−30)")] }),
+              W.jsxs("span", { children: [W.jsx("i", { className: "rlDot dotWall" }), G("Duvar|Wall")] })
             ]
           }),
           W.jsxs("div", {
@@ -469,7 +471,7 @@ function rlExploreTab({ s, u }) {
                 res &&
                   W.jsxs(W.Fragment, {
                     children: [
-                      W.jsx(rlGridBoard, { grid: RL.EXPLORE_MAP, Q: res.runA.Q, agentPos: res.gA.path[res.gA.path.length - 1], trail: res.gA.path, compact: !0 }),
+                      W.jsx(rl3DBoard, { grid: RL.EXPLORE_MAP, Q: res.runA.Q, agentPos: res.gA.path[res.gA.path.length - 1], trail: res.gA.path, compact: !0, celebrate: res.gA.goal, badgeText: "A · ε=%" + epsA }),
                       W.jsxs("small", { children: [G("Büyük hedef|Big goal"), ": ", res.gA.goal ? G("Buldu|Found") : G("Kaçırdı|Missed"), " · ", G("Final ödül|Final reward"), ": ", sp(res.gA.reward)] })
                     ]
                   })
@@ -483,7 +485,7 @@ function rlExploreTab({ s, u }) {
                 res &&
                   W.jsxs(W.Fragment, {
                     children: [
-                      W.jsx(rlGridBoard, { grid: RL.EXPLORE_MAP, Q: res.runB.Q, agentPos: res.gB.path[res.gB.path.length - 1], trail: res.gB.path, compact: !0 }),
+                      W.jsx(rl3DBoard, { grid: RL.EXPLORE_MAP, Q: res.runB.Q, agentPos: res.gB.path[res.gB.path.length - 1], trail: res.gB.path, compact: !0, celebrate: res.gB.goal, badgeText: "B · ε=%" + epsB }),
                       W.jsxs("small", { children: [G("Büyük hedef|Big goal"), ": ", res.gB.goal ? G("Buldu|Found") : G("Kaçırdı|Missed"), " · ", G("Final ödül|Final reward"), ": ", sp(res.gB.reward)] })
                     ]
                   })
@@ -565,14 +567,16 @@ function rlHackTab({ s, u }) {
           }),
           W.jsx("p", {
             children: G(
-              "Başlangıcın hemen yanındaki yıldız tekrar tekrar toplanabildiğinde ajan hedef bayrağa gitmek yerine yıldız etrafında dönüp puan hilesi yapar. Önce hatalı kuralı dene, sonra ödülü düzelt!|When the star next to Start respawns infinitely, the agent loops around it for points instead of reaching the flag. Test the buggy rule first, then fix it!"
+              "Başlangıcın hemen yanındaki kristal tekrar tekrar toplanabildiğinde ajan hedef bayrağa gitmek yerine kristal etrafında dönüp puan hilesi yapar. Önce hatalı kuralı dene, sonra ödülü düzelt!|When the crystal next to Start respawns infinitely, the agent loops around it for points instead of reaching the flag. Test the buggy rule first, then fix it!"
             )
           }),
-          W.jsx(rlGridBoard, {
+          W.jsx(rl3DBoard, {
             grid: RL.HACK_MAP,
             Q: res ? res.trained.Q : null,
             agentPos: res ? res.greedy.path[res.greedy.path.length - 1] : RL.findCell(RL.HACK_MAP, 5),
-            trail: res ? res.greedy.path : []
+            trail: res ? res.greedy.path : [],
+            celebrate: !!res && res.fixed,
+            badgeText: res ? (res.fixed ? G("Çözüldü|Fixed") : G("Tuzak|Trap")) : G("Hazır|Ready")
           }),
           res &&
             W.jsxs(q, {
@@ -673,12 +677,12 @@ function rlBuilderTab({ s, u }) {
   let mapCode = RL.encodeMapCode(grid);
   let parsedCode = RL.decodeMapCode(codeInput);
   let brushes = [
-    [1, "🧱 Duvar|🧱 Wall"],
-    [2, "🔥 Tuzak|🔥 Hazard"],
-    [3, "★ Yıldız|★ Star"],
-    [5, "S Başlangıç|S Start"],
-    [4, "⚑ Hedef|⚑ Goal"],
-    [0, "Sil|Erase"]
+    [1, "dotWall", "Duvar|Wall"],
+    [2, "dotHazard", "Tuzak|Hazard"],
+    [3, "dotStar", "Kristal|Crystal"],
+    [5, "dotAgent", "Başlangıç|Start"],
+    [4, "dotGoal", "Hedef|Goal"],
+    [0, "dotErase", "Sil|Erase"]
   ];
 
   return W.jsxs("div", {
@@ -690,21 +694,23 @@ function rlBuilderTab({ s, u }) {
           W.jsxs("div", {
             className: "line spread",
             children: [
-              W.jsx("h2", { children: G("Kendi parkurunu tasarla|Design your arena") }),
+              W.jsx("h2", { children: G("Kendi 3B parkurunu tasarla|Design your 3D arena") }),
               W.jsxs("button", { type: "button", onClick: () => setShareOpen(!0), children: [W.jsx(hs, {}), G("Harita kodu|Map code")] })
             ]
           }),
           W.jsx("div", {
             className: "line",
-            children: brushes.map(([val, lbl]) =>
-              W.jsx("button", { type: "button", className: brush === val ? "chosen" : "", onClick: () => setBrush(val), children: G(lbl) }, val)
+            children: brushes.map(([val, dotCls, lbl]) =>
+              W.jsxs("button", { type: "button", className: brush === val ? "chosen" : "", onClick: () => setBrush(val), children: [W.jsx("i", { className: "rlDot " + dotCls }), G(lbl)] }, val)
             )
           }),
-          W.jsx(rlGridBoard, {
+          W.jsx(rl3DBoard, {
             grid: grid,
             Q: res ? res.trained.Q : null,
             agentPos: res ? res.greedy.path[res.greedy.path.length - 1] : RL.findCell(grid, 5),
             trail: res ? res.greedy.path : [],
+            celebrate: !!res && res.ok,
+            badgeText: G("3B Editör|3D Builder"),
             onTileClick: paintTile
           }),
           W.jsxs("div", {
@@ -842,7 +848,7 @@ function rlDuelTab({ s, u }) {
                 className: "socTrial socFlow",
                 children: [
                   W.jsx("h3", { children: G("Temkinli ajan (tuzak −65)|Cautious agent (hazard −65)") }),
-                  W.jsx(rlGridBoard, { grid: RL.DUEL_MAP, Q: res.cautious.Q, agentPos: res.gC.path[res.gC.path.length - 1], trail: res.gC.path, compact: !0 }),
+                  W.jsx(rl3DBoard, { grid: RL.DUEL_MAP, Q: res.cautious.Q, agentPos: res.gC.path[res.gC.path.length - 1], trail: res.gC.path, compact: !0, celebrate: res.gC.goal, badgeText: G("Temkinli|Cautious") }),
                   W.jsxs("small", { children: [G("Toplam tuzak|Hazard hits"), ": ", res.hazC, " · ", G("Final adım|Final steps"), ": ", res.gC.steps] })
                 ]
               }),
@@ -850,7 +856,7 @@ function rlDuelTab({ s, u }) {
                 className: "socTrial socFlow violetTrial",
                 children: [
                   W.jsx("h3", { children: G("Cesur ajan (tuzak −8)|Bold agent (hazard −8)") }),
-                  W.jsx(rlGridBoard, { grid: RL.DUEL_MAP, Q: res.bold.Q, agentPos: res.gB.path[res.gB.path.length - 1], trail: res.gB.path, compact: !0 }),
+                  W.jsx(rl3DBoard, { grid: RL.DUEL_MAP, Q: res.bold.Q, agentPos: res.gB.path[res.gB.path.length - 1], trail: res.gB.path, compact: !0, celebrate: res.gB.goal, badgeText: G("Cesur|Bold") }),
                   W.jsxs("small", { children: [G("Toplam tuzak|Hazard hits"), ": ", res.hazB, " · ", G("Final adım|Final steps"), ": ", res.gB.steps] })
                 ]
               })
@@ -919,14 +925,15 @@ function rlPolicyTab({ s, u }) {
             ]
           }),
           W.jsx(bd, { label: "Gelecek önemi (γ)|Discount factor (γ)", value: gammaVal, min: 10, max: 95, step: 5, set: setGammaVal, format: v => (v / 100).toFixed(2) }),
-          W.jsx(rlGridBoard, {
+          W.jsx(rl3DBoard, {
             grid: grid,
             Q: trained.Q,
             agentPos: tile,
             selectedTile: tile,
+            badgeText: "γ = " + (gammaVal / 100).toFixed(2),
             onTileClick: idx => grid[idx] !== 1 && setTile(idx)
           }),
-          W.jsx("small", { children: G("Haritada bir kareye dokunarak 4 yönün Q-değerini incele.|Tap any open tile to inspect its four Q-values.") })
+          W.jsx("small", { children: G("3B haritada bir kareye dokunarak 4 yönün Q-değerini incele.|Tap any open tile on the 3D arena to inspect its four Q-values.") })
         ]
       }),
       W.jsxs("aside", {

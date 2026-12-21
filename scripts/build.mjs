@@ -63,13 +63,23 @@ function applyExactPatch(source, patch) {
   return source.slice(0, first) + patch.replacement + source.slice(first + patch.target.length);
 }
 
+function readDataUri(relPath, mime) {
+  const buf = fs.readFileSync(path.join(rootDir, relPath));
+  return `data:${mime};base64,${buf.toString("base64")}`;
+}
+
 function main() {
   const templateHtml = readFile("src/template.html");
   const baseCss = readFile("src/styles/base.css");
   const enhancementsCss = readFile("src/styles/enhancements.css");
   const catalogJs = readFile("src/data/reels-catalog.js");
-  const rlDataJs = readFile("src/data/rl-lab-data.js");
+  const rlCoverUri = readDataUri("src/assets/rl-cover.webp", "image/webp");
+  const rlBadgeUri = readDataUri("src/assets/rl-badge.webp", "image/webp");
+  const rlDataJs = readFile("src/data/rl-lab-data.js")
+    .replace("__KODERA_RL_COVER_WEBP__", () => rlCoverUri)
+    .replace("__KODERA_RL_BADGE_WEBP__", () => rlBadgeUri);
   const socialReelsJs = readFile("src/features/social-reels.js");
+  const rl3DJs = readFile("src/features/rl-3d-scene.js");
   const rlLabJs = readFile("src/features/rl-lab.js");
   let appJs = readFile("src/core/app-base.js");
 
@@ -99,14 +109,14 @@ function main() {
     "social-reels bp()"
   );
 
-  // 2. Inject Lab 5 (rlScene) right after Lab 4 (sm) where all icons/helpers are in scope
+  // 2. Inject Lab 5 3D WebGL Scene + UI AFTER Three.js is initialized (right before function vF)
   appJs = insertBeforeExact(
     appJs,
-    "var cm=o((e=>{",
-    "\n" + rlLabJs.trim() + "\n",
-    "rl-lab rlScene()"
+    "function vF({Scene:e}){",
+    "\n" + rl3DJs.trim() + "\n" + rlLabJs.trim() + "\n",
+    "rl-lab rl3DBoard() + rlScene()"
   );
-  console.log("  ✓ Injected Lab 5 (Oyun Zekâsı Arenası)");
+  console.log("  ✓ Injected Lab 5 3D WebGL Arena (Three.js) & 3D WebP cover/badge");
 
   // 3. Apply verified bugfix patches
   for (const patch of BUGFIX_PATCHES) {
