@@ -4,21 +4,21 @@
    2. Teacher Panel 10-column Student Roster Table Alignment Fix
    ========================================================================== */
 
-/* --- 1. Teacher Panel Roster Grid Fix (6 labs: Model, Şehir, Dil, Sosyal, Ajan, Beyin) --- */
+/* --- 1. Teacher Panel Roster Grid Fix (7 labs: Model, Şehir, Dil, Sosyal, Ajan, Beyin, Galaksi) --- */
 .learnerLine {
-  grid-template-columns: minmax(118px, 1.3fr) .76fr repeat(6, minmax(42px, .5fr)) .92fr .48fr .86fr 18px;
+  grid-template-columns: minmax(110px, 1.25fr) .72fr repeat(7, minmax(38px, .46fr)) .88fr .46fr .82fr 16px;
 }
 
-@media (max-width: 1080px) {
+@media (max-width: 1120px) {
   .learnerLine {
-    grid-template-columns: minmax(104px, 1.15fr) .72fr repeat(6, minmax(38px, .46fr)) .82fr .45fr .78fr 16px;
+    grid-template-columns: minmax(98px, 1.1fr) .68fr repeat(7, minmax(34px, .42fr)) .78fr .42fr .74fr 14px;
     gap: 4px;
-    padding: 9px 8px;
-    font-size: .78rem;
+    padding: 8px 7px;
+    font-size: .75rem;
   }
 }
 
-/* --- 1b. Lab 5 Emerald (.tone4), Lab 6 Sapphire (.tone5) & 6-Lab / 9-Badge Grids --- */
+/* --- 1b. Lab 5 Emerald (.tone4), Lab 6 Sapphire (.tone5), Lab 7 Astral Cyan (.tone6) --- */
 .tone4 {
   --ac: #0c8566;
   --pale: #e6fbf4;
@@ -53,11 +53,29 @@
   --ac: #1d57d6;
 }
 
-.badgesRack {
-  grid-template-columns: repeat(9, minmax(0, 1fr));
+.tone6 {
+  --ac: #0a7da6;
+  --pale: #e2f7ff;
+  --solid: #0c89b6;
+  --glow: #38e0ff;
 }
 
-@media (max-width: 960px) {
+.dark .tone6 {
+  --ac: #4be4ff;
+  --pale: #0c3446;
+  --solid: #1097c7;
+}
+
+.printTone6 {
+  --ac: #0a7da6;
+}
+
+.badgesRack {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 780px) {
   .badgesRack {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -778,6 +796,66 @@
   background: var(--sub);
   border: 1px solid var(--line);
   text-align: center;
+}
+
+/* --- 1f. Lab 7: Anlam Galaksisi (3B Kümeleme, Vektör Uzayı & Anomali Radarı) --- */
+.gal3DPill i {
+  background: #22d3ee;
+  box-shadow: 0 0 8px #22d3ee;
+}
+
+.gal3DCamGroup button.active {
+  background: #22d3ee;
+  color: #052030;
+}
+
+.galWordTag {
+  font-size: .72rem;
+  padding: 3px 8px;
+  background: rgba(255, 255, 255, .84);
+  border-color: rgba(14, 116, 144, .32);
+}
+
+.dark .galWordTag {
+  background: rgba(8, 28, 48, .82);
+  border-color: rgba(56, 224, 255, .36);
+}
+
+.galWordTag.focus {
+  font-size: .8rem;
+  font-weight: 850;
+  padding: 4px 10px;
+  color: #042f2e;
+  background: #fef08a;
+  border-color: #f59e0b;
+  z-index: 4;
+  box-shadow: 0 4px 16px rgba(245, 158, 11, .35);
+}
+
+.dark .galWordTag.focus {
+  color: #061834;
+  background: #fde047;
+  border-color: #fbbf24;
+}
+
+.galMagTag b {
+  color: #0a7da6;
+}
+
+.dark .galMagTag b {
+  color: #4be4ff;
+}
+
+.galChipList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.galChipList button {
+  padding: 6px 12px;
+  min-height: 34px;
+  font-size: .84rem;
 }
 
 /* --- 2. Social Media Instagram Reels 9:16 Feed Layout --- */

@@ -24,10 +24,13 @@ const checks = [
   ["Lab 6 Neural Net engine initialized", html.includes("__KODERA_NN__")],
   ["Lab 6 Three.js 3D Neural Brain & Surface", html.includes("function nn3DStage(") && html.includes("function nnScene(")],
   ["Lab 6 3D WebP cover & badge embedded", !html.includes("__KODERA_NN_COVER_WEBP__") && !html.includes("__KODERA_NN_BADGE_WEBP__")],
-  ["All 6 lab routes registered", html.includes("ff=[`training`,`city`,`llm`,`social`,`rl`,`brain`]")],
-  ["Lab 5 & Lab 6 wired to router", html.includes("k=[hI,EL,xP,sm,rlScene,nnScene][_]")],
-  ["Teacher Panel 6-lab columns (Ajan + Beyin)", html.includes("`Sosyal|Social`,`Ajan|Arena`,`Beyin|Brain`")],
-  ["Lab 5 tone4 & Lab 6 tone5 theme CSS", (html.includes(".tone4{") || html.includes(".tone4 {")) && (html.includes(".tone5{") || html.includes(".tone5 {"))],
+  ["Lab 7 Galaxy engine initialized", html.includes("__KODERA_GAL__")],
+  ["Lab 7 Three.js 3D Galaxy & Radar", html.includes("function gal3DStage(") && html.includes("function galScene(")],
+  ["Lab 7 3D WebP cover & badge embedded", !html.includes("__KODERA_GAL_COVER_WEBP__") && !html.includes("__KODERA_GAL_BADGE_WEBP__")],
+  ["All 7 lab routes registered", html.includes("ff=[`training`,`city`,`llm`,`social`,`rl`,`brain`,`galaxy`]")],
+  ["Labs 5-7 wired to router", html.includes("k=[hI,EL,xP,sm,rlScene,nnScene,galScene][_]")],
+  ["Teacher Panel 7-lab columns (Ajan + Beyin + Galaksi)", html.includes("`Sosyal|Social`,`Ajan|Arena`,`Beyin|Brain`,`Galaksi|Galaxy`")],
+  ["Lab 5-7 themes (.tone4/.tone5/.tone6) CSS", (html.includes(".tone4 {") || html.includes(".tone4{")) && (html.includes(".tone5 {") || html.includes(".tone5{")) && (html.includes(".tone6 {") || html.includes(".tone6{"))],
   ["3D label collision stacking fix", html.includes("for(let k=0;k<4&&e.some(([px,py,pw])")],
   ["Mission pill disambiguated aria-label", html.includes("G(`Görev|Mission`)+` `+(t+1)+` · `+G(e)")]
 ];

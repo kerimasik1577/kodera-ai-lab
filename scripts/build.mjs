@@ -18,6 +18,7 @@ import { fileURLToPath } from "node:url";
 import { BUGFIX_PATCHES } from "../src/patches/bugfixes.js";
 import { RL_LAB_PATCHES } from "../src/patches/rl-lab-integration.js";
 import { NN_LAB_PATCHES } from "../src/patches/nn-lab-integration.js";
+import { GAL_LAB_PATCHES } from "../src/patches/gal-lab-integration.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
@@ -84,11 +85,18 @@ function main() {
   const nnDataJs = readFile("src/data/nn-lab-data.js")
     .replace("__KODERA_NN_COVER_WEBP__", () => nnCoverUri)
     .replace("__KODERA_NN_BADGE_WEBP__", () => nnBadgeUri);
+  const galCoverUri = readDataUri("src/assets/gal-cover.webp", "image/webp");
+  const galBadgeUri = readDataUri("src/assets/gal-badge.webp", "image/webp");
+  const galDataJs = readFile("src/data/gal-lab-data.js")
+    .replace("__KODERA_GAL_COVER_WEBP__", () => galCoverUri)
+    .replace("__KODERA_GAL_BADGE_WEBP__", () => galBadgeUri);
   const socialReelsJs = readFile("src/features/social-reels.js");
   const rl3DJs = readFile("src/features/rl-3d-scene.js");
   const rlLabJs = readFile("src/features/rl-lab.js");
   const nn3DJs = readFile("src/features/nn-3d-scene.js");
   const nnLabJs = readFile("src/features/nn-lab.js");
+  const gal3DJs = readFile("src/features/gal-3d-scene.js");
+  const galLabJs = readFile("src/features/gal-lab.js");
   let appJs = readFile("src/core/app-base.js");
 
   // 1. Replace original mp() and bp() in Lab 4 with Instagram Reels 9:16 video module
@@ -117,14 +125,26 @@ function main() {
     "social-reels bp()"
   );
 
-  // 2. Inject Lab 5 & Lab 6 3D WebGL Scenes + UI AFTER Three.js is initialized (right before function vF)
+  // 2. Inject Lab 5, Lab 6 & Lab 7 3D WebGL Scenes + UI AFTER Three.js is initialized (right before function vF)
   appJs = insertBeforeExact(
     appJs,
     "function vF({Scene:e}){",
-    "\n" + rl3DJs.trim() + "\n" + rlLabJs.trim() + "\n" + nn3DJs.trim() + "\n" + nnLabJs.trim() + "\n",
-    "Lab 5 + Lab 6 3D scenes & UI"
+    "\n" +
+      rl3DJs.trim() +
+      "\n" +
+      rlLabJs.trim() +
+      "\n" +
+      nn3DJs.trim() +
+      "\n" +
+      nnLabJs.trim() +
+      "\n" +
+      gal3DJs.trim() +
+      "\n" +
+      galLabJs.trim() +
+      "\n",
+    "Lab 5 + Lab 6 + Lab 7 3D scenes & UI"
   );
-  console.log("  ✓ Injected Lab 5 (RL 3D Arena) & Lab 6 (3D Neural Brain Studio) + WebP art");
+  console.log("  ✓ Injected Lab 5 (RL), Lab 6 (Neural 3D) & Lab 7 (3D Galaxy) + WebP art");
 
   // 3. Apply verified bugfix patches
   for (const patch of BUGFIX_PATCHES) {
@@ -132,7 +152,7 @@ function main() {
     console.log(`  ✓ Applied bugfix: ${patch.name}`);
   }
 
-  // 4. Apply Lab 5 & Lab 6 core integration patches
+  // 4. Apply Lab 5, Lab 6 & Lab 7 core integration patches
   for (const patch of RL_LAB_PATCHES) {
     appJs = applyExactPatch(appJs, patch);
   }
@@ -141,9 +161,14 @@ function main() {
     appJs = applyExactPatch(appJs, patch);
   }
   console.log(`  ✓ Applied ${NN_LAB_PATCHES.length} Lab 6 integration patches`);
+  for (const patch of GAL_LAB_PATCHES) {
+    appJs = applyExactPatch(appJs, patch);
+  }
+  console.log(`  ✓ Applied ${GAL_LAB_PATCHES.length} Lab 7 integration patches`);
 
   // 5. Combine data modules + patched app bundle
-  const finalJs = catalogJs.trim() + "\n" + rlDataJs.trim() + "\n" + nnDataJs.trim() + "\n" + appJs;
+  const finalJs =
+    catalogJs.trim() + "\n" + rlDataJs.trim() + "\n" + nnDataJs.trim() + "\n" + galDataJs.trim() + "\n" + appJs;
 
   // 6. Verify JavaScript syntax via V8 Script parser
   new vm.Script(finalJs, { filename: "index.html:script" });
