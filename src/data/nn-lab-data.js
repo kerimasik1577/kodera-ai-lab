@@ -499,9 +499,9 @@
     ],
     [
       "Aşırı öğrenme|Overfitting",
-      "Gürültülü sınavda dev ağın (8+8) neden eğitimde %100 yapıp testte düştüğünü gör. Ağı sadeleştir veya L2 açıp testte %90+ al.|See why a huge 8+8 network memorises noisy points and drops on unseen tests. Simplify or enable L2 to score 90%+ on test.",
-      "Eğitim verisini %100 ezberleyen bir yapay beyin neden gerçek sınavda başarısız olabilir?|Why can a neural network with 100% training accuracy still fail on unseen test data?",
-      "Önce mevcut karmaşık ağla eğitip ezberlemeyi gör; sonra nöron sayısını 4'e düşür veya L2 düzenlileştirmeyi açıp tekrar eğit.|Train the complex net first to observe memorisation, then reduce hidden neurons or enable L2 and retrain."
+      "Gürültülü sınavda dev ağın (8+8) çalışma ve gerçek sınav (test) puanlarını karşılaştır. Ardından ağı sadeleştirerek (3 nöron) veya L2 açarak testte %90+ al.|Compare study vs unseen test scores on the noisy exam for the Huge net (8+8), then simplify to 3 neurons or enable L2 to reach 90%+ on test.",
+      "Çalışma puanı yüksek ama gerçek sınav puanı düşük kalan bir yapay beyin ne yapmış olabilir?|What happens when a neural net scores high on study examples yet drops on the real unseen exam?",
+      "Önce Dev beyin (8+8) ile eğitip çalışma ve test puanları arasındaki farkı gör; sonra 'Sade beyin (3 nöron)' seç veya 'Tepeyi yumuşat (L2)' açıp tekrar eğit.|Train the Huge net (8+8) first to inspect the train-vs-test gap, then switch to 'Simple (3)' or enable 'Smooth (L2)' and retrain."
     ],
     [
       "Kendi verim|My data",

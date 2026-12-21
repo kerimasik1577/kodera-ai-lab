@@ -127,7 +127,7 @@ function nnFirstTab({ s, u, go }) {
     setTouched(!0);
     setWave(w => ({ id: w.id + 1, kind: "forward" }));
     if (ev.acc >= 90) {
-      u({ firstDone: !0, bestAcc: Math.max(s.bestAcc || 0, ev.acc), marks: { ...s.marks, 0: !0 } }, "nnFirst", null, ev.acc + "%");
+      u({ firstDone: !0, bestAcc: Math.max(s.bestAcc || 0, ev.acc) }, "nnFirst", 0, ev.acc + "%");
     }
   }
 
@@ -140,11 +140,9 @@ function nnFirstTab({ s, u, go }) {
       epochs: (s.epochs || 0) + steps,
       bestAcc: Math.max(s.bestAcc || 0, res.train.acc)
     };
-    if (res.train.acc >= 90) {
-      patch.firstDone = !0;
-      patch.marks = { ...s.marks, 0: !0 };
-    }
-    u(patch, "nnTrain", null, steps + " ep → %" + res.train.acc);
+    let ok = res.train.acc >= 90;
+    if (ok) patch.firstDone = !0;
+    u(patch, "nnTrain", ok ? 0 : null, steps + " ep → %" + res.train.acc);
   }
 
   function resetNeuron() {
@@ -340,18 +338,16 @@ function nnLayersTab({ s, u, go }) {
       epochs: (s.epochs || 0) + epochs,
       bestAcc: Math.max(s.bestAcc || 0, res.train.acc)
     };
-    if (archIdx > 0 && res.train.acc >= 90) {
-      patch.layersDone = !0;
-      patch.marks = { ...s.marks, 1: !0 };
-    }
-    u(patch, "nnLayers", null, archDefs[archIdx].sizes.join("-") + " → %" + res.train.acc);
+    let ok = archIdx > 0 && res.train.acc >= 90;
+    if (ok) patch.layersDone = !0;
+    u(patch, "nnLayers", ok ? 1 : null, archDefs[archIdx].sizes.join("-") + " → %" + res.train.acc);
   }
 
   let story =
     archIdx === 0
       ? "0 gizli katman sert ve düz bir tahta gibidir — çapraz köşeleri ayırmak için bükülemez!|0 hidden layers act like a stiff flat board — it cannot bend around opposite corners!"
       : evalNow.acc >= 90
-      ? "İşte gizli katmanın gücü! 3B karar yüzeyi esnek bir oyun hamuru gibi bükülüp tüm köşeleri %100 ayırdı!|That’s the power of hidden neurons! The 3D surface bent like soft clay to split every corner at 100%!"
+      ? "İşte gizli katmanın gücü! 3B karar yüzeyi bükülüp çapraz köşeleri %" + evalNow.acc + " doğrulukla ayırdı!|That’s the power of hidden neurons! The 3D surface bent like clay to split the corners at " + evalNow.acc + "%!"
       : "Şimdi '100 adım eğit'e bas ve gizli nöronların 3B yüzeyi nasıl büktüğünü canlı izle!|Now press 'Train 100 steps' and watch the hidden neurons bend the 3D hill live!";
 
   return W.jsxs("div", {
@@ -523,10 +519,7 @@ function nnBackpropTab({ s, u, go }) {
     let nextCount = bpCount + 1;
     setBpCount(nextCount);
     let patch = { backpropSteps: (s.backpropSteps || 0) + 1 };
-    if (nextCount >= 2) {
-      patch.marks = { ...s.marks, 2: !0 };
-    }
-    u(patch, "nnBackprop", null, "loss " + res.lossBefore + "→" + res.lossAfter);
+    u(patch, "nnBackprop", nextCount >= 2 ? 2 : null, "loss " + res.lossBefore + "→" + res.lossAfter);
   }
 
   function pickNextSample() {
@@ -744,6 +737,8 @@ function nnOverfitTab({ s, u, go }) {
   let [net, setNet] = x.useState(() => NN.createNetwork([2, 8, 8, 1], "tanh", 55));
   let [wave, setWave] = x.useState({ id: 0, kind: "forward" });
   let [res, setRes] = x.useState(null);
+  let [seenModes, setSeenModes] = x.useState(() => new Set());
+  let [sawGap, setSawGap] = x.useState(!1);
   let [expanded, setExpanded] = x.useState(!1);
 
   function sizesFor(key) {
@@ -763,23 +758,36 @@ function nnOverfitTab({ s, u, go }) {
     setRes(trained);
     setWave(w => ({ id: w.id + 1, kind: "backprop" }));
 
-    let solved = trained.test.acc >= 90;
+    let cfgKey = modelSize + (l2On ? "_l2" : "_raw");
+    let nextSeen = new Set(seenModes);
+    nextSeen.add(cfgKey);
+    setSeenModes(nextSeen);
+    let hasGap = trained.train.acc - trained.test.acc >= 10 || trained.test.acc < 90;
+    let nextSawGap = sawGap || hasGap;
+    setSawGap(nextSawGap);
+
+    let solved = trained.test.acc >= 90 && (nextSeen.size >= 2 || nextSawGap);
     let patch = {
       epochs: (s.epochs || 0) + 260,
       testAcc: Math.max(s.testAcc || 0, trained.test.acc)
     };
-    if (solved) {
-      patch.overfitFixed = !0;
-      patch.marks = { ...s.marks, 3: !0 };
-    }
-    u(patch, "nnOverfit", null, "train %" + trained.train.acc + " / test %" + trained.test.acc);
+    if (solved) patch.overfitFixed = !0;
+    u(patch, "nnOverfit", solved ? 3 : null, "train %" + trained.train.acc + " / test %" + trained.test.acc);
   }
 
   let story = !res
-    ? "Küreler çalışma soruları (8 tanesi yanlış!), elmaslar ise gerçek sınav! Önce Dev ağla eğitip ezberleme tuzağını gör.|Spheres are study examples (8 are wrong!), diamonds are the real exam! Train the Huge net first to see memorisation."
+    ? "Küreler çalışma verisi (8 tanesi hatalı etiketli!), elmaslar ise görmediği gerçek sınav! Önce Dev beyin (8+8) ile eğitip iki puanı karşılaştır.|Spheres are study data (8 mislabeled!), diamonds are the unseen exam! Train Huge (8+8) first and compare both scores."
+    : res.test.acc >= 90 && seenModes.size >= 2
+    ? "Süper! 3B tepe pürüzsüzleşti — beyin hatalı noktaları ezberlemek yerine ana deseni öğrendi ve sınavda " +
+      res.test.correct + "/" + res.test.total + " (%" + res.test.acc + ") aldı!|Awesome! The 3D hill smoothed out and scored " +
+      res.test.correct + "/" + res.test.total + " (" + res.test.acc + "%) on unseen exam diamonds!"
     : res.test.acc >= 90
-    ? "Süper! 3B tepe pürüzsüzleşti — beyin yanlış noktaları ezberlemedi ve gerçek sınav elmaslarında %" + res.test.acc + " yaptı!|Awesome! The 3D hill smoothed out — the brain ignored noisy mistakes and scored " + res.test.acc + "% on the exam diamonds!"
-    : "Ezberci beyin yakalandı! 3B tepe yanlış küreler için diken gibi büküldü, gerçek sınav elmaslarında %75'e düştü!|Memoriser caught! The 3D hill spiked around noisy spheres and dropped to 75% on the real exam diamonds!";
+    ? "Güzel test puanı (%" + res.test.acc + ")! Karşılaştırmak için bir de Dev beyin (8+8, L2 kapalı) ile dene ve aşırı öğrenme farkını gözlemle.|Strong test score (" + res.test.acc + "%)! Also test Huge (8+8, L2 off) to compare the overfitting gap."
+    : "Aşırı öğrenme yakalandı! Çalışma verisinde " +
+      res.train.correct + "/" + res.train.total + " (%" + res.train.acc + ") alırken gerçek sınav elmaslarında " +
+      res.test.correct + "/" + res.test.total + " (%" + res.test.acc + ")'e düştü!|Overfitting caught! Scored " +
+      res.train.correct + "/" + res.train.total + " (" + res.train.acc + "%) on study data, yet dropped to " +
+      res.test.correct + "/" + res.test.total + " (" + res.test.acc + "%) on the real exam!";
 
   return W.jsxs("div", {
     className: "nnMainGrid" + (expanded ? " expanded" : ""),
@@ -815,16 +823,16 @@ function nnOverfitTab({ s, u, go }) {
                   className: "rlStatCard",
                   children: [
                     W.jsx("small", { children: G("Çalışma puanı (Eğitim)|Study score (Train)") }),
-                    W.jsx("strong", { children: "%" + res.train.acc }),
-                    W.jsx("span", { children: G("8 yanlış nokta dahil|Includes 8 errors") })
+                    W.jsx("strong", { children: res.train.correct + "/" + res.train.total + " (%" + res.train.acc + ")" }),
+                    W.jsx("span", { children: G("8 hatalı etiket dahil|Includes 8 noisy labels") })
                   ]
                 }),
                 W.jsxs("div", {
                   className: "rlStatCard",
                   children: [
                     W.jsx("small", { children: G("Gerçek sınav puanı (Test)|Real exam score (Test)") }),
-                    W.jsx("strong", { children: "%" + res.test.acc }),
-                    W.jsx("span", { children: res.test.acc >= 90 ? G("Gerçekten anladı!|Truly understood!") : G("Ezberledi, sınavda düştü!|Memorised & dropped!") })
+                    W.jsx("strong", { children: res.test.correct + "/" + res.test.total + " (%" + res.test.acc + ")" }),
+                    W.jsx("span", { children: res.test.acc >= 90 ? G("Genelleme güçlü!|Strong generalization!") : G("Eğitim–test farkı yüksek!|Large train–test gap!") })
                   ]
                 })
               ]
@@ -837,7 +845,7 @@ function nnOverfitTab({ s, u, go }) {
           W.jsx("h3", { children: G("Ezberci mi, anlayan mı?|Memoriser or learner?") }),
           W.jsx("p", {
             children: G(
-              "Çok büyük bir beyin (8+8), çalışma defterindeki yanlışları bile tek tek ezberler. Daha sade bir beyin seç veya 'Yumuşat (L2)' kutusunu aç!|A huge brain (8+8) memorises even the mistakes in its notes. Pick a simpler brain or turn on 'Smooth (L2)'!"
+              "Çok büyük bir beyin (8+8), çalışma verisindeki hatalı etiketleri de ezberleyip gerçek sınavda düşebilir. İki farklı ayarı karşılaştır: önce dev ağı dene, sonra Sade beyin (3 nöron) veya L2 yumuşatma aç!|A huge brain (8+8) can memorize noisy study labels and drop on the exam. Compare at least two setups: try Huge first, then Simple (3) or Smooth (L2)!"
             )
           }),
           W.jsx("div", {
@@ -880,28 +888,39 @@ function nnOverfitTab({ s, u, go }) {
             onClick: runExperiment,
             children: [W.jsx(ba, {}), G("260 adım eğit ve sınav yap|Train 260 & run exam")]
           }),
+          W.jsx("div", {
+            className: "checkpoints",
+            children: [
+              [G("En az 2 ayar karşılaştır|Compare 2+ setups") + " (" + Math.min(2, seenModes.size) + "/2)", seenModes.size >= 2],
+              [G("Test başarısı %90+|Test accuracy 90%+"), !!res && res.test.acc >= 90]
+            ].map(([lbl, ok], idx) => W.jsxs("span", { className: ok ? "done" : "", children: [ok && W.jsx(H, {}), lbl] }, idx))
+          }),
           res &&
             W.jsx(q, {
               type: res.test.acc >= 90 ? "good" : "warn",
               children:
                 res.test.acc >= 90
-                  ? G(
-                      "Harika! 3B tepe pürüzsüzleşti ve beyin görmediği sınav elmaslarında %" +
-                        res.test.acc +
-                        " başarı kazandı!|Solved! The 3D hill smoothed out and scored " +
-                        res.test.acc +
-                        "% on unseen exam diamonds!"
-                    )
+                  ? seenModes.size >= 2
+                    ? G(
+                        "Harika! İki ayarı karşılaştırdın ve görmediği sınav elmaslarında %" +
+                          res.test.acc +
+                          " başarı kazandın!|Solved! You compared setups and reached " +
+                          res.test.acc +
+                          "% on unseen exam diamonds!"
+                      )
+                    : G(
+                        "Sınav puanın %" +
+                          res.test.acc +
+                          "! Karşılaştırma görevini tamamlamak için bir kez de Dev beyin (8+8, L2 kapalı) ile çalıştırıp farkı gör.|You scored " +
+                          res.test.acc +
+                          "% on the exam! Also run Huge (8+8, L2 off) once to compare the difference."
+                      )
                   : G(
-                      "Dikkat: Çalışmada %" +
-                        res.train.acc +
-                        " aldı ama gerçek sınavda %" +
-                        res.test.acc +
-                        "'e düştü! Şimdi 'Sade beyin (3 nöron)' seç veya 'Tepeyi yumuşat (L2)' açıp tekrar dene.|Notice: " +
-                        res.train.acc +
-                        "% on study notes, but only " +
-                        res.test.acc +
-                        "% on the exam! Pick 'Simple (3)' or enable 'Smooth (L2)' and retrain."
+                      "Dikkat: Çalışmada " +
+                        res.train.correct + "/" + res.train.total + " (%" + res.train.acc + ") aldı ama gerçek sınavda " +
+                        res.test.correct + "/" + res.test.total + " (%" + res.test.acc + ")'e düştü! Şimdi 'Sade beyin (3 nöron)' seç veya 'Tepeyi yumuşat (L2)' açıp tekrar dene.|Notice: " +
+                        res.train.correct + "/" + res.train.total + " (" + res.train.acc + "%) on study notes, but " +
+                        res.test.correct + "/" + res.test.total + " (" + res.test.acc + "%) on the exam! Pick 'Simple (3)' or enable 'Smooth (L2)' and retrain."
                     )
             }),
           W.jsx(nnLossChart, {
@@ -977,8 +996,7 @@ function nnSandboxTab({ s, u }) {
       epochs: (s.epochs || 0) + 90,
       customAcc: Math.max(s.customAcc || 0, res.train.acc)
     };
-    if (ok) patch.marks = { ...s.marks, 4: !0 };
-    u(patch, "nnCustom", null, points.length + " pts → %" + res.train.acc);
+    u(patch, "nnCustom", ok ? 4 : null, points.length + " pts → %" + res.train.acc);
   }
 
   return W.jsxs("div", {
@@ -1172,7 +1190,7 @@ function nnDuelTab({ s, u }) {
   function pickAns(idx) {
     setAns(idx);
     if (resA && idx === 1) {
-      u({ duelDone: !0, marks: { ...s.marks, 5: !0 } }, "nnDuel", null, "correct");
+      u({ duelDone: !0 }, "nnDuel", 5, "correct");
     }
   }
 
@@ -1278,9 +1296,9 @@ function nnDuelTab({ s, u }) {
             W.jsx("div", {
               className: "line wrapLine",
               children: [
-                "Yalnızca daha parlak renk kullanması|Only using brighter colours",
+                "Sığ ağın eğitim sırasında ağırlıklarını hiç güncellememesi|Shallow networks never updating weights during training",
                 "Gizli katmanların basit şekilleri birleştirip 3B eğriler oluşturması|Hidden layers combining simple shapes into 3D curves",
-                "Veri toplarının yarısını silmesi|Deleting half the spheres"
+                "Derin ağın sadece tek bir doğrusal sınır çizmesi|Deep networks drawing only one flat linear boundary"
               ].map((lbl, idx) =>
                 W.jsx(
                   "button",

@@ -28,8 +28,7 @@ function sndWaveTab({ s, u, go }) {
     next.add(idx);
     setPlayedSet(next);
     let patch = { played: Math.max(s.played || 0, next.size) };
-    if (next.size >= 3) patch.marks = { ...s.marks, 0: !0 };
-    u(patch, "sndWave", null, it.id);
+    u(patch, "sndWave", next.size >= 3 ? 0 : null, it.id);
   }
 
   return W.jsxs("div", {
@@ -109,33 +108,40 @@ function sndWaveTab({ s, u, go }) {
 function sndCommandTab({ s, u, go }) {
   let SND = window.__KODERA_SND__;
   let [trained, setTrained] = x.useState(() => ["basla"]);
-  let [testIdx, setTestIdx] = x.useState(0);
-  let [result, setResult] = x.useState(null);
+  let [noisePct, setNoisePct] = x.useState(12);
+  let [activeTestIdx, setActiveTestIdx] = x.useState(0);
+  let [batch, setBatch] = x.useState(null);
   let [pulse, setPulse] = x.useState(1);
   let [expanded, setExpanded] = x.useState(!1);
 
-  let activeCmd = SND.COMMANDS[testIdx];
-  let liveSpec = activeCmd.pattern;
+  let activeItem = batch && batch.items[activeTestIdx];
+  let liveSpec = activeItem
+    ? activeItem.spec
+    : SND.applyAcousticNoise(SND.TEST_UTTERANCES[activeTestIdx].pattern, noisePct / 100, activeTestIdx + 11);
 
   function trainCmd(id, freq) {
     SND.playTone(freq, 0.25, "triangle");
     setPulse(p => p + 1);
     if (trained.indexOf(id) === -1) {
       setTrained(prev => [...prev, id]);
+      setBatch(null);
     }
   }
 
-  function runTest(idx) {
-    let cmd = SND.COMMANDS[idx];
-    setTestIdx(idx);
+  function runUnseenBatch(nextNoisePct) {
+    let np = nextNoisePct !== undefined ? nextNoisePct : noisePct;
+    let evalRes = SND.evaluateCommandBatch(SND.TEST_UTTERANCES, trained, np / 100);
+    setBatch(evalRes);
     setPulse(p => p + 1);
-    SND.playTone(cmd.freq, 0.28, "sine");
-    let res = SND.classifyCommand(cmd.pattern, trained, 0.05);
-    let ok = res.bestId === cmd.id;
-    setResult({ expected: cmd.id, res: res, ok: ok });
-    if (trained.length >= 3 && ok) {
-      u({ cmdAcc: res.bestConf, marks: { ...s.marks, 1: !0 } }, "sndCmd", null, cmd.id + " %" + res.bestConf);
-    }
+    SND.playTone(SND.TEST_UTTERANCES[activeTestIdx].freq, 0.24, "sine");
+    let solved = trained.length >= 3 && evalRes.testAcc >= 80;
+    u({ cmdAcc: Math.max(s.cmdAcc || 0, evalRes.testAcc) }, "sndCmd", solved ? 1 : null, evalRes.correct + "/6 (%" + evalRes.testAcc + ")");
+  }
+
+  function inspectClip(idx) {
+    setActiveTestIdx(idx);
+    setPulse(p => p + 1);
+    SND.playTone(SND.TEST_UTTERANCES[idx].freq, 0.24, "sine");
   }
 
   return W.jsxs("div", {
@@ -149,28 +155,33 @@ function sndCommandTab({ s, u, go }) {
             pulseId: pulse,
             expanded: expanded,
             onToggleExpand: () => setExpanded(v => !v),
-            badgeText: G("Öğretilen|Trained") + ": " + trained.length + "/3",
+            badgeText: batch
+              ? G("Test|Test") + ": " + batch.correct + "/" + batch.total + " (%" + batch.testAcc + ")"
+              : G("Öğretilen|Trained") + ": " + trained.length + "/3",
             storyText:
               trained.length < 3
-                ? "Önce sağ panelden 3 komutun hepsini ('Başla!', 'Dur!', 'Zıpla!') sesli asistana öğret!|First teach all 3 commands ('Start!', 'Stop!', 'Jump!') on the right panel!"
-                : "Harika! Şimdi aşağıdan bir test komutu söylet ve 3B frekans parmak izinin nasıl eşleştiğini gör!|Great! Now test a command below and watch its 3D frequency fingerprint match!"
+                ? "Önce sağ panelden 3 komutu da öğret! Eğitim örnekleri ile test kayıtları birbirinden farklıdır.|First train all 3 commands on the right! Training prototypes and test clips are kept strictly separate."
+                : !batch
+                ? "3 komut hazır! Şimdi '6 Yeni Test Kaydını Sına' düğmesine basıp modelin eğitimde görmediği seslerde kaç doğru yaptığını ölç!|All 3 commands trained! Click 'Evaluate 6 Unseen Clips' to measure accuracy on recordings never seen in training!"
+                : "Test doğruluğu %" + batch.testAcc + " (" + batch.correct + "/" + batch.total + ") · Ortalama güven %" + batch.avgConf + "! Gürültüyü artırınca test doğruluğu nasıl değişiyor incele.|Test accuracy " + batch.testAcc + "% (" + batch.correct + "/" + batch.total + ") · Avg confidence " + batch.avgConf + "%! Try sliding background noise to watch accuracy respond."
           }),
           W.jsxs("div", {
             className: "line wrapLine",
             children: [
-              W.jsx("b", { children: G("Komut sına:|Test command:") }),
-              SND.COMMANDS.map((c, idx) =>
-                W.jsxs(
+              W.jsx("b", { children: G("Yeni test kaydını dinle:|Inspect unseen clip:") }),
+              SND.TEST_UTTERANCES.map((ut, idx) => {
+                let it = batch && batch.items[idx];
+                return W.jsxs(
                   "button",
                   {
                     type: "button",
-                    className: testIdx === idx && result ? "accent" : "",
-                    onClick: () => runTest(idx),
-                    children: [W.jsx(tl, {}), G(c.label)]
+                    className: activeTestIdx === idx ? "activeTab" : "",
+                    onClick: () => inspectClip(idx),
+                    children: [W.jsx(tl, {}), "#" + (idx + 1) + (it ? (it.ok ? " ✓" : " ✗") : "")]
                   },
-                  c.id
-                )
-              )
+                  ut.id
+                );
+              })
             ]
           })
         ]
@@ -178,7 +189,7 @@ function sndCommandTab({ s, u, go }) {
       W.jsxs("aside", {
         className: "panel socFlow",
         children: [
-          W.jsx("h3", { children: G("1. Asistana 3 komutu öğret|1. Teach 3 commands") }),
+          W.jsx("h3", { children: G("1. Asistana 3 komutu öğret (Eğitim)|1. Train 3 commands (Training)") }),
           W.jsx("div", {
             className: "socFlow",
             children: SND.COMMANDS.map(c => {
@@ -195,22 +206,71 @@ function sndCommandTab({ s, u, go }) {
               );
             })
           }),
-          result &&
+          W.jsx(bd, {
+            label: "Ortam gürültüsü (Test)|Background noise (Test)",
+            value: noisePct,
+            min: 0,
+            max: 65,
+            step: 5,
+            format: v => "%" + v,
+            set: v => {
+              setNoisePct(v);
+              if (batch) runUnseenBatch(v);
+            }
+          }),
+          W.jsxs("button", {
+            type: "button",
+            className: "accent wide",
+            onClick: () => runUnseenBatch(),
+            children: [W.jsx(ba, {}), G("6 Yeni Test Kaydını Sına|Evaluate 6 Unseen Clips")]
+          }),
+          W.jsx("small", {
+            children: G("Gizlilik: Mikrofon gerekmez, kişisel ses kaydı toplanmaz; tüm testler tarayıcı içi sentetik ses varyasyonlarıyla çalışır.|Privacy: No microphone or personal voice recording needed; all tests run on synthetic in-browser variations.")
+          }),
+          batch &&
             W.jsxs("div", {
               className: "socFlow",
               children: [
-                W.jsx(q, {
-                  type: result.ok ? "good" : "warn",
-                  children: result.ok
-                    ? G("Doğru tanıdı! Asistan 3B parmak izini %", "Recognised! Confidence: ") + result.res.bestConf + G(" güvenle eşleştirdi.|% match.")
-                    : G("Karıştırdı! Önce 3 komutu da yukarıdan öğretip tekrar dene.|Confused! Teach all 3 commands above first and retry.")
+                W.jsxs("div", {
+                  className: "rlStatsRow",
+                  children: [
+                    W.jsxs("div", {
+                      className: "rlStatCard",
+                      children: [
+                        W.jsx("small", { children: G("Test doğruluğu|Test accuracy") }),
+                        W.jsx("strong", { children: batch.correct + "/" + batch.total + " (%" + batch.testAcc + ")" }),
+                        W.jsx("span", { children: batch.testAcc >= 80 && trained.length >= 3 ? G("Hedef %80+ tamam!|80%+ target met!") : G("Hedef: %80+ (3 komut)|Goal: 80%+ (3 cmds)") })
+                      ]
+                    }),
+                    W.jsxs("div", {
+                      className: "rlStatCard",
+                      children: [
+                        W.jsx("small", { children: G("Ortalama güven puanı|Avg confidence") }),
+                        W.jsx("strong", { children: "%" + batch.avgConf }),
+                        W.jsx("span", { children: G("Güven ≠ Test doğruluğu|Confidence ≠ Accuracy") })
+                      ]
+                    })
+                  ]
                 }),
-                W.jsx("div", {
-                  className: "nnDeltaList",
-                  children: result.res.scores.map(sc =>
-                    W.jsxs("div", { className: "nnDeltaRow", children: [W.jsx("span", { children: G(sc.label) }), W.jsx("b", { className: "pos", children: "%" + sc.conf })] }, sc.id)
-                  )
-                })
+                W.jsx(q, {
+                  type: trained.length >= 3 && batch.testAcc >= 80 ? "good" : "warn",
+                  children:
+                    trained.length < 3
+                      ? G("Tüm 3 komutu öğretmeden bazı yeni kayıtlar tanınamaz! Eksik komutları yukarıdan öğret.|Teach all 3 commands above so unseen clips for every class can be recognized.")
+                      : batch.testAcc >= 80
+                      ? G("Harika! Eğitimde görmediği 6 farklı varyasyonda %" + batch.testAcc + " doğruluk aldın! Şimdi gürültüyü artırıp güven ve doğruluğun nasıl ayrıştığını da dene.|Great! Scored " + batch.testAcc + "% on 6 unseen variations! Try raising noise to watch confidence vs accuracy shift.")
+                      : G("Yüksek ortam gürültüsü (%" + noisePct + ") test doğruluğunu %" + batch.testAcc + "'e düşürdü! Daha temiz bir ortamla tekrar dene.|High background noise (" + noisePct + "%) lowered unseen accuracy to " + batch.testAcc + "%! Lower noise and retest.")
+                }),
+                activeItem &&
+                  W.jsx("div", {
+                    className: "nnDeltaList",
+                    children: [
+                      W.jsxs("small", { children: [G(activeItem.label), " → ", G(SND.COMMANDS.find(c => c.id === activeItem.predicted)?.label || activeItem.predicted), " (%", activeItem.conf, ")"] }),
+                      ...activeItem.scores.map(sc =>
+                        W.jsxs("div", { className: "nnDeltaRow", children: [W.jsx("span", { children: G(sc.label) }), W.jsx("b", { className: "pos", children: "%" + sc.conf })] }, sc.id)
+                      )
+                    ]
+                  })
               ]
             }),
           gf(s, 1) &&
@@ -244,7 +304,7 @@ function sndDenoiseTab({ s, u, go }) {
     setPulse(p => p + 1);
     let ev = SND.evaluateDenoise(nLo, nHi);
     if (ev.solved) {
-      u({ clarity: ev.clarity, marks: { ...s.marks, 2: !0 } }, "sndDenoise", null, "%" + ev.clarity);
+      u({ clarity: ev.clarity }, "sndDenoise", 2, "%" + ev.clarity);
     }
   }
 
@@ -339,6 +399,8 @@ function sndComposeTab({ s, u, go }) {
   let [expanded, setExpanded] = x.useState(!1);
 
   let spec = SND.makeBandSpectrum(activeNote.band, 0.5, 0, 0, 11, pulse);
+  let distinctCount = new Set(userNotes).size;
+  let canCompose = userNotes.length >= 6 && distinctCount >= 2;
 
   function addNote(note) {
     setActiveNote(note);
@@ -348,11 +410,10 @@ function sndComposeTab({ s, u, go }) {
   }
 
   function runCompose() {
-    if (userNotes.length < 6) return;
+    if (!canCompose) return;
     let matrix = SND.trainMarkov(userNotes);
     let created = SND.composeMarkov(matrix, userNotes[0], 8, 50 + userNotes.length * 13);
     setAiMelody(created);
-    // Play first 4 notes gently spaced for audio delight
     created.forEach((id, idx) => {
       let nObj = SND.NOTES.find(n => n.id === id) || SND.NOTES[0];
       setTimeout(() => {
@@ -361,7 +422,7 @@ function sndComposeTab({ s, u, go }) {
         SND.playTone(nObj.freq, 0.22, "triangle");
       }, idx * 240);
     });
-    u({ composed: (s.composed || 0) + 1, marks: { ...s.marks, 3: !0 } }, "sndCompose", null, created.join("-"));
+    u({ composed: (s.composed || 0) + 1 }, "sndCompose", 3, created.join("-"));
   }
 
   let matrix = SND.trainMarkov(userNotes);
@@ -390,8 +451,8 @@ function sndComposeTab({ s, u, go }) {
             onToggleExpand: () => setExpanded(v => !v),
             badgeText: G("Nota|Note") + ": " + activeNote.name + " · " + userNotes.length + " " + G("örnek|notes"),
             storyText: aiMelody.length
-              ? "AI Besteci senin nota geçiş olasılıklarını (Markov Zinciri) öğrenip yepyeni bir 8 notalık melodi üretti!|The AI Composer learned your note probabilities (Markov Chain) and composed a brand-new 8-note tune!"
-              : "Aşağıdaki piyano notalarına basarak en az 6 notalık örnek ver, sonra 'AI Bestelesin!'e tıkla!|Click at least 6 piano notes below to teach your style, then press 'Let AI Compose!'!"
+              ? "AI Besteci senin nota geçiş olasılıklarını (Markov Zinciri) öğrenip 8 notalık melodi üretti! (Duygu değil istatistiksel geçiş olasılıkları kullanılır.)|The AI Composer learned your note transition probabilities (Markov Chain) and generated an 8-note tune!"
+              : "En az 2 farklı notadan toplam 6+ notalık örnek gir, sonra 'AI Bestelesin!'e tıkla!|Click at least 6 notes (using 2+ distinct notes) to teach transitions, then press 'Let AI Compose!'!"
           }),
           W.jsx("div", {
             className: "galChipList",
@@ -414,7 +475,7 @@ function sndComposeTab({ s, u, go }) {
               W.jsxs("button", {
                 type: "button",
                 className: "accent",
-                disabled: userNotes.length < 6,
+                disabled: !canCompose,
                 onClick: runCompose,
                 children: [W.jsx(ys, {}), G("AI Bestelesin! (Markov)|Let AI Compose!")]
               }),
@@ -434,7 +495,7 @@ function sndComposeTab({ s, u, go }) {
           W.jsxs("div", {
             className: "nnFormulaBox",
             children: [
-              W.jsx("small", { children: G("Senin eğitim notaların (" + userNotes.length + "/6+)|Your training notes (" + userNotes.length + "/6+)") }),
+              W.jsx("small", { children: G("Senin eğitim notaların (" + userNotes.length + "/6+, " + distinctCount + " farklı)|Your training notes (" + userNotes.length + "/6+, " + distinctCount + " unique)") }),
               W.jsx("code", { children: userNotes.map(id => SND.NOTES.find(n => n.id === id)?.name || id).join(" · ") || "—" })
             ]
           }),
@@ -480,7 +541,7 @@ function sndCloneTab({ s, u }) {
     SND.playTone(cur.isClone ? 210 : 340, 0.25, cur.isClone ? "sawtooth" : "triangle");
     let okCnt = SND.VOICE_CLONE_CASES.filter(c => next[c.id] === c.isClone).length;
     if (okCnt === SND.VOICE_CLONE_CASES.length) {
-      u({ clonesSolved: !0, marks: { ...s.marks, 4: !0 } }, "sndClone", null, "3/3");
+      u({ clonesSolved: !0 }, "sndClone", 4, "3/3");
     }
   }
 
@@ -546,18 +607,21 @@ function sndCloneTab({ s, u }) {
 
 function sndDuelTab({ s, u }) {
   let SND = window.__KODERA_SND__;
-  let [ran, setRan] = x.useState(!1);
+  let [duelRes, setDuelRes] = x.useState(null);
   let [ans, setAns] = x.useState(-1);
   let [pulse, setPulse] = x.useState(1);
 
-  let cleanSpec = SND.makeBandSpectrum(4.5, 0.45, 0.05, 0, 11, 1);
-  let noisySpec = SND.makeBandSpectrum(4.5, 0.45, 0.92, 0, 11, 2);
+  let cleanSpec = duelRes ? duelRes.quiet.items[2].spec : SND.TEST_UTTERANCES[2].pattern;
+  let noisySpec = duelRes ? duelRes.noisy.items[2].spec : SND.applyAcousticNoise(SND.TEST_UTTERANCES[2].pattern, 0.58, 13);
 
   function runDuel() {
-    setRan(!0);
+    let allIds = ["basla", "dur", "zipla"];
+    let quiet = SND.evaluateCommandBatch(SND.TEST_UTTERANCES, allIds, 0.06);
+    let noisy = SND.evaluateCommandBatch(SND.TEST_UTTERANCES, allIds, 0.58);
+    setDuelRes({ quiet: quiet, noisy: noisy });
     setPulse(p => p + 1);
     SND.playTone(370, 0.25, "triangle");
-    u({ duelDone: !0 }, "sndDuel", null, "quiet vs noisy");
+    u({ duelDone: !0 }, "sndDuel", null, "quiet %" + quiet.testAcc + " vs noisy %" + noisy.testAcc);
   }
 
   return W.jsxs("div", {
@@ -566,7 +630,7 @@ function sndDuelTab({ s, u }) {
       W.jsxs("div", {
         className: "panel line spread wrapLine",
         children: [
-          W.jsx("b", { children: G("Aynı 'Dur!' komutu, iki farklı ortam!|Same 'Stop!' command, two environments!") }),
+          W.jsx("b", { children: G("Aynı 6 test kaydı, iki farklı ortamda canlı hesaplanır!|Same 6 unseen clips, computed live in two environments!") }),
           W.jsxs("button", { type: "button", className: "accent", onClick: runDuel, children: [W.jsx(ba, {}), G("İki ortamı 3B karşılaştır|Compare both in 3D")] })
         ]
       }),
@@ -576,31 +640,63 @@ function sndDuelTab({ s, u }) {
           W.jsxs("section", {
             className: "panel socFlow",
             children: [
-              W.jsxs("div", { className: "line spread", children: [W.jsx("h3", { children: G("A · Temiz Oda|A · Quiet Room") }), W.jsx("span", { className: "tag good", children: ran ? "%96 " + G("güven|conf") : G("Hazır|Ready") })] }),
-              W.jsx(snd3DStage, { spectrum: cleanSpec, pulseId: pulse, compact: !0, badgeText: G("Temiz|Quiet") + (ran ? " · %96" : "") })
+              W.jsxs("div", {
+                className: "line spread",
+                children: [
+                  W.jsx("h3", { children: G("A · Temiz Oda (%6 gürültü)|A · Quiet Room (6% noise)") }),
+                  W.jsx("span", { className: "tag good", children: duelRes ? G("Doğruluk|Acc") + " %" + duelRes.quiet.testAcc + " · " + G("Güven|Conf") + " %" + duelRes.quiet.avgConf : G("Hazır|Ready") })
+                ]
+              }),
+              W.jsx(snd3DStage, { spectrum: cleanSpec, pulseId: pulse, compact: !0, badgeText: G("Temiz|Quiet") + (duelRes ? " · " + duelRes.quiet.correct + "/6 (%" + duelRes.quiet.testAcc + ")" : "") })
             ]
           }),
           W.jsxs("section", {
             className: "panel socFlow",
             children: [
-              W.jsxs("div", { className: "line spread", children: [W.jsx("h3", { children: G("B · Gürültülü Sınıf|B · Noisy Class") }), W.jsx("span", { className: "tag warn", children: ran ? "%44 " + G("güven|conf") : G("Hazır|Ready") })] }),
-              W.jsx(snd3DStage, { spectrum: noisySpec, pulseId: pulse, compact: !0, badgeText: G("Gürültülü|Noisy") + (ran ? " · %44" : "") })
+              W.jsxs("div", {
+                className: "line spread",
+                children: [
+                  W.jsx("h3", { children: G("B · Gürültülü Sınıf (%58 gürültü)|B · Noisy Class (58% noise)") }),
+                  W.jsx("span", { className: "tag warn", children: duelRes ? G("Doğruluk|Acc") + " %" + duelRes.noisy.testAcc + " · " + G("Güven|Conf") + " %" + duelRes.noisy.avgConf : G("Hazır|Ready") })
+                ]
+              }),
+              W.jsx(snd3DStage, { spectrum: noisySpec, pulseId: pulse, compact: !0, badgeText: G("Gürültülü|Noisy") + (duelRes ? " · " + duelRes.noisy.correct + "/6 (%" + duelRes.noisy.testAcc + ")" : "") })
             ]
           })
         ]
       }),
-      ran &&
+      duelRes &&
         W.jsxs("section", {
           className: "panel socFlow",
           children: [
             W.jsx("h3", { children: G("Karşılaştırma sorusu|Comparison question") }),
-            W.jsx("p", { children: G("Gürültülü sınıfta sesli asistanın güven puanı neden %96'dan %44'e düştü?|Why did the assistant’s confidence drop from 96% to 44% in the noisy classroom?") }),
+            W.jsx("p", {
+              children: G(
+                "Gürültülü sınıfta test doğruluğu %" +
+                  duelRes.quiet.testAcc +
+                  "'ten %" +
+                  duelRes.noisy.testAcc +
+                  "'e, güven ise %" +
+                  duelRes.quiet.avgConf +
+                  "'ten %" +
+                  duelRes.noisy.avgConf +
+                  "'e neden düştü?|Why did unseen accuracy drop from " +
+                  duelRes.quiet.testAcc +
+                  "% to " +
+                  duelRes.noisy.testAcc +
+                  "% and confidence from " +
+                  duelRes.quiet.avgConf +
+                  "% to " +
+                  duelRes.noisy.avgConf +
+                  "% in the noisy room?"
+              )
+            }),
             W.jsx("div", {
               className: "line wrapLine",
               children: [
-                "Sınıfın duvar rengi değiştiği için|Because the wall colour changed",
-                "Arka plan uğultusu ve cızırtısı komutun 3B frekans şeklini gizlediği için|Because background rumble & hiss masked the command’s 3D frequency shape",
-                "Mikrofonun kablosu uzadığı için|Because the cable got longer"
+                "Gürültülü ortam eğitimdeki bütün komut şablonlarını sildiği için|Because noise erased all learned command prototypes",
+                "Arka plan uğultusu ve cızırtı diğer frekansları doldurup komut desenini bozduğu için|Because background noise filled other bands and distorted the command pattern",
+                "Yüksek ses ortamında modelin yalnızca bas komutları dinlediği için|Because high volume forced the model to listen only to bass"
               ].map((lbl, idx) =>
                 W.jsx(
                   "button",
@@ -609,7 +705,7 @@ function sndDuelTab({ s, u }) {
                     className: ans === idx ? (idx === 1 ? "accent" : "activeTab") : "",
                     onClick: () => {
                       setAns(idx);
-                      if (idx === 1) u({ duelDone: !0, marks: { ...s.marks, 5: !0 } }, "sndDuel", null, "correct");
+                      if (idx === 1) u({ duelDone: !0 }, "sndDuel", 5, "correct");
                     },
                     children: G(lbl)
                   },
@@ -617,7 +713,7 @@ function sndDuelTab({ s, u }) {
                 )
               )
             }),
-            ans >= 0 && W.jsx(q, { type: ans === 1 ? "good" : "warn", children: ans === 1 ? G("Doğru! Arka plan gürültüsü diğer frekans sütunlarını da yükseltip komutu bulanıklaştırır.|Correct! Background noise lifts outer columns and blurs the command shape.") : G("İki 3B dağın sol ve sağ uçlarına bak: B'de gürültü sütunları komutu bastırıyor.|Look at the outer columns of B: noise towers mask the command.") })
+            ans >= 0 && W.jsx(q, { type: ans === 1 ? "good" : "warn", children: ans === 1 ? G("Doğru! Arka plan gürültüsü diğer frekans sütunlarını da yükseltip komutun akustik parmak izini bulanıklaştırır.|Correct! Background noise lifts extra frequency columns and blurs the acoustic fingerprint.") : G("İki 3B dağın sütunlarına tekrar bak: B’de gürültü enerjisi dış ve orta bantlara dolup komut şeklini değiştiriyor.|Compare both 3D spectra again: noise energy in B floods extra bands and distorts the command shape.") })
           ]
         })
     ]

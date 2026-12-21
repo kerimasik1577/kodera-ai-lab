@@ -354,21 +354,21 @@
     ],
     [
       "Doğru K avı|Find the right K",
-      "4 gizli uzay ailesi var! K değerini 2'den 6'ya kadar dene, Dirsek Grafiği'nin nerede kırıldığını bul ve doğru K sayısını seç.|There are 4 hidden space families! Try K from 2 to 6, spot the bend on the Elbow chart and pick the right K.",
-      "K sayısını çok küçük (2) veya çok büyük (6) seçmek kümeleri nasıl bozdu?|How did choosing K too small (2) or too large (6) distort the clusters?",
-      "Önce tahminini yap, K=2, 3, 4, 5 düğmelerini dene ve dirsek grafiğindeki keskin kırılma noktasını (K=4) işaretle.|Make a guess, test K=2..5, then confirm the sharp elbow bend at K=4."
+      "Bu uzay galaksisinde kaç doğal küme olduğunu keşfet! En az 3 farklı K değerini deneyerek kendi Dirsek Grafiğini oluştur ve kırılma noktasını belirle.|Discover how many natural clusters appear in this galaxy! Test at least 3 different K values to build your Elbow chart and spot the bend.",
+      "K sayısını çok küçük (2) veya çok büyük (6) seçmek kümeleri nasıl etkiledi? Her gerçek veri setinde tek bir mutlak K olur mu?|How did choosing K too small (2) or too large (6) affect clusters? Does every real dataset have only one absolute K?",
+      "Önce K=2..6 düğmelerinden en az üçünü deneyip grafiği oluştur; eğrinin keskin kırılıp düzleştiği K değerini seç.|First test at least three K values from 2 to 6 to plot the curve, then select the K where the drop flattens sharply."
     ],
     [
       "Anlam uzayı|Meaning space",
-      "3B Anlam Galaksisi'nde bir kelimeye tıkla, en yakın komşularını gör ve 'Kral − Erkek + Kadın = ?' 3B kelime matematiğini çalıştır.|Click a word in the 3D Meaning Galaxy to see its nearest neighbours, then run 'King − Man + Woman = ?' 3D vector math.",
-      "Birbirine anlamca benzeyen kelimeler 3B uzayda neden aynı mahallede toplanıyor?|Why do words with similar meanings gather in the same 3D neighbourhood?",
-      "En az bir kelimeye tıkla ve sağ panelden 'Kral − Erkek + Kadın' 3B ok deneyini çalıştır.|Click at least one word and trigger the 'King − Man + Woman' 3D arrow analogy."
+      "Öğretim amaçlı hazırlanmış 3B Anlam Galaksisi'nde bir kelimenin en yakın komşularını incele ve 3B vektör oklarıyla kelime matematiğini dene.|Explore nearest neighbours in this classroom 3D Meaning Galaxy, then test 3D vector-arrow word math.",
+      "Gerçek dil modelleri bu kelime konumlarını milyonlarca metinden nasıl öğrenir?|How do real language models learn word coordinates from millions of texts?",
+      "Önce bir kelime seçip 3B komşularını gör, ardından sağ panelden bir 3B vektör oku deneyi çalıştır.|First click a word to inspect its 3D neighbours, then run a 3D vector analogy on the right."
     ],
     [
       "Anomali radarı|Anomaly radar",
-      "3B Radar Eşiği kaydırıcısını ayarlayarak normal yıldızlara yanlış alarm vermeden 4 aykırı/sahte yıldızı (%100) yakala.|Tune the 3D Radar Radius slider to catch all 4 alien outliers with 0 false alarms on normal stars.",
+      "3B Radar Eşiği kaydırıcısını ayarlayarak normal yıldızlara yanlış alarm vermeden aykırı yıldızların tamamını (%100) yakala.|Tune the 3D Radar Radius slider to catch all outlier stars with zero false alarms on normal stars.",
       "Radar küresini çok daraltırsak veya çok genişletirsek hangi iki farklı hata oluşur?|What two opposite errors occur when the radar bubble is too small vs too large?",
-      "Kaydırıcıyı 1.15–1.40 arasına getir: 3B radar küreleri normal aileleri sararken dışarıda kalan 4 kırmızı yıldız yakalanır!|Move the slider to ~1.25 so the 3D domes cover normal families while catching all 4 red outliers!"
+      "Kaydırıcıyı yavaşça oynat: yanlış alarm (normal yıldız) ve kaçan aykırı sayılarını aynı anda 0 yapan denge yarıçapını bul.|Adjust the slider gently until both false alarms (normal stars) and missed outliers reach 0."
     ],
     [
       "Kendi galaksim|My galaxy",

@@ -132,6 +132,34 @@
     return { sigPct: sigPct, cleanPct: cleanPct, clarity: clarity, solved: clarity >= 90 };
   }
 
+  // 6 distinct unseen test utterances (2 acoustic variations per command — NEVER identical to training prototypes!)
+  var TEST_UTTERANCES = [
+    { id: "t_basla_1", expected: "basla", label: "Test 1 · Başla (Hızlı ton)|Test 1 · Start (Fast pitch)", freq: 228, pattern: [0.76, 0.96, 0.74, 0.38, 0.22, 0.16, 0.14, 0.11, 0.09, 0.07, 0.06, 0.05] },
+    { id: "t_basla_2", expected: "basla", label: "Test 2 · Başla (Yumuşak)|Test 2 · Start (Soft tone)", freq: 256, pattern: [0.72, 0.84, 0.76, 0.44, 0.26, 0.18, 0.15, 0.12, 0.09, 0.08, 0.07, 0.06] },
+    { id: "t_dur_1", expected: "dur", label: "Test 3 · Dur (Net orta)|Test 3 · Stop (Crisp mid)", freq: 358, pattern: [0.18, 0.24, 0.44, 0.84, 0.91, 0.74, 0.38, 0.20, 0.14, 0.09, 0.07, 0.05] },
+    { id: "t_dur_2", expected: "dur", label: "Test 4 · Dur (Hafif tiz)|Test 4 · Stop (Brighter)", freq: 392, pattern: [0.12, 0.16, 0.30, 0.68, 0.88, 0.89, 0.48, 0.24, 0.16, 0.10, 0.08, 0.06] },
+    { id: "t_zipla_1", expected: "zipla", label: "Test 5 · Zıpla (Yüksek)|Test 5 · Jump (High)", freq: 525, pattern: [0.08, 0.10, 0.14, 0.20, 0.28, 0.38, 0.64, 0.88, 0.92, 0.70, 0.38, 0.18] },
+    { id: "t_zipla_2", expected: "zipla", label: "Test 6 · Zıpla (Parlak)|Test 6 · Jump (Bright)", freq: 565, pattern: [0.05, 0.07, 0.11, 0.14, 0.20, 0.28, 0.50, 0.76, 0.94, 0.84, 0.52, 0.26] }
+  ];
+
+  function applyAcousticNoise(pattern, noiseLevel, seed) {
+    var n = Math.max(0, Math.min(1, noiseLevel || 0));
+    if (n <= 0.001) return pattern.slice();
+    var out = [];
+    // Competing room-chatter / traffic spectral burst that masks commands at high ambient noise
+    var burstCenter = ((Math.abs(seed || 1) * 5 + 3) % 9) + 1;
+    var burstPower = n > 0.22 ? Math.pow((n - 0.22) / 0.78, 0.95) * 1.55 : 0;
+    for (var b = 0; b < 12; b++) {
+      var wave = Math.abs(Math.sin((b + 1) * 7.3 + (seed || 1) * 4.7));
+      var dBurst = b - burstCenter;
+      var burst = burstPower * Math.exp(-(dBurst * dBurst) / 4.2);
+      var edgeNoise = (b <= 2 || b >= 9 ? 0.55 : 0.25) * n * (0.4 + 0.6 * wave);
+      var damped = pattern[b] * (1 - n * 0.78) + edgeNoise + burst;
+      out.push(+Math.min(1, Math.max(0.04, damped)).toFixed(3));
+    }
+    return out;
+  }
+
   function classifyCommand(testSpec, trainedIds, noiseLevel) {
     var bestId = COMMANDS[0].id;
     var bestScore = -Infinity;
@@ -144,7 +172,7 @@
         var diff = testSpec[b] - (isTrained ? cmd.pattern[b] : 0.42);
         distSq += diff * diff;
       }
-      var conf = isTrained ? Math.max(5, Math.min(99, Math.round(100 * Math.exp(-distSq * (0.9 + (noiseLevel || 0) * 0.8))))) : 18;
+      var conf = isTrained ? Math.max(5, Math.min(99, Math.round(100 * Math.exp(-distSq * (0.85 + (noiseLevel || 0) * 0.65))))) : 18;
       scores.push({ id: cmd.id, label: cmd.label, conf: conf });
       if (conf > bestScore) {
         bestScore = conf;
@@ -152,6 +180,26 @@
       }
     }
     return { bestId: bestId, bestConf: bestScore, scores: scores };
+  }
+
+  function evaluateCommandBatch(utterances, trainedIds, noiseLevel) {
+    var list = utterances && utterances.length ? utterances : TEST_UTTERANCES;
+    var n = Math.max(0, Math.min(1, noiseLevel || 0));
+    var correct = 0;
+    var confSum = 0;
+    var items = [];
+    for (var i = 0; i < list.length; i++) {
+      var utt = list[i];
+      var noisySpec = applyAcousticNoise(utt.pattern, n, i + 11);
+      var res = classifyCommand(noisySpec, trainedIds, n);
+      var ok = res.bestId === utt.expected && trainedIds.indexOf(utt.expected) !== -1;
+      if (ok) correct++;
+      confSum += res.bestConf;
+      items.push({ id: utt.id, label: utt.label, expected: utt.expected, predicted: res.bestId, conf: res.bestConf, ok: ok, spec: noisySpec, scores: res.scores });
+    }
+    var testAcc = list.length ? Math.round((correct / list.length) * 100) : 0;
+    var avgConf = list.length ? Math.round(confSum / list.length) : 0;
+    return { correct: correct, total: list.length, testAcc: testAcc, avgConf: avgConf, items: items };
   }
 
   function trainMarkov(noteIds) {
@@ -207,15 +255,15 @@
     ],
     [
       "Komut tanı|Voice command",
-      "Sesli asistana 'Başla!', 'Dur!' ve 'Zıpla!' komutlarının üçünü de öğret, sonra gizli bir test sesini doğru tanıt.|Teach the assistant all 3 commands ('Start!', 'Stop!', 'Jump!'), then accurately recognise a test sound.",
-      "Sesli asistan bizim söylediğimiz kelimeleri harf olarak mı yoksa ses frekans parmak iziyle mi ayırt eder?|Does a voice assistant distinguish commands by spelling or by acoustic frequency fingerprints?",
-      "Üç komutun yanındaki 'Öğret' düğmelerine bas, sonra 'Komut sına' ile test et.|Click 'Train' on all three commands, then test them."
+      "Asistana 'Başla!', 'Dur!' ve 'Zıpla!' komutlarını öğret, sonra eğitimde hiç görmediği 6 yeni test kaydında en az %80 test doğruluğuna ulaş.|Teach all 3 commands ('Start!', 'Stop!', 'Jump!'), then achieve at least 80% accuracy on 6 unseen test recordings.",
+      "Modelin tek bir kayıttaki güven puanı ile 6 yeni kayıttaki test doğruluğu neden aynı şey değildir?|Why is single-clip confidence not the same as overall accuracy across 6 unseen test clips?",
+      "Önce 3 komutu da öğret, ortam gürültüsünü incele ve '6 Yeni Test Kaydını Sına' düğmesiyle görmediği örnekleri test et.|First train all 3 commands, inspect the noise slider, then run 'Evaluate 6 Unseen Clips'."
     ],
     [
       "Gürültü filtresi|Noise filter",
       "Rüzgâr uğultusu ve tiz cızırtı arasına saklanmış melodiyi kurtar! 3B bant filtresini ayarlayıp netliği %90+ yap.|Rescue the melody buried in low rumble and high hiss! Adjust the 3D band filter until clarity reaches 90%+.",
       "Filtre penceresini aşırı daraltırsak gürültüyle birlikte neyi de kaybederiz?|If we narrow the filter window too much, what else do we accidentally erase besides noise?",
-      "Alt kesimi 3 civarına, üst kesimi 8 civarına getirerek sadece gürültü uçlarını kes.|Set Low Cut around 3 and High Cut around 8 to slice off only the noisy outer bands."
+      "Sol ve sağ kesim perdelerini dış gürültü bantlarını kesecek ama orta melodi bantlarını koruyacak biçimde dengele.|Balance the low and high filter curtains so outer noise bands drop while the middle melody stays intact."
     ],
     [
       "AI besteci|AI composer",
@@ -370,11 +418,14 @@
     NOTES: NOTES,
     INSTRUMENTS: INSTRUMENTS,
     COMMANDS: COMMANDS,
+    TEST_UTTERANCES: TEST_UTTERANCES,
     VOICE_CLONE_CASES: VOICE_CLONE_CASES,
     playTone: playTone,
     makeBandSpectrum: makeBandSpectrum,
+    applyAcousticNoise: applyAcousticNoise,
     evaluateDenoise: evaluateDenoise,
     classifyCommand: classifyCommand,
+    evaluateCommandBatch: evaluateCommandBatch,
     trainMarkov: trainMarkov,
     composeMarkov: composeMarkov,
     SND_COVER_SVG: SND_COVER_SVG,

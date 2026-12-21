@@ -10,17 +10,20 @@
  *   5: Başlangıç tuzağı (duel)  — Side-by-side 3D Unlucky Start vs Smart Start (K-Means++)
  */
 
-function galElbowChart({ curve = [], activeK = 4 }) {
-  if (!curve.length) return null;
+function galElbowChart({ curve = [], activeK = 2, tested = null }) {
+  let visible = curve.filter(c => c.k >= 2 && (!tested || tested.has(c.k)));
+  if (!visible.length) return null;
   let w = 320;
-  let h = 112;
+  let h = 114;
   let padL = 24;
   let padR = 16;
   let padT = 16;
   let padB = 24;
-  let maxI = Math.max(10, ...curve.map(c => c.inertia));
-  let coords = curve.map((c, idx) => {
-    let px = padL + (idx / Math.max(1, curve.length - 1)) * (w - padL - padR);
+  let ks = [2, 3, 4, 5, 6];
+  let maxI = Math.max(10, ...curve.filter(c => c.k >= 2).map(c => c.inertia));
+  let coords = visible.map(c => {
+    let slot = ks.indexOf(c.k);
+    let px = padL + (Math.max(0, slot) / (ks.length - 1)) * (w - padL - padR);
     let py = padT + (1 - c.inertia / maxI) * (h - padT - padB);
     return { k: c.k, inertia: c.inertia, x: px, y: py };
   });
@@ -32,12 +35,16 @@ function galElbowChart({ curve = [], activeK = 4 }) {
       W.jsxs("svg", {
         viewBox: "0 0 " + w + " " + h,
         className: "rlChartSvg",
-        style: { height: "110px" },
+        style: { height: "112px" },
         role: "img",
-        "aria-label": G("Dirsek grafiği (K değerine göre toplam uzaklık)|Elbow chart (total distance vs K)"),
+        "aria-label": G("Deneylerinden oluşan dirsek grafiği|Elbow chart built from your tests"),
         children: [
           W.jsx("line", { x1: padL, y1: h - padB, x2: w - padR, y2: h - padB, stroke: "var(--line)", strokeDasharray: "4 4" }),
-          W.jsx("polyline", { fill: "none", stroke: "var(--ac)", strokeWidth: "2.8", strokeLinecap: "round", strokeLinejoin: "round", points: poly }),
+          ks.map((kVal, idx) => {
+            let xPos = padL + (idx / (ks.length - 1)) * (w - padL - padR);
+            return W.jsx("text", { x: xPos, y: h - 6, textAnchor: "middle", fontSize: "10", fontWeight: kVal === activeK ? "800" : "600", fill: kVal === activeK ? "var(--ac)" : "var(--muted)", children: "K=" + kVal }, "lbl" + kVal);
+          }),
+          coords.length >= 2 && W.jsx("polyline", { fill: "none", stroke: "var(--ac)", strokeWidth: "2.8", strokeLinecap: "round", strokeLinejoin: "round", points: poly }),
           coords.map(c =>
             W.jsxs(
               "g",
@@ -46,19 +53,19 @@ function galElbowChart({ curve = [], activeK = 4 }) {
                   W.jsx("circle", {
                     cx: c.x,
                     cy: c.y,
-                    r: c.k === activeK ? 6.5 : 4.2,
+                    r: c.k === activeK ? 6.5 : 4.4,
                     fill: c.k === activeK ? "#f59e0b" : "var(--ac)",
                     stroke: "#fff",
                     strokeWidth: "1.8"
                   }),
                   W.jsx("text", {
                     x: c.x,
-                    y: h - 6,
+                    y: Math.max(12, c.y - 8),
                     textAnchor: "middle",
-                    fontSize: "10",
-                    fontWeight: c.k === activeK ? "800" : "600",
-                    fill: c.k === activeK ? "var(--ac)" : "var(--muted)",
-                    children: "K=" + c.k
+                    fontSize: "9.5",
+                    fontWeight: "700",
+                    fill: "var(--ink)",
+                    children: c.inertia
                   })
                 ]
               },
@@ -70,8 +77,8 @@ function galElbowChart({ curve = [], activeK = 4 }) {
       W.jsxs("div", {
         className: "rlChartMeta",
         children: [
-          W.jsx("span", { children: G("Aşağı inmesi = Daha sıkı gruplar|Lower = Tighter clusters") }),
-          W.jsxs("span", { children: [G("Seçili|Active"), ": K=", activeK] })
+          W.jsx("span", { children: G("Denenen K değerleri grafiğe eklenir|Tested K values plot live") }),
+          W.jsxs("span", { children: [G("Denenen|Tested"), ": ", visible.length, "/5 · K=", activeK] })
         ]
       })
     ]
@@ -117,9 +124,8 @@ function galClusterTab({ s, u, go }) {
     let patch = { steps: (s.steps || 0) + 1 };
     if (settled) {
       setAssignments(nextA);
-      patch.marks = { ...s.marks, 0: !0 };
     }
-    u(patch, "galStep", null, "move r" + nextRound);
+    u(patch, "galStep", settled ? 0 : null, "move r" + nextRound);
   }
 
   function autoSolve() {
@@ -128,7 +134,7 @@ function galClusterTab({ s, u, go }) {
     setAssignments(solved.assignments);
     setRound(r => Math.max(r + 1, 3));
     setPhase("done");
-    u({ steps: (s.steps || 0) + 3, marks: { ...s.marks, 0: !0 } }, "galAuto", null, "inertia " + solved.inertia);
+    u({ steps: (s.steps || 0) + 3 }, "galAuto", 0, "inertia " + solved.inertia);
   }
 
   function resetGame() {
@@ -270,7 +276,7 @@ function galClusterTab({ s, u, go }) {
   });
 }
 
-// Tab 1 · Doğru K avı (Core Mission 2: Elbow Method on 4 Space Families!)
+// Tab 1 · Doğru K avı (Core Mission 2: Experimental Elbow Method — Zero Spoilers!)
 function galElbowTab({ s, u, go }) {
   let GAL = window.__KODERA_GAL__;
   let points = GAL.FOUR_GALAXY;
@@ -282,6 +288,7 @@ function galElbowTab({ s, u, go }) {
   let [expanded, setExpanded] = x.useState(!1);
 
   let cur = curve.find(c => c.k === kVal) || curve[1];
+  let canDecide = tried.size >= 3;
 
   function pickK(k) {
     setKVal(k);
@@ -293,18 +300,27 @@ function galElbowTab({ s, u, go }) {
   }
 
   function submitBestK(k) {
+    if (!canDecide) return;
     setAnswerK(k);
     if (k === 4) {
-      u({ elbowSolved: !0, marks: { ...s.marks, 1: !0 } }, "galElbow", null, "K=4");
+      u({ elbowSolved: !0 }, "galElbow", 1, "K=4 (" + tried.size + " K tested)");
     }
   }
 
   let story =
-    kVal < 4
-      ? "K=" + kVal + " yetmiyor! Bazı farklı yıldız aileleri aynı renge sıkıştı (uzaklık yüksek: " + cur.inertia + ").|K=" + kVal + " is too few! Separate star families got squished together (distance: " + cur.inertia + ")."
-      : kVal === 4
-      ? "Tam isabet! K=4 seçildiğinde toplam uzaklık 39.5'ten 3.5'e çakıldı — Dirsek Grafiği tam burada kırılıyor!|Bullseye! At K=4 total distance drops sharply from 39.5 down to 3.5 — that’s the Elbow bend!"
-      : "K=" + kVal + " fazla bölüyor! Uzaklık artık neredeyse hiç düşmüyor (" + cur.inertia + "), aynı aile gereksiz yere parçalandı.|K=" + kVal + " splits unnecessarily! Distance barely drops anymore (" + cur.inertia + ").";
+    "K=" +
+    kVal +
+    " için toplam uzaklık (hata) = " +
+    cur.inertia +
+    ". Farklı K değerlerini dene (" +
+    tried.size +
+    "/3+ denendi) ve grafiğin nerede keskin kırılıp düzleştiğini kendin keşfet!|At K=" +
+    kVal +
+    ", total distance (inertia) = " +
+    cur.inertia +
+    ". Test at least 3 K values (" +
+    tried.size +
+    "/3+ tried) and spot where the curve bends and flattens!";
 
   return W.jsxs("div", {
     className: "nnMainGrid" + (expanded ? " expanded" : ""),
@@ -334,7 +350,7 @@ function galElbowTab({ s, u, go }) {
                     className: kVal === k ? "activeTab" : "",
                     "aria-pressed": kVal === k,
                     onClick: () => pickK(k),
-                    children: "K = " + k
+                    children: "K = " + k + (tried.has(k) ? " ✓" : "")
                   },
                   k
                 )
@@ -346,14 +362,21 @@ function galElbowTab({ s, u, go }) {
       W.jsxs("aside", {
         className: "panel socFlow",
         children: [
-          W.jsx("h3", { children: G("Dirsek Grafiği (Elbow Yöntemi)|Elbow Chart") }),
+          W.jsx("h3", { children: G("Dirsek Grafiği (Deneylerinden Oluşur)|Elbow Chart (Built from Your Tests)") }),
           W.jsx("p", {
             children: G(
-              "K'yı artırdıkça yıldızların mıknatıslara uzaklığı hızla düşer. Eğrinin kol dirseği gibi keskin kırılıp düzleştiği yer en doğru grup sayısıdır!|As K grows, distance drops fast until it hits a sharp elbow bend and flattens — that bend is the best K!"
+              "Her farklı K değerine tıkladığında o nokta grafiğe eklenir. En az 3 farklı K deneyip eğrinin nerede keskin kırılıp düzleştiğini bul!|Each K you test gets plotted below. Test at least 3 K values to see where the error curve bends and flattens!"
             )
           }),
-          W.jsx(galElbowChart, { curve: curve, activeK: kVal }),
-          W.jsx("h3", { children: G("Kararın: Bu galakside kaç gerçek aile var?|Your verdict: How many true families?") }),
+          W.jsx(galElbowChart, { curve: curve, activeK: kVal, tested: tried }),
+          W.jsx("div", {
+            className: "checkpoints",
+            children: [
+              [G("En az 3 farklı K dene|Test 3+ K values") + " (" + Math.min(3, tried.size) + "/3)", canDecide],
+              [G("Kırılma noktasını onayla|Confirm elbow K"), gf(s, 1)]
+            ].map(([lbl, ok], idx) => W.jsxs("span", { className: ok ? "done" : "", children: [ok && W.jsx(H, {}), lbl] }, idx))
+          }),
+          W.jsx("h3", { children: G("Kararın: Bu veri için en dengeli K hangisi?|Your verdict: Best balanced K?") }),
           W.jsx("div", {
             className: "line wrapLine",
             children: [2, 3, 4, 5, 6].map(k =>
@@ -361,24 +384,29 @@ function galElbowTab({ s, u, go }) {
                 "button",
                 {
                   type: "button",
+                  disabled: !canDecide,
                   className: answerK === k ? (k === 4 ? "accent" : "activeTab") : "",
                   onClick: () => submitBestK(k),
-                  children: k + " " + G("aile|families")
+                  children: "K = " + k
                 },
                 k
               )
             )
           }),
+          !canDecide &&
+            W.jsx("small", {
+              children: G("Karar vermek için önce sol taraftan en az 3 farklı K düğmesini dene.|Test at least 3 different K buttons on the left before submitting your verdict.")
+            }),
           answerK > 0 &&
             W.jsx(q, {
               type: answerK === 4 ? "good" : "warn",
               children:
                 answerK === 4
                   ? G(
-                      "Doğru! Dirsek Grafiği tam K=4 noktasında keskin kırılıyor (39.5 → 3.5), sonrasında neredeyse düz gidiyor.|Correct! The Elbow chart bends sharply at K=4 (39.5 → 3.5) and flattens afterward."
+                      "Harika çıkarım! K=4’te toplam uzaklık keskin biçimde düşüyor, K=5 ve 6’da ise artık neredeyse yataylaşıyor. (Not: Gerçek veri setlerinde amaç ve ayrıntı düzeyine göre birden fazla anlamlı K olabilir.)|Great deduction! Distance drops sharply at K=4 and barely changes at K=5–6. (Note: Real datasets can have more than one useful K depending on your goal.)"
                     )
                   : G(
-                      "Grafiğe tekrar bak: hangi K değerinden sonra çizgi neredeyse tamamen yataylaşıyor?|Look at the chart again: after which K does the curve become almost flat?"
+                      "Grafiğindeki sayılara tekrar bak: hangi K’de büyük bir düşüş olup sonraki K’lerde çizgi neredeyse yataylaşıyor?|Check your plotted numbers again: after which K does the curve drop sharply and then flatten?"
                     )
             }),
           gf(s, 1) &&
@@ -402,6 +430,7 @@ function galEmbedTab({ s, u, go }) {
   let [analogyIdx, setAnalogyIdx] = x.useState(-1);
   let [expanded, setExpanded] = x.useState(!1);
   let [exploredWord, setExploredWord] = x.useState(!1);
+  let [ranAnalogy, setRanAnalogy] = x.useState(!1);
 
   let selectedWord = words.find(w => w.id === selectedId) || words[0];
   let nearest = GAL.findNearestWords(selectedId, 3);
@@ -411,16 +440,20 @@ function galEmbedTab({ s, u, go }) {
     setSelectedId(id);
     setAnalogyIdx(-1);
     setExploredWord(!0);
+    if (ranAnalogy) {
+      u({ analogiesDone: Math.max(1, s.analogiesDone || 0) }, "galEmbed", 2, id);
+    }
   }
 
   function runAnalogy(idx) {
     setAnalogyIdx(idx);
+    setRanAnalogy(!0);
     let an = GAL.ANALOGIES[idx];
     setSelectedId(an.answer);
     u(
-      { analogiesDone: (s.analogiesDone || 0) + 1, marks: { ...s.marks, 2: !0 } },
+      { analogiesDone: (s.analogiesDone || 0) + 1 },
       "galAnalogy",
-      null,
+      exploredWord ? 2 : null,
       an.id
     );
   }
@@ -429,9 +462,9 @@ function galEmbedTab({ s, u, go }) {
     ? activeAnalogy.explain
     : "'" +
       G(selectedWord.label) +
-      "' yıldızına en yakın 3 komşu mavi ışınlarla bağlandı! Yapay zekâ yakın anlamlı kelimeleri 3B uzayda komşu yapar.|The 3 closest neighbours to '" +
+      "' yıldızına en yakın 3 komşu mavi ışınlarla bağlandı! (Bu 3B konumlar öğretim amacıyla hazırlandı; gerçek modeller bunları büyük metinlerden öğrenir.)|The 3 closest neighbours to '" +
       G(selectedWord.label) +
-      "' are linked by blue rays! AI places related words as 3D neighbours.";
+      "' are linked! (These 3D spots are pre-placed for class; real models learn vectors from huge texts.)";
 
   return W.jsxs("div", {
     className: "nnMainGrid" + (expanded ? " expanded" : ""),
@@ -519,6 +552,18 @@ function galEmbedTab({ s, u, go }) {
               )
             )
           }),
+          W.jsx("div", {
+            className: "checkpoints",
+            children: [
+              [G("1. Bir kelime seçip komşularını gör|1. Inspect a word’s neighbours"), exploredWord],
+              [G("2. Bir 3B vektör oku dene|2. Run a 3D vector analogy"), ranAnalogy]
+            ].map(([lbl, ok], idx) => W.jsxs("span", { className: ok ? "done" : "", children: [ok && W.jsx(H, {}), lbl] }, idx))
+          }),
+          W.jsx("small", {
+            children: G(
+              "Bilimsel not: Bu 3B uzay ders için önceden konumlandırılmış sade bir modeldir; gerçek dil modelleri kelime vektörlerini büyük metinlerden yüzlerce boyutta öğrenir.|Scientific note: These 3D spots are pre-placed for teaching; real language models learn vectors in hundreds of dimensions from huge text corpora."
+            )
+          }),
           activeAnalogy &&
             W.jsx(q, {
               type: "good",
@@ -554,7 +599,7 @@ function galAnomalyTab({ s, u, go }) {
     setRadius(nextR);
     let ev = GAL.evaluateAnomalyRadar(points, nextR);
     if (ev.perfect) {
-      u({ anomalyPerfect: !0, marks: { ...s.marks, 3: !0 } }, "galAnomaly", null, "r=" + nextR.toFixed(2));
+      u({ anomalyPerfect: !0 }, "galAnomaly", 3, "r=" + nextR.toFixed(2));
     }
   }
 
@@ -681,8 +726,7 @@ function galSandboxTab({ s, u }) {
     setAssignments(res.assignments);
     setInertia(res.inertia);
     let patch = { customStars: Math.max(s.customStars || 0, added) };
-    if (added >= 6) patch.marks = { ...s.marks, 4: !0 };
-    u(patch, "galCustom", null, points.length + " stars K=" + kVal);
+    u(patch, "galCustom", added >= 6 ? 4 : null, points.length + " stars K=" + kVal);
   }
 
   return W.jsxs("div", {
@@ -801,7 +845,7 @@ function galDuelTab({ s, u }) {
   function pickAns(idx) {
     setAns(idx);
     if (resA && idx === 1) {
-      u({ duelDone: !0, marks: { ...s.marks, 5: !0 } }, "galDuel", null, "correct");
+      u({ duelDone: !0 }, "galDuel", 5, "correct");
     }
   }
 
@@ -893,7 +937,7 @@ function galDuelTab({ s, u }) {
             W.jsx("div", {
               className: "line wrapLine",
               children: [
-                "A yönteminde yıldızlar silindiği için|Because stars were deleted in A",
+                "A yönteminde küme merkezleri hiç hareket etmediği için|Because centroids never moved in method A",
                 "Mıknatısları baştan birbirinden uzağa (akıllıca) dağıtmak her ailenin ayrı yakalanmasını sağladığı için|Spreading starting magnets far apart lets each star family be captured cleanly",
                 "B'de daha çok mıknatıs (K=6) kullanıldığı için|Because B used more magnets (K=6)"
               ].map((lbl, idx) =>

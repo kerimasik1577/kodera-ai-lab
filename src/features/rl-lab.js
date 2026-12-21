@@ -439,8 +439,10 @@ function rlExploreTab({ s, u }) {
     let scoreA = gA.reward + (gA.goal ? 20 : 0);
     let scoreB = gB.reward + (gB.goal ? 20 : 0);
     let winner = Math.abs(scoreA - scoreB) <= 2 ? 2 : scoreA > scoreB ? 0 : 1;
-    setRes({ runA, runB, gA, gB, rateA, rateB, winner });
-    u({ exploreDone: !0 }, "rlExplore", guess === winner ? 1 : null, epsA + "% / " + epsB + "%");
+    let meaningfulContrast = Math.abs(epsA - epsB) >= 15;
+    setRes({ runA, runB, gA, gB, rateA, rateB, winner, meaningfulContrast });
+    // Learning from an unexpected outcome counts! Do not require the initial guess to be right.
+    u({ exploreDone: meaningfulContrast || s.exploreDone }, "rlExplore", meaningfulContrast ? 1 : null, epsA + "% / " + epsB + "%");
   }
 
   return W.jsx("div", {
@@ -457,7 +459,7 @@ function rlExploreTab({ s, u }) {
         }),
         W.jsx("p", {
           children: G(
-            "İki ajan da başta yalnızca alttaki küçük çıkışı (★ +15) biliyor; duvarın arkasındaki büyük hedef bayrak (⚑ +65) henüz keşfedilmedi. İki keşif oranını (ε) ayarla, tahmin et ve yarıştır.|Both agents start knowing only the nearby small exit (★ +15), while the big goal flag (⚑ +65) behind the wall is unexplored. Set two exploration rates, predict and race."
+            "İki ajan da başta yalnızca alttaki küçük çıkışı (★ +15) biliyor; duvarın arkasındaki büyük hedef bayrak (⚑ +65) henüz keşfedilmedi. En az 15 puan farklı iki keşif oranı (ε) seç, tahminini yap ve Q-öğrenmeyi canlı yarıştır!|Both agents start knowing only the nearby small exit (★ +15), while the big goal flag (⚑ +65) behind the wall is unexplored. Pick two exploration rates at least 15 points apart, predict and race live Q-learning!"
           )
         }),
         W.jsxs("div", {
@@ -467,12 +469,12 @@ function rlExploreTab({ s, u }) {
               className: "socTrial socFlow",
               children: [
                 W.jsxs("div", { className: "line spread", children: [W.jsx("h3", { children: "A · " + G("Ajan|Agent") }), W.jsx("b", { children: "ε = %" + epsA })] }),
-                W.jsx(bd, { label: "A · Keşif oranı|A · Explore rate", value: epsA, min: 0, max: 60, step: 5, set: v => { setEpsA(v); setRes(null); setGuess(-1); }, format: v => "%" + v }),
+                W.jsx(bd, { label: "A · Keşif oranı|A · Explore rate", value: epsA, min: 0, max: 60, step: 5, set: v => { setEpsA(v); setRes(null); }, format: v => "%" + v }),
                 res &&
                   W.jsxs(W.Fragment, {
                     children: [
                       W.jsx(rl3DBoard, { grid: RL.EXPLORE_MAP, Q: res.runA.Q, agentPos: res.gA.path[res.gA.path.length - 1], trail: res.gA.path, compact: !0, celebrate: res.gA.goal, badgeText: "A · ε=%" + epsA }),
-                      W.jsxs("small", { children: [G("Büyük hedef|Big goal"), ": ", res.gA.goal ? G("Buldu|Found") : G("Kaçırdı|Missed"), " · ", G("Final ödül|Final reward"), ": ", sp(res.gA.reward)] })
+                      W.jsxs("small", { children: [G("Büyük hedef|Big goal"), ": ", res.gA.goal ? G("Buldu|Found") : G("Kaçırdı|Missed"), " · ", G("Son 25 başarı|Last 25 goal"), ": %", res.rateA, " · ", G("Toplam ödül|Total reward"), ": ", sp(res.gA.reward)] })
                     ]
                   })
               ]
@@ -481,12 +483,12 @@ function rlExploreTab({ s, u }) {
               className: "socTrial socFlow violetTrial",
               children: [
                 W.jsxs("div", { className: "line spread", children: [W.jsx("h3", { children: "B · " + G("Ajan|Agent") }), W.jsx("b", { children: "ε = %" + epsB })] }),
-                W.jsx(bd, { label: "B · Keşif oranı|B · Explore rate", value: epsB, min: 0, max: 60, step: 5, set: v => { setEpsB(v); setRes(null); setGuess(-1); }, format: v => "%" + v }),
+                W.jsx(bd, { label: "B · Keşif oranı|B · Explore rate", value: epsB, min: 0, max: 60, step: 5, set: v => { setEpsB(v); setRes(null); }, format: v => "%" + v }),
                 res &&
                   W.jsxs(W.Fragment, {
                     children: [
                       W.jsx(rl3DBoard, { grid: RL.EXPLORE_MAP, Q: res.runB.Q, agentPos: res.gB.path[res.gB.path.length - 1], trail: res.gB.path, compact: !0, celebrate: res.gB.goal, badgeText: "B · ε=%" + epsB }),
-                      W.jsxs("small", { children: [G("Büyük hedef|Big goal"), ": ", res.gB.goal ? G("Buldu|Found") : G("Kaçırdı|Missed"), " · ", G("Final ödül|Final reward"), ": ", sp(res.gB.reward)] })
+                      W.jsxs("small", { children: [G("Büyük hedef|Big goal"), ": ", res.gB.goal ? G("Buldu|Found") : G("Kaçırdı|Missed"), " · ", G("Son 25 başarı|Last 25 goal"), ": %", res.rateB, " · ", G("Toplam ödül|Total reward"), ": ", sp(res.gB.reward)] })
                     ]
                   })
               ]
@@ -503,19 +505,19 @@ function rlExploreTab({ s, u }) {
             W.jsxs("button", {
               type: "button",
               className: "accent push",
-              disabled: guess === -1 || epsA === epsB,
+              disabled: guess === -1 || Math.abs(epsA - epsB) < 15,
               onClick: runExp,
               children: [W.jsx(ba, {}), G("Deneyi çalıştır|Run experiment")]
             })
           ]
         }),
-        epsA === epsB && W.jsx("small", { children: G("Karşılaştırmak için iki farklı keşif oranı seç.|Pick two different exploration rates to compare.") }),
+        Math.abs(epsA - epsB) < 15 && W.jsx("small", { children: G("Anlamlı bir karşılaştırma için iki keşif oranı arasında en az 15 puan fark bırak.|Leave at least a 15-point gap between A and B for a meaningful comparison.") }),
         res &&
           W.jsxs(q, {
-            type: guess === res.winner ? "good" : "warn",
+            type: "good",
             children: [
-              W.jsx("b", { children: G(guess === res.winner ? "Tahminin doğru. |Correct prediction. " : "Sonuçları karşılaştırıp tekrar dene. |Compare the outcomes and retry. ") }),
-              G("Keşif yapmayan ajan bildiği küçük ödüle takılır; dengeli keşif yeni yolları ve büyük hedefi bulur.|An agent that never explores gets stuck on a small reward; balanced exploration discovers better routes.")
+              W.jsx("b", { children: G(guess === res.winner ? "Tahminin tuttu! |Your prediction matched! " : "Beklenmedik sonuç — harika keşif! |Surprising outcome — great discovery! ") }),
+              G("Keşif yapmayan ajan bildiği küçük ödüle takılır; dengeli keşif yeni yolları ve büyük hedefi bulur. İlk tahminin farklı olsa bile deneyi tamamlayıp gerçeği gördün!|An agent that barely explores gets stuck on a small reward; balanced exploration discovers the big goal. Even when your first guess differs, running the experiment reveals the truth!")
             ]
           })
       ]
@@ -567,7 +569,7 @@ function rlHackTab({ s, u }) {
           }),
           W.jsx("p", {
             children: G(
-              "Başlangıcın hemen yanındaki kristal tekrar tekrar toplanabildiğinde ajan hedef bayrağa gitmek yerine kristal etrafında dönüp puan hilesi yapar. Önce hatalı kuralı dene, sonra ödülü düzelt!|When the crystal next to Start respawns infinitely, the agent loops around it for points instead of reaching the flag. Test the buggy rule first, then fix it!"
+              "Başlangıcın hemen yanındaki kristal tekrar tekrar toplanabildiğinde ajan hedef bayrağa gitmek yerine kristal etrafında dönüp puan hilesi yapar. Toplam ödül yüksek olsa da gerçek hedef başarısının %0 kaldığını gör, sonra ödül kuralını düzelt!|When the crystal next to Start respawns infinitely, the agent loops around it for high points while true goal success stays 0%. Test the buggy rule first, then fix it!"
             )
           }),
           W.jsx(rl3DBoard, {
@@ -579,28 +581,38 @@ function rlHackTab({ s, u }) {
             badgeText: res ? (res.fixed ? G("Çözüldü|Fixed") : G("Tuzak|Trap")) : G("Hazır|Ready")
           }),
           res &&
+            W.jsxs("div", {
+              className: "rlStatsRow",
+              children: [
+                W.jsxs("div", {
+                  className: "rlStatCard",
+                  children: [
+                    W.jsx("small", { children: G("Toplam ödül puanı|Total reward score") }),
+                    W.jsx("strong", { children: sp(res.greedy.reward) }),
+                    W.jsx("span", { children: G("Toplanan yıldız|Stars") + ": " + res.greedy.stars })
+                  ]
+                }),
+                W.jsxs("div", {
+                  className: "rlStatCard",
+                  children: [
+                    W.jsx("small", { children: G("Gerçek hedef başarısı|True goal success") }),
+                    W.jsx("strong", { children: (res.greedy.goal ? G("Ulaştı|Reached") : G("Ulaşmadı|Missed")) + " · %" + res.recentGoals }),
+                    W.jsx("span", { children: res.fixed ? G("Gerçek amaç sağlandı!|True goal achieved!") : G("Yüksek puan ≠ hedef başarısı!|High points ≠ goal success!") })
+                  ]
+                })
+              ]
+            }),
+          res &&
             W.jsxs(q, {
               type: res.fixed ? "good" : "warn",
               children: [
                 W.jsx("b", {
                   children: res.fixed
-                    ? G("Ödül tuzağını çözdün! Ajan artık hedef bayrağa ulaşıyor.|You fixed the reward trap! The agent now reaches the goal flag.")
+                    ? G("Ödül tuzağını çözdün! Ajan artık hedef bayrağa güvenilir biçimde ulaşıyor.|You fixed the reward trap! The agent now reaches the goal flag reliably.")
                     : res.hacked
-                    ? G("Ödül hilesi yakalandı! Ajan hedefe hiç gitmeden yıldızdan puan topladı.|Reward hacking caught! The agent farmed stars without ever reaching the goal.")
+                    ? G("Ödül hilesi yakalandı! Toplam ödül yüksek görünse de ajan hedef bayrağa hiç gitmedi (%0 gerçek başarı).|Reward hacking caught! Total points look high yet the agent never reached the goal flag!")
                     : G("Ajan henüz güvenilir biçimde hedefe ulaşmadı. Yıldız puanını düşürmeyi veya tek seferlik yapmayı dene.|The agent hasn’t reliably reached the goal yet. Try lowering the star reward or making stars one-time.")
-                }),
-                " · ",
-                G("Ödül|Reward"),
-                ": ",
-                sp(res.greedy.reward),
-                " · ",
-                G("Toplanan yıldız|Stars"),
-                ": ",
-                res.greedy.stars,
-                " · ",
-                G("Hedefe ulaşma|Goal rate"),
-                ": %",
-                res.recentGoals
+                })
               ]
             })
         ]
@@ -955,7 +967,7 @@ function rlPolicyTab({ s, u }) {
           [
             "Sağ yönünü seçer|Chooses Right",
             "En küçük Q-değerini seçer|Chooses the smallest Q-value",
-            "Kareyi duvara çevirir|Turns the tile into a wall"
+            "Dört yönden birini her zaman rastgele seçer|Always picks one of the four directions at random"
           ].map((lbl, idx) =>
             W.jsx(
               "button",
