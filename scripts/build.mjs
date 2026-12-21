@@ -168,8 +168,11 @@ function main() {
     "W.jsx(KoderaPractice,{lab:ff[t]},JSON.stringify([ff[t],U.who,xu])),", "Lab practice mount");
 
   // Phase 5 — Teacher Curriculum, Printable Materials, Student Growth & Learning Analytics
-  const p5FeatureFiles = ["src/features/p5-print.js", "src/features/p5-teacher.js"]
-    .filter(f => fs.existsSync(path.join(rootDir, f)));
+  const p5FeatureFiles = [
+    "src/features/p5-print.js",
+    "src/features/p5-materials.js",
+    "src/features/p5-teacher.js"
+  ].filter(f => fs.existsSync(path.join(rootDir, f)));
   const p5FeaturesCode = p5FeatureFiles.map(readFile).join("\n");
   appJs = insertBeforeExact(appJs, "function sB(){", "\n" + p5FeaturesCode + "\n", "Phase 5 features");
   appJs = applyExactPatch(appJs, {
@@ -186,7 +189,9 @@ function main() {
     "src/data/p5-teacher-1.js",
     "src/data/p5-teacher-2.js",
     "src/data/p5-teacher-3.js",
-    "src/data/p5-teacher-4.js"
+    "src/data/p5-teacher-4.js",
+    "src/data/p5-worksheets-1.js",
+    "src/data/p5-worksheets-2.js"
   ].filter(f => fs.existsSync(path.join(rootDir, f)));
   const p5DataChunks = p5DataFiles.map(f => readFile(f).trim());
   const finalJs =

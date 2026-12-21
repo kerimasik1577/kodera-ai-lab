@@ -217,10 +217,10 @@ function p5BuildLessonPrintPages(labIdx) {
         W.jsxs("div", {
           className: "p5PaperBox",
           children: [
-            W.jsxs("p", { children: [W.jsx("b", { children: G("Ön Koşullar|Prerequisites") + ": " }), ls.prerequisites.map(G).join(" · ")] }),
-            W.jsxs("p", { children: [W.jsx("b", { children: G("Temel Kavramlar|Key Concepts") + ": " }), ls.concepts.map(G).join(", ")] }),
-            W.jsxs("p", { children: [W.jsx("b", { children: G("Materyaller|Materials") + ": " }), ls.materials.map(G).join(" · ")] }),
-            W.jsxs("p", { children: [W.jsx("b", { children: G("Öğretim Yöntemleri|Methods") + ": " }), ls.methods.map(G).join(" · ")] })
+            W.jsxs("p", { children: [W.jsx("b", { children: G("Ön Koşullar|Prerequisites") + ": " }), ls.prerequisites.map(s => G(s)).join(" · ")] }),
+            W.jsxs("p", { children: [W.jsx("b", { children: G("Temel Kavramlar|Key Concepts") + ": " }), ls.concepts.map(s => G(s)).join(", ")] }),
+            W.jsxs("p", { children: [W.jsx("b", { children: G("Materyaller|Materials") + ": " }), ls.materials.map(s => G(s)).join(" · ")] }),
+            W.jsxs("p", { children: [W.jsx("b", { children: G("Öğretim Yöntemleri|Methods") + ": " }), ls.methods.map(s => G(s)).join(" · ")] })
           ]
         }),
         W.jsx("h2", { children: G("1. Ders Planı (40 Dakika)|Session 1 Plan (40 Minutes)") }),
