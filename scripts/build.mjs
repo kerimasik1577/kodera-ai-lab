@@ -5,8 +5,9 @@
  * Assembles:
  *   - src/template.html
  *   - src/styles/base.css + src/styles/enhancements.css
- *   - src/data/reels-catalog.js
- *   - src/core/app-base.js (patched with src/features/social-reels.js + src/patches/bugfixes.js)
+ *   - src/data/reels-catalog.js + src/data/rl-lab-data.js
+ *   - src/core/app-base.js (patched with src/features/social-reels.js,
+ *     src/features/rl-lab.js, src/patches/bugfixes.js, src/patches/rl-lab-integration.js)
  * into the GitHub Pages single-file bundle: index.html
  */
 
@@ -15,6 +16,7 @@ import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 import { BUGFIX_PATCHES } from "../src/patches/bugfixes.js";
+import { RL_LAB_PATCHES } from "../src/patches/rl-lab-integration.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
@@ -39,6 +41,17 @@ function replaceExactRange(source, startMarker, endMarker, replacement, label) {
   return source.slice(0, startIdx) + replacement + source.slice(endIdx);
 }
 
+function insertBeforeExact(source, marker, insertion, label) {
+  const idx = source.indexOf(marker);
+  if (idx === -1) {
+    throw new Error(`[build] Missing marker for ${label}: ${marker}`);
+  }
+  if (source.indexOf(marker, idx + 1) !== -1) {
+    throw new Error(`[build] Ambiguous marker for ${label}`);
+  }
+  return source.slice(0, idx) + insertion + source.slice(idx);
+}
+
 function applyExactPatch(source, patch) {
   const first = source.indexOf(patch.target);
   if (first === -1) {
@@ -55,10 +68,12 @@ function main() {
   const baseCss = readFile("src/styles/base.css");
   const enhancementsCss = readFile("src/styles/enhancements.css");
   const catalogJs = readFile("src/data/reels-catalog.js");
+  const rlDataJs = readFile("src/data/rl-lab-data.js");
   const socialReelsJs = readFile("src/features/social-reels.js");
+  const rlLabJs = readFile("src/features/rl-lab.js");
   let appJs = readFile("src/core/app-base.js");
 
-  // 1. Split social-reels.js into mp() and bp() functions cleanly
+  // 1. Replace original mp() and bp() in Lab 4 with Instagram Reels 9:16 video module
   const bpHeader = "\nfunction bp({";
   const bpSplitIdx = socialReelsJs.indexOf(bpHeader);
   const mpHeader = "function mp({";
@@ -69,7 +84,6 @@ function main() {
   const newMpJs = socialReelsJs.slice(mpStartIdx, bpSplitIdx).trim();
   const newBpJs = socialReelsJs.slice(bpSplitIdx + 1).trim();
 
-  // 2. Replace original mp() and bp() inside app-base.js
   appJs = replaceExactRange(
     appJs,
     "function mp({clip:e,onTime:t,expanded:n=!1}){",
@@ -85,23 +99,38 @@ function main() {
     "social-reels bp()"
   );
 
+  // 2. Inject Lab 5 (rlScene) right after Lab 4 (sm) where all icons/helpers are in scope
+  appJs = insertBeforeExact(
+    appJs,
+    "var cm=o((e=>{",
+    "\n" + rlLabJs.trim() + "\n",
+    "rl-lab rlScene()"
+  );
+  console.log("  ✓ Injected Lab 5 (Oyun Zekâsı Arenası)");
+
   // 3. Apply verified bugfix patches
   for (const patch of BUGFIX_PATCHES) {
     appJs = applyExactPatch(appJs, patch);
-    console.log(`  ✓ Applied patch: ${patch.name}`);
+    console.log(`  ✓ Applied bugfix: ${patch.name}`);
   }
 
-  // 4. Combine catalog + patched app bundle
-  const finalJs = catalogJs.trim() + "\n" + appJs;
+  // 4. Apply Lab 5 core integration patches
+  for (const patch of RL_LAB_PATCHES) {
+    appJs = applyExactPatch(appJs, patch);
+  }
+  console.log(`  ✓ Applied ${RL_LAB_PATCHES.length} Lab 5 integration patches`);
 
-  // 5. Verify JavaScript syntax via V8 Script parser (catches any syntax error before writing!)
+  // 5. Combine data modules + patched app bundle
+  const finalJs = catalogJs.trim() + "\n" + rlDataJs.trim() + "\n" + appJs;
+
+  // 6. Verify JavaScript syntax via V8 Script parser
   new vm.Script(finalJs, { filename: "index.html:script" });
   console.log("  ✓ JavaScript syntax verified by V8 parser");
 
-  // 6. Combine CSS
+  // 7. Combine CSS
   const finalCss = baseCss + "\n" + enhancementsCss;
 
-  // 7. Assemble single-file index.html
+  // 8. Assemble single-file index.html
   if (!templateHtml.includes("/*__KODERA_CSS__*/") || !templateHtml.includes("/*__KODERA_JS__*/")) {
     throw new Error("[build] src/template.html missing CSS/JS injection markers");
   }

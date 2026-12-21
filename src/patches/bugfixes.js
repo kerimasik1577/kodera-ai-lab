@@ -13,7 +13,7 @@ export const BUGFIX_PATCHES = [
     target:
       "[`Takma ad|Nickname`,`Görev|Assigned`,`Model|Model`,`Şehir|City`,`Dil|Language`,`İlk → Son|First → Last`,`XP`,`Son etkinlik|Last event`]",
     replacement:
-      "[`Takma ad|Nickname`,`Görev|Assigned`,`Model|Model`,`Şehir|City`,`Dil|Language`,`Sosyal|Social`,`İlk → Son|First → Last`,`XP`,`Son etkinlik|Last event`]"
+      "[`Takma ad|Nickname`,`Görev|Assigned`,`Model|Model`,`Şehir|City`,`Dil|Language`,`Sosyal|Social`,`Ajan|Arena`,`İlk → Son|First → Last`,`XP`,`Son etkinlik|Last event`]"
   },
   {
     name: "city-3d-label-deoverlap",

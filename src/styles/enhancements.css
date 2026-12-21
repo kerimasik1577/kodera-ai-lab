@@ -4,18 +4,274 @@
    2. Teacher Panel 10-column Student Roster Table Alignment Fix
    ========================================================================== */
 
-/* --- 1. Teacher Panel Roster Grid Fix (adds 4th lab column: Sosyal) --- */
+/* --- 1. Teacher Panel Roster Grid Fix (5 labs: Model, Şehir, Dil, Sosyal, Ajan) --- */
 .learnerLine {
-  grid-template-columns: minmax(136px, 1.42fr) .92fr .62fr .62fr .62fr .62fr 1.06fr .54fr .96fr 20px;
+  grid-template-columns: minmax(128px, 1.35fr) .82fr .55fr .55fr .55fr .55fr .55fr .98fr .52fr .92fr 18px;
+}
+
+@media (max-width: 1020px) {
+  .learnerLine {
+    grid-template-columns: minmax(112px, 1.2fr) .78fr repeat(5, minmax(42px, .52fr)) .88fr .48fr .85fr 16px;
+    gap: 5px;
+    padding: 10px 10px;
+    font-size: .8rem;
+  }
+}
+
+/* --- 1b. Lab 5 Emerald Theme (.tone4) & 5-Lab Responsive Grids --- */
+.tone4 {
+  --ac: #0c8566;
+  --pale: #e6fbf4;
+  --solid: #0e8e6c;
+  --glow: #6ee7b7;
+}
+
+.dark .tone4 {
+  --ac: #52e5b8;
+  --pale: #103d34;
+  --solid: #109974;
+}
+
+.printTone4 {
+  --ac: #0c8566;
+}
+
+.three.fourLabs {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
 }
 
 @media (max-width: 980px) {
-  .learnerLine {
-    grid-template-columns: minmax(120px, 1.3fr) .85fr repeat(4, minmax(46px, .58fr)) .95fr .52fr .9fr 18px;
-    gap: 6px;
-    padding: 11px 12px;
-    font-size: .82rem;
+  .three.fourLabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+@media (max-width: 595px) {
+  .three.fourLabs {
+    grid-template-columns: 1fr;
+  }
+}
+
+.reportCovers {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+.teacherLabs.segments,
+.teachPicker {
+  flex-wrap: wrap;
+}
+
+/* --- 1c. Lab 5: Oyun Zekâsı Arenası (RL Grid, Heatmap, Arrows, Chart) --- */
+.rlLab .rlMainGrid {
+  align-items: start;
+}
+
+.rlBoard {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  max-width: 384px;
+  margin: 0 auto;
+  padding: 10px;
+  border-radius: 16px;
+  background: var(--sub);
+  border: 1px solid var(--line);
+}
+
+.rlBoard.compact {
+  max-width: 264px;
+  gap: 4px;
+  padding: 7px;
+}
+
+.rlCell {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  background: var(--paper);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  font-weight: 800;
+  color: var(--ink);
+  transition: transform .12s ease, border-color .15s ease, background .2s ease;
+}
+
+.rlCell.clickable {
+  cursor: pointer;
+}
+
+.rlCell.clickable:hover {
+  transform: scale(1.04);
+  border-color: var(--ac);
+}
+
+.rlCell.cell-1 {
+  background: #1e293b;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+.dark .rlCell.cell-1 {
+  background: #0f172a;
+  border-color: #334155;
+}
+
+.rlCell.cell-2 {
+  border-color: rgba(239, 68, 68, .55);
+}
+
+.rlCell.cell-3 {
+  border-color: rgba(245, 158, 11, .65);
+}
+
+.rlCell.cell-4 {
+  border-color: #10b981;
+  box-shadow: inset 0 0 0 2px rgba(16, 185, 129, .35);
+}
+
+.rlCell.cell-5 {
+  border-color: var(--ac);
+}
+
+.rlCell.onTrail {
+  box-shadow: inset 0 0 0 2.5px var(--ac);
+}
+
+.rlCell.chosenTile {
+  outline: 2.5px solid #f59e0b;
+  outline-offset: 1px;
+}
+
+.rlGlyph {
+  font-size: 1.15rem;
+  line-height: 1;
+  z-index: 1;
+}
+
+.rlBoard.compact .rlGlyph {
+  font-size: .88rem;
+}
+
+.rlCell.cell-3 .rlGlyph {
+  color: #f59e0b;
+  font-size: 1.25rem;
+}
+
+.rlCell.cell-4 .rlGlyph {
+  color: #059669;
+  font-size: 1.3rem;
+}
+
+.rlCell.cell-5 .rlGlyph {
+  font-size: .78rem;
+  color: var(--ac);
+  position: absolute;
+  top: 3px;
+  left: 5px;
+}
+
+.rlArrow {
+  position: absolute;
+  right: 4px;
+  bottom: 2px;
+  font-size: .78rem;
+  font-weight: 900;
+  color: var(--ac);
+  opacity: .92;
+  pointer-events: none;
+}
+
+.rlBoard.compact .rlArrow {
+  font-size: .64rem;
+  right: 2px;
+  bottom: 1px;
+}
+
+.rlAgent {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.45rem;
+  z-index: 3;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .32));
+  animation: rlBob .35s ease;
+}
+
+.rlBoard.compact .rlAgent {
+  font-size: 1.05rem;
+}
+
+@keyframes rlBob {
+  0% { transform: scale(.75); }
+  65% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+.rlLegend {
+  justify-content: center;
+  gap: 10px;
+  font-size: .78rem;
+  color: var(--muted);
+  flex-wrap: wrap;
+}
+
+.rlChartWrap {
+  background: var(--sub);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 10px;
+}
+
+.rlChartSvg {
+  width: 100%;
+  height: 92px;
+  display: block;
+}
+
+.rlChartMeta {
+  margin-top: 4px;
+  font-size: .74rem;
+  color: var(--muted);
+}
+
+.rlChartEmpty {
+  padding: 18px 12px;
+  border-radius: 12px;
+  background: var(--sub);
+  border: 1px dashed var(--line);
+  text-align: center;
+  font-size: .84rem;
+  color: var(--muted);
+}
+
+.rlQGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.rlQGrid > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--sub);
+  border: 1px solid var(--line);
+  font-size: .85rem;
+}
+
+.rlQGrid > div.best {
+  background: var(--pale);
+  border-color: var(--ac);
+  color: var(--ac);
 }
 
 /* --- 2. Social Media Instagram Reels 9:16 Feed Layout --- */

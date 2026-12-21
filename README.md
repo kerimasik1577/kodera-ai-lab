@@ -2,14 +2,15 @@
 
 [Uygulamayı aç](https://kerimasik1577.github.io/kodera-ai-lab/)
 
-5–8. sınıflar için dört etkileşimli yapay zekâ laboratuvarı. Arayüz Türkçe ve İngilizce kullanılabilir.
+5–8. sınıflar için beş etkileşimli yapay zekâ laboratuvarı. Arayüz Türkçe ve İngilizce kullanılabilir.
 
 | Laboratuvar | Deney |
 | --- | --- |
 | [Model Atölyesi](https://kerimasik1577.github.io/kodera-ai-lab/#training) | Nesneleri etiketle, geri dönüşüm robotunu eğit ve veri dengesinin etkisini karşılaştır. |
 | [Otonom Şehir](https://kerimasik1577.github.io/kodera-ai-lab/#city) | **Eğit ve sür** ile başla. Tabela modelini farklı hava koşullarında sına. |
 | [Dil Modelinin İçinde](https://kerimasik1577.github.io/kodera-ai-lab/#llm) | Sözcük olasılıklarını değiştir, metin üret ve iddiaları kurgusal okul arşivindeki belgelerle karşılaştır. |
-| [Sosyal Medya Algoritması](https://kerimasik1577.github.io/kodera-ai-lab/#social/feed) | Kısa animasyonları izle, önerilerin nasıl değiştiğini incele ve kendi sıralama kuralını oluştur. |
+| [Sosyal Medya Algoritması](https://kerimasik1577.github.io/kodera-ai-lab/#social/feed) | Dikey 9:16 Reels akışında kısa videoları izle, önerilerin nasıl değiştiğini incele ve kendi sıralama kuralını oluştur. |
+| [Oyun Zekâsı Arenası](https://kerimasik1577.github.io/kodera-ai-lab/#rl/arena) | Pekiştirmeli öğrenme (Q-Learning) ile ödül/ceza vererek robotu eğit, ödül tuzağını keşfet ve kendi parkurunu tasarla. |
 
 ## Yeni deneyleri doğrudan aç
 

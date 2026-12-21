@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Kodera AI Lab — Build Verification Script
- * Verifies the generated index.html contains all expected modules, patches, and valid JS.
+ * Verifies the generated index.html contains all 5 labs, Reels video integration, patches, and valid JS.
  */
 
 import fs from "node:fs";
@@ -18,8 +18,11 @@ const checks = [
   ["Real HTML5 video element in Reels", html.includes('className: "reelsVideo"')],
   ["9:16 Reels viewport CSS", html.includes("aspect-ratio: 9 / 16")],
   ["Local video file input", html.includes('accept: "video/mp4,video/webm')],
-  ["Teacher panel Sosyal column header", html.includes("`Sosyal|Social`")],
-  ["Teacher panel 10-column CSS fix", html.includes("minmax(136px, 1.42fr)")],
+  ["Lab 5 RL engine initialized", html.includes("__KODERA_RL__")],
+  ["Lab 5 route registered", html.includes("ff=[`training`,`city`,`llm`,`social`,`rl`]")],
+  ["Lab 5 rlScene wired to router", html.includes("k=[hI,EL,xP,sm,rlScene][_]")],
+  ["Lab 5 Teacher Panel Ajan column", html.includes("`Sosyal|Social`,`Ajan|Arena`")],
+  ["Lab 5 tone4 emerald theme CSS", html.includes(".tone4{") || html.includes(".tone4 {")],
   ["3D label collision stacking fix", html.includes("for(let k=0;k<4&&e.some(([px,py,pw])")],
   ["Mission pill disambiguated aria-label", html.includes("G(`Görev|Mission`)+` `+(t+1)+` · `+G(e)")]
 ];
@@ -30,7 +33,6 @@ for (const [label, ok] of checks) {
   if (!ok) failed++;
 }
 
-// Extract and syntax-check script
 const sStart = html.indexOf("<script>\n") + "<script>\n".length;
 const sEnd = html.indexOf("\n</script>");
 if (sStart < 10 || sEnd <= sStart) {
