@@ -627,7 +627,7 @@ function P5TeacherDashboard() {
               className: "p5LabPill tone" + idx + (labIdx === idx ? " active" : ""),
               "aria-pressed": labIdx === idx,
               onClick: () => setLabIdx(idx),
-              children: [W.jsxs("span", { className: "p5Wk", children: ["H", wk] }), G(name)]
+              children: [W.jsxs("span", { className: "p5Wk", children: [G("H|W"), wk] }), G(name)]
             }, idx);
           })
         }),

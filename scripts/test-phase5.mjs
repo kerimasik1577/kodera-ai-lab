@@ -23,10 +23,10 @@ const read = rel => fs.readFileSync(path.join(rootDir, rel), "utf8");
 
 function assertBilingual(val, label) {
   assert.equal(typeof val, "string", `${label} must be a string`);
-  const idx = val.indexOf("|");
-  assert.ok(idx > 0 && idx < val.length - 1, `${label} missing TR|EN separator: ${val.slice(0, 60)}`);
-  assert.ok(val.slice(0, idx).trim().length > 0, `${label} empty TR`);
-  assert.ok(val.slice(idx + 1).trim().length > 0, `${label} empty EN`);
+  const parts = val.split("|");
+  assert.equal(parts.length, 2, `${label} must have exactly one TR|EN pipe separator (found ${parts.length - 1}): ${val.slice(0, 70)}`);
+  assert.ok(parts[0].trim().length > 0, `${label} empty TR`);
+  assert.ok(parts[1].trim().length > 0, `${label} empty EN`);
 }
 
 function loadTeacherData() {
