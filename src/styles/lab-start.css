@@ -1,37 +1,56 @@
 .labStart {
-  display: flex;
-  align-items: center;
-  gap: 12px;
   margin: 0 0 12px;
   background: var(--paper);
   border: 1px solid var(--bord);
   border-radius: 16px;
-  padding: 12px 14px;
-  font-size: .94rem;
-  line-height: 1.45;
+  padding: 10px 14px;
+  font-size: .95rem;
+  line-height: 1.4;
   overflow-wrap: anywhere;
 }
-.labStart dl {
-  flex: 1;
+.labStartHead {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.labStartHead strong {font-size: 1.03rem}
+.labStartHead [role=status]:not(:empty) {
+  color: var(--ink);
+  border-inline-start: 3px solid var(--success);
+  padding-inline-start: 7px;
+  font-size: .9rem;
+  font-weight: 750;
+}
+.labStartHead button {margin-inline-start: auto; font-size: .84rem}
+.labStart ol {
   display: grid;
-  grid-template-columns: .9fr 1fr 1.2fr;
+  grid-template-columns: repeat(3,minmax(0,1fr));
   gap: 14px;
-  margin: 0;
+  padding: 0;
+  margin: 8px 0 0;
+  list-style: none;
 }
-.labStart dl > div {
-  border-inline-start: 3px solid var(--bord);
-  padding-inline-start: 10px;
+.labStart li {display: flex; gap: 9px; align-items: flex-start}
+.labStart li > span {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--pale);
+  color: var(--ink);
+  font-weight: 800;
 }
-.labStart dl > div:nth-child(2) { border-color: var(--ac) }
-.labStart dt { font-size: .86rem; font-weight: 800; color: var(--ac) }
-.labStart dd { margin: 2px 0 0; font-weight: 550 }
-.labStart button { margin-inline-start: auto; font-size: .82rem; white-space: nowrap }
-.missionBox:has(.labStart) { flex-wrap: wrap }
-.missionBox .missionCopy:has(.labStart) { order: -1; flex: 1 0 100%; min-width: 0 }
-.missionCopy .labStart { padding: 0; border: 0; margin: 0; background: transparent }
+.labStart li:first-child > span {background: var(--solid); color: white}
+.labStart li b {font-size: .9rem}
+.labStart li p {margin: 2px 0 0; color: var(--ink); font-size: inherit; font-weight: 550; line-height: 1.42}
+.missionBox:has(.labStart) {flex-wrap: wrap}
+.missionBox .missionCopy:has(.labStart) {order: -1; flex: 1 0 100%; min-width: 0}
+.missionCopy .labStart {padding: 0; border: 0; margin: 0; background: transparent}
 @media (max-width: 850px) {
-  .labStart { flex-wrap: wrap; gap: 8px }
-  .labStart dl { grid-template-columns: minmax(0,1fr); flex-basis: 100%; gap: 8px }
-  .labStart dt, .labStart dd { display: inline }
-  .labStart dt { margin-inline-end: 7px }
+  .labStart ol {grid-template-columns: minmax(0,1fr); gap: 9px}
+  .labStart li b, .labStart li p {display: inline}
+  .labStart li b {margin-inline-end: 6px}
 }
