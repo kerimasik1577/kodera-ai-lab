@@ -168,6 +168,16 @@ function main() {
   appJs = insertBeforeExact(appJs, "t<3&&W.jsx(iF,{mode:c})",
     "W.jsx(KoderaPractice,{lab:ff[t]},JSON.stringify([ff[t],U.who,xu])),", "Lab practice mount");
 
+  // In vF, c is the workspace index for labs 1–3 and m is the current mission.
+  appJs = insertBeforeExact(appJs, "function vF({Scene:e})", readFile("src/features/lab-start.js")+"\n", "Start guides");
+  appJs = insertBeforeExact(appJs, "c?W.jsx(aF,{mode:c})",
+    "c===1&&!k6Projection&&W.jsx(KoderaStart,{guide:rf[t][c],completed:n.extras?.[rf[t][c]],title:af[t][c]},rf[t][c]),", "Discovery start guide");
+  appJs = applyExactPatch(appJs, {
+    name: "First mission start guide",
+    target: 'W.jsx(`span`,{children:G(h[m][1])})',
+    replacement: 'm===0&&!k6Projection?W.jsx(KoderaStart,{guide:ff[t],completed:gf(n,m),title:h[m][0]},ff[t]):W.jsx(`span`,{children:G(h[m][1])})'
+  });
+
   // Phase 5 — Teacher Curriculum, Printable Materials, Student Growth & Learning Analytics
   const p5FeatureFiles = [
     "src/features/p5-print.js",
@@ -244,7 +254,8 @@ function main() {
     "\n" +
     readFile("src/styles/phase4.css") +
     "\n" +
-    readFile("src/styles/phase5.css")+"\n"+readFile("src/styles/phase6.css");
+    readFile("src/styles/phase5.css")+"\n"+readFile("src/styles/phase6.css")+"\n"+
+    readFile("src/styles/lab-start.css");
 
   // 8. Assemble single-file index.html
   if (!templateHtml.includes("/*__KODERA_CSS__*/") || !templateHtml.includes("/*__KODERA_JS__*/")) {
