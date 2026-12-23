@@ -17,5 +17,21 @@ export function wire8(app,read) {
     'function K8Intro({open:o,show:s,lab:l}){return '+intro+'}\n');
   once('k7UseWorkspace(t,n,r,c,p,o);','k7UseWorkspace(t,n,r,c,p,o);k8Remember(t,o,p);');
   once('if(discovery || mission<0 || mission>5) return;', 'if(k8Resuming(state) || discovery || mission<0 || mission>5) return;');
+  once('function vF({Scene:e})',read('src/features/phase8-lab.js')+'\nfunction vF({Scene:e})');
+  once('W.jsx(K6Notice,{}),W.jsx(K6Bar,{})','W.jsx(K6Notice,{}),(_<0||k6Projection)&&W.jsx(K6Bar,{})');
+  once('let v=_f(n)===4;return W.jsxs(W.Fragment,{children:[',
+    'let v=_f(n)===4;return W.jsxs(W.Fragment,{children:[!k6Projection?W.jsx(K8Lab,{Scene:e,mode:c,mission:m,missions:h,select:_,show:u,hint:d,toggle:f}):W.jsxs(W.Fragment,{children:[');
+  once('openJournal:()=>u(`journal`)})]}),l===`steps`','openJournal:()=>u(`journal`)})]})]}),l===`steps`');
+  const many=(prefix,count)=>{
+    if(app.split(prefix).length!==count+1)throw Error('Expected '+count+' layout slots for '+prefix);
+    app=app.replaceAll(prefix,prefix.replace('"div"','K8Split').replace('`div`','K8Split'));
+  };
+  const grid='return W.jsxs("div", {\n    className: "';
+  many(grid+'nnMainGrid"',35);
+  many(grid+'socSplit rlMainGrid"',4);
+  many(grid+'socFlow",\n    children: [\n      W.jsxs("div", {\n        className: "panel line spread wrapLine"',7);
+  many('W.jsxs("div", {\n        className: "feedGrid reelsFeedGrid"',1);
+  for(const type of ['workGrid','workGrid trainingGrid','workGrid sortPanel','cityGrid ','lexGrid','lexGrid generate','two corpusEditor','socSplit'])
+    many('W.jsxs(`div`,{className:`'+type+'`',type==='socSplit'?2:1);
   return app;
 }

@@ -66,11 +66,11 @@ function koderaPracticeRead(key,initial){
   return initial;
 }
 
-function KoderaPractice({lab}){
+function KoderaPractice({lab,onClose}){
   const h=x.createElement,t=G;
   const [title,goal,initial]=koderaPracticeSpecs()[lab];
   const key='kodera.practice.v1:'+JSON.stringify([xu?'school':'device',U.who,lab]);
-  const [open,toggle]=x.useState(k7UseActivity('practice'));
+  const [open,toggle]=x.useState(k7UseActivity('practice')||!!onClose);
   const [d,set]=x.useState(()=>koderaPracticeRead(key,initial));
   const [warning,warn]=x.useState(false);
   const [muted,mute]=x.useState(false);
@@ -86,7 +86,7 @@ function KoderaPractice({lab}){
     try{localStorage.setItem(key,JSON.stringify({...next,_savedAt:Date.now()}));warn(false)}catch{warn(true)}
   }
   const section=(...children)=>h('section',{className:'kp','data-lab':lab,'aria-label':t(title)},...children);
-  const head=h('button',{className:'kp-header',type:'button','aria-expanded':open,onClick:()=>{stop();toggle(!open)}},
+  const head=h('button',{className:'kp-header',type:'button','aria-expanded':open,onClick:()=>{stop();onClose?onClose():toggle(!open)}},
     h('svg',{width:23,height:23,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.9,strokeLinecap:'round','aria-hidden':true},
       h('path',{d:'M8 3h8M10 3v6l-6 10q-1 2 2 2h12q3 0 2-2L14 9V3M8 14h8'})),
     h('span',null,t('Uygulama|Hands-on')),h('b',null,t(title)),h('strong',null,open?'−':'+'));

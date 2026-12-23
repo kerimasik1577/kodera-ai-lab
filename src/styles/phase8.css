@@ -67,3 +67,133 @@ body[data-contrast=true] .k8today :is(img),body[data-contrast=true] .k8today:aft
  .k8home .k8how,.k8home .k8start{padding:9px 11px;font-size:.9rem}
  .k8week ol{column-gap:6px}
 }
+
+/* Learning desk. The second grid divides the remaining 77 parts into 52 + 25. */
+main.wrap:has(.k8lab){width:min(1520px,96%);padding-top:12px}
+.k8lab{--g8:14px;--columns8:minmax(0,52fr) minmax(0,25fr);overflow-wrap:anywhere}
+.k8head,.k8tools,.k8meter,.k8goal strong{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.k8head{gap:10px;margin-bottom:13px}
+.k8head h1{font-size:1.35rem;letter-spacing:-.028em;line-height:1.2;margin:0}
+.k8head small{color:var(--ac);font-weight:800;background:var(--pale);padding:4px 8px;border-radius:8px}
+.k8head .k8tools{margin-left:auto}
+.k8head .k8tools button,.k8head .k6ctrl{font-size:.86rem;min-height:38px;margin:0;padding:8px 11px}
+.k8head .k6ctrl{background:var(--paper);color:var(--ink);border:1px solid var(--bord);border-radius:11px}
+.k8head .k6ctrl summary{padding:0;min-height:0;line-height:20px}
+.k8head .k6ctrl[open]{flex-basis:100%;padding:12px}
+.k8head .k6ctrl[open] summary{margin-bottom:10px}
+.k8head .k8tools button[aria-expanded=true]{background:var(--pale);color:var(--ac);border-color:var(--ac)}
+.k8work{display:grid;grid-template-columns:minmax(0,23fr) minmax(0,77fr);align-items:start;gap:var(--g8)}
+.k8rail,.k8controls,.k8single{display:grid;min-width:0;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start}
+.k8task,.k8discovery,.k8queue{min-width:0;border-radius:16px;border:1px solid var(--bord);background:var(--paper);padding:16px;box-shadow:var(--shadow)}
+.k8task h2{font-size:1.25rem;line-height:1.23;margin:12px 0 10px;letter-spacing:-.025em}
+.k8task .k8picker{font-size:.9rem;background:var(--pale);color:var(--ac);padding:7px 10px}
+.k8meter{flex-wrap:nowrap;gap:10px}
+.k8meter progress{min-width:0;flex:1}
+.k8meter small{font-weight:650;color:var(--muted)}
+.k8success{color:var(--success);font-weight:750;margin-top:10px}
+.k8task .k8foldGuide{color:var(--muted);background:transparent;border:0;padding:4px 0;min-height:30px;font-size:.82rem;margin-top:8px}
+.k8task ol{padding:0;list-style:none;display:grid;gap:15px;margin:8px 0 16px}
+.k8task li{display:flex;align-items:flex-start;gap:10px;font-size:.97rem;line-height:1.42}
+.k8task li>span{flex:0 0 26px;display:grid;place-items:center;background:var(--pale);color:var(--ac);height:26px;font-size:.9rem;font-weight:800;border-radius:50%}
+.k8task li:first-child>span{background:var(--solid);color:white}
+.k8task li p,.k8hint p,.k8goal p,.k8single p{margin:4px 0 0;font-size:.96rem;line-height:1.45;color:var(--ink)}
+.k8task li strong{color:var(--ac)}
+.k8rail .btn{font-size:.88rem;white-space:normal;margin-bottom:8px}
+.k8tools button,.k8rail button{max-width:100%;white-space:normal}
+.k8hint{margin-top:10px;padding:12px;background:var(--sub);border-radius:12px;font-size:.91rem}
+.k8hint button,.k8single button{margin-top:12px}
+.k8discovery,.k8queue{padding:0}
+.k8discovery summary,.k8queue summary{padding:14px;font-weight:750;cursor:pointer;font-size:.93rem}
+.k8discovery .modeNav{display:grid;gap:6px;grid-template-columns:minmax(0,1fr);padding:6px;margin:0}
+.k8discovery .modeNav button{display:flex;flex-direction:row;justify-content:flex-start;padding:10px;text-align:left}
+.k8queue .queuePanel{box-shadow:none;border:none}
+.k8goal{border-radius:15px;background:var(--pale);border:1px solid color-mix(in srgb,var(--ac) 23%,var(--paper));padding:13px 15px;color:var(--ac)}
+.k8goal.isDone{color:var(--success);background:var(--successBg)}
+.k8goal p{font-weight:550;font-size:.91rem}
+.k8bench,.k8stage,.k8split>*,.k8inputs,.k8result,.k8controls>*,.k8controls .panel,.k8controls .line>*{min-width:0;max-width:100%}
+.k8bench,.k8lab .k8stage .k8split:not([hidden]){display:grid;grid-template-columns:var(--columns8);align-items:start;gap:var(--g8)}
+.k8bench:has(.k8split:not([hidden])){display:block}
+.k8bench:has(.k8split:not([hidden]))>.k8single,.k8lab .k8stage .socialModes,.k8lab .k8stage [hidden]{display:none!important}
+.k8lab .k8stage .k8split.expanded:not([hidden]){grid-template-columns:minmax(0,1fr)}
+.k8stage .k8split .panel{padding:14px}
+.k8controls :is(button,select,input,textarea,fieldset){max-width:100%;min-width:0;white-space:normal}
+.k8controls button{overflow-wrap:anywhere;line-height:1.28}
+.k8controls .line,.k8controls .segments,.k8stage .workflow{flex-wrap:wrap}
+.k8controls .roadControls,.k8controls .handPanel{display:flex;flex-direction:column;gap:9px}
+.k8controls .roadControls .ctrlFoot{margin-top:4px}
+.k8inputs,.k8controls .line.wrapLine{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.k8controls .k8inputs>.line,.k8controls .k8inputs>.line.wrapLine{display:flex;flex-wrap:wrap;gap:7px}
+.k8controls .k8inputs button{flex:1 1 auto;justify-content:center;min-height:40px;font-size:.91rem}
+.k8controls .k8inputs>.line+.line{border-top:1px solid var(--bord);padding-top:9px}
+.k8controls .rlStatCard{min-width:0;padding:8px}
+.k8controls .rlStatCard strong{font-size:1.02rem}
+.k8controls .two:not(.labelPick){grid-template-columns:1fr}
+.k8stage .k8split .k6map{margin:0;gap:9px}
+.k8stage .k8split .k6map>svg{height:auto;width:100%;max-height:clamp(225px,40vh,390px)}
+.k8stage .k8split .k6map .k6row label{min-width:80px;flex:1}
+.k8stage .k8split .k6map .k6row input[type=range]{max-width:100%}
+.k8stage .k8split .nn3DStage:not(.expanded,.compact){height:clamp(325px,50vh,520px);min-height:320px;aspect-ratio:auto}
+.k8stage .k8duel .nn3DStage.compact{min-height:245px}
+.k8stage .k8split .rlBoard:not(.compact){max-width:355px}
+.k8stage .rlLab .socFlow,.k8stage .k8split .socFlow{gap:10px}
+.k8stage .k8split .world{height:clamp(280px,45vh,480px)}
+.k8stage .workflow{margin-bottom:10px}
+.k8stage .k8split .tiles{grid-template-columns:repeat(8,minmax(0,1fr))}
+.k8stage .k8split .dataRows .line{flex-wrap:wrap}
+.k8stage .k8split .segments{flex-wrap:wrap}
+.k8stage .k8split .dataRows{order:0}
+.k8stage .k8split .dataRows .sampleLane{gap:6px}
+.k8stage .k8split .lexMain{min-width:0}
+.k8stage .k8split .writingBox textarea{min-height:68px}
+.k8result{grid-column:1/-1;display:grid;gap:10px}
+.k8result:empty{display:none}
+.k8stage .k8split.k8duel>.two{gap:10px;align-items:start}
+.k8duel .k8controls .wrapLine{gap:12px}
+.k8duel .k8controls .wrapLine button{flex:1 1 auto}
+.k8stage .k8duel .k6map{padding:9px}
+.k8stage .k8duel .k6map>svg{min-height:0}
+.k8stage .k8split .phonePanel{min-width:0}
+.k8stage .k8split .reelsFrame{margin-inline:auto}
+body[data-contrast=true] :is(.k8goal,.k8task,.k8fold,.k8week,.k8hint,.k8shortcuts section){border:2px solid currentColor;background:white;color:#081627}
+@media(min-width:1120px) and (min-height:700px){
+ .k8rail:not(:has(.k8hint,details[open])){position:sticky;top:10px}
+}
+@media(max-width:1190px){
+ .k8lab{--g8:10px;--columns8:minmax(0,1.83fr) minmax(275px,1fr)}
+ .k8work{grid-template-columns:minmax(235px,23fr) minmax(0,77fr)}
+ .k8head{gap:7px}.k8head h1{font-size:1.16rem}.k8head .k8tools{gap:5px}
+ .k8head .k8tools button,.k8head .k6ctrl{font-size:.81rem;padding-inline:8px}
+ .k8task,.k8stage .k8split .panel{padding:12px}
+}
+@media(max-width:1040px){
+ .k8lab{--columns8:minmax(0,1.6fr) minmax(260px,1fr)}
+ .k8work{grid-template-columns:minmax(0,1fr)}
+ .k8task ol{grid-template-columns:1fr 1fr;gap:10px}
+ .k8task h2{margin:6px 0;font-size:1.15rem}
+ .k8rail,.k8controls{gap:9px}
+ .k8head .k8tools{order:3;flex-basis:100%}
+ .k8head .k6ctrl{margin-left:auto}
+ .k8stage .k8split .tiles{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ main.wrap:has(.k8lab){width:94%}
+ .k8lab{--columns8:minmax(0,1fr)}
+ .k8task ol{grid-template-columns:minmax(0,1fr);margin:6px 0 12px}
+ .k8task li,.k8task li p{font-size:.91rem}
+ .k8task li strong,.k8task li p{display:inline}
+ .k8task li strong{margin-right:6px}
+ .k8head h1{font-size:1.12rem;flex:1 1 65%}
+ .k8head .k6ctrl{margin:0;flex-basis:100%;padding:4px 12px}
+ .k8head .k6ctrl summary{display:flex;align-items:center;gap:6px}
+ .k8head .k6ctrl summary:after{content:'+'}.k8head .k6ctrl[open] summary:after{content:'−'}
+ .k8head .k8tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .k8head .k8tools button{font-size:.83rem}
+ .k8stage .k8split .nn3DStage:not(.expanded,.compact){height:320px}
+ .k8stage .k8split .world{height:320px}
+ .k8stage .k8split .tiles{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .k8stage .k8split .k6map>svg{max-height:215px}
+ .k8stage .k8split .dataRows .sampleLane{padding:7px}
+ .k8stage .k8split .handPanel{display:flex}
+ .k8stage .k8duel>.two{grid-template-columns:1fr}
+ .k8stage .k8split .k6map .k6row{flex-wrap:wrap}
+}
