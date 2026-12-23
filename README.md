@@ -96,16 +96,22 @@ Profil ve gözlemler tarayıcıda yerel olarak saklanır. Aynı tarayıcı profi
 
 İlgili görünümde **Görünüm ve ses → Çevrim dışı HTML indir** seçeneğini kullanın. İndirdiğiniz dosyayı güncel bir tarayıcıda açın. Uygulama ek kurulum veya API anahtarı gerektirmez. Çevrim dışı kullanımda Sosyal Medya Reels akışı otomatik olarak 64 yerleşik animasyon klibiyle, WebGL kullanılamadığında ise şehir simülasyonu 2B haritayla çalışır.
 
-Modüler kaynak dosyaları `src/` altında yer alır (`src/features/social-reels.js`, `src/data/reels-catalog.js`, `src/styles/enhancements.css`, `src/patches/bugfixes.js`):
+## Aşama 14 · Kod mimarisi ve otomatik testler
+
+[Ortak modüller ve test kılavuzu](docs/PHASE-14-ARCHITECTURE.md) laboratuvar sırasını, sekmeleri, görev puanlamasını ve öğrenci kayıtlarını açıklar. Ortak TypeScript kodu ve React bileşenleri `src/academy/` altında bulunur. Simülasyonlar kendi başarı koşullarını değerlendirir.
+
+Geliştirme için Node.js 22 veya 24 kullanın. Tam yayın testinde Chrome gerekir. Chromium kullanıyorsanız çalıştırılabilir dosya yolunu `KODERA_CHROME` değişkenine yazın.
 
 ```bash
-npm run build   # index.html ve yardımcı kaynakları üretir ve V8 ile sözdizimini doğrular
-npm run verify  # üretilen index.html üzerinde otomatik kontrolleri çalıştırır
-npm test        # simülasyonları, kayıtları ve Aşama 7–8 ekranlarını sınar
-npm run dev     # yerel HTTP sunucusunu 8080 portunda başlatır
+npm ci                        # Geliştirme araçlarını kilitli sürümleriyle kurar
+npm test                      # Türleri denetler, derler, laboratuvar ve regresyon testlerini çalıştırır
+npm run build                 # index.html ve yardımcı kaynakları yeniden üretir
+npm run test:lab -- galaxy    # Son derlemede yalnızca Galaksi laboratuvarını sınar
+npm run test:release          # npm test ile çevrim dışı ve tarayıcı kontrollerini birlikte çalıştırır
+npm run dev                   # Yerel HTTP sunucusunu 8080 portunda başlatır
 ```
 
 [Üçüncü taraf bileşenler ve lisansları](THIRD-PARTY-NOTICES.txt)
 
 
-Yerleşimi kontrol etmek için geliştirme sunucusunda [ekran testini](scripts/check-viewport.html) açın. Test, 2B görünümde yalnızca bellekte yaşayan bir öğrenci profiliyle çalışır. 1366 × 768 seçeneği ilk kontrolün görünürlüğünü ve sayfa genişliğini sınar. 390 × 844 seçeneği yatay taşmayı ve kontrolün mevcut olduğunu denetler. Bu testler görev çözümünün doğruluğunu ölçmez.
+Yerleşimi kontrol etmek için geliştirme sunucusunda [ekran testini](scripts/check-viewport.html) açın. Test, 2B görünümde yalnızca bellekte yaşayan bir öğrenci profiliyle çalışır. 1366 × 768 seçeneği ilk kontrolün görünürlüğünü ve sayfa genişliğini sınar. 390 × 844 seçeneği yatay taşmayı ve kontrolün mevcut olduğunu denetler. Ayrıca Dedektif, Galaksi ve final projesi için seçili öğrenci akışlarını dener. 72 görevin tamamını baştan sona çözmez.
