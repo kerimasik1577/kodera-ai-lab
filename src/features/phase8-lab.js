@@ -50,8 +50,8 @@ function K8Bubble({className,children}){
     h('section',{className},heading,explanation,charts,...results),
     h('section',{className},h('h3',null,G('Tur ayarları|Round settings')),topics,playback));
 }
-function K8Rail({mode,mission,missions,select,show,hint,toggle}){
-  const h=x.createElement,{idx:lab,s,group}=pd();
+function K8Rail({mode,mission,missions,select,show,hint,paused}){
+  const h=x.createElement,{idx:lab,s}=pd();
   const key=mode?rf[lab][mode]:ff[lab],n=mode?0:mission;
   const steps=k7GuideSteps(key,n);
   const complete=mode?!!s.extras?.[key]:gf(s,n);
@@ -71,26 +71,22 @@ function K8Rail({mode,mission,missions,select,show,hint,toggle}){
       h('div',{className:'k8meter'},h('progress',{max:6,value:count,'aria-label':G('Biten görevler|Completed missions')}),
         h('small',null,count,'/6 ',G('bitti|done'))),
       complete&&h('div',{className:'k8success',role:'status'},'✓ ',G('Tamamlandı|Completed')),
+      !mode?h(K9Coach,{n,steps,mission:missions[n],show,paused,initialHint:hint}):h(x.Fragment,null,
       h('button',{className:'k8foldGuide','aria-expanded':!fold,onClick:()=>collapse(!fold)},
         G(fold?'Rehberi aç|Show guide':'Rehberi gizle|Hide guide'),fold?' +':' −'),
       !fold&&h('ol',null,...steps.slice(0,2).map((step,i)=>h('li',{key:i},
         h('span',{'aria-hidden':true},i+1),
-        h('div',null,h('strong',null,G(i?'Sonra|Then':'İlk adım|First step')),h('p',null,G(step)))))),
+        h('div',null,h('strong',null,G(i?'Sonra|Then':'İlk adım|First step')),h('p',null,G(step))))))),
       !mode&&h(K7Return,{lab,state:s,mission:n,select}),
       !mode&&h('div',{className:'k8tools'},
-        h('button',{'aria-expanded':hint,onClick:()=>toggle(!hint)},h(li,{}),G('İpucu|Hint')),
         s.note&&h('button',{onClick:()=>show('journal')},G('Öğretmen notu|Feedback')),
         complete&&h('button',{className:'accent',onClick:()=>next==null?show('steps'):select(next)},
-          G(next==null?'Görevler|Missions':'Sonraki|Next'),h(F,{}))),
-      !mode&&hint&&h('div',{className:'k8hint'},
-        h('b',null,G(missions[n][2])),h('p',null,G(missions[n][3])),
-        group.level===2&&h('p',null,G(oF[lab].upper)),
-        h('button',{onClick:()=>show('journal')},h(oa,{}),G('Tahmin yaz|Predict')))),
+          G(next==null?'Görevler|Missions':'Sonraki|Next'),h(F,{})))),
     lab<3&&h('details',{className:'k8discovery',key:mode},
       h('summary',null,G(mode?'Çalışma alanını değiştir|Switch workspace':'Diğer deneyler|More experiments')),h(iF,{mode})),
     mode>0&&h('a',{className:'btn',href:'#'+ff[lab]},'← ',G('Ana göreve dön|Back to mission')));
 }
-function K8Lab({Scene,mode,mission,missions,select,show,hint,toggle}){
+function K8Lab({Scene,mode,mission,missions,select,show,hint}){
   const {idx:lab,s,u,group,activity,move,tab,user}=pd(),h=x.createElement,slug=ff[lab];
   const [panel,setPanel]=x.useState(activity||'');
   const ref=x.useRef(null);
@@ -132,7 +128,7 @@ function K8Lab({Scene,mode,mission,missions,select,show,hint,toggle}){
     panel==='trail'&&h(KoderaJourney,{lab:slug,onClose:close}),
     panel==='practice'&&h(KoderaPractice,{lab:slug,onClose:close}),
     h('div',{className:'k8work'},
-      h(K8Rail,{mode,mission,missions,select,show,hint,toggle,key:slug+'-'+mode+'-'+mission}),
+      h(K8Rail,{mode,mission,missions,select,show,hint,paused:!!panel,key:slug+'-'+mode+'-'+mission}),
       h('div',{className:'k8bench'},
         h('div',{className:'k8stage'},mode?h(aF,{mode}):
           h(Scene,{s,u,level:group.level,go:select,k:mission,openJournal})),

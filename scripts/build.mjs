@@ -278,7 +278,7 @@ function main() {
     readFile("src/styles/phase4.css") +
     "\n" +
     readFile("src/styles/phase5.css")+"\n"+readFile("src/styles/phase6.css")+"\n"+
-    readFile("src/styles/lab-start.css")+"\n"+readFile("src/styles/phase8.css");
+    readFile("src/styles/lab-start.css")+"\n"+readFile("src/styles/phase8.css")+"\n"+readFile("src/styles/phase9.css");
 
   // 8. Assemble single-file index.html
   if (!templateHtml.includes("/*__KODERA_CSS__*/") || !templateHtml.includes("/*__KODERA_JS__*/")) {
