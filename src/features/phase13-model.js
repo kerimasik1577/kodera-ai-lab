@@ -33,7 +33,7 @@ function k13Draft(raw){
 function k13Checks(topic,d){
   const a=k13Trial(topic,d.first),b=k13Trial(topic,d.second);
   const selected=[a,b][d.choice];
-  return [k13Sentence(d.problem),k13Count(d.mask)>=2,k13Valid(d),!!a,
+  return [k13Sentence(d.problem),k13Count((d.first||d).mask)>=2,k13Valid(d.first||d),!!a,
     !!(a&&b&&k13Same(d,d.second)&&selected&&selected.right>=6&&k13Sentence(d.reason)),
     d.guard===topic.safe&&k13Sentence(d.ethics),k13Sentence(d.pitch)];
 }

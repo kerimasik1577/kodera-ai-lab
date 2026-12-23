@@ -19,6 +19,12 @@
 | [Adil Yapay Zekâ Mahkemesi](https://kerimasik1577.github.io/kodera-ai-lab/#fair) | Kabul oranlarını karşılaştır ve insan denetimini dene. |
 | [Akıllı Sistem Mucidi](https://kerimasik1577.github.io/kodera-ai-lab/#swarm) | Kurtarma uçuşunu planla ve tasarımını sına. |
 
+## 12. hafta · Final projem
+
+[Final projesini aç](https://kerimasik1577.github.io/kodera-ai-lab/#swarm/architect) ve beş konudan birini seç. Karar modelini kur, aynı sekiz örnekte iki sürümü karşılaştır, riskleri değerlendir ve sonuçlarını sun. Raporunu **Gelişimim → Portfolyom** bölümünden yeniden açabilirsin.
+
+[Öğrenci adımları ve öğretmen rehberi](docs/PHASE-13-FINAL-PROJECTS.md)
+
 ## Yeni deneyleri doğrudan aç
 
 ### Model Atölyesi

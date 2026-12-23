@@ -248,6 +248,7 @@ k6Projection=null;
 assert.equal(JSON.stringify(saved),snap);
 console.log('OK · Phase 8 home order, resume, class task, all 72 desks in both languages and smartboard isolation');
 ${read('scripts/test-phase9.js')}
+${read('scripts/test-phase13.js')}
 }})();`);
 const learnerPack={window:{}};
 vm.runInNewContext(read('samples/learning.js'),learnerPack);

@@ -2925,6 +2925,84 @@ body[data-contrast=true] :is(.k12bar,.k12swatch,.k12modeTag,.k12wideBtn,.k12camT
   .k12barRight{margin-left:0}
   .k12camBtn{min-width:34px;min-height:34px}
 }
+
+/* Week 12 uses the width of the workbench for the design, evidence and report. */
+.k8bench:has(.k13project){display:block}
+.k8bench:has(.k13project)>.k8single{display:none}
+.k13home,.k13home span,.k13bar,.k13intro,.k13foot,.k13options,.k13actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.k13home{padding:14px 19px;color:var(--ac);background:var(--pale);border-radius:16px;border:1px solid var(--bord);text-decoration:none}
+.k13home span,.k13bar small,.k13field small,.k13muted{font-size:.87rem;color:var(--muted);font-weight:550}
+.k13bar{margin-bottom:9px}
+.k13project{container-type:inline-size;min-width:0;border-radius:18px;background:var(--paper);border:1px solid var(--bord);box-shadow:var(--shadow);overflow-wrap:anywhere;color:var(--ink)}
+.k13project .k13intro{padding:15px 20px 10px;color:var(--ac);font-size:1.07rem}
+.k13project .k13practice{font-size:.82rem;font-weight:650;background:var(--sub);min-height:36px}
+.k13intro:focus,.k13body h2:focus{outline-offset:4px;scroll-margin-top:88px}
+.k13path{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;list-style:none;margin:0;padding:9px 14px 16px;border-bottom:1px solid var(--bord)}
+.k13path li{display:grid;justify-items:center;align-items:center;gap:5px;position:relative;color:var(--muted);font-size:.8rem;font-weight:700;line-height:1.25}
+.k13path li:not(:last-child):after{content:"";height:2px;position:absolute;left:calc(50% + 17px);right:calc(-50% + 14px);top:14px;background:var(--bord)}
+.k13path b{display:grid;place-items:center;border-radius:50%;width:30px;height:30px;border:1px solid var(--bord);background:var(--sub)}
+.k13path [aria-current]{color:var(--ac)}
+.k13path [aria-current] b{color:white;background:var(--solid);box-shadow:0 0 0 3px var(--pale)}
+.k13path li:has(~[aria-current]) b{background:var(--pale);color:var(--ac)}
+.k13body{display:grid;gap:14px;padding:clamp(14px,3cqw,26px);grid-template-columns:minmax(0,1fr);line-height:1.5}
+.k13body :is(h2,h3,p){margin:0}
+.k13body h2{font-size:1.38rem;letter-spacing:-.025em}
+.k13body h3{font-size:1rem;line-height:1.45}
+.k13project button,.k13deck button{min-height:43px;line-height:1.35;white-space:normal;max-width:100%}
+.k13topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(214px,100%),1fr));gap:10px}
+.k13topics button,.k13guards button,.k13options label{display:flex;align-items:center;gap:12px;text-align:left;justify-content:start;padding:12px 14px;border-radius:14px;font-size:.95rem}
+.k13topics button{min-height:83px}
+.k13topics button small{display:block;margin-top:2px;font-weight:500}
+.k13topics svg{flex:none;box-sizing:content-box;color:var(--ac);background:var(--pale);padding:8px;border-radius:13px}
+.k13topics [data-topic=forest] svg{background:#fff1e4;color:#9b4012}
+.k13topics [data-topic=recycle] svg{background:#def7ec;color:#146044}
+.k13topics [data-topic=bus] svg{background:#fff4c8;color:#805000}
+.k13topics [data-topic=rescue] svg{background:#fee9ec;color:#a42238}
+.k13project button[aria-pressed=true],.k13options label:has(:checked){box-shadow:inset 0 0 0 1px var(--ac);border-color:var(--ac);background:var(--pale);color:var(--ac)}
+.k13brief,.k13field,.k13guards,.k13model,.k13results{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.k13brief,.k13rule,.k13warn,.k13summary section{padding:14px 16px;background:var(--sub);border-radius:13px}
+.k13rule,.k13results>strong{color:var(--ac);font-weight:750}
+.k13field textarea{padding:10px 12px;display:block;width:100%;max-width:100%;min-height:72px;line-height:1.5;font:inherit;resize:vertical;border-radius:11px}
+.k13body fieldset{padding:0;border:0;margin:0;min-width:0}
+.k13body legend{font-weight:750;margin-bottom:10px}
+.k13options,.k13actions{justify-content:start}
+.k13options label{border:1px solid var(--bord);cursor:pointer;gap:9px;font-weight:650}
+.k13options input{width:20px;height:20px;flex:none;accent-color:var(--solid)}
+.k13options button{min-width:80px}
+.k13model .k13rule{margin-top:10px}
+.k13foot{border-top:1px solid var(--bord);padding-top:12px;margin-top:4px}
+.k13next,.k13create,.k13test{justify-self:start}
+.k13table{overflow-x:auto;border:1px solid var(--bord);border-radius:12px}
+.k13table table{width:100%;font-size:.88rem;text-align:left;border-collapse:collapse;line-height:1.35}
+.k13table :is(td,th){padding:8px;border-bottom:1px solid var(--bord);min-width:0}
+.k13table th:not(:nth-child(2)),.k13table td:last-child{white-space:nowrap}
+.k13table td:nth-child(2){min-width:130px}
+.k13table thead{background:var(--sub)}
+.k13error td:last-child,.k13warn{font-weight:700;color:#873800;background:#fff1df}
+.k13summary{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr))}
+.k13summary h3,.k13shelf a{color:var(--ac)}
+.k13summary p{margin:5px 0;font-size:.92rem}
+.k13shelf .k13intro{padding:8px 0;border-top:1px solid var(--bord)}
+.k13shelf a{display:inline-block;padding:10px 0}
+dialog.pop.k13slide{width:min(1000px,94vw)}
+.k13deck{display:grid;grid-template-columns:minmax(0,1fr);gap:25px;padding:clamp(10px,3vw,34px);overflow-wrap:anywhere}
+.k13deck section{min-height:min(36vh,360px)}
+.k13deck h2{display:flex;gap:12px;align-items:center;color:var(--ac);font-size:clamp(1.35rem,3.5vw,2.6rem)}
+.k13deck p{font-size:clamp(1.05rem,2.2vw,1.6rem);line-height:1.5;margin:.5em 0}
+.p5Paper .k13paper{overflow-wrap:anywhere}
+.p5Paper .k13paper h2{font-size:12pt;margin-top:10pt}
+.p5Paper .k13paper p{font-size:10.4pt;line-height:1.32;margin:4pt 0}
+.p5Paper .k13paper>p{margin:14pt 0 0;font-size:9pt;font-style:italic}
+@container (max-width:590px){
+ .k13path span{display:none}
+ .k13path li:after{display:none}
+ .k13path{padding:4px 8px 12px}
+ .k13project .k13topics button{min-height:56px;padding:9px}
+ .k13topics svg{padding:6px;width:24px;height:24px}
+ .k13body{gap:11px}
+ .k13table :is(td,th){font-size:.82rem;padding:7px}
+}
+@media(forced-colors:active){.k13project [aria-pressed=true],.k13path [aria-current]{outline:3px solid Highlight}}
 </style>
 </head>
 <body>
@@ -6647,9 +6725,9 @@ body[data-contrast=true] :is(.k12bar,.k12swatch,.k12modeTag,.k12wideBtn,.k12camT
     ],
     [
       "Kendi AI sistemim|My AI system",
-      "12 Haftalık Final! Sensör, Öğrenme Modeli, Ödül Kuralı ve Etik Kalkanı için dengeli mühendislik seçimleri yap — birden fazla geçerli mimari çözümü var!|12-Week Finale! Design a balanced system across Sensor, Model, Reward and Ethics — multiple valid engineering trade-offs can succeed!",
-      "Geçerli iki farklı tasarım arasında hangi ödünleşimler (hız, pil, açıklanabilirlik) bulunuyor?|What engineering trade-offs (speed, battery, interpretability) differ between two valid designs?",
-      "4 sütunun her birinde riskleri önleyen bir seçenek belirle ve 'Sistemimi 3B Sına!'ya bas.|Choose a sound engineering option in each of the 4 pillars and press 'Test My System in 3D!'."
+      "Beş problemden birini seç. İki modeli sına, hataları ve etik riskleri incele, proje raporunu sınıfa sun.|Choose a problem, test two models, examine errors and ethical risks and present your report.",
+      "Hangi hatayı azaltmayı seçtin? Bu karar kimi etkiliyor?|Which error did you choose to reduce? Who is affected?",
+      "Eşiği değiştir, fazladan verilen ve kaçırılan kararları karşılaştır.|Change the threshold and compare unnecessary actions and misses."
     ],
     [
       "Sürü boyutu|Swarm size",
@@ -6763,7 +6841,7 @@ body[data-contrast=true] :is(.k12bar,.k12swatch,.k12modeTag,.k12wideBtn,.k12camT
       "Sürü kurallarında Ayrılma, Hizalanma ve Birlik kaydırıcılarıyla 3B drone filosunu %85+ uyuma getirin.|Tune Separation, Alignment and Cohesion to hit 85%+ flock harmony.",
       "Fırtınadan kaçta 3B fırtına sensörünü açıp 0 çarpışmayla güvenli uçuşu sağlayın.|Enable the 3D storm sensor for 0-collision flight.",
       "Kurtarma görevinde 4 acil işaretçiyi sürüyle eşzamanlı kurtartın.|Deploy the fleet across all 4 Eco-Island beacons.",
-      "Kendi AI sistemim (12. Hafta Finali) sekmesinde 4 sütunu seçip sistemlerini sınıfa sunmalarını sağlayın.|Have teams design and present their 4-pillar Smart System Capstone.",
+      "Dördüncü görevde bir problem seçtirin. İki modelin sonuçlarını ve insan denetiminin rolünü proje raporuyla sundurun.|In mission four, choose a problem. Present the two models and the role of human oversight using the project report.",
       "Tek vs Sürü düellosu ve 12 soruluk final testiyle 12 haftalık Kodera AI Lab mezuniyet sertifikasını verin!|Celebrate graduation with Solo vs Swarm duel, the final quiz and certificates!"
     ],
     variable: "Boids kuralları, fırtına sensörü yarıçapı ve sürü boyutu|Boids weights, storm sensor radius and swarm size",
@@ -6771,7 +6849,7 @@ body[data-contrast=true] :is(.k12bar,.k12swatch,.k12modeTag,.k12wideBtn,.k12camT
     rows: ["A · Tek Robot|A · Solo Drone", "B · 10'lu İş Birlikçi Sürü|B · 10-Drone Swarm"],
     cols: ["Kurtarma süresi|Rescue time", "Arıza dayanıklılığı|Resilience", "Ada taraması|Coverage"],
     why: "12 haftalık yolculukta teknik becerilerin (veri, sinir ağı, görü, RL) yanına neden güvenlik ve etik de ekledik?|Why did our 12-week journey pair technical skills with safety and ethics?",
-    challenge: "Kendi AI sistemim finalinde %100 tam puan al ve 12 haftalık Kodera AI Lab Mezuniyet Kupasına ulaş!|Score 100% on the My AI System Capstone and celebrate your 12-Week AI Academy graduation!",
+    challenge: "Başka bir konuda ikinci bir rapor oluştur. Aynı eşik neden farklı hatalar üretti?|Create a second report on a different topic. Why did the same threshold produce different errors?",
     exit: "12 haftada öğrendiğin tüm yapay zekâ dallarından seni en çok heyecanlandıran hangisi oldu ve onunla dünyadaki hangi sorunu çözmek isterdin?|Which AI field from our 12 weeks excited you most, and what real-world problem would you solve with it?",
     answer:
       "Açık uçlu değerlendirme: Öğrencinin seçtiği AI yöntemini (görü, ses, sinir ağı, RL, kümeleme, sürü) somut bir problem ve etik/güvenlik önlemiyle eşleştirmesi beklenir.|Open-ended reflection connecting a learned AI method to a real problem plus a safety/ethics safeguard.",
@@ -8480,6 +8558,9 @@ function ep(){
           className:done===4?'k8done':''},h('span',null,G('H|W')+(n+1),done===4?' ✓':''),
           h('progress',{value:done,max:4,'aria-label':label}));
       }))),
+    h('a',{className:'k13home',href:'#swarm/architect'},
+      h('strong',null,G('12. hafta · Final projem|Week 12 · My final project')),
+      h('span',null,G('Tasarla, sına ve sun|Design, test and present'),h(F,{}))),
     h('details',{className:'k8fold k8all'},
       h('summary',null,h('span',null,h(_e,{}),G('Tüm laboratuvarlar|All labs')),h('small',null,G('12 laboratuvar · Serbest keşif|12 labs · Explore freely'))),
       h(K8Catalogue,{user})),
@@ -26046,7 +26127,7 @@ function swarmArchitectTab({ s, u, go }) {
     let patch = { capstoneScore: Math.max(s.capstoneScore || 0, ev.total) };
     const firstRisk=Object.keys(picks).find(key=>SW.CAPSTONE_PILLARS[key].find(opt=>opt.id===picks[key])?.flaw);
     k9Check(s,3,ev.ready,'',firstRisk?'@select[data-part="'+firstRisk+'"]':'@.k8part select');
-    u(patch, "swarmCapstone", ev.ready ? 3 : null, ev.total + "/100");
+    u(patch, "swarmCapstone", k6Projection && ev.ready ? 3 : null, ev.total + "/100");
   }
 
   return W.jsxs(K8Split, {
@@ -26307,7 +26388,7 @@ function swarmDuelTab({ s, u }) {
 }
 
 function swarmScene({ s: e, u: t, k: n, go: r, openJournal: i }) {
-  let Tab = [swarmBoidsTab, swarmAvoidTab, swarmRescueTab, swarmArchitectTab, swarmScaleTab, swarmDuelTab][n] || swarmBoidsTab;
+  let Tab = [swarmBoidsTab, swarmAvoidTab, swarmRescueTab, k6Projection ? swarmArchitectTab : K13Final, swarmScaleTab, swarmDuelTab][n] || swarmBoidsTab;
   let icons = [ca, ss, ir, gc, wc, vr];
   return W.jsxs("div", {
     className: "social socFlow rlLab nnLab swarmLab",
@@ -26321,12 +26402,12 @@ function swarmScene({ s: e, u: t, k: n, go: r, openJournal: i }) {
           return W.jsxs("button", { type: "button", "aria-pressed": idx === n, onClick: () => r(idx), children: [W.jsx(Icon, {}), k7LabText(lbl), gf(e, idx) && W.jsx(H, { className: "markOk" })] }, idx);
         })
       }),
-      W.jsx(Tab, { s: e, u: t, go: r }, n),
+      W.jsx(Tab, { s: e, u: t, go: r }, n===3?n+"-"+U.who:n),
       W.jsxs("div", {
         className: "line panel socialFooter",
         children: [
           W.jsx("span", { className: "socLogo", children: W.jsx(gc, {}) }),
-          W.jsx("small", { className: "growFlex", children: k7LabText("3B Boids sürü fiziği, deterministik kurtarma uçuşu simülasyonu ve dört parçalı final tasarımı çevrim dışı çalışır.|3D Boids flocking, deterministic rescue flight physics and 4-pillar capstone run offline.") }),
+          W.jsx("small", { className: "growFlex", children: k7LabText("Sürü simülasyonu, kurtarma uçuşu ve final projesi çevrim dışı çalışır.|The flock simulation, rescue flight and final project work offline.") }),
           W.jsxs("button", { type: "button", onClick: i, children: [W.jsx(z, {}), k7LabText("Gözlem yaz|Record an observation")] }),
           gf(e, n) && n < 5 && W.jsxs("button", { type: "button", className: "accent", onClick: () => r(n + 1), children: [k7LabText(af[11][n + 1]), W.jsx(F, {})] })
         ]
@@ -27479,9 +27560,9 @@ const koderaStartGuides = {
       "Çarpışmadan 4 hedefe de ulaş. Sayaç 4/4 olsun.|Reach all 4 targets with no collisions for 4/4."
     ],
     [
-      "Sensör, model, ödül ve etik için birer seçenek belirle.|Choose a sensor, model, reward rule and ethics setting.",
-      "“Sistemimi 3B Sına!”ya bas. Uyarı veren seçimleri değiştirip tekrar sına.|Test your system. Change choices flagged by warnings and retest.",
-      "Risk uyarısı kalmasın. Sistem puanın en az 88/100 olsun.|Clear all risk warnings and score at least 88/100."
+      "Beş konudan birini seç. Kimin hangi sorununu çözeceğini yaz.|Pick one of five topics. Explain whose problem you want to solve.",
+      "En az iki veri seç. Karar eşiğini belirle ve iki farklı modeli karşılaştır.|Select at least two signals, set a decision threshold and compare two models.",
+      "En az 6/8 doğru veren bir model seç. Riskleri açıkla ve proje raporunu oluştur.|Choose a model with at least 6/8 correct. Explain the risks and create your report."
     ],
     [
       "2, 8 ve 14 dronluk filoları tek tek dene. Tarama sürelerini not et.|Try 2, 8 and 14 drones one by one and note each scan time.",
@@ -27863,7 +27944,7 @@ const k9Cards={
     ['@input[type=range]','Dronlar birbirine çok yaklaşırsa ayrılmayı artır. Yönleri dağılırsa hizalanmayı güçlendir. Her değişiklikten sonra uyuma bak.|Increase separation if drones get too close. Strengthen alignment if headings scatter. Check harmony after each change.','Ayrılma, hizalanma ve birlik kuralları birlikte sürünün hareketini belirler.|Separation, alignment and cohesion jointly shape flock motion.'],
     ['@input[type=checkbox]','Sensör açıkken 0,9 metreyi dene. Sonra 1,3 metreyle çarpışma sayısını tekrar oku. Daha geniş alan erken uyarı verir.|With the sensor on, compare 0.9 m and 1.3 m. A wider radius allows earlier warning.','Bir tehlikeyi algılamak kadar zamanında yön değiştirmek de önemlidir.|Detection must leave enough time to change course.'],
     ['@input[type=checkbox]','Dört hedefi iki ekibe bölersen ekip başına iki hedef düşer. Sensörü açıp mesafeyi artır ve çarpışma sayısını kontrol et.|Split four targets between two teams to give each two. Enable sensing, widen the radius and check collisions.','İş bölümü ve engelden kaçınma, kurtarmanın farklı gereksinimleridir.|Sharing work and avoiding obstacles meet different rescue needs.','4 hedefin hepsine çarpışmadan ulaşılmalı. Sensör, mesafe ve görev paylaşımını kontrol et.|Reach all 4 targets without collisions. Check sensing, distance and task sharing.'],
-    ['@.k8part select','Bir sistem 92 puan aldı ama veri gizliliği uyarısı kaldı. Gereksiz veriyi kaldırıp tekrar sına. Hem puanı hem uyarıları kontrol et.|A system scores 92 but still has a privacy warning. Remove unnecessary data and retest. Check both score and warnings.','Sensör, model, ödül ve etik kararları bir sistemin başarısını birlikte etkiler.|Sensors, model, rewards and ethics jointly affect a system.','Sistemin en az 88 puana ve sıfır risk uyarısına ihtiyacı var. Önce uyarılı seçimi incele.|The system needs at least 88 points and no risks. Review a flagged choice first.'],
+    ['@.k13body button:not(:disabled),.k13body textarea,.k13body input,.k8part select','Örneğin servis modelinde eşik yükselince gereksiz uyarılar azaldı. Peki bir kapı uyarısı kaçtı mı? A ve B satırlarına bak.|For example, a higher bus threshold reduced false alerts. Did it miss an open door? Check rows A and B.','Karar kuralını değiştirince bir hatayı azaltırken başka bir hatayı artırabilirsin. Seçimini iki deneye dayandır.|Changing a rule can reduce one type of error while increasing another. Base your decision on both trials.','Aynı sekiz örnekte iki farklı ayarı sına. Gereksiz ve kaçan kararları ayrı say.|Test two settings on the same eight examples. Count false positives separately from misses.'],
     ['2 Drone','12 bölgeyi eşit bölersen 2 drona altışar, 4 drona üçer bölge düşer. Gerçek süreyi karşılaştırırken koordinasyonu da hesaba kat.|12 areas give 6 each for 2 drones or 3 each for 4. Allow for coordination when comparing actual times.','Daha çok dron işi paylaşabilir. Koordinasyon süresi toplam kazancı sınırlayabilir.|More drones can share the work. Coordination can limit the time saved.'],
     ['Final Yarışını|Start Finale','Üç drondan biri durursa kalan ikisi açık bölgeleri paylaşabilir. Tek dron durduğunda devralacak araç kalmaz.|If one of three drones stops, two can share unfinished zones. A lone drone has no backup.','Görevlerin yeniden paylaşılması sürünün bir arızaya rağmen çalışmasını sağlayabilir.|Reassigning tasks can keep a swarm working after a failure.','Yarışta bir dron devre dışı kalırsa açıkta kalan bölgeyi kimin tarayabileceğini düşün.|If a drone fails, consider who could scan the unfinished area.']
   ]
@@ -29032,16 +29113,16 @@ const k10Missions = {
       'Gerçek görev başarısı hem güvenli engelden kaçınmayı hem de kısıtlı süre içinde doğru iş bölümünü birlikte gerektirir.|Mission success demands both safe obstacle avoidance and effective task division under time limits.'
     ],
     [
-      'design', 'yarat', 'L11-O3',
+      'design', 'yarat', 'L11-O4',
       'Bütüncül AI sistem mimarisi|End-to-end AI system design',
-      '12 haftada öğrendiğin tüm ilkeleri birleştirerek sensör, model, ödül ve etik sütunlarından güvenilir bir sistem nasıl kurarsın?|How do you combine sensors, model, reward, and ethics from all 12 weeks into one dependable system?',
+      'Okulun için bir karar sistemi kursan nerede insana danışması gerekirdi?|If you designed a decision system for school, when would it need human review?',
       'Çok yüksek performanslı bir model seçip etik veya veri gizliliği riskini göz ardı edersen ne olur?|What happens if you pick a strong model while leaving an ethics or privacy risk unresolved?',
       [
         'Sistem risk uyarısı verir ve sorumlu mühendislik açısından kullanıma hazır sayılmaz|The system flags a risk warning and is not ready for responsible deployment',
         'Model güçlü olduğu için etik uyarılar önemsizdir|A strong model makes ethics warnings irrelevant',
         'Tek bir doğru kombinasyon vardır, başka savunulabilir tasarım yoktur|Only one rigid combination can ever pass'
       ],
-      'İnşa edelim! Dört sütunu seç, sistemini sına ve risk uyarısı kalmadan ≥ 88/100 puana ulaş.|Let’s architect! Choose all four pillars, test your system, and clear all risks to score 88+/100.',
+      'İki modeli aynı örneklerde sına. Hangi hatanın daha önemli olduğunu ve kimin son kararı vereceğini düşün.|Test both models on the same examples. Consider which mistake matters more and who makes the final decision.',
       'Mühendislikte tek bir mutlak çözüm yoktur; hız, pil, açıklanabilirlik ve etik arasında savunulabilir dengeler kurulur.|Good engineering has multiple defensible designs, balancing performance, resources, safety, and ethics.'
     ],
     [
@@ -29058,7 +29139,7 @@ const k10Missions = {
       'Çoklu sistemlerde kaynak eklemek önce büyük hız kazandırır; sonra koordinasyon maliyeti getiriyi yavaşlatır (azalan getiri).|Adding agents yields big early speedups, then coordination overhead limits extra gains (diminishing returns).'
     ],
     [
-      'evaluate', 'degerlendir', 'L11-O4',
+      'evaluate', 'degerlendir', 'L11-O3',
       'Dayanıklılık ve sürü avantajı|Fault tolerance & resilience',
       'Görev ortasında bir drone arızalanırsa tek robotlu sistem mi, yoksa sürü zekâsı mı görevi kurtarabilir?|If a drone breaks down mid-mission, can a single robot or a coordinated swarm still finish the job?',
       'Tek drone ile 10 dronluk sürüyü final yarışında kıyasladığında arıza durumunda ne fark oluşur?|Comparing one solo drone against a 10-drone swarm in the finale, what happens if one fails?',
@@ -29193,7 +29274,7 @@ function K10PickerRow({ index, title, desc, done, active, onSelect }) {
   h(dt, {}));
 }
 
-const k11OutcomeTable={"0":[{"id":"L0-O1","qIdx":[0,2,10],"marks":[0],"text":"Eğitim verisi ile görmediği test verisi arasındaki ayrımı açıklar.|Explains the split between training data and unseen test data."},{"id":"L0-O2","qIdx":[3,5,7],"marks":[1,2],"text":"Yanlış etiketlerin ve sınıf dengesizliğinin sınıflandırma başarısını nasıl bozduğunu deneyle gösterir.|Demonstrates how wrong labels and class imbalance degrade classification performance."},{"id":"L0-O3","qIdx":[1,4,8],"marks":[3,4],"text":"Özellik seçiminin (siluet yerine renk/doku sensörü) karışıklıkları nasıl azalttığını değerlendirir.|Evaluates how feature selection (colour/texture sensors over silhouette alone) reduces confusion."},{"id":"L0-O4","qIdx":[6,9,11],"marks":[5],"text":"Tek bir nesnedeki güven puanı ile sınıf bazlı test başarısını ayırarak adil test tasarlar.|Separates single-item confidence from per-class test recall to design a fair test."}],"1":[{"id":"L1-O1","qIdx":[0,1,6],"marks":[0],"text":"Modelin algılama tahmini ile aracın karar eşiğine bağlı fren eylemini ayırt eder.|Distinguishes model perception prediction from threshold-driven braking action."},{"id":"L1-O2","qIdx":[2,5,7],"marks":[1,4],"text":"Yağmur, gece ve sis gibi ortam değişimlerinin yalnızca güneşli veride eğitilen modeli nasıl zayıflattığını kanıtlar.|Shows how rain, night, and fog weaken a model trained only on sunny data."},{"id":"L1-O3","qIdx":[3,4,9],"marks":[2,3],"text":"Karar eşiğini değiştirmenin yanlış pozitif ve yanlış negatif sayılarını nasıl etkilediğini hesaplar.|Calculates how shifting the decision threshold changes false positives and false negatives."},{"id":"L1-O4","qIdx":[8,10,11],"marks":[5],"text":"Kritik güvenlik sistemlerinde neden tek eşik ayarı yerine çevresel sınırların (sis vb.) tanımlanması gerektiğini savunur.|Justifies setting operational boundaries (such as fog limits) rather than relying on threshold tweaks alone."}],"2":[{"id":"L2-O1","qIdx":[0,1,7],"marks":[0],"text":"Metnin tokenlara ayrıldığını ve bir sonraki sözcüğün olasılık dağılımından seçildiğini açıklar.|Explains tokenisation and next-token probability selection."},{"id":"L2-O2","qIdx":[2,3,5],"marks":[1,2],"text":"Sıcaklık ve bağlam değişikliklerinin aday olasılıklarını nasıl etkilediğini deneyle gösterir.|Demonstrates experimentally how temperature and context shift candidate probabilities."},{"id":"L2-O3","qIdx":[4,10,11],"marks":[3,4],"text":"Yüksek olasılıklı bir sözcüğün bilginin doğru olduğu anlamına gelmediğini kanıtlar (halüsinasyon).|Proves that high next-token probability does not guarantee factual truth (hallucination)."},{"id":"L2-O4","qIdx":[6,8,9],"marks":[5],"text":"İddiaları kaynak belgelerle karşılaştırarak desteklenen, çelişen ve kanıtı yetersiz ifadeleri ayırır.|Classifies claims against sources as supported, contradicted, or insufficient evidence."}],"3":[{"id":"L3-O1","qIdx":[0,2,5],"marks":[0,1],"text":"Etkileşim sinyallerinin (izleme süresi, beğeni, geçme) öneri puanlarını ve sıralamayı nasıl değiştirdiğini açıklar.|Explains how signals (watch time, likes, skips) shift ranking scores and feed order."},{"id":"L3-O2","qIdx":[1,6,10],"marks":[2,4],"text":"Tek yönlü etkileşimlerin filtre balonu oluşturduğunu iki profil karşılaştırmasıyla kanıtlar.|Demonstrates via two-profile comparison how one-sided interactions create filter bubbles."},{"id":"L3-O3","qIdx":[3,7,9],"marks":[3],"text":"Uzun izleme veya tekrar izleme gibi davranışların tek bir kesin kullanıcı niyetini göstermediğini yorumlar.|Interprets why long watch time or replays do not prove a single viewer motive."},{"id":"L3-O4","qIdx":[4,8,11],"marks":[5],"text":"Çeşitlilik kuralı ekleyerek daha sağlıklı ve dengeli bir öneri akışı tasarlar.|Designs a healthier, balanced recommendation feed by introducing a diversity rule."}],"4":[{"id":"L4-O1","qIdx":[0,4,6],"marks":[0],"text":"Pekiştirmeli öğrenmenin temel döngüsünü (durum → eylem → ödül → Q güncellemesi) açıklar.|Explains the RL loop (state → action → reward → Q-value update)."},{"id":"L4-O2","qIdx":[1,2,9],"marks":[1,4],"text":"Keşif oranı (ε) ile sömürü arasındaki dengeyi deney sonuçlarıyla yorumlar.|Interprets the exploration (ε) vs. exploitation trade-off from trial results."},{"id":"L4-O3","qIdx":[3,5,10],"marks":[2],"text":"Ödül hilesini (tekrarlı yıldız tuzağı) tanır ve toplam puan ile gerçek hedef başarısını ayırır.|Identifies reward hacking (repeatable star loop) and separates total score from goal success."},{"id":"L4-O4","qIdx":[7,8,11],"marks":[3,5],"text":"Ajanın güvenli ve hedefe odaklı davranması için dengeli ödül-ceza kuralı tasarlar.|Designs balanced reward-penalty rules so an agent reaches the goal safely."}],"5":[{"id":"L5-O1","qIdx":[0,1,9],"marks":[0],"text":"Tek bir nöronun ağırlık (w) ve eşikle doğrusal karar sınırı oluşturduğunu ve kaybı düşürdüğünü açıklar.|Explains how a single neuron uses weights and bias to form a linear boundary and reduce loss."},{"id":"L5-O2","qIdx":[2,7,10],"marks":[1,4],"text":"Gizli katman ekleyerek Çapraz XOR ve halka gibi doğrusal olmayan desenlerin nasıl çözüldüğünü gösterir.|Demonstrates how adding hidden layers solves non-linear patterns like XOR and rings."},{"id":"L5-O3","qIdx":[3,4,11],"marks":[2],"text":"Geri yayılım ve öğrenme hızının (η) ağırlık güncellemelerine etkisini deneyle yorumlar.|Interprets how backpropagation and learning rate (η) control weight updates."},{"id":"L5-O4","qIdx":[5,6,8],"marks":[3,5],"text":"Eğitim ve test başarısını ayrı okuyarak aşırı öğrenmeyi (ve sahte ipucu ezberini) tespit eder.|Separates training and test accuracy to diagnose overfitting and spurious feature memorisation."}],"6":[{"id":"L6-O1","qIdx":[0,9,11],"marks":[0],"text":"Etiketli gözetimli öğrenme ile etiketsiz gözetimsiz kümeleme arasındaki farkı açıklar.|Distinguishes labelled supervised learning from unlabelled unsupervised clustering."},{"id":"L6-O2","qIdx":[2,4,5],"marks":[1,4],"text":"K-Means küme merkezlerinin (mıknatısların) iterasyonlarla nasıl yerleştiğini ve K seçimini dirsek grafiğiyle yorumlar.|Explains K-Means centroid updates and evaluates K choices using an elbow chart."},{"id":"L6-O3","qIdx":[6,7,10],"marks":[2],"text":"Anlam uzayında yakın konumların benzerliği temsil ettiğini ve bu ders haritasının öğretici bir gösterim olduğunu açıklar.|Explains spatial similarity in word space and notes the classroom map is a pre-built teaching demo."},{"id":"L6-O4","qIdx":[1,3,8],"marks":[3,5],"text":"Aykırı değerleri (anomali) mesafe yarıçapıyla tespit eder ve yarıçap ödünleşimini değerlendirir.|Detects outliers via distance radius and evaluates false-alarm vs. missed-anomaly trade-offs."}],"7":[{"id":"L7-O1","qIdx":[0,1,6],"marks":[0,4],"text":"3B spektrogramda pes ve tiz seslerin frekans sütunlarını ve bant-geçişli filtrenin etkisini yorumlar.|Interprets low vs. high frequency bands on a 3D spectrogram and band-pass filter effects."},{"id":"L7-O2","qIdx":[2,4,7],"marks":[1],"text":"Ses sınıflandırıcısında eğitim örüntüleri ile görmediği 6 test örneğini ayırarak gürültü etkisini ölçer.|Separates training patterns from 6 unseen test clips to measure noise impact."},{"id":"L7-O3","qIdx":[5,9,11],"marks":[2],"text":"Tek bir test kaydındaki model güven puanı ile 6 örneklik toplu test doğruluğunu ayrı değerlendirir.|Separates single-clip model confidence from batch test accuracy across 6 unseen clips."},{"id":"L7-O4","qIdx":[3,8,10],"marks":[3,5],"text":"Markov AI bestecisinin duygu yerine geçiş olasılığı kullandığını açıklar ve ses klonlama dolandırıcılığına karşı güvenli adım belirler.|Explains Markov transition probabilities (not emotion) and safe responses to voice-cloning scams."}],"8":[{"id":"L8-O1","qIdx":[0,4,10],"marks":[0],"text":"Difüzyon sürecinin hazır bir fotoğrafı silgiyle açmak değil, gürültüden adım adım yeni biçim üretmek olduğunu açıklar.|Explains that diffusion creates new visuals iteratively from noise rather than uncovering a hidden photo."},{"id":"L8-O2","qIdx":[1,6,8],"marks":[1,4],"text":"Aynı tohum (seed) ve aynı ayarların tekrar üretilebilir sonuç verdiğini, kontrollü deneyde tek değişken değiştirildiğini kanıtlar.|Demonstrates reproducibility with identical seed/settings and single-variable control."},{"id":"L8-O3","qIdx":[2,5,11],"marks":[2],"text":"CFG değerinin çok düşük veya aşırı yüksek olmasının kaliteyi düşürdüğünü, dengeli aralığın (6–10) en iyi sonucu verdiğini yorumlar.|Interprets why both too-low and excessive CFG hurt quality while a balanced range (6–10) works best."},{"id":"L8-O4","qIdx":[3,7,9],"marks":[3,5],"text":"Latent uzayda kavram karıştırmayı yorumlar ve yapay zekâ destekli görsellerde şeffaf etiketleme/etik ilkelerini uygular.|Interprets latent-space blending and applies transparent AI-art attribution ethics."}],"9":[{"id":"L9-O1","qIdx":[0,3,5],"marks":[0,1],"text":"Gölge ve ayna incelemelerinde çelişki, tutarlılık ve 'kanıt yetersiz' durumlarını kanıta dayalı ayırır.|Distinguishes inconsistency, consistency, and 'insufficient evidence' in shadow and mirror cases."},{"id":"L9-O2","qIdx":[1,2,7],"marks":[2,4],"text":"C2PA dijital imzasının neyi doğruladığını ve kaydın yokluğunun neden tek başına 'sahte' demek olmadığını açıklar.|Explains what C2PA verifies and why absent metadata alone never proves a fake."},{"id":"L9-O3","qIdx":[6,8,10],"marks":[3],"text":"Senkronize bot ağı davranışları ile doğal insan hesap akışını veriye bakarak ayırt eder.|Distinguishes coordinated bot-network activity from natural human posting patterns."},{"id":"L9-O4","qIdx":[4,9,11],"marks":[5],"text":"Gerçek görsel + yanlış başlık tuzaklarını birincil ve bağımsız kaynakları kontrol ederek çözer.|Resolves authentic-photo + false-caption traps by checking primary and independent sources."}],"10":[{"id":"L10-O1","qIdx":[0,2,5],"marks":[0],"text":"Veri önyargısının temsil eksikliğinden kaynaklandığını ve grup farkının yüzde puan (yp) olarak ölçüldüğünü açıklar.|Explains representation bias and expresses group disparities accurately in percentage points (pp)."},{"id":"L10-O2","qIdx":[1,3,6],"marks":[1,4],"text":"Dolaylı (proxy) değişkenlerin gizli önyargı taşıdığını deneyle tespit edip giderir.|Detects and removes hidden proxy variables carrying indirect bias."},{"id":"L10-O3","qIdx":[7,8,10],"marks":[2],"text":"Gereksiz kişisel verileri (TC no, ev adresi, şifre vb.) yapay zekâ tablolarından koruma ilkesini uygular.|Applies data minimisation to shield private personal attributes from AI tables."},{"id":"L10-O4","qIdx":[4,9,11],"marks":[3,5],"text":"Tek bir sayısal metriği eşitlemenin yetmediğini; insan denetimi ve itiraz hakkının zorunlu olduğunu savunur.|Argues that equalising one metric is not enough—human oversight and appeal processes remain essential."}],"11":[{"id":"L11-O1","qIdx":[0,1,2],"marks":[0,1],"text":"Boids kurallarının (Ayrılma, Hizalanma, Birlik) sürü uyumu ve çarpışma güvenliği üzerindeki etkilerini ayrı ayrı yorumlar.|Interprets how Separation, Alignment, and Cohesion affect swarm harmony and collision safety separately."},{"id":"L11-O2","qIdx":[3,5,6],"marks":[2,4],"text":"Fırtına sensörü, kaçınma yarıçapı ve görev paylaşımının gerçek uçuş fiziği ve kurtarma başarısına etkisini deneyle kanıtlar.|Proves experimentally how storm sensors, avoidance radius, and dispatch govern rescue physics outcomes."},{"id":"L11-O3","qIdx":[4,7,9],"marks":[3],"text":"Sürü ölçeği (tek araç vs. çoklu filo) ile pil/bütçe kısıtları arasındaki mühendislik ödünleşimini değerlendirir.|Evaluates trade-offs between swarm scale (solo vs. fleet), resilience, and battery/budget constraints."},{"id":"L11-O4","qIdx":[8,10,11],"marks":[5],"text":"12 haftalık AI ilkelerini (veri, model, güvenlik, etik, insan denetimi) bütünleştiren savunulabilir bir sistem tasarlar.|Designs a defensible end-to-end AI system combining data, models, safety, ethics, and human oversight."}]};
+const k11OutcomeTable={"0":[{"id":"L0-O1","qIdx":[0,2,10],"marks":[0],"text":"Eğitim verisi ile görmediği test verisi arasındaki ayrımı açıklar.|Explains the split between training data and unseen test data."},{"id":"L0-O2","qIdx":[3,5,7],"marks":[1,2],"text":"Yanlış etiketlerin ve sınıf dengesizliğinin sınıflandırma başarısını nasıl bozduğunu deneyle gösterir.|Demonstrates how wrong labels and class imbalance degrade classification performance."},{"id":"L0-O3","qIdx":[1,4,8],"marks":[3,4],"text":"Özellik seçiminin (siluet yerine renk/doku sensörü) karışıklıkları nasıl azalttığını değerlendirir.|Evaluates how feature selection (colour/texture sensors over silhouette alone) reduces confusion."},{"id":"L0-O4","qIdx":[6,9,11],"marks":[5],"text":"Tek bir nesnedeki güven puanı ile sınıf bazlı test başarısını ayırarak adil test tasarlar.|Separates single-item confidence from per-class test recall to design a fair test."}],"1":[{"id":"L1-O1","qIdx":[0,1,6],"marks":[0],"text":"Modelin algılama tahmini ile aracın karar eşiğine bağlı fren eylemini ayırt eder.|Distinguishes model perception prediction from threshold-driven braking action."},{"id":"L1-O2","qIdx":[2,5,7],"marks":[1,4],"text":"Yağmur, gece ve sis gibi ortam değişimlerinin yalnızca güneşli veride eğitilen modeli nasıl zayıflattığını kanıtlar.|Shows how rain, night, and fog weaken a model trained only on sunny data."},{"id":"L1-O3","qIdx":[3,4,9],"marks":[2,3],"text":"Karar eşiğini değiştirmenin yanlış pozitif ve yanlış negatif sayılarını nasıl etkilediğini hesaplar.|Calculates how shifting the decision threshold changes false positives and false negatives."},{"id":"L1-O4","qIdx":[8,10,11],"marks":[5],"text":"Kritik güvenlik sistemlerinde neden tek eşik ayarı yerine çevresel sınırların (sis vb.) tanımlanması gerektiğini savunur.|Justifies setting operational boundaries (such as fog limits) rather than relying on threshold tweaks alone."}],"2":[{"id":"L2-O1","qIdx":[0,1,7],"marks":[0],"text":"Metnin tokenlara ayrıldığını ve bir sonraki sözcüğün olasılık dağılımından seçildiğini açıklar.|Explains tokenisation and next-token probability selection."},{"id":"L2-O2","qIdx":[2,3,5],"marks":[1,2],"text":"Sıcaklık ve bağlam değişikliklerinin aday olasılıklarını nasıl etkilediğini deneyle gösterir.|Demonstrates experimentally how temperature and context shift candidate probabilities."},{"id":"L2-O3","qIdx":[4,10,11],"marks":[3,4],"text":"Yüksek olasılıklı bir sözcüğün bilginin doğru olduğu anlamına gelmediğini kanıtlar (halüsinasyon).|Proves that high next-token probability does not guarantee factual truth (hallucination)."},{"id":"L2-O4","qIdx":[6,8,9],"marks":[5],"text":"İddiaları kaynak belgelerle karşılaştırarak desteklenen, çelişen ve kanıtı yetersiz ifadeleri ayırır.|Classifies claims against sources as supported, contradicted, or insufficient evidence."}],"3":[{"id":"L3-O1","qIdx":[0,2,5],"marks":[0,1],"text":"Etkileşim sinyallerinin (izleme süresi, beğeni, geçme) öneri puanlarını ve sıralamayı nasıl değiştirdiğini açıklar.|Explains how signals (watch time, likes, skips) shift ranking scores and feed order."},{"id":"L3-O2","qIdx":[1,6,10],"marks":[2,4],"text":"Tek yönlü etkileşimlerin filtre balonu oluşturduğunu iki profil karşılaştırmasıyla kanıtlar.|Demonstrates via two-profile comparison how one-sided interactions create filter bubbles."},{"id":"L3-O3","qIdx":[3,7,9],"marks":[3],"text":"Uzun izleme veya tekrar izleme gibi davranışların tek bir kesin kullanıcı niyetini göstermediğini yorumlar.|Interprets why long watch time or replays do not prove a single viewer motive."},{"id":"L3-O4","qIdx":[4,8,11],"marks":[5],"text":"Çeşitlilik kuralı ekleyerek daha sağlıklı ve dengeli bir öneri akışı tasarlar.|Designs a healthier, balanced recommendation feed by introducing a diversity rule."}],"4":[{"id":"L4-O1","qIdx":[0,4,6],"marks":[0],"text":"Pekiştirmeli öğrenmenin temel döngüsünü (durum → eylem → ödül → Q güncellemesi) açıklar.|Explains the RL loop (state → action → reward → Q-value update)."},{"id":"L4-O2","qIdx":[1,2,9],"marks":[1,4],"text":"Keşif oranı (ε) ile sömürü arasındaki dengeyi deney sonuçlarıyla yorumlar.|Interprets the exploration (ε) vs. exploitation trade-off from trial results."},{"id":"L4-O3","qIdx":[3,5,10],"marks":[2],"text":"Ödül hilesini (tekrarlı yıldız tuzağı) tanır ve toplam puan ile gerçek hedef başarısını ayırır.|Identifies reward hacking (repeatable star loop) and separates total score from goal success."},{"id":"L4-O4","qIdx":[7,8,11],"marks":[3,5],"text":"Ajanın güvenli ve hedefe odaklı davranması için dengeli ödül-ceza kuralı tasarlar.|Designs balanced reward-penalty rules so an agent reaches the goal safely."}],"5":[{"id":"L5-O1","qIdx":[0,1,9],"marks":[0],"text":"Tek bir nöronun ağırlık (w) ve eşikle doğrusal karar sınırı oluşturduğunu ve kaybı düşürdüğünü açıklar.|Explains how a single neuron uses weights and bias to form a linear boundary and reduce loss."},{"id":"L5-O2","qIdx":[2,7,10],"marks":[1,4],"text":"Gizli katman ekleyerek Çapraz XOR ve halka gibi doğrusal olmayan desenlerin nasıl çözüldüğünü gösterir.|Demonstrates how adding hidden layers solves non-linear patterns like XOR and rings."},{"id":"L5-O3","qIdx":[3,4,11],"marks":[2],"text":"Geri yayılım ve öğrenme hızının (η) ağırlık güncellemelerine etkisini deneyle yorumlar.|Interprets how backpropagation and learning rate (η) control weight updates."},{"id":"L5-O4","qIdx":[5,6,8],"marks":[3,5],"text":"Eğitim ve test başarısını ayrı okuyarak aşırı öğrenmeyi (ve sahte ipucu ezberini) tespit eder.|Separates training and test accuracy to diagnose overfitting and spurious feature memorisation."}],"6":[{"id":"L6-O1","qIdx":[0,9,11],"marks":[0],"text":"Etiketli gözetimli öğrenme ile etiketsiz gözetimsiz kümeleme arasındaki farkı açıklar.|Distinguishes labelled supervised learning from unlabelled unsupervised clustering."},{"id":"L6-O2","qIdx":[2,4,5],"marks":[1,4],"text":"K-Means küme merkezlerinin (mıknatısların) iterasyonlarla nasıl yerleştiğini ve K seçimini dirsek grafiğiyle yorumlar.|Explains K-Means centroid updates and evaluates K choices using an elbow chart."},{"id":"L6-O3","qIdx":[6,7,10],"marks":[2],"text":"Anlam uzayında yakın konumların benzerliği temsil ettiğini ve bu ders haritasının öğretici bir gösterim olduğunu açıklar.|Explains spatial similarity in word space and notes the classroom map is a pre-built teaching demo."},{"id":"L6-O4","qIdx":[1,3,8],"marks":[3,5],"text":"Aykırı değerleri (anomali) mesafe yarıçapıyla tespit eder ve yarıçap ödünleşimini değerlendirir.|Detects outliers via distance radius and evaluates false-alarm vs. missed-anomaly trade-offs."}],"7":[{"id":"L7-O1","qIdx":[0,1,6],"marks":[0,4],"text":"3B spektrogramda pes ve tiz seslerin frekans sütunlarını ve bant-geçişli filtrenin etkisini yorumlar.|Interprets low vs. high frequency bands on a 3D spectrogram and band-pass filter effects."},{"id":"L7-O2","qIdx":[2,4,7],"marks":[1],"text":"Ses sınıflandırıcısında eğitim örüntüleri ile görmediği 6 test örneğini ayırarak gürültü etkisini ölçer.|Separates training patterns from 6 unseen test clips to measure noise impact."},{"id":"L7-O3","qIdx":[5,9,11],"marks":[2],"text":"Tek bir test kaydındaki model güven puanı ile 6 örneklik toplu test doğruluğunu ayrı değerlendirir.|Separates single-clip model confidence from batch test accuracy across 6 unseen clips."},{"id":"L7-O4","qIdx":[3,8,10],"marks":[3,5],"text":"Markov AI bestecisinin duygu yerine geçiş olasılığı kullandığını açıklar ve ses klonlama dolandırıcılığına karşı güvenli adım belirler.|Explains Markov transition probabilities (not emotion) and safe responses to voice-cloning scams."}],"8":[{"id":"L8-O1","qIdx":[0,4,10],"marks":[0],"text":"Difüzyon sürecinin hazır bir fotoğrafı silgiyle açmak değil, gürültüden adım adım yeni biçim üretmek olduğunu açıklar.|Explains that diffusion creates new visuals iteratively from noise rather than uncovering a hidden photo."},{"id":"L8-O2","qIdx":[1,6,8],"marks":[1,4],"text":"Aynı tohum (seed) ve aynı ayarların tekrar üretilebilir sonuç verdiğini, kontrollü deneyde tek değişken değiştirildiğini kanıtlar.|Demonstrates reproducibility with identical seed/settings and single-variable control."},{"id":"L8-O3","qIdx":[2,5,11],"marks":[2],"text":"CFG değerinin çok düşük veya aşırı yüksek olmasının kaliteyi düşürdüğünü, dengeli aralığın (6–10) en iyi sonucu verdiğini yorumlar.|Interprets why both too-low and excessive CFG hurt quality while a balanced range (6–10) works best."},{"id":"L8-O4","qIdx":[3,7,9],"marks":[3,5],"text":"Latent uzayda kavram karıştırmayı yorumlar ve yapay zekâ destekli görsellerde şeffaf etiketleme/etik ilkelerini uygular.|Interprets latent-space blending and applies transparent AI-art attribution ethics."}],"9":[{"id":"L9-O1","qIdx":[0,3,5],"marks":[0,1],"text":"Gölge ve ayna incelemelerinde çelişki, tutarlılık ve 'kanıt yetersiz' durumlarını kanıta dayalı ayırır.|Distinguishes inconsistency, consistency, and 'insufficient evidence' in shadow and mirror cases."},{"id":"L9-O2","qIdx":[1,2,7],"marks":[2,4],"text":"C2PA dijital imzasının neyi doğruladığını ve kaydın yokluğunun neden tek başına 'sahte' demek olmadığını açıklar.|Explains what C2PA verifies and why absent metadata alone never proves a fake."},{"id":"L9-O3","qIdx":[6,8,10],"marks":[3],"text":"Senkronize bot ağı davranışları ile doğal insan hesap akışını veriye bakarak ayırt eder.|Distinguishes coordinated bot-network activity from natural human posting patterns."},{"id":"L9-O4","qIdx":[4,9,11],"marks":[5],"text":"Gerçek görsel + yanlış başlık tuzaklarını birincil ve bağımsız kaynakları kontrol ederek çözer.|Resolves authentic-photo + false-caption traps by checking primary and independent sources."}],"10":[{"id":"L10-O1","qIdx":[0,2,5],"marks":[0],"text":"Veri önyargısının temsil eksikliğinden kaynaklandığını ve grup farkının yüzde puan (yp) olarak ölçüldüğünü açıklar.|Explains representation bias and expresses group disparities accurately in percentage points (pp)."},{"id":"L10-O2","qIdx":[1,3,6],"marks":[1,4],"text":"Dolaylı (proxy) değişkenlerin gizli önyargı taşıdığını deneyle tespit edip giderir.|Detects and removes hidden proxy variables carrying indirect bias."},{"id":"L10-O3","qIdx":[7,8,10],"marks":[2],"text":"Gereksiz kişisel verileri (TC no, ev adresi, şifre vb.) yapay zekâ tablolarından koruma ilkesini uygular.|Applies data minimisation to shield private personal attributes from AI tables."},{"id":"L10-O4","qIdx":[4,9,11],"marks":[3,5],"text":"Tek bir sayısal metriği eşitlemenin yetmediğini; insan denetimi ve itiraz hakkının zorunlu olduğunu savunur.|Argues that equalising one metric is not enough—human oversight and appeal processes remain essential."}],"11":[{"id":"L11-O1","qIdx":[0,1,2],"marks":[0,1],"text":"Boids kurallarının (Ayrılma, Hizalanma, Birlik) sürü uyumu ve çarpışma güvenliği üzerindeki etkilerini ayrı ayrı yorumlar.|Interprets how Separation, Alignment, and Cohesion affect swarm harmony and collision safety separately."},{"id":"L11-O2","qIdx":[3,5,6],"marks":[2,4],"text":"Fırtına sensörü, kaçınma yarıçapı ve görev paylaşımının gerçek uçuş fiziği ve kurtarma başarısına etkisini deneyle kanıtlar.|Proves experimentally how storm sensors, avoidance radius, and dispatch govern rescue physics outcomes."},{"id":"L11-O3","qIdx":[4,7,9],"marks":[5],"text":"Sürü ölçeği (tek araç vs. çoklu filo) ile pil/bütçe kısıtları arasındaki mühendislik ödünleşimini değerlendirir.|Evaluates trade-offs between swarm scale (solo vs. fleet), resilience, and battery/budget constraints."},{"id":"L11-O4","qIdx":[8,10,11],"marks":[3],"text":"12 haftalık AI ilkelerini (veri, model, güvenlik, etik, insan denetimi) bütünleştiren savunulabilir bir sistem tasarlar.|Designs a defensible end-to-end AI system combining data, models, safety, ethics, and human oversight."}]};
 // Phase 11 — Assessment & Evaluation Engine
 // Provides Bloom cognitive profiling across all 144 questions, exact outcome-to-mission
 // remediation mapping, diagnostic round generators, optional confidence calibration,
@@ -30361,10 +30442,14 @@ function K12CamTools({ apiRef, onResetExtra }) {
     }, '↺'));
 }
 
-function K12StageBar({ slug, wide, onToggleWide }) {
+function K12StageBar({ slug, wide, onToggleWide, project }) {
   const hEl = x.createElement;
   const [legendOpen, setLegendOpen] = x.useState(() => !(typeof window !== 'undefined' && window.matchMedia?.('(max-width:760px)')?.matches));
   if (k6Projection) return null;
+  if(project)return hEl('div',{className:'k13bar'},
+    hEl('small',null,G('12. hafta · Akıllı Sistem Mucidi|Week 12 · Smart System Inventor')),
+    hEl('button',{type:'button',className:'k12wideBtn','aria-pressed':wide,onClick:onToggleWide},
+      G(wide?'← Standart görünüm|← Standard view':'⤢ Geniş sahne|⤢ Wide stage')));
   const spec = k12LabVisuals[slug];
   if (!spec) return null;
 
@@ -30406,6 +30491,365 @@ function K12StageBar({ slug, wide, onToggleWide }) {
           onClick: onToggleWide
         }, G(wide ? '← Standart görünüm|← Standard view' : '⤢ Geniş sahne|⤢ Wide stage')))),
     hEl('small', { className: 'k12cue' }, G(cue)));
+}
+
+// Fabricated cases for a classroom decision rule. The columns are binary
+// observations, not personal data. The reference label is never a feature.
+// Rows follow 000, 100, 010, 110, 001, 101, 011, 111 in signal order.
+const k13Topics=[
+  {
+    id:'recycle',title:'Akıllı geri dönüşüm|Smart recycling',icon:'M9 4h6l3 5m-4-1 4 1 1-4M20 12l-3 6h-6m3-3-3 3 3 3M8 18H4l3-7m-4 2 4-2 1 4',
+    brief:'Okul kantinindeki kutuya kirli ambalajlar karışıyor. Hangilerini geri dönüşüme ayırırsın?|Dirty packages get into the cafeteria bin. Which items would you sort for recycling?',
+    action:'Geri dönüşüme ayır|Send for recycling',
+    signals:['Geri dönüşüm işareti var|Recycling symbol','Yüzey temiz|Clean surface','Malzeme uygun|Suitable material'],
+    truth:'00010111', risk:'Kamera ambalajla birlikte öğrencileri de görüyor. Ne yaparsın?|The camera also sees students. What should you do?',
+    choices:['Her görüntüyü saklarım.|Keep every image.','Yalnız nesneyi tarar, belirsiz parçaları görevliye ayırırım.|Scan only the item and set uncertain ones aside for a staff check.','Atıkları öğrenci adına göre ayırırım.|Sort by student name.'],safe:1,
+    cue:'Bir yüzün görünmesi ambalajı tanımaya yardım eder mi?|Does a face help identify a package?',
+    impact:'Kirli bir ambalajın temiz malzemelerle karışmasını düşün.|Think about a dirty package getting mixed with clean materials.'
+  },
+  {
+    id:'forest',title:'Orman yangını erken uyarısı|Forest fire early warning',icon:'M12 2C14 8 5 8 5 14a7 7 0 0 0 14 0c0-4-2-6-3-7 0 2-1 3-2 3 1-3 0-6-2-8ZM9 20c-2-3 2-5 3-7 0 3 5 4 3 7',
+    brief:'Orman gözlem ekibi bazen sisi duman sanıyor. Hangi olayları inceleme için işaretlersin?|The forest team sometimes mistakes fog for smoke. Which events should they review?',
+    action:'İnceleme iste|Request a check',
+    signals:['Duman izi|Smoke detected','Ani ısı artışı|Sudden heat rise','İkinci sensör uyardı|Second sensor alert'],
+    truth:'01010101',risk:'Yanlış uyarı da kaçan bir yangın da önemli. Son kararı kim vermeli?|False alarms and missed fires both matter. Who should make the final decision?',
+    choices:['Yanlış alarm olmasın diye bütün uyarıları kapatırım.|Turn off all alerts to avoid false alarms.','İlk tahmini doğrulamadan herkese yayarım.|Publish the first prediction without checking.','Bulguları ve belirsizliği görevliye iletir, doğrulama isterim.|Send evidence and uncertainty to staff for verification.'],safe:2,
+    cue:'Hem gecikmeyi hem yanlış alarmı kim denetleyebilir?|Who can check for delays as well as false alarms?',
+    impact:'Bir yangın belirtisini kaçırmanın gözetleme ekibini nasıl etkileyeceğini düşün.|Consider how missing a sign of fire would affect the monitoring team.'
+  },
+  {
+    id:'bus',title:'Okul servisi güvenliği|School bus safety',icon:'M6 19v2m12-2v2M4 17V6q0-3 8-3t8 3v11q0 2-2 2H6q-2 0-2-2ZM4 7h16M4 13h16M8 16h1m6 0h1',
+    brief:'Servis hareket etmeden önce kapı ve kemer kontrolü yapılıyor. Hangi durumda sürücüye uyarı verirsin?|Doors and seat belts are checked before departure. When should the driver get a warning?',
+    action:'Sürücüyü uyar|Alert the driver',
+    signals:['Kapı açık|Door open','Kemer uyarısı|Seat belt alert','Koridorda hareket|Aisle movement'],
+    truth:'01110111',risk:'Sensör bir çantayı öğrenci sanabilir. Hangi çözüm daha uygun?|A sensor may mistake a bag for a passenger. What would help?',
+    choices:['Koltuk uyarısını sürücü kontrol eder. İsim kaydetmem.|The driver checks the seat alert. I store no names.','Her öğrencinin görüntüsünü saklarım.|Keep a picture of each child.','Tek uyarıyla öğrenciye ceza veririm.|Penalise the student after one alert.'],safe:0,
+    cue:'Bir koltuğu kontrol etmek için isim bilmek gerekir mi?|Do you need a name to check a seat?',
+    impact:'Gereksiz uyarıların sürücünün dikkatini nasıl etkileyeceğini düşün.|Think about repeated false alerts distracting the driver.'
+  },
+  {
+    id:'rescue',title:'Afet kurtarma|Disaster rescue',icon:'M3 4h5v5H3zM16 4h5v5h-5zM3 15h5v5H3zM16 15h5v5h-5zM8 9l8 6M16 9l-8 6M12 9v6M9 12h6',
+    brief:'Bir tatbikatta dronlar yardım izleri arıyor. Hangi bölgeleri ekibin yeniden incelemesini istersin?|Drones look for signs of people in a drill. Which areas should the team check again?',
+    action:'Bölgeyi işaretle|Flag the area',
+    signals:['Isı izi|Heat signal','Yardım sesi|Call for help','Hareket izi|Movement'],
+    truth:'00110111',risk:'Bir bölgede bağlantı kesildi. Kimsenin gözden kaçmaması için ne yaparsın?|One area lost its connection. How can you avoid overlooking people?',
+    choices:['Sessiz bölgeleri listeden silerim.|Remove silent areas.','Eksik veriyi işaretler, ekibin yeniden kontrol etmesini isterim.|Mark missing data and request another team check.','Kişilerin konumlarını herkese açarım.|Share everyone’s locations publicly.'],safe:1,
+    cue:'Veri gelmemesi, bölgede kimse olmadığı anlamına gelir mi?|Does missing data mean nobody is there?',
+    impact:'Sessiz bir bölgenin hiç kontrol edilmemesi kimin için risk yaratır?|Who is at risk if a quiet location is never checked?'
+  },
+  {
+    id:'news',title:'Güvenilir haber doğrulama|News verification',icon:'M4 4h13v14q0 3 3 3H6q-2 0-2-2ZM17 9h4v10q0 2-2 2M8 8h5M8 12h5M8 16h3',
+    brief:'Okul gazetesinde eski fotoğraflar yeni bir olaya aitmiş gibi paylaşılabiliyor. Hangi haberi yeniden inceletirsin?|An old photo can be passed off as new in the school newspaper. Which story needs another check?',
+    action:'Kaynağı tekrar incele|Recheck the source',
+    signals:['İlk kaynak yok|No original source','Tarih uyuşmuyor|Dates conflict','İkinci kaynakla çelişki|Conflicting second source'],
+    truth:'00110101',risk:'Model doğru bir haberi de işaretleyebilir. Yayın ekibi ne yapmalı?|The model might flag a true story. What should editors do?',
+    choices:['İşaretlenen her haberi silmeli.|Delete every flagged story.','Yalnız beğeni sayısına bakmalı.|Use likes alone.','Kaynakları karşılaştırıp düzeltme hakkı tanımalı.|Compare sources and allow corrections.'],safe:2,
+    cue:'İnceleme uyarısı haberin yanlış olduğunu kanıtlar mı?|Does a review flag prove a story is false?',
+    impact:'Doğru bir haberin gereksiz yere bekletilmesinin sonucunu düşün.|Consider the cost of unnecessarily holding a true story.'
+  }
+];
+const k13Steps=['Problem|Problem','Veri|Data','Model|Model','Test|Test','Düzeltme|Revision','Etik|Ethics','Sunum|Present'];
+
+// Evidence is recomputed from the recorded decisions. Never trust imported totals.
+function k13Count(mask){return (mask&1)+((mask>>1)&1)+((mask>>2)&1)}
+function k13Valid(c){
+  return Number.isInteger(c?.mask)&&c.mask>=1&&c.mask<=7&&k13Count(c.mask)>=2&&
+    Number.isInteger(c.limit)&&c.limit>0&&c.limit<=k13Count(c.mask);
+}
+function k13Same(a,b){return !!a&&!!b&&a.mask===b.mask&&a.limit===b.limit}
+function k13Trial(topic,config){
+  if(!k13Valid(config))return null;
+  const rows=Array.from(topic.truth,(y,id)=>{
+    const count=k13Count(id&config.mask),yes=count>=config.limit,actual=y==='1';
+    return {id,count,yes,actual,ok:yes===actual};
+  });
+  const extra=rows.filter(r=>r.yes&&!r.actual).length,miss=rows.filter(r=>!r.yes&&r.actual).length;
+  return {rows,extra,miss,right:rows.length-extra-miss};
+}
+function k13Text(v){return typeof v==='string'?v.slice(0,200):''}
+function k13Sentence(v){
+  return new Set((k13Text(v).toLowerCase().match(/[\p{L}]{2,}/gu)||[])).size>=3;
+}
+function k13Draft(raw){
+  const config=c=>k13Valid(c)?{mask:c.mask,limit:c.limit}:null;
+  const first=config(raw?.first),second=config(raw?.second);
+  return {
+    step:Number.isInteger(raw?.step)&&raw.step>=0&&raw.step<7?raw.step:0,
+    problem:k13Text(raw?.problem), mask:Number.isInteger(raw?.mask)&&raw.mask>=0&&raw.mask<=7?raw.mask:0,
+    limit:config(raw)?.limit||0, first,second:first&&!k13Same(first,second)?second:null,
+    choice:raw?.choice===1?1:raw?.choice===0?0:-1,reason:k13Text(raw?.reason),
+    guard:[0,1,2].includes(raw?.guard)?raw.guard:-1, ethics:k13Text(raw?.ethics),pitch:k13Text(raw?.pitch),
+    updated:Number.isSafeInteger(raw?.updated)?raw.updated:0
+  };
+}
+function k13Checks(topic,d){
+  const a=k13Trial(topic,d.first),b=k13Trial(topic,d.second);
+  const selected=[a,b][d.choice];
+  return [k13Sentence(d.problem),k13Count((d.first||d).mask)>=2,k13Valid(d.first||d),!!a,
+    !!(a&&b&&k13Same(d,d.second)&&selected&&selected.right>=6&&k13Sentence(d.reason)),
+    d.guard===topic.safe&&k13Sentence(d.ethics),k13Sentence(d.pitch)];
+}
+function k13Ready(topic,d){return k13Checks(topic,d).every(Boolean)}
+function k13Report(topic,raw){
+  const d=k13Draft(raw);
+  return d.updated>0&&k13Ready(topic,d)?d:null;
+}
+function k13Reports(state){
+  return k13Topics.map(t=>[t,k13Report(t,state?.final13?.reports?.[t.id])]).filter(pair=>pair[1]);
+}
+function k13Merge(left,right){
+  const drafts={},reports={};
+  for(const t of k13Topics){
+    for(const source of [left,right]){
+      const draft=k13Draft(source?.drafts?.[t.id]),report=k13Report(t,source?.reports?.[t.id]);
+      if(draft.updated>0&&draft.updated>=(drafts[t.id]?.updated||0))drafts[t.id]=draft;
+      if(report&&report.updated>=(reports[t.id]?.updated||0))reports[t.id]=report;
+    }
+  }
+  const active=[right?.active,left?.active].find(id=>k13Topics.some(t=>t.id===id&&drafts[id]));
+  return {active:active||'',drafts,reports};
+}
+
+// Reports, portfolio attachments and the class presentation share one snapshot.
+// Keep student prose as plain text, including apostrophes, markup and vertical bars.
+function k13Sections(t,d){
+  const a=k13Trial(t,d.first),b=k13Trial(t,d.second);
+  const delta=b.right-a.right;
+  return [
+    ['Problem ve hedef|Problem and goal',d.problem,G(t.action)],
+    ['İki model, aynı sekiz örnek|Two models, the same eight examples',
+      'A · '+k13Rule(t,d.first),k13Score(t,d.first),
+      'B · '+k13Rule(t,d.second),k13Score(t,d.second)],
+    ['Kararım|My decision',G('B ile doğru sayısındaki değişim|Change in correct decisions with B')+' '+(delta>0?'+':'')+delta+
+      ' · '+G('Seçtiğim model|My model')+' '+('AB'[d.choice]),d.reason],
+    ['Risk ve önlem|Risk and safeguard',G(t.risk),G(t.choices[d.guard]),d.ethics],
+    ['Sonraki denemem|My next test',d.pitch]
+  ];
+}
+function K13Summary({t,d}){
+  const h=x.createElement;
+  return h('div',{className:'k13summary'},...k13Sections(t,d).slice(0,4).map(([title,...lines],i)=>
+    h('section',{key:i},h('h3',null,G(title)),lines.map((line,k)=>h('p',{key:k},line)))));
+}
+function k13Page(t,d,num=1,total=1){
+  const h=x.createElement;
+  return h(P5PaperSheet,{key:'report-'+t.id,title:t.title,labIdx:11,pageNum:num,totalPages:total,
+    sub:G('Final projesi · Sekiz kurgu örnek|Final project · Eight simulated examples')+' · '+
+      new Date(d.updated).toLocaleDateString(U.settings.lang?'en-GB':'tr-TR')},
+    h('div',{className:'k13paper'},...k13Sections(t,d).map(([title,...lines],i)=>
+      h('section',{key:i},h('h2',null,(i+1)+'. ',G(title)),...lines.map((v,j)=>h('p',{key:j},v)))),
+      h('p',null,G('Sınıf deneyi. Bu sonuçlar gerçek kullanım için yeterlilik göstermez.|Classroom experiment. These results do not establish readiness for real use.'))));
+}
+function k13Paper(t,d){
+  return {title:'Final proje raporu|Final project report',docName:'Kodera-'+t.id,pages:[k13Page(t,d)]};
+}
+function k13Append(user,pages){
+  const reports=k13Reports(user.labs[11]),total=pages.length+reports.length;
+  if(!reports.length)return pages;
+  return [...pages.map(page=>x.cloneElement(page,{totalPages:total})),
+    ...reports.map(([t,d],i)=>k13Page(t,d,pages.length+i+1,total))];
+}
+function K13Slides({t,d,close}){
+  const h=x.createElement,slides=k13Sections(t,d),[index,set]=x.useState(0);
+  const [title,...lines]=slides[index];
+  const nav=delta=>set(j=>Math.max(0,Math.min(slides.length-1,j+delta)));
+  return h(Sd,{title:t.title,close,size:'k13slide'},
+    h('div',{className:'k13deck',onKeyDown:e=>{
+      if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();nav(e.key==='ArrowLeft'?-1:1)}
+    }},
+      h('section',{'aria-live':'polite'},h('small',null,(index+1)+' / '+slides.length),
+        h('h2',null,h(K13Icon,{t}),G(title)),...lines.map((line,k)=>h('p',{key:k},line))),
+      h('div',{className:'k13foot'},
+        h('button',{type:'button',disabled:!index,onClick:()=>nav(-1)},G('← Geri|← Back')),
+        h('button',{type:'button',className:'accent',onClick:()=>index===4?close():nav(1)},
+          G(index===4?'Sunumu bitir|End presentation':'İleri →|Next →')))));
+}
+function K13Shelf({user,openP5Print}){
+  const h=x.createElement,reports=k13Reports(user.labs[11]);
+  return h('section',{className:'p5Card k13shelf'},
+    h('h3',null,G('Final projelerim|My final projects')),
+    ...reports.map(([t,d])=>h('div',{key:t.id,className:'k13intro'},
+      h('b',null,G(t.title)),h('button',{type:'button',onClick:()=>openP5Print(k13Paper(t,d))},G('Raporu aç|Open report')))),
+    h('a',{href:'#swarm/architect'},G('Final projesine git →|Go to final project →')));
+}
+
+function k13Signals(t,c){
+  return t.signals.filter((_,i)=>c.mask&(1<<i)).map(v=>G(v)).join(', ');
+}
+function k13Rule(t,c){
+  return k13Signals(t,c)+' · '+G('Eşik|Threshold')+' '+c.limit+'/'+k13Count(c.mask);
+}
+function k13Score(t,c){
+  const r=k13Trial(t,c);
+  return r.right+'/8 '+G('doğru|correct')+' · '+r.extra+' '+G('gereksiz işlem|false positives')+' · '+r.miss+' '+G('kaçan|missed');
+}
+function K13Icon({t}){
+  return x.createElement('svg',{viewBox:'0 0 24 24','aria-hidden':true,fill:'none',stroke:'currentColor',
+    strokeWidth:1.7,strokeLinecap:'round',strokeLinejoin:'round',width:30,height:30},x.createElement('path',{d:t.icon}));
+}
+function K13Results({t,c,compare}){
+  const h=x.createElement,r=k13Trial(t,c),base=compare&&k13Trial(t,compare);
+  const status=v=>G(v.ok?'✓ Doğru|✓ Correct':v.yes?'Fazladan|Extra':'Kaçtı|Missed');
+  const yn=v=>G(v?'Evet|Yes':'Hayır|No');
+  return h('div',{className:'k13results'},
+    h('strong',{role:'status'},k13Score(t,c)),
+    h('p',null,G('Karar|Decision'),' · ',G(t.action)),
+    h('div',{className:'k13table',tabIndex:0,role:'region','aria-label':G('Sekiz test örneği|Eight test cases')},
+      h('table',null,h('thead',null,h('tr',null,...['#|#','Görülen işaretler|Observed signals','Gerekli mi?|Needed?',
+        ...(base?['A kararı|A decision']:[]),base?'B kararı|B decision':'Kararım|My decision',base?'B sonucu|B result':'Sonuç|Result'].map(v=>h('th',{key:v,scope:'col'},G(v))))),
+        h('tbody',null,r.rows.map(v=>h('tr',{key:v.id,className:v.ok?'':'k13error'},
+          h('th',{scope:'row'},v.id+1),
+          h('td',null,k13Signals(t,{mask:v.id})||G('Yok|None')),
+          h('td',null,yn(v.actual)),base&&h('td',null,yn(base.rows[v.id].yes)),
+          h('td',null,yn(v.yes),' (',v.count,')'),h('td',null,status(v))))))),
+    h('p',{className:'k13muted'},G('Parantezde, modelin seçtiğin işaretlerden kaçını gördüğü yazıyor. Gereksiz bir işlem fazladan karardır. Gereken işlemi yapmazsan bir örnek kaçar.|Parentheses count the selected signals found. An extra is an unnecessary action. A miss is a needed action not taken.')));
+}
+function K13Model({t,c,set,signals=true,threshold=true}){
+  const h=x.createElement,n=k13Count(c.mask);
+  return h('div',{className:'k13model'},
+    signals&&h('fieldset',null,h('legend',null,G('En az iki veri seç.|Select at least two signals.')),
+      h('div',{className:'k13options'},...t.signals.map((v,i)=>h('label',{key:i},
+        h('input',{type:'checkbox',checked:!!(c.mask&(1<<i)),onChange:()=>{
+          const mask=c.mask^(1<<i);
+          set({mask,limit:Math.min(c.limit,k13Count(mask))});
+        }}),G(v))))),
+    threshold&&h('fieldset',null,h('legend',null,G('Karar için en az kaç işaret gerekli?|How many signals must be present to act?')),
+      h('div',{className:'k13options'},...[1,2,3].slice(0,n).map(v=>h('button',{type:'button',key:v,disabled:n<2,
+        'aria-pressed':c.limit===v,onClick:()=>set({limit:v})},v+' / '+n))),
+      c.limit>0&&n>=2&&h('p',{className:'k13rule'},G('En az |At least '),c.limit,G(' işaret varsa → | signals → '),G(t.action))));
+}
+function K13Final({s,u,go}){
+  const h=x.createElement,book=s.final13||{},t=k13Topics.find(v=>v.id===book.active);
+  const d=k13Draft(book.drafts?.[t?.id]);
+  const check=t?k13Checks(t,d):[];
+  const incomplete=check.findIndex(ok=>!ok);
+  const step=t?Math.min(d.step,incomplete<0?6:incomplete):0;
+  const [practice,toggle]=x.useState(false);
+  const [dialog,open]=x.useState('');
+  const head=x.useRef(null),jump=x.useRef(false);
+  x.useLayoutEffect(()=>{
+    if(!jump.current)return;
+    jump.current=false;
+    head.current?.focus({preventScroll:true});
+    head.current?.scrollIntoView({block:'start',behavior:'instant'});
+  },[step,t?.id,practice]);
+  const btn=(copy,click,attrs={})=>h('button',{type:'button',onClick:click,...attrs},G(copy));
+  const switcher=btn(practice?'← Final projeme dön|← Back to my project':'Mimari alıştırması|Architecture practice',
+    ()=>{jump.current=true;toggle(!practice)},{className:'k13practice'});
+  if(practice)return h('div',null,h('div',{className:'k13intro',ref:head,tabIndex:-1},switcher,
+    h('p',null,G('Bu isteğe bağlı alıştırmada dört parçayı seçip en az 88 puan ve sıfır risk hedefle. Görev puanını proje raporunla kazanırsın.|In this optional exercise, aim for 88 points and no risks with four components. Earn mission points with your project report.'))),
+    h(swarmArchitectTab,{s,u,go}));
+  const report=t&&k13Report(t,book.reports?.[t.id]),finished=!!report&&report.updated===d.updated;
+  function save(topic,patch,finish=false){
+    const old=k13Draft(book.drafts?.[topic.id]);
+    const v=k13Draft({...old,...patch,updated:Math.max(Date.now(),old.updated+1)});
+    const final13={...book,active:topic.id,drafts:{...book.drafts,[topic.id]:v}};
+    if(finish){
+      if(!k13Ready(topic,v)||finished)return;
+      final13.reports={...book.reports,[topic.id]:v};
+      const result=k13Trial(topic,v.choice===1?v.second:v.first);
+      u({final13},'project13',3,topic.id+' '+result.right+'/8');
+      open('print');
+    }else u({final13});
+  }
+  const edit=patch=>save(t,{step,...patch});
+  function nav(n){
+    if(!t||n<0||n>6||n>step&&!check.slice(0,n).every(Boolean))return;
+    jump.current=true;
+    edit({step:n});
+  }
+  function field(key,label,hint){
+    const enough=k13Sentence(d[key]);
+    return h('label',{className:'k13field'},h('strong',null,G(label)),
+      h('textarea',{rows:2,maxLength:200,value:d[key],placeholder:G(hint),
+        onChange:e=>edit({[key]:e.target.value})}),
+      h('small',null,enough?'✓ ':null,G('En az üç farklı sözcük yaz. Kişisel bilgi ekleme.|Use at least three distinct words. Leave out personal data.'),' ',d[key].length,'/200'));
+  }
+  const cfg={mask:d.mask,limit:d.limit},a=k13Trial(t,d.first),b=k13Trial(t,d.second);
+  const base=d.first||d;
+  function plan(patch){
+    // Changing A invalidates B. Revisiting a page by itself never deletes a trial.
+    edit({...patch,first:null,second:null,reason:'',choice:-1,pitch:''});
+  }
+  const settings=patch=>plan({mask:base.mask,limit:base.limit,...patch});
+  const modelEdit=patch=>edit({...patch,second:null,choice:-1,reason:'',pitch:''});
+  const test=B=>btn(B?'B modelini sına|Test model B':'A modelini sına|Test model A',()=>{
+    edit(B?{second:cfg}:{first:cfg});
+  },{className:'accent k13test',disabled:!k13Valid(cfg)||(B&&k13Same(d.first,cfg))});
+  let part;
+  if(step===0)part=h(x.Fragment,null,
+    h('p',null,G('Bir sorun seç. Her konu için ayrı bir taslak tutabilirsin.|Choose a problem. Each topic has its own draft.')),
+    h('div',{className:'k13topics'},...k13Topics.map(v=>{
+      const saved=k13Draft(book.drafts?.[v.id]);
+      return h('button',{type:'button',key:v.id,'data-topic':v.id,'aria-pressed':t===v,onClick:()=>{
+        if(t===v)return;
+        jump.current=!!saved.step;
+        if(saved.updated)u({final13:{...book,active:v.id}});
+        else save(v,{step:0});
+      }},h(K13Icon,{t:v}),h('span',null,G(v.title),saved.updated>0&&h('small',null,
+        k13Report(v,book.reports?.[v.id])?G('✓ Rapor var|✓ Report available'):G('Taslak · |Draft · ')+(saved.step+1)+'/7')));
+    })),
+    t&&h('div',{className:'k13brief'},h('p',null,G(t.brief)),
+      field('problem','Kimin hangi sorununu çözmek istiyorsun?|Whose problem do you want to solve?',
+        'Bu sistemle … için … yapacağım.|My system will help … by …')));
+  if(step===1||step===2)part=h(x.Fragment,null,
+    h('p',null,G('Sistemin vereceği karar|Decision to make'),' · ',h('b',null,G(t.action))),
+    step===1?h('p',null,G('Hazır örneklerde her işaret ya var ya yok. Yalnızca seçtiklerin karara katılacak.|Each signal is either present or absent in the examples. Only selected signals count.')):
+      h('p',null,G('Seçtiğin veriler|Your data'),' · ',k13Signals(t,base)),
+    a&&h('p',{className:'k13warn'},G('A ayarını değiştirirsen iki testi de yeniden yapman gerekir. Önceki raporun portfolyoda kalır.|Changing A requires two new tests. Your previous report stays in your portfolio.')),
+    h(K13Model,{t,c:base,set:settings,signals:step===1,threshold:step===2}),
+    step===2&&h('p',null,G('Bu bir eşik modeli. Eşik yükselirse sistemin işlem yapması zorlaşır. Sence hangi hatalar azalır?|This is a threshold model. A higher threshold makes action less likely. Which errors might decrease?')));
+  if(step===3)part=h(x.Fragment,null,
+    h('p',null,h('b',null,'A · '),k13Rule(t,base)),
+    h('p',null,G('Sekiz kurgu örneği uzman etiketleriyle karşılaştır. Bunlar sınıf içi denemelerdir.|Compare eight fictional examples with reference labels. This is a classroom simulation.')),
+    a?h(K13Results,{t,c:d.first}):test(false));
+  if(step===4&&a)part=h(x.Fragment,null,
+    h('div',{className:'k13brief'},h('b',null,'A · ',k13Rule(t,d.first)),h('p',null,k13Score(t,d.first)),
+      h('p',null,G(a.right===8?'A hepsini bildi. Bir ayarı değiştirip sonucun nasıl bozulabileceğini araştır.|A got all eight right. Change a setting and see what could go wrong.':
+        a.miss>a.extra?'A bazı örnekleri kaçırdı. Eşiği düşürmek veya veriyi değiştirmek işe yarar mı?|A missed cases. Would a lower threshold or a change of data help?':
+        'Gereksiz işlemleri incele. Eşiği veya kullandığın veriyi değiştir.|Inspect unnecessary actions. Change the threshold or input data.'))),
+    h('h3',null,G('B · Tek bir ayarı değiştirmeyi dene|B · Try changing one setting')),
+    h(K13Model,{t,c:d,set:modelEdit}),
+    !b&&k13Same(d.first,cfg)&&h('p',{className:'k13muted'},G('B şu an A ile aynı. Önce bir veriyi ya da eşiği değiştir.|B matches A. Change an input or the threshold first.')),
+    !b&&test(true),
+    b&&h(x.Fragment,null,
+      h(K13Results,{t,c:d.second,compare:d.first}),
+      h('h3',null,G('Hangi sürümü kullanacaksın? En az 6 doğru gerekli.|Which version will you use? You need at least 6 correct.')),
+      h('div',{className:'k13options'},...[a,b].map((result,i)=>btn('AB'[i]+' · '+result.right+'/8',()=>edit({choice:i,reason:'',pitch:''}),
+        {key:i,'aria-pressed':d.choice===i,disabled:result.right<6}))),
+      Math.max(a.right,b.right)<6?h('p',{role:'status'},G('İki sürüm de hedefin altında. B ayarını değiştirip tekrar sına.|Both versions are below the goal. Adjust B and test again.')):
+        field('reason','A ile B arasında hangi hata değişti? Seçimini açıkla.|Which error changed between A and B? Explain your choice.',
+          '… seçtim çünkü … örneği …|I chose … because case …')));
+  if(step===5)part=h(x.Fragment,null,
+    h('p',null,G(t.impact)),h('h3',null,G(t.risk)),
+    h('div',{className:'k13guards'},...t.choices.map((v,i)=>btn(v,()=>{
+      edit({guard:i});k9Check(s,3,i===t.safe,t.cue,'@.k13guards');
+    },{key:i,'aria-pressed':d.guard===i}))),
+    d.guard>=0&&h('p',{role:'status'},G(d.guard===t.safe?'✓ Önlemini seçtin. Şimdi nedenini açıkla.|✓ Safeguard selected. Explain why.':t.cue)),
+    field('ethics','Bu önlem kimi, hangi zarardan korur?|Who benefits from this safeguard, and how?',
+      'Model yanılırsa …|If the model is wrong …'));
+  if(step===6&&a&&b)part=h(x.Fragment,null,
+    h(K13Summary,{t,d}),
+    field('pitch','Sınıfa sun. Bir sonraki denemede neyi değiştirirdin?|Tell your class what you would change in the next test.',
+      'Bir sonraki denememde …|In my next test …'),
+    h('p',{className:'k13muted'},G('Kararların ve iki testin rapora eklenir. Açıklamalarını öğretmenin değerlendirebilir.|Your decisions and both tests go into the report. Your teacher can review your explanations.')),
+    finished?h('div',{className:'k13actions'},h('strong',{role:'status'},G('✓ Rapor portfolyonda|✓ Report in your portfolio')),
+      btn('Raporu aç|Open report',()=>open('print')),
+      btn('Sınıfa sun|Present',()=>open('slides'),{className:'accent k13present'})):
+      btn(report?'Raporu güncelle|Update report':'Raporu oluştur|Create report',()=>save(t,{},true),
+        {disabled:!k13Ready(t,d),className:'accent k13create'}));
+  return h('section',{className:'k13project','aria-label':G('Final projem|My final project')},
+    h('div',{className:'k13intro'},h('strong',null,G('Final projem|My final project'),t?' · '+G(t.title):''),switcher),
+    h('ol',{className:'k13path'},...k13Steps.map((v,i)=>h('li',{key:i,'aria-current':i===step?'step':undefined},
+      h('b',null,i<step?'✓':i+1),h('span',null,G(v))))),
+    h('div',{className:'k13body'},
+      h('h2',{ref:head,tabIndex:-1},step+1,' / 7 · ',G(k13Steps[step])),
+      part||h('p',null,G('Önce eksik deneyini tamamla.|Complete the missing trial first.')),
+      h('div',{className:'k13foot'},
+        step>0?btn('← Geri|← Back',()=>nav(step-1),{className:'k13prev'}):h('span',null),
+        step<6&&btn('Devam et →|Continue →',()=>nav(step+1),{disabled:!check[step],className:'accent k13next'}))),
+    report&&dialog==='print'&&h(P5PrintModal,{...k13Paper(t,report),close:()=>open('')}),
+    report&&dialog==='slides'&&h(K13Slides,{t,d:report,close:()=>open('')}));
 }
 
 function K8Goal({guide,mission}){
@@ -30542,7 +30986,7 @@ function K8Lab({Scene,mode,mission,missions,select,show,hint}){
     h('div',{className:'k8work'},
       h(K8Rail,{mode,mission,missions,select,show,hint,paused:!!panel,key:slug+'-'+mode+'-'+mission}),
       h('div',{className:'k8bench'},
-        h('div',{className:'k8stage'},!mode&&h(K12StageBar,{slug,wide,onToggleWide:()=>setWide(v=>!v)}),mode?h(aF,{mode}):
+        h('div',{className:'k8stage'},!mode&&h(K12StageBar,{slug,wide,project:lab===11&&mission===3,onToggleWide:()=>setWide(v=>!v)}),mode?h(aF,{mode}):
           h(Scene,{s,u,level:group.level,go:select,k:mission,openJournal})),
         h('aside',{className:'k8single'},
           h(K8Goal,{guide:mode?rf[lab][mode]:slug,mission:mode?0:mission}),
@@ -31931,6 +32375,7 @@ function p5MergeStudentPacket(targetState, packet, mode = "device", targetGroupO
       ..._u(idx), ...(newer?cur:inc), ...(newer?inc:cur),
       running:false,hold:false,playing:false,training:false,sorting:false,paused:false,waiting:false,velocity:0,
       marks: mergedMarks,
+      ...(idx===11&&(cur.final13||inc.final13)?{final13:k13Merge((newer?cur:inc).final13,(newer?inc:cur).final13)}:{}),
       attempts: mergedAttempts,
       answers: mergedAnswers,
       journal: mergedJournal,
@@ -33473,7 +33918,7 @@ function p5BuildStudentReportPrintPages(studentName, user, groupKey, mode) {
     },
     "st-rep-1"
   );
-  return [page1];
+  return k13Append(user,[page1]);
 }
 
 // ---------------------------------------------------------------------------
@@ -35174,7 +35619,7 @@ function p5BuildPortfolioPrintPages(user, who, mode, store, analytics, notebookE
     "pf-2"
   );
 
-  return [page1, page2];
+  return k13Append(user,[page1, page2]);
 }
 
 function P5PortfolioView({ user, who, mode, store, updateStore, analytics, notebookEntries, openP5Print, notify }) {
@@ -35212,6 +35657,7 @@ function P5PortfolioView({ user, who, mode, store, updateStore, analytics, noteb
 
   return W.jsxs("div", {
     children: [
+      W.jsx(K13Shelf,{user,openP5Print}),
       W.jsxs("section", {
         className: "p5Card",
         children: [

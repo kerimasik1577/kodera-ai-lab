@@ -10,7 +10,7 @@ button:disabled{opacity:.55} output{font-weight:700} pre{white-space:pre-wrap}
 div{overflow:auto;border:1px solid #ccd7ed;border-radius:12px}iframe{display:block;border:none;background:#f3f6fc}h1{font-size:1.35rem}
 </style>
 <h1>Kodera · Öğrenci ekranı yerleşim testi</h1>
-<p>Geçici bir profilde her görevi açar. Bilgisayarda ilk kontrolün görünürlüğünü, her iki boyutta da yatay taşmayı ölçer. Koda’nın ipucu, vurgu ve örneklerini dener. Son olarak iki gölge vakasında hata ve başarı geri bildirimlerini sınar. Öğrenci kaydına yazmaz.</p>
+<p>Geçici bir profilde her görevi açar. Bilgisayarda ilk kontrolün görünürlüğünü, her iki boyutta da yatay taşmayı ölçer. Koda’nın ipucu, vurgu ve örneklerini dener. İki gölge vakasını ve final projesinde model karşılaştırmasından rapora ve sunuma kadar tüm akışı sınar. Öğrenci kaydına yazmaz.</p>
 <button id="desktop">1366 × 768 ölç</button><button id="mobile">390 × 844 ölç</button>
 <output aria-live="polite">Hazır</output><pre></pre><div><iframe title="Test öğrencisinin ekranı" width="1366" height="768" hidden></iframe></div>
 <script type="module">
@@ -98,6 +98,68 @@ async function checkAnswers(){
   doc().querySelector('.k8head a').click();
   await ready(()=>doc().querySelector('.k8all'));
 }
+// End-to-end classroom journey through ordinary controls on the isolated profile.
+async function checkProject(w){
+  const el=(sel,i=0)=>doc().querySelectorAll(sel)[i];
+  const check=(ok,label)=>{if(!ok)throw Error(label)};
+  const press=async (sel,i=0)=>{
+    const control=el(sel,i);
+    check(control&&!control.disabled,'Düğme etkin değil · '+sel+' '+i);
+    control.click();await tick();await tick();
+  };
+  async function type(value){
+    const box=el('.k13field textarea'),win=frame.contentWindow;
+    check(box,'Yazı alanı eksik');
+    Object.getOwnPropertyDescriptor(win.HTMLTextAreaElement.prototype,'value').set.call(box,value);
+    box.dispatchEvent(new win.Event('input',{bubbles:true}));
+    await tick();await tick();
+  }
+  const next=async()=>{
+    await press('.k13next');
+    check(doc().documentElement.scrollWidth<=w+1,'Yatay taşma · '+el('.k13body h2')?.textContent);
+  };
+  await press('.k13home');
+  await ready(()=>el('.k13topics'));
+  await press('[data-topic="recycle"]');
+  await type('Kantinde temiz ambalajı ayırıyorum.');
+  await next();
+  for(let i=0;i<3;i++)await press('.k13model input',i);
+  await next();
+  await press('.k13model button');await next();
+  await press('.k13test');
+  check(el('.k13results strong')?.textContent.includes('5/8'),'A sonuçları');
+  await next();
+  check(el('.k13test')?.disabled,'Aynı kural ikinci test olamaz');
+  await press('.k13model button',1);
+  await press('.k13test');
+  check(el('.k13results strong')?.textContent.includes('8/8'),'B sonuçları');
+  await press('.k13body > .k13options button',1);
+  await type('B modelinde üç gereksiz işlem ortadan kalktı.');
+  await next();
+  await press('.k13guards button',0);
+  await type('Yüzleri kaydetmemek öğrencilerin gizliliğini korur.');
+  check(el('.k13next')?.disabled,'Etik kontrolü atlandı');
+  await press('.k13guards button',1);await next();
+  await type('Bir sonraki deneyde farklı ambalajları deneyeceğim.');
+  check(!el('.k8success'),'Rapor öncesi puan');
+  await press('.k13create');
+  const page=await ready(()=>el('.paperDialog[open] .k13paper'));
+  check(page.textContent.includes('8/8')&&page.textContent.includes('5/8')&&page.textContent.includes('farklı ambalajları'),'Eksik rapor');
+  const sheet=page.closest('.paperPage');
+  check(sheet.scrollHeight<=sheet.clientHeight+2,'Rapor taşması');
+  el('.paperDialog[open]').dispatchEvent(new frame.contentWindow.Event('cancel',{cancelable:true}));
+  await ready(()=>el('.k8success')&&!el('dialog[open]'));
+  await press('.k13present');
+  await ready(()=>el('dialog[open] .k13deck'));
+  for(let i=1;i<=4;i++)await press('.k13deck .accent');
+  check(el('.k13deck')?.textContent.includes('farklı ambalajları'),'Sunum son sayfası eksik');
+  await press('.k13deck .accent');
+  await press('.k8head a');
+  await ready(()=>el('.k13home'));
+  await press('.k13home');await ready(()=>el('.k13present'));
+  check(el('.k8success'),'Proje kaydı bulunamadı');
+}
+
 async function run(w,h){
   document.querySelectorAll('button').forEach(b=>b.disabled=true);
   frame.width=w;frame.height=h;frame.hidden=false;
@@ -151,7 +213,9 @@ async function run(w,h){
     await ready(()=>doc().querySelector('.k8all'));
     at='Koda yanıt testi';
     await checkAnswers();
-    out.textContent=w+' × '+h+' · '+ok+' / '+checks+' geçti · '+(homeOK?'Ana sayfa uygun':'Ana sayfayı incele')+' · Koda yanıt testi geçti';
+    at='Final projesi';
+    await checkProject(w);
+    out.textContent=w+' × '+h+' · '+ok+' / '+checks+' geçti · '+(homeOK?'Ana sayfa uygun':'Ana sayfayı incele')+' · Koda yanıt testi geçti · Final projesi ve sunum geçti';
   }catch(e){out.textContent=at+' · '+e.message}
   finally{document.querySelectorAll('button').forEach(b=>b.disabled=false)}
 }

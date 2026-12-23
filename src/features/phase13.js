@@ -45,7 +45,10 @@ function K13Model({t,c,set,signals=true,threshold=true}){
 }
 function K13Final({s,u,go}){
   const h=x.createElement,book=s.final13||{},t=k13Topics.find(v=>v.id===book.active);
-  const d=k13Draft(book.drafts?.[t?.id]),step=t?d.step:0;
+  const d=k13Draft(book.drafts?.[t?.id]);
+  const check=t?k13Checks(t,d):[];
+  const incomplete=check.findIndex(ok=>!ok);
+  const step=t?Math.min(d.step,incomplete<0?6:incomplete):0;
   const [practice,toggle]=x.useState(false);
   const [dialog,open]=x.useState('');
   const head=x.useRef(null),jump=x.useRef(false);
@@ -74,8 +77,7 @@ function K13Final({s,u,go}){
       open('print');
     }else u({final13});
   }
-  const edit=patch=>save(t,patch);
-  const check=t?k13Checks(t,d):[];
+  const edit=patch=>save(t,{step,...patch});
   function nav(n){
     if(!t||n<0||n>6||n>step&&!check.slice(0,n).every(Boolean))return;
     jump.current=true;
@@ -133,6 +135,7 @@ function K13Final({s,u,go}){
         'Gereksiz işlemleri incele. Eşiği veya kullandığın veriyi değiştir.|Inspect unnecessary actions. Change the threshold or input data.'))),
     h('h3',null,G('B · Tek bir ayarı değiştirmeyi dene|B · Try changing one setting')),
     h(K13Model,{t,c:d,set:modelEdit}),
+    !b&&k13Same(d.first,cfg)&&h('p',{className:'k13muted'},G('B şu an A ile aynı. Önce bir veriyi ya da eşiği değiştir.|B matches A. Change an input or the threshold first.')),
     !b&&test(true),
     b&&h(x.Fragment,null,
       h(K13Results,{t,c:d.second,compare:d.first}),
