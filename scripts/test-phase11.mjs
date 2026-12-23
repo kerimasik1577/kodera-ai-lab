@@ -18,48 +18,53 @@ import { webcrypto } from "node:crypto";
 const read = f => fs.readFileSync(new URL("../" + f, import.meta.url), "utf8");
 const html = read("index.html");
 const code = html.slice(html.indexOf("<script>") + 8, html.lastIndexOf("</script>"));
-const memory = new Map();
+// Use a fresh page and storage for each launch. The cold start must not
+// initialize a second Three.js instance or prefill the teaching dashboard.
+function createRun() {
+  const memory = new Map();
 
-const env = {
-  console, crypto: webcrypto, URL, URLSearchParams, TextEncoder, TextDecoder,
-  setTimeout, clearTimeout, setInterval, clearInterval, performance,
-  location: { hash: "", search: "", href: "https://example.org/" },
-  navigator: { userAgent: "test", language: "tr-TR" },
-  HTMLElement: class {}, MutationObserver: class { observe() {} }, addEventListener() {},
-  document: {
-    querySelectorAll: () => [],
-    addEventListener() {},
-    documentElement: {},
-    createElement: () => ({
-      style: {}, setAttribute() {}, toDataURL: () => "",
-      getContext: () => new Proxy(
-        { getImageData: () => ({ data: new Uint8Array(400) }), createLinearGradient: () => ({ addColorStop() {} }) },
-        { get: (obj, k) => obj[k] ?? (() => {}) }
-      )
-    })
-  },
-  localStorage: {
-    getItem: k => memory.get(k) ?? null,
-    setItem: (k, v) => memory.set(k, String(v)),
-    removeItem: k => memory.delete(k)
-  },
-  assert
-};
-env.window = env;
-env.self = env;
+  const env = {
+    console, crypto: webcrypto, URL, URLSearchParams, TextEncoder, TextDecoder,
+    setTimeout, clearTimeout, setInterval, clearInterval, performance,
+    location: { hash: "", search: "", href: "https://example.org/" },
+    navigator: { userAgent: "test", language: "tr-TR" },
+    HTMLElement: class {}, MutationObserver: class { observe() {} }, addEventListener() {},
+    document: {
+      querySelectorAll: () => [],
+      addEventListener() {},
+      documentElement: {},
+      createElement: () => ({
+        style: {}, setAttribute() {}, toDataURL: () => "",
+        getContext: () => new Proxy(
+          { getImageData: () => ({ data: new Uint8Array(400) }), createLinearGradient: () => ({ addColorStop() {} }) },
+          { get: (obj, k) => obj[k] ?? (() => {}) }
+        )
+      })
+    },
+    localStorage: {
+      getItem: k => memory.get(k) ?? null,
+      setItem: (k, v) => memory.set(k, String(v)),
+      removeItem: k => memory.delete(k)
+    },
+    assert
+  };
+  env.window = env;
+  env.self = env;
 
-const run = source => {
-  try {
-    vm.runInNewContext(source, env, { timeout: 15000 });
-  } catch (e) {
-    console.error(e.stack.split("\n").map(x => x.slice(0, 160)).join("\n"));
-    process.exit(1);
-  }
-};
+  return source => {
+    try {
+      vm.runInNewContext(source, env, { timeout: 15000 });
+    } catch (e) {
+      console.error(e.stack.split("\n").map(x => x.slice(0, 160)).join("\n"));
+      process.exit(1);
+    }
+  };
+}
 
 // Regression test: Phase 11 outcomes, 4-outcome mini-map & diagnostic scan MUST work on cold start
 // BEFORE deferred samples/learning.js or samples/teaching.js is loaded!
-run(code.slice(0, code.lastIndexOf("var cB=pm.createRoot")) + `
+const coldStart = createRun();
+coldStart(code.slice(0, code.lastIndexOf("var cB=pm.createRoot")) + `
 {
   assert.equal(window.__KODERA_P5_OUTCOME_MAP__, undefined, "Cold start has no deferred pack yet");
   for (let lab = 0; lab < 12; lab++) {
@@ -77,6 +82,7 @@ run(code.slice(0, code.lastIndexOf("var cB=pm.createRoot")) + `
 }
 })();`);
 
+const run = createRun();
 run(read("samples/teaching.js"));
 run(code.slice(0, code.lastIndexOf("var cB=pm.createRoot")) + `
 {
