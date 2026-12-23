@@ -75,3 +75,20 @@ dialog.pop.k13slide{width:min(1000px,94vw)}
  .k13table :is(td,th){font-size:.82rem;padding:7px}
 }
 @media(forced-colors:active){.k13project [aria-pressed=true],.k13path [aria-current]{outline:3px solid Highlight}}
+
+/* One row for all five project topics on a full-size bench. Keep the
+   legend and every control available on short classroom laptop screens. */
+@container (min-width:790px){
+ .k13topics{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .k13topics button{flex-direction:column;justify-content:center;text-align:center;gap:8px;padding:13px 7px}
+ .k13topics span{min-height:2.7em;display:flex;flex-direction:column;justify-content:center}
+}
+@media(min-width:1200px) and (max-height:820px){
+ .navBar:has(+main.wrap .k8lab) .navInner{height:54px}
+ main.wrap:has(.k8lab){padding-top:6px}
+ .k8lab .k8head{margin-bottom:6px}
+ .k8lab .k12bar{padding-block:4px;gap:2px;margin-bottom:5px}
+ .k8lab .k8goal{padding-block:8px}
+ .k8lab .k8controls{gap:8px}
+ .k8lab .k8stage .k8split .panel{padding-block:10px}
+}
