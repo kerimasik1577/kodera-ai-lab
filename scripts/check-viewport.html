@@ -75,6 +75,12 @@ async function checkAnswers(){
   home.open=true;
   home.querySelector('a[href="#detective"]').click();
   await ready(()=>doc().querySelector('.page-detective .k9coach'));
+  // Reopening a lab resumes the last visited mission (number six after
+  // the layout sweep). Explicitly select the two-case shadow experiment.
+  doc().querySelector('.k8picker').click();
+  const shadow=await ready(()=>doc().querySelector('dialog[open] .listMission'));
+  shadow.click();
+  await ready(()=>!doc().querySelector('dialog[open]')&&findControl('Gölgeler ışık'));
   const check=async (query,level)=>{
     const el=findControl(query);
     if(!el)throw Error('Yanıt bulunamadı · '+query);
