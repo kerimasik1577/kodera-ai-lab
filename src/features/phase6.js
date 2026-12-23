@@ -58,7 +58,7 @@ function K6Prefs(){
       h('select',{value:k6quality(),id:'k6quality',onChange:e=>update('graphics6',e.target.value)},
         ...['Otomatik|Automatic','Yüksek|High','Dengeli|Balanced','Düşük donanım|Low power','2B uyumluluk|2D compatibility'].map((l,i)=>h('option',{value:k6Modes[i]},G(l))))),
     h('small',null,G('Otomatik mod yavaş sahnelerde çözünürlüğü düşürür. 2B için WebGL gerekmez.|Auto reduces resolution on slow scenes. 2D works without WebGL.')),
-    h(K6Access,null),h(K6Backup,null),
+    h(K6Access,null),k7Staff()&&h(K6Backup,null),
     h('button',{type:'button',onClick:()=>k6Offline(redraw)},G('Çevrim dışı HTML indir|Download offline HTML')),
     h('small',{role:'status'},G(k6Offline.status||'Harici videolar için bağlantı gerekir.|External videos need a connection.'))
   )
@@ -75,11 +75,12 @@ async function k6Offline(redraw){
     }));
     const marker='/*load-'+'teaching-pack*/';
     if(page.includes(marker)){
-      const pack=await (await read('samples/teaching.js')).text();
+      const pack=await (await read(k7PackPath())).text();
       if(!pack.includes('__KODERA_P5_TEACHER__'))throw Error();
       page=page.replace(marker,()=>pack);
     }
-    sd(page,'text/html;charset=utf-8','Kodera-offline.html');
+    if(k7Staff())page=page.replace('<html lang="tr">','<html lang="tr" data-edition="teacher">');
+    sd(page,'text/html;charset=utf-8',k7Staff()?'Kodera-teacher.html':'Kodera-offline.html');
     k6Offline.status='Hazır. Dosyayı bu cihazda açabilirsin.|Ready. Open the file on this device.';
   }catch{k6Offline.status='Çevrim dışı dosya için siteyi internet bağlantısıyla aç.|Open the online site to save an offline copy.'}
   redraw(false)
@@ -172,7 +173,7 @@ function K6Page({view,home}){
    let live=true;
    k6Pack??=new Promise((resolve,reject)=>{
      const s=document.createElement('script');
-     s.src='samples/teaching.js';
+     s.src=k7PackPath();
      s.onload=()=>ready()?resolve():reject();
      s.onerror=reject;
      document.head.appendChild(s);

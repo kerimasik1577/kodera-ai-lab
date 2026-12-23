@@ -556,6 +556,10 @@ function P5TeacherDashboard() {
   return W.jsxs("div", {
     className: "p5Shell",
     children: [
+      !xu && W.jsxs("div",{className:"line spread gapBottom",children:[
+        W.jsx("small",{children:G("Öğretmen alanı bu tarayıcıda çalışır. Ortak cihazlarda takma ad kullan. Bu görünüm parola korumalı değildir.|Local teacher area. Use aliases on shared devices. This view has no password protection.")}),
+        W.jsx("a",{className:"btn",href:location.pathname+"#home",children:G("Öğrenci görünümüne dön|Return to student view")})
+      ]}),
       !xu && W.jsx(K6PilotEntry,{}),
       W.jsxs("div", {
         className: "deskTitle",
@@ -621,7 +625,8 @@ function P5TeacherDashboard() {
           className: "p5LabStrip",
           role: "group",
           "aria-label": G("Laboratuvar seçimi|Select laboratory"),
-          children: hz.map((name, idx) => {
+          children: k7Weeks.map(idx => {
+            const name=hz[idx];
             let wk = window.__KODERA_P5_TEACHER__?.[idx]?.week || idx + 1;
             return W.jsxs("button", {
               type: "button",

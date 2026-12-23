@@ -99,4 +99,22 @@ assert.equal(k7Progress(0,0,0,0,144,12),15);
 assert.equal(k7Progress(48,24,12,12,143,12),99.9);
 assert.equal(k7Progress(48,24,12,12,144,12),100);
 console.log('OK · weighted completion, quiz accuracy, evidence thresholds, class and learner levels');
+location.hash='#teacher';
+assert.equal(aB(),'home');
+assert.equal(k7PackPath(),'samples/learning.js');
+location.search='?view=teacher';
+assert.equal(aB(),'teacher');
+assert.equal(k7PackPath(),'samples/teaching.js');
+location.search='';location.hash='';
+assert.deepEqual(k7Weeks.map(i=>window.__KODERA_P5_TEACHER__[i].week),Array.from({length:12},(_,i)=>i+1));
+assert.ok(window.__KODERA_P5_MATERIALS__[0].answerKey);
+console.log('OK · protected route selection, teaching vs learning data and curriculum order');
 }})();`);
+const learnerPack={window:{}};
+vm.runInNewContext(read('samples/learning.js'),learnerPack);
+assert.equal(learnerPack.window.__KODERA_P5_GLOSSARY__.length,96);
+assert.equal(learnerPack.window.__KODERA_P5_MATERIALS__.length,12);
+for(const [i,m] of learnerPack.window.__KODERA_P5_MATERIALS__.entries()){
+  assert.ok(!m.answerKey&&!m.worksheet);
+  assert.equal(learnerPack.window.__KODERA_P5_TEACHER__[i].lesson.outcomes.length,4);
+}

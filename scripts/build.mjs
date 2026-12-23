@@ -227,7 +227,19 @@ function main() {
   appJs=wire7(appJs,readFile);
   const pack=p5DataChunks.join("\n");
   new vm.Script(pack);
-  if(!offline)fs.writeFileSync(path.join(rootDir,"samples/teaching.js"),pack);
+  // The student release only needs learning outcomes, rubric headings and vocabulary.
+  const {window:full}=vm.runInNewContext(pack+"\n;({window})",{window:{}});
+  const slim={...full,
+    __KODERA_P5_TEACHER__:Object.values(full.__KODERA_P5_TEACHER__).map(({week,labIdx,slug,lesson})=>
+      ({week,labIdx,slug,lesson:{outcomes:lesson.outcomes}})),
+    __KODERA_P5_MATERIALS__:Object.values(full.__KODERA_P5_MATERIALS__).map(({rubric})=>
+      ({rubric:rubric.map(({id,name})=>({id,name}))}))
+  };
+  const learning="Object.assign(window,"+JSON.stringify(slim).replaceAll("<","\\u003c")+");";
+  if(!offline){
+    fs.writeFileSync(path.join(rootDir,"samples/teaching.js"),pack);
+    fs.writeFileSync(path.join(rootDir,"samples/learning.js"),learning);
+  }
   let finalJs =
     catalogJs.trim() +
     "\n" +
@@ -237,7 +249,7 @@ function main() {
     "\n" +
     qbChunk2 +
     "\n" +
-    (offline ? pack : "/*load-teaching-pack*/") +
+    (offline ? learning : "/*load-teaching-pack*/") +
     "\n" +
     appJs;
 

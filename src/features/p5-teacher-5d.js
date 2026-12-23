@@ -37,7 +37,7 @@ function P5LabMasteryBarSvg({ labStats }) {
           ]
         }, gi);
       }),
-      (labStats || []).map((lb, idx) => {
+      k7Order(labStats || []).map((lb, idx) => {
         let cx = padL + slotW * (idx + 0.5);
         let hc = Math.max(2, (lb.avgCompletionPct / 100) * plotH);
         let hm = lb.avgMasteryPct != null ? Math.max(2, (lb.avgMasteryPct / 100) * plotH) : 0;
@@ -47,7 +47,7 @@ function P5LabMasteryBarSvg({ labStats }) {
             hm > 0
               ? W.jsx("rect", { x: cx + 1.5, y: padT + plotH - hm, width: bw, height: hm, rx: 2.5, fill: "#2563eb" })
               : W.jsx("text", { x: cx + bw / 2 + 1.5, y: padT + plotH - 4, textAnchor: "middle", fontSize: 9, fill: "#94a3b8", children: "—" }),
-            W.jsx("text", { x: cx, y: padT + plotH + 14, textAnchor: "middle", fontSize: 8.5, fill: "#1f2937", children: "L" + (idx + 1) })
+            W.jsx("text", { x: cx, y: padT + plotH + 14, textAnchor: "middle", fontSize: 8.5, fill: "#1f2937", children: G("H|W") + (k7Weeks.indexOf(lb.labIdx)+1) })
           ]
         }, idx);
       })
@@ -95,7 +95,7 @@ function P5QuestionDistSvg({ questionList }) {
           children: [
             W.jsx("rect", { x: cx - bw / 2, y: padT + plotH - bh, width: bw, height: bh, rx: 3, fill }),
             W.jsx("text", { x: cx, y: padT + plotH - bh - 4, textAnchor: "middle", fontSize: 8.5, fontWeight: 700, fill: "#111827", children: pct + "%" }),
-            W.jsx("text", { x: cx, y: padT + plotH + 14, textAnchor: "middle", fontSize: 8.5, fill: "#1f2937", children: "L" + (q.labIdx + 1) + "·S" + (q.qi + 1) })
+            W.jsx("text", { x: cx, y: padT + plotH + 14, textAnchor: "middle", fontSize: 8.5, fill: "#1f2937", children: G("H|W") + (k7Weeks.indexOf(q.labIdx)+1) + "·S" + (q.qi + 1) })
           ]
         }, q.key);
       })
@@ -244,7 +244,7 @@ function p5BuildStudentReportPrintPages(studentName, user, groupKey, mode) {
           children: [
             W.jsx("thead", { children: W.jsxs("tr", { children: [W.jsx("th", { children: G("Laboratuvar|Lab") }), W.jsx("th", { children: G("İlerleme|Progress") }), W.jsx("th", { children: G("Test Başarısı|Quiz Mastery") }), W.jsx("th", { children: G("Görevler|Missions") }), W.jsx("th", { children: G("Aşama 3 / 4|P3 / P4") }), W.jsx("th", { children: G("Rubrik|Rubric") })] }) }),
             W.jsx("tbody", {
-              children: an.labs.map(lb => {
+              children: k7Order(an.labs).map(lb => {
                 let rec = typeof p5ReadRubricEntry === "function" ? p5ReadRubricEntry(groupKey, studentName, lb.labIdx) : null;
                 let sc = rec && Object.keys(rec.scores || {}).length ? p5ScoreRubric(window.__KODERA_P5_MATERIALS__?.[lb.labIdx]?.rubric || [], rec.scores) : null;
                 return W.jsxs("tr", {
@@ -460,7 +460,7 @@ function P5ClassAnalyticsView({ rows, groupKey, labIdx, setLabIdx, openP5Print }
                 },
                 children: [
                   W.jsx("option", { value: "all", children: G("Tüm laboratuvarlar|All laboratories") }),
-                  ...pf.map((r, i) => W.jsx("option", { value: String(i), children: (i + 1) + ". " + G(r[0]) }, i))
+                  ...k7Weeks.map((i,week)=>W.jsx("option",{value:String(i),children:(week+1)+". "+G(pf[i][0])},i))
                 ]
               }),
               W.jsxs("select", {

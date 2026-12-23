@@ -46,3 +46,21 @@ function k7Recommendation(item,user) {
   const pool=item.id.startsWith('rec-outcome-')&&mapped?.length?mapped:[0,1,2,3];
   return {path:slug,mission:pool.find(i=>!marks[i])??pool[0]};
 }
+
+// Static Pages supports separate views, not authentication. Existing school roles
+// still come from the school service. A plain #teacher never opens the staff view.
+function k7Staff() {
+  if(xu)return Su?.role==='teacher';
+  return new URLSearchParams(location.search).get('view')==='teacher'||
+    document.documentElement.dataset?.edition==='teacher';
+}
+function k7Route(route) {
+  if(route==='teacher'&&!k7Staff()) return 'home';
+  return route;
+}
+function k7PackPath(){
+  return k7Staff()?'samples/teaching.js':'samples/learning.js';
+}
+function k7Order(items){
+  return items.slice().sort((a,b)=>k7Weeks.indexOf(a.labIdx)-k7Weeks.indexOf(b.labIdx));
+}

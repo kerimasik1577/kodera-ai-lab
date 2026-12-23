@@ -1339,7 +1339,7 @@ function p5ComputeClassAnalytics(rows, groupKey, filters = {}, mode = "device") 
     rubricCount: la.rubricN
   }));
 
-  let outcomeStats = Object.values(outcomeAcc)
+  let outcomeStats = k7Order(Object.values(outcomeAcc))
     .filter(o => (fLab === "all" || o.labIdx === fLab) && (fOutcome === "all" || o.id === fOutcome))
     .map(o => {
       let avg = o.assessedN ? Math.round(o.mastSum / o.assessedN) : null;
