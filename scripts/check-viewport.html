@@ -62,8 +62,10 @@ async function run(w,h){
     const html=await response.text();
     const fixture={version:3,who:'Test',users:{Test:{group:'7A',labs:Array.from({length:12},()=>({}))}},
       groups:{'7A':{lab:0,level:1,mission:0}},settings:{lang:0,graphics6:'flat',reduce6:true}};
+    // Subsequent runs must not navigate the old iframe while its replacement loads.
+    const previous=doc();
     frame.srcdoc=html.replace('<head>',()=>'<head><base href="../"><script>const storageFixture=new Map([["kodera-studio-3",'+JSON.stringify(JSON.stringify(fixture))+']]);Object.defineProperty(window,"localStorage",{value:{getItem:k=>storageFixture.get(k)??null,setItem:(k,v)=>storageFixture.set(k,String(v)),removeItem:k=>storageFixture.delete(k)}});<\/script>');
-    await ready(()=>doc().querySelector('.k8all'));
+    await ready(()=>doc()!==previous&&doc()?.querySelector('.k8all'));
     await doc().fonts.ready;
     if(doc().documentElement.scrollWidth>w+1){homeOK=false;report.textContent+='Ana sayfada yatay taşma\n'}
     for(const [slug,targets] of Object.entries(controls)){
