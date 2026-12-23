@@ -15,7 +15,9 @@
     "test:regression": "node scripts/test-phase1.mjs && node scripts/test-phase7.mjs && node scripts/test-phase10.mjs && node scripts/test-phase11.mjs && node scripts/test-phase12.mjs",
     "test:offline": "node scripts/build.mjs --offline && node tests/offline.mjs",
     "test:browser": "node tests/browser.mjs",
-    "test:release": "npm test && npm run test:offline && npm run test:browser"
+    "test:release": "npm test && npm run test:offline && npm run test:browser && npm run test:classroom",
+    "build:classroom": "node classroom/build-lab.mjs && node classroom/pack.mjs",
+    "test:classroom": "npm run build:classroom && node --test classroom/tests/*.test.mjs"
   },
   "devDependencies": {
     "@types/react": "19.2.2",

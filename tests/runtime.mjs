@@ -4,13 +4,14 @@ import {webcrypto} from 'node:crypto';
 import assert from 'node:assert/strict';
 const read = file => readFileSync(new URL('../'+file,import.meta.url),'utf8');
 
-export function runtime(offline=false) {
+export function runtime(offline=false,schoolFetch=null) {
   const memory = new Map();
   const noop = () => {};
   const context2d = new Proxy({
     getImageData:()=>({data:new Uint8Array(400)}),createLinearGradient:()=>({addColorStop:noop})
   }, {get:(target,k)=>target[k]??noop});
   const env = {
+    fetch:schoolFetch, AbortSignal, history:{replaceState:noop}, scrollTo:noop,
     console, crypto:webcrypto, URL, URLSearchParams, TextEncoder, TextDecoder, performance,
     setTimeout:noop, clearTimeout:noop, setInterval:noop, clearInterval:noop,
     location:{hash:'',search:'',href:'https://example.org/'},
@@ -25,8 +26,8 @@ export function runtime(offline=false) {
   };
   env.window=env.self=env;
   const run=source=>runInNewContext(source,env,{timeout:15000,displayErrors:false});
-  if(!offline) run(read('samples/teaching.js'));
-  const html=read(offline?'offline.html':'index.html');
+  if(!offline&&!schoolFetch) run(read('samples/teaching.js'));
+  const html=read(schoolFetch?'classroom/generated/lab.html':offline?'offline.html':'index.html');
   const begin=html.indexOf('<script>'),end=html.lastIndexOf('var cB=pm.createRoot');
   assert.ok(begin>=0 && end>begin,'Expected the release app and React entry point');
   // Load the actual release up to the DOM mount. No test APIs are shipped to students.
@@ -55,7 +56,9 @@ export function runtime(offline=false) {
     const student=vu('7A');
     U.users.Ada=student;U.who='Ada';U.groups['7A']={lab:0,mission:0,level:1};
     U.settings.graphics6='flat';
-    window.testApi={Academy,labels:ff.map((_,i)=>({name:pf[i][0],tasks:k7Missions(i).map(m=>m[0])})),student,render,open:k8Open,state:U,validate:k6Validate,quiz:uF,
+    window.testApi={
+      ${schoolFetch?'start:k15Start,sync:k15Sync,room:k15,route:k15Route,mistake:k15Mistake,store:k15Storage,':''}
+      Academy,labels:ff.map((_,i)=>({name:pf[i][0],tasks:k7Missions(i).map(m=>m[0])})),student,render,open:k8Open,state:U,validate:k6Validate,quiz:uF,
       question:k11QuestionMeta,outcomes:k11OutcomeList,practice:koderaPracticeSpecs(),valid:k7ValidPractice,
       models:koderaPracticeModels(window),saved:p5ReadPhase4,trails:koderaInvestigations(),
       draft:k13Draft,topics:k13Topics,reports:k13Reports};
