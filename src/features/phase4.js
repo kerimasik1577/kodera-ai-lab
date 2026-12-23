@@ -197,8 +197,7 @@ function KoderaPractice({lab,onClose}){
   }
   if(lab==='galaxy'){
     const letters=['A','B','C','D'];
-    const show=!!d.reveal && m.pass;
-    solved=show;
+    const show=m.pass;
     const map=machine=>div('sky',...m.points.map(([px,py],i)=>{
       const g=machine?m.r.assignments[i]:d.groups[i];
       const props={style:{left:px+'%',top:py+'%',backgroundColor:colors[g]||'#435574'},
@@ -211,7 +210,7 @@ function KoderaPractice({lab,onClose}){
     controls=div('stack',pick('Bir harf seç ve yıldızlara dokun|Select a letter and tap stars','brush',letters),
       pick('Uzak yıldız|Outlier','outlier',['Çıkar|Remove','Ekle|Add'],{reveal:0}),
       p('Silmek için aynı harfle tekrar dokun. Modelin grupları ilk denemene kadar gizli.|Tap again with the same letter to erase. The model stays hidden until your first grouping.'),
-      row(btn('Grupları karşılaştır|Compare groups',()=>edit({reveal:1}),undefined,!m.pass)),
+      row(btn('Grupları karşılaştır|Compare groups',()=>edit({reveal:1}),undefined,!m.canCompare)),
       show&&pick('K · Modelin grup sayısı|K · Model groups','k',[2,3,4]));
     view=div('stack',pair(div('card',t('Senin haritan|Your map'),map(false)),show&&div('card',t('Model|Model'),map(true))),
       show?stats(['Aynı karar verilen çiftler|Pairs in agreement',m.agree+'/'+m.total],['Küme içi hata|Within-group error',Math.round(m.r.inertia)]):

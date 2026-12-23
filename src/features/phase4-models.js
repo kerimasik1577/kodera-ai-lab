@@ -42,7 +42,7 @@ function koderaPracticeModels(lib) {
     return {a,b,same,variable,options,pass:b.score>=90};
   }
 
-  function galaxy({groups,outlier,k}) {
+  function galaxy({groups,outlier,k,reveal}) {
     const points=[[12,21],[62,78],[52,15],[28,30],[74,25],[86,78],[11,45],[74,57],[52,38]];
     if(outlier)points.push([9,87]);
     const xyz=points.map(([x,y])=>({x,y,z:0}));
@@ -55,7 +55,8 @@ function koderaPracticeModels(lib) {
       total++;
       if((groups[i]===groups[j])===(r.assignments[i]===r.assignments[j]))agree++;
     }});
-    return {points,runs,r,ready,agree,total,pass:ready && new Set(groups.slice(0,points.length)).size>=2};
+    const canCompare=ready && new Set(groups.slice(0,points.length)).size>=2;
+    return {points,runs,r,ready,agree,total,canCompare,pass:canCompare && reveal===1};
   }
 
   // Case file for a fictional school. Equal eligibility, different access to transport.

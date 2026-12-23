@@ -10,7 +10,7 @@ export type Student = { labs: readonly Lesson[] };
 
 export const points = (n: Mission) => n < coreCount ? 50 : 25;
 export function done(state: State, n: number): boolean {
-  return isMission(n) && !!state?.marks?.[n];
+  return isMission(n) && mark(state?.marks?.[n]) !== undefined;
 }
 export function count(state: State, limit = coreCount): number {
   return missions.reduce<number>((sum,n) => sum + Number(n < limit && done(state,n)),0);
@@ -58,9 +58,9 @@ export function mergeMarks(left?: Marks, right?: Marks): Marks {
 // City replay and model comparisons can award several missions in one update.
 export function applyUpdate(state: Lesson, slot: number, patch: Change, event: string | null,
   verdict: unknown, projection=false, now=Date.now()): Mission[] {
-  const {marks:incoming,...data}=patch;
+  // Saved marks enter via mergeMarks on import, never through a scene patch.
+  const {marks: _ignored,...data}=patch ?? {};
   Object.assign(state,data);
-  if (incoming) state.marks=mergeMarks(state.marks,incoming);
   if (verdict==null || !event) return [];
   const lab=getLab(slot);
   const earned: Mission[]=[];
