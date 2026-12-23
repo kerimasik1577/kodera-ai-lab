@@ -56,6 +56,14 @@ Akış son 50 kararı kullanır. İleri sarılan bölümler izlenmiş sayılmaz 
 
 Tüm hesaplamalar tarayıcıda çalışır. Dil, sürüş ve sosyal medya deneyleri öğretim amaçlı basitleştirilmiş modeller kullanır. Keşiflerin tamamlanma durumu öğrenci ve öğretmen raporlarında, ayrıca CSV çıktısında yer alır.
 
+## Öğrenci ekranı · Aşama 8
+
+**Bugünkü dersim** program sırasındaki ilk eksik ana görevi açar. 48 ana görev bitince sırayı ek görevler alır. **Kaldığım yerden devam et** son açılan laboratuvarı, keşif alanını, deney rotasını veya uygulamayı hatırlar. Henüz kaydedilmemiş bir animasyonun veya simülasyonun ara durumunu saklamaz. **Sınıf görevim** öğretmenin seçtiği görevi açar.
+
+12 haftalık çubuklar her laboratuvardaki dört ana görevi gösterir. **Tüm laboratuvarlar** ile istediğiniz haftaya geçebilir, **Kazandığım rozetler** ile aldığınız rozetleri görebilirsiniz.
+
+Görev numarasına basarak altı görevden birini seçin. İlk üç laboratuvardaki diğer çalışma alanlarına **Diğer deneyler** menüsünden ulaşabilirsiniz. **Deney rotası**, **Uygulama** ve **Görünüm ve hareket** gerektiğinde açılır. Akıllı tahta görünümü ayrı kalır.
+
 ## Sınıfta kullanım
 
 Her laboratuvarda dört ana görev ve iki ek deney bulunur. [Öğretmen paneli](https://kerimasik1577.github.io/kodera-ai-lab/?view=teacher#teacher) ders planlarını, çalışma kâğıtlarını ve kısa testleri içerir. [Gelişimim](https://kerimasik1577.github.io/kodera-ai-lab/#progress) bölümünde deney sonuçları ve rozetler görüntülenir.
@@ -77,8 +85,11 @@ Modüler kaynak dosyaları `src/` altında yer alır (`src/features/social-reels
 ```bash
 npm run build   # index.html ve yardımcı kaynakları üretir ve V8 ile sözdizimini doğrular
 npm run verify  # üretilen index.html üzerinde otomatik kontrolleri çalıştırır
-npm test        # simülasyonları ve Aşama 7 senaryolarını sınar
+npm test        # simülasyonları, kayıtları ve Aşama 7–8 ekranlarını sınar
 npm run dev     # yerel HTTP sunucusunu 8080 portunda başlatır
 ```
 
 [Üçüncü taraf bileşenler ve lisansları](THIRD-PARTY-NOTICES.txt)
+
+
+Yerleşimi kontrol etmek için geliştirme sunucusunda [ekran testini](scripts/check-viewport.html) açın. Test, 2B görünümde yalnızca bellekte yaşayan bir öğrenci profiliyle çalışır. 1366 × 768 seçeneği ilk kontrolün görünürlüğünü ve sayfa genişliğini sınar. 390 × 844 seçeneği yatay taşmayı ve kontrolün mevcut olduğunu denetler. Bu testler görev çözümünün doğruluğunu ölçmez.

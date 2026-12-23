@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kodera · Öğrenci ekranı yerleşim testi</title>
+<style>
+body{font:16px/1.5 system-ui;color:#143156;margin:22px auto;width:min(96%,1400px)}
+button{padding:9px 16px;margin:0 6px 8px 0;font:inherit;color:white;background:#193c91;border:none;border-radius:10px;cursor:pointer}
+button:disabled{opacity:.55} output{font-weight:700} pre{white-space:pre-wrap}
+div{overflow:auto;border:1px solid #ccd7ed;border-radius:12px}iframe{display:block;border:none;background:#f3f6fc}h1{font-size:1.35rem}
+</style>
+<h1>Kodera · Öğrenci ekranı yerleşim testi</h1>
+<p>Geçici bir profilde her görevi açar. Bilgisayarda ilk kontrolün görünürlüğünü, her iki boyutta da yatay taşmayı ölçer. Sonuçları kaydetmez, görevleri çözmez.</p>
+<button id="desktop">1366 × 768 ölç</button><button id="mobile">390 × 844 ölç</button>
+<output aria-live="polite">Hazır</output><pre></pre><div><iframe title="Test öğrencisinin ekranı" width="1366" height="768" hidden></iframe></div>
+<script type="module">
+const frame=document.querySelector('iframe'),out=document.querySelector('output'),report=document.querySelector('pre');
+const controls={
+  training:['Dengeli','Hatalı','Dengesiz','Plastik','Siluet','Eğitimi başlat'],
+  galaxy:['Yıldızları bağla','K = 3','Kedi','@input[type=range]','@.k6map input','İki yöntemi'],
+  brain:['+30 adım','Evet, tek çizgi','@.k6map select','Dev beyin','@.k6map input','İki beyni'],
+  city:['Eğit ve araca yükle','Sis','Güven eşiği','Eğit ve sür','Eğit ve araca yükle','Güven eşiği'],
+  sound:['Bas Davul','Başla!','@input[type=range]','Do','Kayıt A','İki ortamı'],
+  rl:['+20 tur','@input[type=range]','120 tur','Duvar','100 tur','@.rlCell'],
+  llm:['2026!','@.lexGrid select','Belgeyi aç','Araştırma soruları','@.contextLab input[type=range]','@.corpusEditor textarea'],
+  diff:['Gürültüye dağıt','Kedi','Zayıf','Tohum #','Roket','İki hızı'],
+  social:['Beğen','A · İzlenen oran','Turları oynat','Konu başına kart sınırı','Uzay meraklısı','Örnek geçmiş'],
+  detective:['Işık Tarayıcısını Aç','Vaka A','Kart 1','@deniz_bil','Vaka 1','İki sahneyi'],
+  fair:['@input[type=range]','@input[type=range]','@input[type=checkbox]','Engelle','@input[type=range]','İki politikayı'],
+  swarm:['@input[type=range]','@input[type=checkbox]','@input[type=checkbox]','Zamanlayıcılı','2 Drone','Final Yarışını']
+};
+const doc=()=>frame.contentDocument;
+const tick=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+async function ready(find){
+  const started=performance.now();
+  while(performance.now()-started<8000){
+    await tick();
+    const result=find();
+    if(result){await tick();return result}
+  }
+  throw Error('Ekran hazırlanmadı');
+}
+function findControl(query){
+  const root=doc().querySelector('.k8stage');
+  if(!root)return;
+  const css=query.startsWith('@')&&!query.startsWith('@deniz');
+  return [...root.querySelectorAll(css?query.slice(1):'button,input,select,textarea')]
+    .find(el=>!el.disabled&&el.getClientRects().length&&(css||[el.innerText,el.getAttribute('aria-label')].some(s=>s?.trim().includes(query))));
+}
+async function run(w,h){
+  document.querySelectorAll('button').forEach(b=>b.disabled=true);
+  frame.width=w;frame.height=h;frame.hidden=false;
+  report.textContent='';out.textContent='Açılıyor…';
+  let ok=0,checks=0,at='home';
+  try{
+    // Isolated in-memory storage, initialized before the app. Never touch a learner's saved records.
+    const response=await fetch('../index.html',{cache:'no-store'});
+    if(!response.ok)throw Error('index.html');
+    const html=await response.text();
+    const fixture={version:3,who:'Test',users:{Test:{group:'7A',labs:Array.from({length:12},()=>({}))}},
+      groups:{'7A':{lab:0,level:1,mission:0}},settings:{lang:0,graphics6:'flat',reduce6:true}};
+    frame.srcdoc=html.replace('<head>',()=>'<head><base href="../"><script>const storageFixture=new Map([["kodera-studio-3",'+JSON.stringify(JSON.stringify(fixture))+']]);Object.defineProperty(window,"localStorage",{value:{getItem:k=>storageFixture.get(k)??null,setItem:(k,v)=>storageFixture.set(k,String(v)),removeItem:k=>storageFixture.delete(k)}});<\/script>');
+    await ready(()=>doc().querySelector('.k8all'));
+    await doc().fonts.ready;
+    if(doc().documentElement.scrollWidth>w+1)report.textContent+='Ana sayfada yatay taşma\n';
+    for(const [slug,targets] of Object.entries(controls)){
+      at=slug;
+      const home=await ready(()=>doc().querySelector('.k8all'));
+      home.open=true;
+      home.querySelector('a[href="#'+slug+'"]').click();
+      await ready(()=>doc().querySelector('.page-'+slug+' .k8picker'));
+      if(slug==='training')await ready(()=>doc().querySelector('.dataRows'));
+      for(const [i,target] of targets.entries()){
+        at=slug+' '+(i+1);
+        if(i){
+          doc().querySelector('.k8picker').click();
+          const btn=await ready(()=>doc().querySelectorAll('dialog[open] .listMission')[i]);
+          btn.click();
+          await ready(()=>!doc().querySelector('dialog[open]')&&doc().querySelector('.k8picker')?.innerText.includes(String(i+1)));
+        }
+        await tick();await tick();
+        const el=findControl(target),r=el?.getBoundingClientRect(),wide=doc().documentElement.scrollWidth;
+        const issues=[];
+        if(!r)issues.push('kontrol bulunamadı '+target);
+        else if(w>=1000&&(r.bottom>h||r.top<0||r.left<0||r.right>w||!el.contains(doc().elementFromPoint(r.x+r.width/2,r.y+r.height/2))))
+          issues.push(target+' · alt kenar '+Math.round(r.bottom)+' px');
+        if(wide>w+1){
+          const offender=[...doc().querySelectorAll('.k8lab *')].find(e=>e.getBoundingClientRect().right>w+1);
+          issues.push('genişlik '+wide+' px · '+(offender?.className||offender?.tagName||''));
+        }
+        if(issues.length)report.textContent+=at+' · '+issues.join(' / ')+'\n';else ok++;
+        out.textContent=++checks+' / 72 · '+at;
+      }
+      doc().querySelector('.k8head a').click();
+    }
+    await ready(()=>doc().querySelector('.k8all'));
+    out.textContent=w+' × '+h+' · '+ok+' / '+checks+' geçti';
+  }catch(e){out.textContent=at+' · '+e.message}
+  finally{document.querySelectorAll('button').forEach(b=>b.disabled=false)}
+}
+document.querySelector('#desktop').onclick=()=>run(1366,768);
+document.querySelector('#mobile').onclick=()=>run(390,844);
+</script>
+</html>

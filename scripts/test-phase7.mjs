@@ -14,7 +14,7 @@ const env={
   assert
 };
 env.window=env;env.self=env;
-const run=(source)=>{try{vm.runInNewContext(source,env,{timeout:8000})}catch(e){console.error(e.stack.split('\n').map(x=>x.slice(0,145)).join('\n'));process.exit(1)}};
+const run=(source)=>{try{vm.runInNewContext(source,env,{timeout:15000})}catch(e){console.error(e.stack.split('\n').map(x=>x.slice(0,145)).join('\n'));process.exit(1)}};
 run(read('samples/teaching.js'));
 run(code.slice(0,code.lastIndexOf('var cB=pm.createRoot'))+`
 {const learner=vu("7A");
@@ -167,6 +167,69 @@ for(const lang of [0,1]){
   }
 }
 console.log('OK · 214 Turkish/English task, activity and discovery views, plus dashboards (component smoke tests)');
+// Phase 8 uses the same built React components and learner fixtures as the earlier checks.
+const parts=(node,fn)=>{
+  if(!node||typeof node!=='object')return [];
+  if(Array.isArray(node))return node.flatMap(n=>parts(n,fn));
+  if(node.type===fd.Provider)context=node.props.value;
+  if(typeof node.type==='function'&&!node.type.prototype?.isReactComponent)return parts(node.type(node.props),fn);
+  return [...(fn(node)?[node]:[]),...parts(node.props?.children,fn)];
+};
+const byClass=key=>node=>node.props?.className?.split?.(' ').includes(key);
+const testUser=vu('7A');
+assert.deepEqual(k8Lesson(testUser),{lab:0,mission:0});
+assert.equal(k8Last(testUser),null);
+testUser.labs[0].marks={0:1,1:1,2:1,3:1};
+assert.deepEqual(k8Lesson(testUser),{lab:6,mission:0});
+testUser.labs[1].events.push({time:500});
+assert.equal(k8Last(testUser).lab,1);
+testUser.resume8={path:'llm/attention'};
+assert.equal(k8Last(testUser).sub,'attention');
+testUser.resume8={path:'teacher'};
+assert.equal(k8Last(testUser).lab,1);
+for(const layer of testUser.labs)layer.marks={0:1,1:1,2:1,3:1};
+assert.deepEqual(k8Lesson(testUser),{lab:0,mission:4});
+for(const layer of testUser.labs)Object.assign(layer.marks,{4:1,5:1});
+assert.equal(k8Lesson(testUser),null);
+let destination='';
+k8Open({user:testUser,redraw:noop,move:v=>destination=v},2,5);
+assert.equal(destination,'llm');assert.equal(testUser.labs[2].mode,1);
+const saved=U.users[U.who];
+for(const lang of [0,1]){
+  U.settings.lang=lang;
+  const main=render('home');
+  const order=(lang?['Today’s lesson','Continue where I left off','My class assignment','My weekly learning journey','All labs','My earned badges']:
+    ['Bugünkü dersim','Kaldığım yerden devam et','Sınıf görevim','Haftalık öğrenme yolculuğum','Tüm laboratuvarlar','Kazandığım rozetler']).map(t=>main.indexOf(t));
+  assert.ok(order.every((n,i)=>n>=0&&(!i||n>order[i-1])));
+  const home=sB();
+  assert.equal(parts(home,byClass('quickModes')).length,0);
+  assert.deepEqual(parts(home,byClass('labCard')).map(n=>n.props.href),k7Weeks.map(i=>'#'+ff[i]));
+  assert.ok(plain(K8Badges()).length>0);
+  for(const lab of k7Weeks){
+    const record=saved.labs[lab];
+    for(let m=0;m<6;m++){
+      Object.assign(record,k7Workspace(lab,record,m));
+      location.hash='#'+ff[lab]+(lab<3?'':'/'+rf[lab][m||6]);
+      const desk=sB();
+      const elements=parts(desk,n=>!!n.props?.className);
+      const match=key=>elements.filter(byClass(key));
+      assert.equal(match('k8rail').length,1);
+      assert.equal(match('k8stage').length,1);
+      assert.equal(match('k8picker').length,1);
+      assert.equal(match('kj').length+match('kp').length,0);
+      assert.ok(plain(match('k8rail')[0]).includes(G(k7GuideSteps(ff[lab],m)[0])));
+      assert.ok(match('k8goal').every(n=>plain(n).includes(G(k7GuideSteps(ff[lab],m)[2]))));
+      if(lab>=5)assert.equal(match('k8controls').length,1);
+    }
+  }
+}
+U.settings.lang=0;
+let snap=JSON.stringify(saved);
+k6Projection=U;
+assert.ok(render('brain/studio').includes(G(hf[5][0][1])));
+k6Projection=null;
+assert.equal(JSON.stringify(saved),snap);
+console.log('OK · Phase 8 home order, resume, class task, all 72 desks in both languages and smartboard isolation');
 }})();`);
 const learnerPack={window:{}};
 vm.runInNewContext(read('samples/learning.js'),learnerPack);
