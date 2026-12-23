@@ -1,0 +1,80 @@
+/* Phase 11 — Diagnostic Quiz, Confidence Calibration, Exit Ticket & Bloom Assessment Profiles */
+.k11OutcomeBar{margin:10px 0 8px;display:grid;gap:6px}
+.k11BarCap{font-size:.78rem;font-weight:750;color:var(--muted)}
+.k11OutcomeGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.k11OCard{display:grid;gap:2px;padding:7px 8px;border-radius:10px;border:1px solid var(--bord);background:var(--sub);text-align:left;min-height:48px}
+.k11OCard b{font-size:.76rem;color:var(--ac)}
+.k11OCard span{font-size:.73rem;color:var(--muted);font-weight:650}
+.k11OCard.is-good{background:var(--successBg);border-color:color-mix(in srgb,var(--success) 35%,var(--paper))}
+.k11OCard.is-good b,.k11OCard.is-good span{color:var(--success)}
+.k11OCard.is-warn{background:#fff3e6;border-color:#f0b984}
+.k11OCard.is-warn b,.k11OCard.is-warn span{color:#8f3a00}
+.k11DiagBtn{border-color:color-mix(in srgb,var(--ac) 40%,var(--bord));background:color-mix(in srgb,var(--pale) 55%,var(--paper))}
+
+.k11QMeta,.k11RevTags,.k11CalibPills{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.k11QMeta{margin:12px 0 -4px}
+.k11RevTags{margin:6px 0 6px 24px}
+.k11Chip{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:.73rem;font-weight:750;border:1px solid var(--bord);background:var(--sub);color:var(--ink)}
+.k11Skill{background:#e8f2ff;color:#0b4a8b;border-color:#a9cdf7}
+.k11Bloom{background:var(--pale);color:var(--ac);border-color:color-mix(in srgb,var(--ac) 30%,var(--paper))}
+.k11Out{background:var(--paper);color:var(--muted)}
+
+.k11ConfBar{margin:0 0 10px;padding:8px 10px;border-radius:11px;background:var(--sub);border:1px solid var(--bord);display:grid;gap:6px}
+.k11ConfBar>span{font-size:.78rem;font-weight:750;color:var(--muted)}
+.k11ConfBtns{display:flex;flex-wrap:wrap;gap:6px}
+.k11ConfBtns button{flex:1 1 auto;min-height:34px;padding:5px 9px;font-size:.78rem;background:var(--paper);border:1px solid var(--bord);border-radius:8px;color:var(--ink)}
+.k11ConfBtns button.isPicked{background:var(--pale);color:var(--ac);border-color:var(--ac);font-weight:750}
+
+.k11FbWrap{display:grid;gap:8px}
+.k11CalibNote{padding:8px 10px;border-radius:10px;font-size:.83rem;line-height:1.42;border:1px solid var(--bord);background:var(--sub);color:var(--ink)}
+.k11CalibNote.is-good{background:var(--successBg);border-color:color-mix(in srgb,var(--success) 35%,var(--paper))}
+.k11CalibNote.is-warn{background:#fff3e6;border-color:#f0b984}
+.k11JumpBtn{justify-self:start;min-height:36px;padding:6px 11px;font-size:.82rem;background:var(--pale);color:var(--ac);border-color:color-mix(in srgb,var(--ac) 35%,var(--bord))}
+
+.k11SumOutcomes,.k11SumCalib{margin:10px 0;padding:10px 12px;border-radius:12px;background:var(--sub);border:1px solid var(--bord);display:grid;gap:8px}
+.k11SumOutcomes>strong,.k11SumCalib>strong{font-size:.84rem;color:var(--ink)}
+.k11SumGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.k11SumCard{padding:8px 10px;border-radius:10px;background:var(--paper);border:1px solid var(--bord);display:grid;gap:4px}
+.k11SumCard.isGood{border-color:color-mix(in srgb,var(--success) 45%,var(--paper))}
+.k11SumCard.isWarn{border-color:#f0b984;background:#fffaf4}
+.k11SumTop{display:flex;justify-content:space-between;align-items:center;font-size:.8rem}
+.k11SumTop b{color:var(--ac)}
+.k11SumTop span{font-weight:800}
+.k11SumCard small{font-size:.76rem;line-height:1.35;color:var(--muted)}
+.k11MiniJump{justify-self:start;min-height:30px;padding:4px 8px;font-size:.75rem;background:var(--pale);color:var(--ac);border-color:color-mix(in srgb,var(--ac) 30%,var(--bord))}
+.k11WhyWrong{color:#8f3a00!important;font-size:.85rem}
+.k11RevFoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 0 24px}
+.k11RevFoot small{margin:0!important}
+
+.k11SelfBox{margin-top:12px;border:1px solid var(--bord);border-radius:12px;background:var(--sub);overflow:hidden}
+.k11SelfBox summary{cursor:pointer;padding:10px 12px;font-size:.86rem;font-weight:750;color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none}
+.k11SelfBox summary::-webkit-details-marker{display:none}
+.k11SelfTag{padding:2px 8px;border-radius:999px;background:var(--pale);color:var(--ac);font-size:.74rem;font-weight:800}
+.k11SelfBody{padding:10px 12px;border-top:1px solid var(--bord);display:grid;gap:10px}
+.k11SelfHint{margin:0;font-size:.8rem;color:var(--muted)}
+.k11SelfRow{display:grid;gap:6px;font-size:.84rem;line-height:1.38}
+.k11SelfBtns{display:flex;flex-wrap:wrap;gap:6px}
+.k11SelfBtns button{flex:1 1 auto;min-height:34px;padding:5px 8px;font-size:.77rem;background:var(--paper);border:1px solid var(--bord);border-radius:8px;color:var(--ink)}
+.k11SelfBtns button.isPicked{background:var(--successBg);color:var(--success);border-color:var(--success);font-weight:750}
+.k11Err{margin:0;color:var(--err);font-size:.8rem;font-weight:700}
+
+.k11BloomGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.k11SkillRow{padding:10px;border-radius:11px;border:1px solid var(--bord);background:var(--sub);display:grid;gap:5px}
+.k11SkillHead{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:.84rem}
+.k11SkillPct{margin-left:auto;font-size:.86rem}
+.k11SkillPct.is-strong{color:var(--success)}
+.k11SkillPct.is-focus{color:#b45309}
+.k11SkillRow small{font-size:.75rem;color:var(--muted)}
+.k11Pill{display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;font-size:.75rem;font-weight:750;border:1px solid var(--bord);background:var(--paper)}
+.k11Pill.good{background:var(--successBg);color:var(--success);border-color:color-mix(in srgb,var(--success) 35%,var(--paper))}
+.k11Pill.warn{background:#fff3e6;color:#8f3a00;border-color:#f0b984}
+.k11Pill.info{background:#e8f2ff;color:#0b4a8b;border-color:#a9cdf7}
+.k11Pill.muted{color:var(--muted)}
+.k11DistList li{margin-bottom:8px}
+.k11DistList small{display:block;color:var(--muted);margin-top:2px;line-height:1.38}
+
+body[data-contrast=true] :is(.k11OCard,.k11Chip,.k11ConfBar,.k11ConfBtns button,.k11CalibNote,.k11SumOutcomes,.k11SumCard,.k11SelfBox,.k11SkillRow,.k11Pill){background:var(--paper)!important;color:var(--ink)!important;border:2px solid currentColor!important}
+@media(max-width:760px){
+  .k11OutcomeGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .k11SumGrid,.k11BloomGrid{grid-template-columns:1fr}
+}
