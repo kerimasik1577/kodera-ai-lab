@@ -7,7 +7,7 @@ export function compileAcademy(root) {
   const {outputFiles} = buildSync({
     absWorkingDir:root, entryPoints:['src/academy/index.ts'],
     bundle:true, write:false, format:'iife', globalName:'Academy',
-    platform:'browser', target:'es2020', charset:'utf8', legalComments:'none'
+    tsconfigRaw:{compilerOptions:{jsxFactory:'x.createElement',jsxFragmentFactory:'x.Fragment'}}, platform:'browser', target:'es2020', charset:'utf8', legalComments:'none'
   });
   const source = outputFiles[0].text;
   const {labs, slugs, weeks, paths} = runInNewContext(source + '\nAcademy', {});

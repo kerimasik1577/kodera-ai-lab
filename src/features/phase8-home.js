@@ -66,8 +66,6 @@ function ep(){
   const classLab=k7Weeks.includes(group.lab)?group.lab:0;
   const classTask=Number.isInteger(group.mission)&&hf[classLab][group.mission]?group.mission:0;
   const assigned=gf(user.labs[classLab],classTask);
-  const total=user.labs.reduce((sum,s)=>sum+_f(s),0);
-  const xp=user.labs.reduce((sum,s)=>sum+vf(s),0);
   const action=(label,onClick,style='')=>h('button',{type:'button',className:'k8action '+style,onClick},
     G(label),h(F,{'aria-hidden':true}));
   const subTitle=(i,subtitle)=>h('p',null,h('b',null,G(pf[i][0])),' · ',subtitle);
@@ -96,15 +94,7 @@ function ep(){
           group.desc&&h('details',null,h('summary',null,G('Görev açıklaması|Assignment details')),h('p',null,group.desc)),
           h('div',{className:'k8actions'},action(assigned?'Tekrar aç|Revisit':'Görevi aç|Open mission',()=>k8Open(ctx,classLab,classTask)),
             h('small',null,assigned?'✓ ':'',user.group,group.date?' · '+group.date:''))))),
-    h('section',{className:'k8week'},
-      h('div',{className:'k8row'},h('h2',null,G('Haftalık öğrenme yolculuğum|My weekly learning journey')),
-        h('a',{href:'#progress'},total,`/48 `,G('ana görev|core missions'),' · ',xp,' XP →')),
-      h('ol',null,...k7Weeks.map((i,n)=>{
-        const done=_f(user.labs[i]),label=G(pf[i][0])+' · '+done+'/4';
-        return h('li',{key:i,title:label,'aria-current':next&&lab===i?'step':undefined,
-          className:done===4?'k8done':''},h('span',null,G('H|W')+(n+1),done===4?' ✓':''),
-          h('progress',{value:done,max:4,'aria-label':label}));
-      }))),
+    h(Academy.WeekProgress,{user,current:next?.lab,translate:G,title:i=>G(pf[i][0])}),
     h('a',{className:'k13home',href:'#swarm/architect'},
       h('strong',null,G('12. hafta · Final projem|Week 12 · My final project')),
       h('span',null,G('Tasarla, sına ve sun|Design, test and present'),h(F,{}))),

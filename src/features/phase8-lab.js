@@ -57,20 +57,12 @@ function K8Rail({mode,mission,missions,select,show,hint,paused}){
   const complete=mode?!!s.extras?.[key]:gf(s,n);
   const title=mode?af[lab][mode]:missions[n][0];
   const next=Academy.nextMission(s,n);
-  const count=missions.filter((_,i)=>gf(s,i)).length;
   const [fold,collapse]=x.useState(false);
   const read=mode?[0,1].map(lang=>steps.map(v=>G(v,lang)).join(' ')).join('|'):missions[n][1];
   return h('aside',{className:'k8rail','aria-label':G('Görev rehberi|Task guide')},
     h('div',{className:'k8task'},
-      h('div',{className:'k8row'},
-        mode?h('strong',null,G('Serbest keşif|Free exploration')):
-          h('button',{className:'k8picker',onClick:()=>show('steps'),'aria-haspopup':'dialog'},
-            h(oc,{}),G('Görev |Mission '),n+1,' / 6',h(st,{})),
-        h(ef,{text:read})),
-      h('h2',null,G(title)),
-      h('div',{className:'k8meter'},h('progress',{max:6,value:count,'aria-label':G('Biten görevler|Completed missions')}),
-        h('small',null,count,'/6 ',G('bitti|done'))),
-      complete&&h('div',{className:'k8success',role:'status'},'✓ ',G('Tamamlandı|Completed')),
+      h(Academy.MissionHeader,{mission:n,title,lesson:s,exploration:!!mode,complete,translate:G,
+        openPicker:()=>show('steps'),menu:h(oc,{}),arrow:h(st,{}),voice:h(ef,{text:read})}),
       !mode?h(K9Coach,{n,steps,mission:missions[n],show,paused,initialHint:hint}):h(x.Fragment,null,
       h('button',{className:'k8foldGuide','aria-expanded':!fold,onClick:()=>collapse(!fold)},
         G(fold?'Rehberi aç|Show guide':'Rehberi gizle|Hide guide'),fold?' +':' −'),

@@ -99,21 +99,11 @@ function K10PickerRow({ index, title, desc, done, active, onSelect }) {
   const { idx: labIdx } = pd();
   const slug = ff[labIdx];
   const info = k10Info(slug, index);
-  const xp = index < 4 ? 50 : 25;
-  const outcomeTitle = info ? k10OutcomeText(labIdx, info.outcome) : '';
-  return h('button', {
-    type: 'button',
-    className: 'listMission k10pickRow ' + (active ? 'here' : ''),
-    onClick: () => onSelect(index)
-  },
-  h('span', { className: 'dotN ' + (done ? 'yes' : '') }, done ? h(H, {}) : index + 1),
-  h('span', { className: 'k10pickMain' },
-    h('span', { className: 'k10pickTop' },
-      h('b', null, G(title)),
-      h('span', { className: 'k10pickXp' }, xp + ' XP'),
-      info ? h('span', { className: 'k10chip k10st-' + info.stage }, G(info.stageLabel)) : null,
-      info ? h('span', { className: 'k10chip k10bloom', title: outcomeTitle || info.outcome }, G(info.bloomLabel) + ' · ' + info.outcome) : null),
-    info ? h('em', { className: 'k10pickHook' }, k10Text(info.hook)) : null,
-    h('small', null, G(desc))),
-  h(dt, {}));
+  return h(Academy.MissionChoice, {
+    index, title: G(title), description: G(desc), done, active, onSelect, check: h(H, {}), arrow: h(dt, {}),
+    info: info && {
+      stage: info.stage, stageLabel: G(info.stageLabel), outcome: info.outcome,
+      outcomeTitle: k10OutcomeText(labIdx, info.outcome), bloom: G(info.bloomLabel), hook: k10Text(info.hook)
+    }
+  });
 }
