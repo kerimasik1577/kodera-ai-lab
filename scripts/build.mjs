@@ -11,6 +11,7 @@
  * into the GitHub Pages single-file bundle: index.html
  */
 
+import {compileAcademy,wireAcademy} from './academy.mjs';
 import {wire6} from "./phase6-build.mjs";
 import {wire7} from "./phase7-build.mjs";
 import {wire8} from "./phase8-build.mjs";
@@ -93,16 +94,8 @@ function main() {
   const enhancementsCss = readFile("src/styles/enhancements.css");
   const catalogJs = readFile("src/data/reels-catalog.js");
 
-  const labSpecs = [
-    ["rl", "RL"],
-    ["nn", "NN"],
-    ["gal", "GAL"],
-    ["snd", "SND"],
-    ["diff", "DIFF"],
-    ["det", "DET"],
-    ["fair", "FAIR"],
-    ["swarm", "SWARM"]
-  ];
+  const academy = compileAcademy(rootDir);
+  const labSpecs = academy.labs.filter(l => l.asset).map(({asset}) => [asset,asset.toUpperCase()]);
   const labDataChunks = labSpecs.map(([p, u]) => loadLabDataWithArt(p, u).trim());
   const labFeatureChunks = labSpecs.flatMap(([p]) => [
     readFile(`src/features/${p}-3d-scene.js`).trim(),
@@ -257,6 +250,7 @@ function main() {
       ({rubric:rubric.map(({id,name})=>({id,name}))}))
   };
   const learning="Object.assign(window,"+JSON.stringify(slim).replaceAll("<","\\u003c")+");";
+  appJs=wireAcademy(appJs,academy);
   if(!offline){
     fs.writeFileSync(path.join(rootDir,"samples/teaching.js"),pack);
     fs.writeFileSync(path.join(rootDir,"samples/learning.js"),learning);

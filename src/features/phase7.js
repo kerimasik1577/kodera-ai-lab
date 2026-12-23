@@ -1,16 +1,8 @@
 // A lab may open in its core task, a discovery workspace, or a specific activity.
-const k7Weeks = [0,6,5,1,7,4,2,8,3,9,10,11];
-function k7Activity(tab) {
-  return tab === 'practice' || tab === 'trail' ? tab : '';
-}
-function k7LanguageMission(page,mode) {
-  return [0,1,mode===1?5:4,2,3][page];
-}
-function k7Workspace(lab,state,mission) {
-  const patch=bf(state,lab,mission);
-  if (lab===1 && mission===4 && !state.mounted) patch.panel=0;
-  return patch;
-}
+const k7Weeks = Academy.weeks;
+const k7Activity = Academy.activity;
+const k7LanguageMission = Academy.languageMission;
+const k7Workspace = Academy.workspace;
 function k7UseWorkspace(lab,state,update,discovery,mission,tab) {
   // Only reset the workspace on entry. Mid-task moves to a test/report are intentional.
   x.useLayoutEffect(()=>{

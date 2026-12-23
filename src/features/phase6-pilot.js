@@ -93,7 +93,7 @@ function K6Pilot(){
  const start=()=>h(x.Fragment,null,title('Pilotlar|Pilots'),privacy,which,
    list.length?list.map(a=>btn(a.id+' · '+t(pf[a.lab][0])+' · '+a.date+' ('+a.people.length+')',()=>{P(a.id);C('');tab('group')},{key:a.id})):msg('Henüz pilot yok. Ölçümler katılımcı yanıtladıkça oluşur.|No pilots yet. Measures appear as participants respond.'),
    h('fieldset',null,h('legend',null,t('Yeni pilot|New pilot')),
-    row(select('Laboratuvar|Lab',lab,[0,6,5,1,7,4,2,8,3,9,10,11].map(i=>[i,pf[i][0]]),v=>L(+v),'k6lab'),
+    row(select('Laboratuvar|Lab',lab,Academy.weeks.map(i=>[i,pf[i][0]]),v=>L(+v),'k6lab'),
     select('Sınıf|Grade',grade,[5,6,7,8].map(i=>[i,String(i)]),v=>gradeSet(+v),'k6grade'),
     h('label',{className:'k6field'},t('Başlangıç|Start date'),h('input',{type:'date',value:date,onChange:e=>setDate(e.target.value)}))),
     btn('Pilot oluştur|Create pilot',create,{className:'k6primary',disabled:!date||disk?.key!==key,id:'k6create'})),

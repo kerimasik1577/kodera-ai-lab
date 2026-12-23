@@ -7,8 +7,7 @@
  * in the browser and under Node automated tests.
  */
 
-const P5_SLUGS = ["training", "city", "llm", "social", "rl", "brain", "galaxy", "sound", "diff", "detective", "fair", "swarm"];
-
+const P5_SLUGS = Academy.slugs;
 function p5SafeText(val, maxLen = 600) {
   return String(val == null ? "" : val).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").slice(0, maxLen);
 }

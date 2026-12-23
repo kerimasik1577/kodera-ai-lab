@@ -47,7 +47,7 @@ function K6Bar(){
    return ()=>watch.disconnect();
  },[path,idx,cfg.lang]);
  function btn(name,cb,props){return h('button',{type:'button',onClick:cb,...props},G(name))}
- const order=[0,6,5,1,7,4,2,8,3,9,10,11],at=order.indexOf(idx);
+ const order=Academy.weeks,at=order.indexOf(idx);
  function reset(){U.users[U.who].labs[idx]=_u(idx);k6Revision++;redraw(false)}
  function go(dir){move(ff[order[at+dir]])}
  function toggle(paused,step=false){

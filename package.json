@@ -8,6 +8,12 @@
     "build": "node scripts/build.mjs",
     "verify": "node scripts/verify.mjs",
     "test": "node scripts/test-phase1.mjs && node scripts/test-phase7.mjs && node scripts/test-phase10.mjs && node scripts/test-phase11.mjs && node scripts/test-phase12.mjs",
-    "dev": "python3 -m http.server 8080 --bind 127.0.0.1"
+    "dev": "python3 -m http.server 8080 --bind 127.0.0.1",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.2",
+    "esbuild": "0.25.12",
+    "typescript": "5.9.3"
   }
 }
