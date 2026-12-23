@@ -55,7 +55,7 @@ export function runtime(offline=false) {
     const student=vu('7A');
     U.users.Ada=student;U.who='Ada';U.groups['7A']={lab:0,mission:0,level:1};
     U.settings.graphics6='flat';
-    window.testApi={Academy,student,render,open:k8Open,state:U,validate:k6Validate,quiz:uF,
+    window.testApi={Academy,labels:ff.map((_,i)=>({name:pf[i][0],tasks:k7Missions(i).map(m=>m[0])})),student,render,open:k8Open,state:U,validate:k6Validate,quiz:uF,
       question:k11QuestionMeta,outcomes:k11OutcomeList,practice:koderaPracticeSpecs(),valid:k7ValidPractice,
       models:koderaPracticeModels(window),saved:p5ReadPhase4,trails:koderaInvestigations(),
       draft:k13Draft,topics:k13Topics,reports:k13Reports};
