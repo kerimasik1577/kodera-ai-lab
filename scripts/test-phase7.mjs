@@ -195,6 +195,8 @@ let destination='';
 k8Open({user:testUser,redraw:noop,move:v=>destination=v},2,5);
 assert.equal(destination,'llm');assert.equal(testUser.labs[2].mode,1);
 const saved=U.users[U.who];
+// Hooks are stubbed. Set the same ready flag as the 768-sample loader to render the training controls.
+xm.length=768;
 for(const lang of [0,1]){
   U.settings.lang=lang;
   const main=render('home');
@@ -214,6 +216,13 @@ for(const lang of [0,1]){
       const elements=parts(desk,n=>!!n.props?.className);
       const match=key=>elements.filter(byClass(key));
       assert.equal(match('k8rail').length,1);
+      assert.equal(match('k9coach').length,1);
+      const target=k9Cards[ff[lab]][m][0];
+      if(!target.startsWith('@')){
+        const items=parts(match('k8stage')[0],el=>['button','input','select','textarea'].includes(el.type))
+          .map(el=>({disabled:el.props.disabled,textContent:plain(el),getClientRects:()=>[1],getAttribute:key=>el.props[key]}));
+        assert.ok(k9Find({querySelectorAll:()=>items},target),ff[lab]+' '+target);
+      }
       assert.equal(match('k8stage').length,1);
       assert.equal(match('k8picker').length,1);
       assert.equal(match('kj').length+match('kp').length,0);
@@ -228,10 +237,13 @@ for(const lang of [0,1]){
 U.settings.lang=0;
 let snap=JSON.stringify(saved);
 k6Projection=U;
+assert.ok(!render('brain/studio').includes('Koda rehberi'));
+assert.equal(parts(sB(),byClass('k9coach')).length,0);
 assert.ok(render('brain/studio').includes(G(hf[5][0][1])));
 k6Projection=null;
 assert.equal(JSON.stringify(saved),snap);
 console.log('OK · Phase 8 home order, resume, class task, all 72 desks in both languages and smartboard isolation');
+${read('scripts/test-phase9.js')}
 }})();`);
 const learnerPack={window:{}};
 vm.runInNewContext(read('samples/learning.js'),learnerPack);

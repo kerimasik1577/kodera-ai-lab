@@ -10,7 +10,7 @@ button:disabled{opacity:.55} output{font-weight:700} pre{white-space:pre-wrap}
 div{overflow:auto;border:1px solid #ccd7ed;border-radius:12px}iframe{display:block;border:none;background:#f3f6fc}h1{font-size:1.35rem}
 </style>
 <h1>Kodera · Öğrenci ekranı yerleşim testi</h1>
-<p>Geçici bir profilde her görevi açar. Bilgisayarda ilk kontrolün görünürlüğünü, her iki boyutta da yatay taşmayı ölçer. Sonuçları kaydetmez, görevleri çözmez.</p>
+<p>Geçici bir profilde her görevi açar. Bilgisayarda ilk kontrolün görünürlüğünü, her iki boyutta da yatay taşmayı ölçer. Koda’nın ipucu, vurgu ve örneklerini dener. Son olarak iki gölge vakasında hata ve başarı geri bildirimlerini sınar. Öğrenci kaydına yazmaz.</p>
 <button id="desktop">1366 × 768 ölç</button><button id="mobile">390 × 844 ölç</button>
 <output aria-live="polite">Hazır</output><pre></pre><div><iframe title="Test öğrencisinin ekranı" width="1366" height="768" hidden></iframe></div>
 <script type="module">
@@ -49,6 +49,48 @@ function findControl(query){
   const css=query.startsWith('@');
   return [...root.querySelectorAll(css?query.slice(1):'button,input,select,textarea')]
     .find(el=>!el.disabled&&el.getClientRects().length&&(css||[el.innerText,el.getAttribute('aria-label')].some(s=>s?.trim().includes(query))));
+}
+// Use the actual interface. No access to the React store or a real learner.
+async function checkGuide(){
+  const guide=doc().querySelector('.k9coach');
+  if(!guide||guide.dataset.level!=='0')return 'Koda ilk adımı eksik';
+  const click=async label=>{
+    const el=[...guide.querySelectorAll('button')].find(b=>b.textContent.trim()===label);
+    if(!el)throw Error('Koda düğmesi bulunamadı · '+label);
+    el.click();await tick();await tick();
+  };
+  await click('İpucu al');
+  await click('Vurgula');
+  const marked=doc().querySelector('.k8stage [data-k9-focus]');
+  const ok=marked?.getClientRects().length>0;
+  await click('Örnek gör');
+  const example=guide.dataset.level==='3'&&guide.querySelector('.k9bubble p')?.innerText.length>20;
+  await click('Adımlar');
+  if(!ok)return 'Koda kontrolü işaretleyemedi';
+  if(!example)return 'Koda örneği eksik';
+  if(doc().querySelector('.k8success'))return 'İpucu görevi erken tamamladı';
+}
+async function checkAnswers(){
+  const home=await ready(()=>doc().querySelector('.k8all'));
+  home.open=true;
+  home.querySelector('a[href="#detective"]').click();
+  await ready(()=>doc().querySelector('.page-detective .k9coach'));
+  const check=async (query,level)=>{
+    const el=findControl(query);
+    if(!el)throw Error('Yanıt bulunamadı · '+query);
+    el.click();await tick();await tick();
+    if(doc().querySelector('.k9coach').dataset.level!==String(level))throw Error('Yanlış yardım düzeyi · '+level);
+  };
+  for(const level of [1,2,3]){
+    await check('Gölgeler ışık',level);
+    if(level===2&&!doc().querySelector('.k8stage [data-k9-focus] button'))throw Error('Yanıt grubu vurgulanmadı');
+  }
+  await check('Gölge çelişkisi',0);
+  await check('Vaka B',0);
+  await check('Kanıt yetersiz',0);
+  if(!doc().querySelector('.k9done .k9bubble')||!doc().querySelector('.k8success'))throw Error('Koda özeti eksik');
+  doc().querySelector('.k8head a').click();
+  await ready(()=>doc().querySelector('.k8all'));
 }
 async function run(w,h){
   document.querySelectorAll('button').forEach(b=>b.disabled=true);
@@ -93,13 +135,17 @@ async function run(w,h){
           const offender=[...doc().querySelectorAll('.k8lab *')].find(e=>e.getBoundingClientRect().right>w+1);
           issues.push('genişlik '+wide+' px · '+(offender?.className||offender?.tagName||''));
         }
+        const issue=await checkGuide();
+        if(issue)issues.push(issue);
         if(issues.length)report.textContent+=at+' · '+issues.join(' / ')+'\n';else ok++;
         out.textContent=++checks+' / 72 · '+at;
       }
       doc().querySelector('.k8head a').click();
     }
     await ready(()=>doc().querySelector('.k8all'));
-    out.textContent=w+' × '+h+' · '+ok+' / '+checks+' geçti · '+(homeOK?'Ana sayfa uygun':'Ana sayfayı incele');
+    at='Koda yanıt testi';
+    await checkAnswers();
+    out.textContent=w+' × '+h+' · '+ok+' / '+checks+' geçti · '+(homeOK?'Ana sayfa uygun':'Ana sayfayı incele')+' · Koda yanıt testi geçti';
   }catch(e){out.textContent=at+' · '+e.message}
   finally{document.querySelectorAll('button').forEach(b=>b.disabled=false)}
 }

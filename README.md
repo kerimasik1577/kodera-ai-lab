@@ -56,6 +56,16 @@ Akış son 50 kararı kullanır. İleri sarılan bölümler izlenmiş sayılmaz 
 
 Tüm hesaplamalar tarayıcıda çalışır. Dil, sürüş ve sosyal medya deneyleri öğretim amaçlı basitleştirilmiş modeller kullanır. Keşiflerin tamamlanma durumu öğrenci ve öğretmen raporlarında, ayrıca CSV çıktısında yer alır.
 
+## Koda ile görev rehberi · Aşama 9
+
+Koda, 12 laboratuvardaki 72 görev için Türkçe ve İngilizce çalışır. **Yerini göster** ilk kontrolü bulur. **İpucu al**, **Vurgula** ve **Örnek gör** ile yardım düzeyini kendiniz seçebilirsiniz. 45 saniye boyunca işlem yapmadığınızda Koda yardım önerir. Rehberi başlığından kapatabilirsiniz.
+
+Yanıt veya deneme sonucu değerlendirilen adımlarda Koda ilk hatada neyi kontrol edeceğinizi açıklar, ikincide ilgili alanı işaretler ve üçüncüde çözümlü bir örnek gösterir. Doğru bir ara karar hata sayacını sıfırlar. Serbest denemeler, kaydırıcı hareketleri ve modelin yanlış tahminleri öğrenci hatası sayılmaz. Tamamlanan görevde kısa bir kavram özeti görünür.
+
+Rehber tarayıcıda çalışır. Öğrenci yanıtlarını bir yapay zekâ hizmetine göndermez. Yardım düzeyi görev ekranından çıkınca sıfırlanır. İpuçları puanları etkilemez.
+
+[Geçici profille ekran ve Koda testini çalıştır](https://kerimasik1577.github.io/kodera-ai-lab/scripts/check-viewport.html)
+
 ## Öğrenci ekranı · Aşama 8
 
 **Bugünkü dersim** program sırasındaki ilk eksik ana görevi açar. 48 ana görev bitince sırayı ek görevler alır. **Kaldığım yerden devam et** son açılan laboratuvarı, keşif alanını, deney rotasını veya uygulamayı hatırlar. Henüz kaydedilmemiş bir animasyonun veya simülasyonun ara durumunu saklamaz. **Sınıf görevim** öğretmenin seçtiği görevi açar.
