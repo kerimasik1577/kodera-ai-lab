@@ -23,7 +23,7 @@ function p5FmtDate(ts) {
 
 function p5FmtPct(val) {
   if (val == null || !Number.isFinite(val)) return "—";
-  return U.settings.lang ? val + "%" : "%" + val;
+  return U.settings.lang ? val + "%" : "%" + String(val).replace(".",",");
 }
 
 // Inline SVG A/B comparison bar for Phase 3 Notebook entries & A4 Print
@@ -151,7 +151,7 @@ function P5OutcomesView({ analytics, move }) {
               W.jsxs("div", {
                 className: "p5Stat",
                 children: [
-                  W.jsx("small", { children: G("Ölçülen Öğrenme Başarısı|Assessed Learning Mastery") }),
+                  W.jsx("small", { children: G("Test başarım|Quiz accuracy") }),
                   W.jsx("b", { children: analytics.masteryPct == null ? G("Henüz yok|Not yet") : p5FmtPct(analytics.masteryPct) }),
                   W.jsx("span", {
                     children: analytics.masteryPct == null
@@ -173,7 +173,7 @@ function P5OutcomesView({ analytics, move }) {
                 children: [
                   W.jsx("small", { children: G("Kazanım Dağılımı|Outcome Breakdown") }),
                   W.jsxs("b", { children: [analytics.strongOutcomes.length, " / ", analytics.growthOutcomes.length, " / ", analytics.unassessedOutcomes.length] }),
-                  W.jsx("span", { children: G("Güçlü · Gelişiyor · Değerlendirilmedi|Strong · Growth · Unassessed") })
+                  W.jsx("span", { children: G("Güçlü · Gelişiyor · Veri bekleniyor|Strong · Growth · Awaiting evidence") })
                 ]
               })
             ]
@@ -181,7 +181,7 @@ function P5OutcomesView({ analytics, move }) {
           W.jsx("p", {
             className: "smallTxt",
             style: { marginTop: "10px" },
-            children: G("Formül: Tamamlama İlerlemesi = tamamlanan görev + deney + uygulama + yanıtlanan soru oranı. Öğrenme Başarısı yalnızca yanıtlanan değerlendirme sorularındaki doğruluk oranından ayrı hesaplanır; ölçülmemiş kazanımlar başarısız gösterilmez.|Formula: Completion Progress counts missions, trails, practicals, and answered items. Learning Mastery is calculated separately from assessed quiz accuracy; unassessed outcomes are never marked failed.")
+            children: G("İlerleme ana görevlerden %40, uygulamalardan %20, deneylerden %15, yanıtlanan sorulardan %15 ve ek görevlerden %10 gelir. Test başarısı son yanıtlarının doğruluk oranıdır. Kazanım için en az iki soru gerekir. Yeterli düzey için ilgili bir görevi tamamla ve en az %70 doğru yanıtla. İleri düzey için üç soruyu da yanıtla, en az %90 başarı göster ve uygulamayı geç.|Progress counts core missions 40%, practicals 20%, trails 15%, questions attempted 15% and extras 10%. Quiz accuracy uses latest answers. Outcomes need at least two answers. Proficiency requires a linked task and 70% accuracy. Advanced requires all three answers, 90% accuracy and a passed practical.")
           }),
           W.jsxs("div", {
             className: "p5Grid2",
@@ -273,7 +273,7 @@ function P5OutcomesView({ analytics, move }) {
                   ...pf.map((row, idx) => W.jsx("option", { value: String(idx), children: (idx + 1) + ". " + G(row[0]) }, idx))
                 ]
               }),
-              ["all", "unassessed", "beginning", "developing", "proficient", "advanced"].map(st =>
+              ["all", "unassessed", "insufficient", "beginning", "developing", "proficient", "advanced"].map(st =>
                 W.jsx("button", {
                   type: "button",
                   className: "p5FilterBtn" + (statusFilter === st ? " active" : ""),
@@ -1294,9 +1294,11 @@ function P5StudentDashboard() {
                     W.jsxs("div", {
                       className: "p5Stat",
                       children: [
-                        W.jsx("small", { children: G("Ölçülen Başarı|Assessed Mastery") }),
+                        W.jsx("small", { children: G("Test başarım|Quiz accuracy") }),
                         W.jsx("b", { children: analytics.masteryPct == null ? G("Henüz yok|Unassessed") : p5FmtPct(analytics.masteryPct) }),
-                        W.jsxs("span", { children: [analytics.totalQCorrect, "/", analytics.totalQAns, " ", G("doğru soru|correct quiz items")] })
+                        W.jsxs("span", { children: [analytics.totalQCorrect, "/", analytics.totalQAns, " ", G("doğru soru|correct quiz items")] }),
+                        W.jsx("span",{children:G(p5LevelLabel(analytics.overallStatus))}),
+                        analytics.firstPct!=null && W.jsx("small",{children:G("İlk → son yanıt|First → latest")+" · "+p5FmtPct(analytics.firstPct)+" → "+p5FmtPct(analytics.masteryPct)})
                       ]
                     }),
                     W.jsxs("div", {

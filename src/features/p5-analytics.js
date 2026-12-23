@@ -118,16 +118,23 @@ function p5LabXp(lab) {
   return p5LabCoreDone(lab) * 50 + p5LabExtraDone(lab) * 25;
 }
 
-function p5MasteryLevel(pct) {
-  if (pct == null || !Number.isFinite(pct)) return "unassessed";
-  if (pct >= 90) return "advanced";
-  if (pct >= 70) return "proficient";
-  if (pct >= 50) return "developing";
+// Keep task completion distinct from correctness. Round once at the displayed scope.
+function k7Progress(core,extra,trails,practicals,answered,labs=1) {
+  const score=(40*core/4+10*extra/2+15*trails+20*practicals+15*answered/12)/labs;
+  return Math.min(100,Math.max(0,Math.round(score*10)/10));
+}
+function p5MasteryLevel(pct,answered,task,applied) {
+  if(!answered||!Number.isFinite(pct))return "unassessed";
+  if(answered<2)return "insufficient";
+  if(pct>=90&&answered>=3&&task&&applied)return "advanced";
+  if(pct>=70&&task)return "proficient";
+  if(pct>=50)return "developing";
   return "beginning";
 }
 
 function p5LevelLabel(status) {
   return {
+    insufficient: "Veri yetersiz|Insufficient evidence",
     unassessed: "Henüz değerlendirilmedi|Not yet assessed",
     beginning: "Başlangıç|Beginning",
     developing: "Gelişiyor|Developing",
@@ -151,8 +158,6 @@ function p5ComputeStudentAnalytics(user, who, mode = "device") {
   let allOutcomes = [];
   let totalCore = 0, totalExtra = 0, totalP3Done = 0, totalP3Runs = 0, totalP4Pass = 0, totalP4Saved = 0;
   let totalQAns = 0, totalQCorrect = 0, totalQFirst = 0, totalXp = 0;
-  let totalCompletedUnits = 0;
-  const UNITS_PER_LAB = 20; // 4 core + 2 extra + 1 Phase 3 trail + 1 Phase 4 practice + 12 quiz items
 
   for (let labIdx = 0; labIdx < 12; labIdx++) {
     let lab = user?.labs?.[labIdx] || { marks: {}, attempts: {}, rounds: [], journal: [], forecasts: {}, events: [] };
@@ -178,10 +183,9 @@ function p5ComputeStudentAnalytics(user, who, mode = "device") {
       }
     }
 
-    let units = coreDone + extraDone + p3Done + p4Pass + qAns;
-    let completionPct = Math.min(100, Math.max(0, Math.round((units / UNITS_PER_LAB) * 100)));
+    let completionPct = k7Progress(coreDone,extraDone,p3Done,p4Pass,qAns);
     let masteryPct = qAns > 0 ? Math.min(100, Math.max(0, Math.round((qCor / qAns) * 100))) : null;
-    let status = p5MasteryLevel(masteryPct);
+    let status = p5MasteryLevel(masteryPct,qAns,coreDone+extraDone,p4Pass);
 
     let labOutcomes = (oMap[labIdx] || []).map(def => {
       let oqAns = 0, oqCor = 0, oqFirst = 0;
@@ -196,7 +200,7 @@ function p5ComputeStudentAnalytics(user, who, mode = "device") {
       let mDone = def.marks.filter(mi => !!lab.marks?.[mi]).length;
       let mTotal = def.marks.length;
       let oMastery = oqAns > 0 ? Math.round((oqCor / oqAns) * 100) : null;
-      let oStatus = p5MasteryLevel(oMastery);
+      let oStatus = p5MasteryLevel(oMastery,oqAns,mDone,p4Pass);
       let outObj = {
         id: def.id,
         labIdx,
@@ -248,21 +252,20 @@ function p5ComputeStudentAnalytics(user, who, mode = "device") {
     totalQCorrect += qCor;
     totalQFirst += qFirst;
     totalXp += xp;
-    totalCompletedUnits += units;
   }
 
-  let completionPct = Math.min(100, Math.max(0, Math.round((totalCompletedUnits / (12 * UNITS_PER_LAB)) * 100)));
+  let completionPct = k7Progress(totalCore,totalExtra,totalP3Done,totalP4Pass,totalQAns,12);
   let masteryPct = totalQAns > 0 ? Math.min(100, Math.max(0, Math.round((totalQCorrect / totalQAns) * 100))) : null;
   let firstPct = totalQAns > 0 ? Math.min(100, Math.max(0, Math.round((totalQFirst / totalQAns) * 100))) : null;
   let strongOutcomes = allOutcomes.filter(o => o.status === "proficient" || o.status === "advanced");
   let growthOutcomes = allOutcomes.filter(o => o.status === "beginning" || o.status === "developing");
-  let unassessedOutcomes = allOutcomes.filter(o => o.status === "unassessed");
+  let unassessedOutcomes = allOutcomes.filter(o => ["unassessed","insufficient"].includes(o.status));
 
   return {
     completionPct,
     masteryPct,
     firstPct,
-    overallStatus: p5MasteryLevel(masteryPct),
+    overallStatus: p5MasteryLevel(masteryPct,totalQAns,strongOutcomes.length,strongOutcomes.some(o=>o.status==="advanced")),
     totalCore,
     totalExtra,
     totalMissions: totalCore + totalExtra,
@@ -574,7 +577,7 @@ function p5BuildRecommendations(user, who, mode = "device", store = null) {
         labIdx: lb.labIdx,
         outcomeId: o0?.id || "L" + lb.labIdx + "-O1",
         outcomeText: o0?.text || "",
-        title: "Aşama 4 Uygulamasını Tamamla|Complete Phase 4 Practical",
+        title: koderaPracticeSpecs()[lb.slug][0],
         reason:
           "Bu laboratuvarda uygulama kaydın var ancak hedef koşulu henüz geçmedi. Ayarları karşılaştırıp tekrar dene.|" +
           "You saved a practical attempt in this lab, but the target condition is not passed yet. Compare settings and retry.",
@@ -1232,12 +1235,12 @@ function p5ComputeClassAnalytics(rows, groupKey, filters = {}, mode = "device") 
           text: o.text,
           assessedN: 0,
           mastSum: 0,
-          counts: { unassessed: 0, beginning: 0, developing: 0, proficient: 0, advanced: 0 }
+          counts: { insufficient: 0, unassessed: 0, beginning: 0, developing: 0, proficient: 0, advanced: 0 }
         };
       }
       let oa = outcomeAcc[o.id];
       oa.counts[o.status]++;
-      if (o.masteryPct != null) {
+      if (o.masteryPct != null && o.status!=="insufficient") {
         oa.assessedN++;
         oa.mastSum += o.masteryPct;
       }
@@ -1343,11 +1346,13 @@ function p5ComputeClassAnalytics(rows, groupKey, filters = {}, mode = "device") 
       return {
         ...o,
         avgMasteryPct: avg,
-        status: p5MasteryLevel(avg)
+        status: o.assessedN ? p5MasteryLevel(avg,3,
+          o.counts.proficient+o.counts.advanced>=o.assessedN/2,
+          o.counts.advanced===o.assessedN) : o.counts.insufficient?"insufficient":"unassessed"
       };
     });
 
-  let strongClassOutcomes = outcomeStats.filter(o => o.avgMasteryPct != null && o.avgMasteryPct >= 75).sort((a, b) => b.avgMasteryPct - a.avgMasteryPct);
+  let strongClassOutcomes = outcomeStats.filter(o => ["proficient","advanced"].includes(o.status) && o.avgMasteryPct >= 75).sort((a, b) => b.avgMasteryPct - a.avgMasteryPct);
   let weakClassOutcomes = outcomeStats.filter(o => o.avgMasteryPct != null && o.avgMasteryPct < 65).sort((a, b) => a.avgMasteryPct - b.avgMasteryPct);
 
   let questionList = Object.values(questionAcc)
