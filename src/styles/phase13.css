@@ -89,6 +89,7 @@ dialog.pop.k13slide{width:min(1000px,94vw)}
  .k8lab .k8head{margin-bottom:6px}
  .k8lab .k12bar{padding-block:4px;gap:2px;margin-bottom:5px}
  .k8lab .k8goal{padding-block:8px}
+ .page-llm .k8lab .sealedFile .paperPic{height:clamp(120px,18vh,148px);width:auto;max-width:100%}
  .k8lab .k8controls{gap:8px}
  .k8lab .k8stage .k8split .panel{padding-block:10px}
 }
