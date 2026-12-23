@@ -489,7 +489,7 @@ function KoderaStart({guide, mission=0, completed, title}) {
   const h = x.createElement;
   const [open, setOpen] = x.useState(!completed);
   const labels = ['İlk adım|First step', 'Sonra|Next', 'Hedef|Goal'];
-  const steps = koderaStartGuides[guide]?.[mission];
+  const steps = k7GuideSteps(guide,mission);
   if (!steps) return null;
   return h('section', {className:'labStart','aria-label':G('Görev rehberi|Task guide')},
     h('div',{className:'labStartHead'},

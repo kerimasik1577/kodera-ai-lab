@@ -2,15 +2,22 @@
 
 [Uygulamayı aç](https://kerimasik1577.github.io/kodera-ai-lab/)
 
-5–8. sınıflar için beş etkileşimli yapay zekâ laboratuvarı. Arayüz Türkçe ve İngilizce kullanılabilir.
+5–8. sınıflar için 12 haftalık programda 12 etkileşimli yapay zekâ laboratuvarı. Arayüz Türkçe ve İngilizce kullanılabilir.
 
 | Laboratuvar | Deney |
 | --- | --- |
 | [Model Atölyesi](https://kerimasik1577.github.io/kodera-ai-lab/#training) | Nesneleri etiketle, geri dönüşüm robotunu eğit ve veri dengesinin etkisini karşılaştır. |
+| [Anlam Galaksisi](https://kerimasik1577.github.io/kodera-ai-lab/#galaxy) | Yıldızları kümelere ayır ve aykırı örnekleri bul. |
+| [Yapay Beyin Stüdyosu](https://kerimasik1577.github.io/kodera-ai-lab/#brain) | Tek nöronu eğit ve gizli katmanın etkisini karşılaştır. |
 | [Otonom Şehir](https://kerimasik1577.github.io/kodera-ai-lab/#city) | **Eğit ve sür** ile başla. Tabela modelini farklı hava koşullarında sına. |
-| [Dil Modelinin İçinde](https://kerimasik1577.github.io/kodera-ai-lab/#llm) | Sözcük olasılıklarını değiştir, metin üret ve iddiaları kurgusal okul arşivindeki belgelerle karşılaştır. |
-| [Sosyal Medya Algoritması](https://kerimasik1577.github.io/kodera-ai-lab/#social/feed) | Dikey 9:16 Reels akışında kısa videoları izle, önerilerin nasıl değiştiğini incele ve kendi sıralama kuralını oluştur. |
+| [Ses Dalgası ve Müzik AI](https://kerimasik1577.github.io/kodera-ai-lab/#sound) | Ses bantlarını karşılaştır ve gürültüyü süz. |
 | [Oyun Zekâsı Arenası](https://kerimasik1577.github.io/kodera-ai-lab/#rl/arena) | Pekiştirmeli öğrenme (Q-Learning) ile ödül/ceza vererek robotu eğit, ödül tuzağını keşfet ve kendi parkurunu tasarla. |
+| [Dil Modelinin İçinde](https://kerimasik1577.github.io/kodera-ai-lab/#llm) | Sözcük olasılıklarını değiştir, metin üret ve iddiaları kurgusal okul arşivindeki belgelerle karşılaştır. |
+| [Hayalden Görsele](https://kerimasik1577.github.io/kodera-ai-lab/#diff) | Gürültüyü adım adım azalt ve tohumun etkisini sına. |
+| [Sosyal Medya Algoritması](https://kerimasik1577.github.io/kodera-ai-lab/#social/feed) | Dikey 9:16 Reels akışında kısa videoları izle, önerilerin nasıl değiştiğini incele ve kendi sıralama kuralını oluştur. |
+| [Gerçek mi, Yapay mı?](https://kerimasik1577.github.io/kodera-ai-lab/#detective) | Gölgeleri, yansımaları ve kaynakları incele. |
+| [Adil Yapay Zekâ Mahkemesi](https://kerimasik1577.github.io/kodera-ai-lab/#fair) | Kabul oranlarını karşılaştır ve insan denetimini dene. |
+| [Akıllı Sistem Mucidi](https://kerimasik1577.github.io/kodera-ai-lab/#swarm) | Kurtarma uçuşunu planla ve tasarımını sına. |
 
 ## Yeni deneyleri doğrudan aç
 
@@ -51,19 +58,26 @@ Tüm hesaplamalar tarayıcıda çalışır. Dil, sürüş ve sosyal medya deneyl
 
 ## Sınıfta kullanım
 
-Her laboratuvarda dört ana görev ve iki ek deney bulunur. [Öğretmen paneli](https://kerimasik1577.github.io/kodera-ai-lab/#teacher) ders planlarını, çalışma kâğıtlarını ve kısa testleri içerir. [Gelişimim](https://kerimasik1577.github.io/kodera-ai-lab/#progress) bölümünde deney sonuçları ve rozetler görüntülenir.
+Her laboratuvarda dört ana görev ve iki ek deney bulunur. [Öğretmen paneli](https://kerimasik1577.github.io/kodera-ai-lab/?view=teacher#teacher) ders planlarını, çalışma kâğıtlarını ve kısa testleri içerir. [Gelişimim](https://kerimasik1577.github.io/kodera-ai-lab/#progress) bölümünde deney sonuçları ve rozetler görüntülenir.
+
+Öğrencilere uygulamanın ana bağlantısını verin. Öğretmen paneli için yukarıdaki ayrı bağlantıyı kullanın. Öğrenci görünümü cevap anahtarlarını yüklemez. GitHub Pages üzerindeki öğretmen bağlantısı herkese açıktır ve parola gerektirmez. Cihaz yedeğini öğretmen görünümünde, Görünüm ve ses bölümünden alabilirsiniz.
+
+Öğrenci, **Gelişimim → İlerleme Dosyası** ile kayıtlarını dışarı aktarabilir. Öğretmen, hedef sınıfı seçtikten sonra **Sınıf Analizi → Öğrenci Dosyalarını Toplu İçe Aktar** yoluyla önizlemeyi kontrol eder. Yeni dosyalarda öğrenci kimliği korunur. Aynı takma ad farklı bir kimliğe aitse ayrı bir profil açılır. Kimlik içermeyen eski dosyalar kaynak sınıfı ve takma adla eşleştirilir. Aynı sınıfta aynı takma adı kullanan eski dosyaları birlikte aktarmayın.
+
+İlerleme hesabında ana görevler %40, uygulamalar %20, deney rotaları %15, yanıtlanan sorular %15 ve ek görevler %10 ağırlığındadır. Tek soruyla kazanım düzeyi belirlenmez. İleri düzey, üç soru, en az %90 doğruluk, ilgili görev ve başarılı uygulama gerektirir.
 
 Profil ve gözlemler tarayıcıda yerel olarak saklanır. Aynı tarayıcı profilini kullananlar kayıtları görebilir. Takma ad kullanın ve kişisel bilgi girmeyin. Öğretmen paneli cihazlar arasında otomatik eşitleme yapmaz.
 
 ## Çevrim dışı kullanım ve geliştirme
 
-`index.html` dosyasını indirip güncel bir tarayıcıda açın. Uygulama ek kurulum veya API anahtarı gerektirmez. Çevrim dışı kullanımda Sosyal Medya Reels akışı otomatik olarak 64 yerleşik animasyon klibiyle, WebGL kullanılamadığında ise şehir simülasyonu 2B haritayla çalışır.
+İlgili görünümde **Görünüm ve ses → Çevrim dışı HTML indir** seçeneğini kullanın. İndirdiğiniz dosyayı güncel bir tarayıcıda açın. Uygulama ek kurulum veya API anahtarı gerektirmez. Çevrim dışı kullanımda Sosyal Medya Reels akışı otomatik olarak 64 yerleşik animasyon klibiyle, WebGL kullanılamadığında ise şehir simülasyonu 2B haritayla çalışır.
 
 Modüler kaynak dosyaları `src/` altında yer alır (`src/features/social-reels.js`, `src/data/reels-catalog.js`, `src/styles/enhancements.css`, `src/patches/bugfixes.js`):
 
 ```bash
-npm run build   # src/ modüllerinden tek dosya index.html üretir ve V8 ile sözdizimini doğrular
+npm run build   # index.html ve yardımcı kaynakları üretir ve V8 ile sözdizimini doğrular
 npm run verify  # üretilen index.html üzerinde otomatik kontrolleri çalıştırır
+npm test        # simülasyonları ve Aşama 7 senaryolarını sınar
 npm run dev     # yerel HTTP sunucusunu 8080 portunda başlatır
 ```
 

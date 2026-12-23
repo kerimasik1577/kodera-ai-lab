@@ -35,5 +35,9 @@ export function wire7(app, read) {
   once('children:[W.jsx(n,{}),_f(e),`/4`]},t)}),','children:[W.jsx(n,{}),_f(e),`/4`]},t)})(tIndex)}),');
   const roster='`Model|Model`,`Şehir|City`,`Dil|Language`,`Sosyal|Social`,`Ajan|Arena`,`Beyin|Brain`,`Galaksi|Galaxy`,`Ses|Sound`,`Sanat|Diff`,`Dedektif|Detect`,`Adalet|Fair`,`Sürü|Swarm`';
   once(roster,'...k7Weeks.map(i=>['+roster+'][i])');
+  once('h=k6Projection?hf[t]:koderaMissionCopy[t]','h=k6Projection?hf[t]:k7Missions(t)');
+  const scene='let [webglFailed, setWebglFailed] = x.useState(!1);';
+  if(app.split(scene).length!==9)throw Error("Expected eight 3D stages");
+  app=app.replaceAll(scene,scene+" k7UseFallback(webglFailed);");
   return app;
 }

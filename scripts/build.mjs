@@ -101,7 +101,7 @@ function main() {
   const labDataChunks = labSpecs.map(([p, u]) => loadLabDataWithArt(p, u).trim());
   const labFeatureChunks = labSpecs.flatMap(([p]) => [
     readFile(`src/features/${p}-3d-scene.js`).trim(),
-    readFile(`src/features/${p}-lab.js`).trim()
+    readFile(`src/features/${p}-lab.js`).trim().replace(/\bG\(/g,"k7LabText(")
   ]);
 
   const socialReelsJs = readFile("src/features/social-reels.js");

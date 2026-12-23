@@ -9,7 +9,7 @@ const memory=new Map();
 const env={
   console,crypto:webcrypto,URL, URLSearchParams, TextEncoder, TextDecoder,
   setTimeout,clearTimeout,performance, location:{hash:'',search:'',href:'https://example.org/'},
-  navigator:{userAgent:'test',language:'tr-TR'}, HTMLElement:class{},MutationObserver:class{observe(){}}, addEventListener(){}, document:{querySelectorAll:()=>[],addEventListener(){},documentElement:{},createElement:()=>({style:{},setAttribute(){}})},
+  navigator:{userAgent:'test',language:'tr-TR'}, HTMLElement:class{},MutationObserver:class{observe(){}}, addEventListener(){}, document:{querySelectorAll:()=>[],addEventListener(){},documentElement:{},createElement:()=>({style:{},setAttribute(){},toDataURL:()=>"",getContext:()=>new Proxy({getImageData:()=>({data:new Uint8Array(400)}),createLinearGradient:()=>({addColorStop(){}})},{get:(obj,k)=>obj[k]??(()=>{})})})},
   localStorage:{getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,String(v)),removeItem:k=>memory.delete(k)},
   assert
 };
@@ -109,6 +109,64 @@ location.search='';location.hash='';
 assert.deepEqual(k7Weeks.map(i=>window.__KODERA_P5_TEACHER__[i].week),Array.from({length:12},(_,i)=>i+1));
 assert.ok(window.__KODERA_P5_MATERIALS__[0].answerKey);
 console.log('OK · protected route selection, teaching vs learning data and curriculum order');
+assert.equal(k7FlatView(),false);
+assert.ok(k7GuideSteps('swarm',3)[1].includes('3B'));
+k7Fallbacks.add('test');
+assert.ok(k7GuideSteps('swarm',3)[1].includes('2B'));
+assert.ok(k7MapStory({kind:'det',storyText:'3B parkı döndür'}).includes('gölge'));
+k7Fallbacks.clear();
+U.settings.graphics6='flat';
+for(let i=0;i<12;i++)for(let n=0;n<6;n++){
+  const steps=k7GuideSteps(ff[i],n);
+  assert.equal(steps.length,3);
+  assert.equal(steps.some(s=>/3[BD]|döndür/.test(s)),false);
+  assert.equal(k7Missions(i)[n][1].split('|')[0],steps.map(e=>G(e,0)).join(' '));
+}
+assert.ok(k7GuideSteps('galaxy',4)[0].includes('Nokta ekle'));
+console.log('OK · 2D/3D and fallback help, spoken text and 72 sets of steps');
+// Execute the actual component functions with synchronous hooks for a markup smoke test.
+// This catches missing references even inside conditionally rendered views. No DOM effects here.
+const init=v=>typeof v==='function'?v():v, noop=()=>{};
+let context;
+x=Object.assign({},x,{
+  useState:initValue=>[init(initValue),noop],useEffect:noop,useLayoutEffect:noop,
+  useMemo:fn=>fn(),useCallback:fn=>fn,useRef:current=>({current}),
+  useContext:()=>context,useId:()=>'test-id'
+});
+const plain=node=>{
+  if(node==null||typeof node==='boolean')return '';
+  if(Array.isArray(node))return node.map(plain).join(' ');
+  if(typeof node!=='object')return String(node);
+  if(node.type===fd.Provider)context=node.props.value;
+  if(typeof node.type==='function'&&!node.type.prototype?.isReactComponent)
+    return plain(node.type(node.props));
+  return plain(node.props?.children);
+};
+function render(route){
+  location.hash='#'+route;
+  try{return plain(sB())}catch(e){console.error('render failed',route);throw e}
+}
+assert.ok(!render('home').includes('Öğretmen'));
+assert.ok(render('progress').includes('Gelişimim'));
+location.search='?view=teacher';
+assert.ok(render('teacher').includes('Öğretmen paneli'));
+location.search='';
+for(const lang of [0,1]){
+  U.settings.lang=lang;
+  for(let i=0;i<12;i++){
+    const record=U.users[U.who].labs[i];
+    for(let n=0;n<6;n++){
+      Object.assign(record,k7Workspace(i,record,n));
+      const words=render(ff[i]+(i<3?'':'/'+rf[i][n||6]));
+      assert.ok(words.includes(G(k7GuideSteps(ff[i],n)[0])),ff[i]+' guide '+n);
+    }
+    assert.ok(render(ff[i]+'/practice').includes(G(koderaPracticeSpecs()[ff[i]][1])),ff[i]);
+    assert.ok(render(ff[i]+'/trail').includes(G(koderaInvestigations()[ff[i]][0])),ff[i]);
+    if(i<3)for(const sub of rf[i].slice(1))
+      assert.ok(render(ff[i]+'/'+sub).includes(G(k7GuideSteps(sub,0)[0])),sub);
+  }
+}
+console.log('OK · 214 Turkish/English task, activity and discovery views, plus dashboards (component smoke tests)');
 }})();`);
 const learnerPack={window:{}};
 vm.runInNewContext(read('samples/learning.js'),learnerPack);

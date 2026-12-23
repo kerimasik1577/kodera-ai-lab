@@ -106,7 +106,11 @@ function K6Map(p){
     points.forEach((pt,i)=>{
       let [cx,cy]=coord(pt),v=list[i],id=nn?v.y:p.assignments[i],chosen=nn?i===p.sampleIdx:v.id===p.selectedWordId;
       if(p.centroids?.[id]){let c=p.centroids[id];line(cx,cy,...coord([c.x,c.y]))}
-      dot(cx,cy,colors[id%5]||'#47638a',chosen?10:5);
+      dot(cx,cy,nn?(id?'#1666b4':'#b64535'):colors[id%5]||'#47638a',chosen?10:5);
+      if(nn&&p.net){
+        const pred=window.__KODERA_NN__.forward(p.net,v.x1,v.x2).prob>=.5?1:0;
+        if(pred!==Number(id))els.push(h('circle',{cx,cy,r:chosen?13:8,stroke:'#bd7400',strokeWidth:2,fill:'none'}));
+      }
       if(nn||id>=0||p.anomalyFlags?.[i])txt(cx,cy-7,p.anomalyFlags?.[i]?'!':String(id));
     });
     p.centroids?.forEach((v,i)=>txt(...coord([v.x,v.y]),'✚ '+i));
@@ -162,7 +166,7 @@ function K6Map(p){
   }
   return h('figure',{className:'k6map'},h('figcaption',null,'2D · '+label),
    h('svg',{viewBox:'0 0 360 210',role:'img','aria-label':label},...els),actions,
-   p.storyText&&h('small',null,g(p.storyText)),p.badgeText&&h('small',null,p.badgeText));
+   p.storyText&&h('small',null,k7MapStory(p)),p.badgeText&&h('small',null,p.badgeText));
 }
 let k6Pack;
 function K6Page({view,home}){

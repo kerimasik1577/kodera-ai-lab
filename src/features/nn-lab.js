@@ -85,6 +85,7 @@ function nnLossChart({ lossHistory = [], accHistory = [], testAccHistory = [] })
 }
 
 function nnVisualGuide() {
+  if(k7FlatView())return W.jsx("small",{children:G("1 = mavi, 0 = mercan. Sarı halka yanlış tahmini gösterir.|1 = blue, 0 = coral. Yellow rings mark incorrect predictions.")});
   return W.jsxs("div", {
     className: "nnSynGuide",
     children: [
@@ -275,7 +276,7 @@ function nnFirstTab({ s, u, go }) {
                 children: [
                   [G("Tepeyi eğ veya eğit|Tilt or train"), touched || net.epoch > 0],
                   [G("%90+ doğru ayır|90%+ correct"), evalNow.acc >= 90],
-                  [G("3B görünüm değiştir|Try 3D views"), viewChanged]
+                  ...(k7FlatView()?[]:[[G("3B görünüm değiştir|Try 3D views"), viewChanged]])
                 ].map(([lbl, ok], idx) => W.jsxs("span", { className: ok ? "done" : "", children: [ok && W.jsx(H, {}), lbl] }, idx))
               }),
               gf(s, 0) &&
