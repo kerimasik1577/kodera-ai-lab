@@ -13,6 +13,7 @@
 
 import {wire6} from "./phase6-build.mjs";
 import {wire7} from "./phase7-build.mjs";
+import {wire8} from "./phase8-build.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
@@ -225,6 +226,7 @@ function main() {
   const offline = process.argv.includes("--offline");
   appJs=wire6(appJs,readFile,rootDir,offline);
   appJs=wire7(appJs,readFile);
+  appJs=wire8(appJs,readFile);
   const pack=p5DataChunks.join("\n");
   new vm.Script(pack);
   // The student release only needs learning outcomes, rubric headings and vocabulary.
@@ -274,7 +276,7 @@ function main() {
     readFile("src/styles/phase4.css") +
     "\n" +
     readFile("src/styles/phase5.css")+"\n"+readFile("src/styles/phase6.css")+"\n"+
-    readFile("src/styles/lab-start.css");
+    readFile("src/styles/lab-start.css")+"\n"+readFile("src/styles/phase8.css");
 
   // 8. Assemble single-file index.html
   if (!templateHtml.includes("/*__KODERA_CSS__*/") || !templateHtml.includes("/*__KODERA_JS__*/")) {
