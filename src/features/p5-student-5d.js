@@ -511,7 +511,7 @@ function p5BuildPortfolioPrintPages(user, who, mode, store, analytics, notebookE
     "pf-2"
   );
 
-  return [page1, page2];
+  return k13Append(user,[page1, page2]);
 }
 
 function P5PortfolioView({ user, who, mode, store, updateStore, analytics, notebookEntries, openP5Print, notify }) {
@@ -549,6 +549,7 @@ function P5PortfolioView({ user, who, mode, store, updateStore, analytics, noteb
 
   return W.jsxs("div", {
     children: [
+      W.jsx(K13Shelf,{user,openP5Print}),
       W.jsxs("section", {
         className: "p5Card",
         children: [

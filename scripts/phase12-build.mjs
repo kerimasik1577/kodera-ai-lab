@@ -23,7 +23,7 @@ export function wire12(app, read) {
 
   once(
     "h('div',{className:'k8stage'},mode?h(aF,{mode}):",
-    "h('div',{className:'k8stage'},!mode&&h(K12StageBar,{slug,wide,onToggleWide:()=>setWide(v=>!v)}),mode?h(aF,{mode}):"
+    "h('div',{className:'k8stage'},!mode&&h(K12StageBar,{slug,wide,project:lab===11&&mission===3,onToggleWide:()=>setWide(v=>!v)}),mode?h(aF,{mode}):"
   );
 
   return app;

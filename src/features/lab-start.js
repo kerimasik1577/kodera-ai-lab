@@ -369,9 +369,9 @@ const koderaStartGuides = {
       "Çarpışmadan 4 hedefe de ulaş. Sayaç 4/4 olsun.|Reach all 4 targets with no collisions for 4/4."
     ],
     [
-      "Sensör, model, ödül ve etik için birer seçenek belirle.|Choose a sensor, model, reward rule and ethics setting.",
-      "“Sistemimi 3B Sına!”ya bas. Uyarı veren seçimleri değiştirip tekrar sına.|Test your system. Change choices flagged by warnings and retest.",
-      "Risk uyarısı kalmasın. Sistem puanın en az 88/100 olsun.|Clear all risk warnings and score at least 88/100."
+      "Beş konudan birini seç. Kimin hangi sorununu çözeceğini yaz.|Pick one of five topics. Explain whose problem you want to solve.",
+      "En az iki veri seç. Karar eşiğini belirle ve iki farklı modeli karşılaştır.|Select at least two signals, set a decision threshold and compare two models.",
+      "En az 6/8 doğru veren bir model seç. Riskleri açıkla ve proje raporunu oluştur.|Choose a model with at least 6/8 correct. Explain the risks and create your report."
     ],
     [
       "2, 8 ve 14 dronluk filoları tek tek dene. Tarama sürelerini not et.|Try 2, 8 and 14 drones one by one and note each scan time.",

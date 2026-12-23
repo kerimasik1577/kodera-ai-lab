@@ -268,7 +268,7 @@ function p5BuildStudentReportPrintPages(studentName, user, groupKey, mode) {
     },
     "st-rep-1"
   );
-  return [page1];
+  return k13Append(user,[page1]);
 }
 
 // ---------------------------------------------------------------------------

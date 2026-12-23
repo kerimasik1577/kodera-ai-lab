@@ -114,6 +114,9 @@ function ep(){
           className:done===4?'k8done':''},h('span',null,G('H|W')+(n+1),done===4?' ✓':''),
           h('progress',{value:done,max:4,'aria-label':label}));
       }))),
+    h('a',{className:'k13home',href:'#swarm/architect'},
+      h('strong',null,G('12. hafta · Final projem|Week 12 · My final project')),
+      h('span',null,G('Tasarla, sına ve sun|Design, test and present'),h(F,{}))),
     h('details',{className:'k8fold k8all'},
       h('summary',null,h('span',null,h(_e,{}),G('Tüm laboratuvarlar|All labs')),h('small',null,G('12 laboratuvar · Serbest keşif|12 labs · Explore freely'))),
       h(K8Catalogue,{user})),

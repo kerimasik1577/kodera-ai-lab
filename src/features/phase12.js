@@ -56,10 +56,14 @@ function K12CamTools({ apiRef, onResetExtra }) {
     }, '↺'));
 }
 
-function K12StageBar({ slug, wide, onToggleWide }) {
+function K12StageBar({ slug, wide, onToggleWide, project }) {
   const hEl = x.createElement;
   const [legendOpen, setLegendOpen] = x.useState(() => !(typeof window !== 'undefined' && window.matchMedia?.('(max-width:760px)')?.matches));
   if (k6Projection) return null;
+  if(project)return hEl('div',{className:'k13bar'},
+    hEl('small',null,G('12. hafta · Akıllı Sistem Mucidi|Week 12 · Smart System Inventor')),
+    hEl('button',{type:'button',className:'k12wideBtn','aria-pressed':wide,onClick:onToggleWide},
+      G(wide?'← Standart görünüm|← Standard view':'⤢ Geniş sahne|⤢ Wide stage')));
   const spec = k12LabVisuals[slug];
   if (!spec) return null;
 

@@ -273,7 +273,7 @@ function swarmArchitectTab({ s, u, go }) {
     let patch = { capstoneScore: Math.max(s.capstoneScore || 0, ev.total) };
     const firstRisk=Object.keys(picks).find(key=>SW.CAPSTONE_PILLARS[key].find(opt=>opt.id===picks[key])?.flaw);
     k9Check(s,3,ev.ready,'',firstRisk?'@select[data-part="'+firstRisk+'"]':'@.k8part select');
-    u(patch, "swarmCapstone", ev.ready ? 3 : null, ev.total + "/100");
+    u(patch, "swarmCapstone", k6Projection && ev.ready ? 3 : null, ev.total + "/100");
   }
 
   return W.jsxs("div", {
@@ -534,7 +534,7 @@ function swarmDuelTab({ s, u }) {
 }
 
 function swarmScene({ s: e, u: t, k: n, go: r, openJournal: i }) {
-  let Tab = [swarmBoidsTab, swarmAvoidTab, swarmRescueTab, swarmArchitectTab, swarmScaleTab, swarmDuelTab][n] || swarmBoidsTab;
+  let Tab = [swarmBoidsTab, swarmAvoidTab, swarmRescueTab, k6Projection ? swarmArchitectTab : K13Final, swarmScaleTab, swarmDuelTab][n] || swarmBoidsTab;
   let icons = [ca, ss, ir, gc, wc, vr];
   return W.jsxs("div", {
     className: "social socFlow rlLab nnLab swarmLab",
@@ -548,12 +548,12 @@ function swarmScene({ s: e, u: t, k: n, go: r, openJournal: i }) {
           return W.jsxs("button", { type: "button", "aria-pressed": idx === n, onClick: () => r(idx), children: [W.jsx(Icon, {}), G(lbl), gf(e, idx) && W.jsx(H, { className: "markOk" })] }, idx);
         })
       }),
-      W.jsx(Tab, { s: e, u: t, go: r }, n),
+      W.jsx(Tab, { s: e, u: t, go: r }, n===3?n+"-"+U.who:n),
       W.jsxs("div", {
         className: "line panel socialFooter",
         children: [
           W.jsx("span", { className: "socLogo", children: W.jsx(gc, {}) }),
-          W.jsx("small", { className: "growFlex", children: G("3B Boids sürü fiziği, deterministik kurtarma uçuşu simülasyonu ve dört parçalı final tasarımı çevrim dışı çalışır.|3D Boids flocking, deterministic rescue flight physics and 4-pillar capstone run offline.") }),
+          W.jsx("small", { className: "growFlex", children: G("Sürü simülasyonu, kurtarma uçuşu ve final projesi çevrim dışı çalışır.|The flock simulation, rescue flight and final project work offline.") }),
           W.jsxs("button", { type: "button", onClick: i, children: [W.jsx(z, {}), G("Gözlem yaz|Record an observation")] }),
           gf(e, n) && n < 5 && W.jsxs("button", { type: "button", className: "accent", onClick: () => r(n + 1), children: [G(af[11][n + 1]), W.jsx(F, {})] })
         ]

@@ -288,9 +288,9 @@
     ],
     [
       "Kendi AI sistemim|My AI system",
-      "12 Haftalık Final! Sensör, Öğrenme Modeli, Ödül Kuralı ve Etik Kalkanı için dengeli mühendislik seçimleri yap — birden fazla geçerli mimari çözümü var!|12-Week Finale! Design a balanced system across Sensor, Model, Reward and Ethics — multiple valid engineering trade-offs can succeed!",
-      "Geçerli iki farklı tasarım arasında hangi ödünleşimler (hız, pil, açıklanabilirlik) bulunuyor?|What engineering trade-offs (speed, battery, interpretability) differ between two valid designs?",
-      "4 sütunun her birinde riskleri önleyen bir seçenek belirle ve 'Sistemimi 3B Sına!'ya bas.|Choose a sound engineering option in each of the 4 pillars and press 'Test My System in 3D!'."
+      "Beş problemden birini seç. İki modeli sına, hataları ve etik riskleri incele, proje raporunu sınıfa sun.|Choose a problem, test two models, examine errors and ethical risks and present your report.",
+      "Hangi hatayı azaltmayı seçtin? Bu karar kimi etkiliyor?|Which error did you choose to reduce? Who is affected?",
+      "Eşiği değiştir, fazladan verilen ve kaçırılan kararları karşılaştır.|Change the threshold and compare unnecessary actions and misses."
     ],
     [
       "Sürü boyutu|Swarm size",

@@ -110,9 +110,9 @@ assert.deepEqual(k7Weeks.map(i=>window.__KODERA_P5_TEACHER__[i].week),Array.from
 assert.ok(window.__KODERA_P5_MATERIALS__[0].answerKey);
 console.log('OK · protected route selection, teaching vs learning data and curriculum order');
 assert.equal(k7FlatView(),false);
-assert.ok(k7GuideSteps('swarm',3)[1].includes('3B'));
+assert.ok(k7GuideSteps('galaxy',5)[0].includes('3B'));
 k7Fallbacks.add('test');
-assert.ok(k7GuideSteps('swarm',3)[1].includes('2B'));
+assert.ok(k7GuideSteps('galaxy',5)[0].includes('2B'));
 assert.ok(k7MapStory({kind:'det',storyText:'3B parkı döndür'}).includes('gölge'));
 k7Fallbacks.clear();
 U.settings.graphics6='flat';
@@ -228,8 +228,12 @@ for(const lang of [0,1]){
       assert.equal(match('kj').length+match('kp').length,0);
       assert.ok(plain(match('k8rail')[0]).includes(G(k7GuideSteps(ff[lab],m)[0])));
       assert.ok(match('k8goal').every(n=>plain(n).includes(G(k7GuideSteps(ff[lab],m)[2]))));
-      if(lab>=5||lab===3&&m===2)assert.equal(match('k8controls').length,1);
-      if(lab===11&&m===3)assert.equal(match('k8part').length,4);
+      if(lab===11&&m===3){
+        assert.equal(match('k13topics').length,1);
+        const practice=swarmArchitectTab({s:record,u:noop,go:noop});
+        assert.equal(parts(practice,byClass('k8part')).length,4);
+        assert.equal(parts(practice,byClass('k8controls')).length,1);
+      }else if(lab>=5||lab===3&&m===2)assert.equal(match('k8controls').length,1);
       assert.ok(!plain(match('k8rail')[0]).trim().endsWith(' 0'));
     }
   }

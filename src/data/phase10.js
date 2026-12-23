@@ -968,14 +968,14 @@ const k10Missions = {
     [
       'design', 'yarat', 'L11-O3',
       'Bütüncül AI sistem mimarisi|End-to-end AI system design',
-      '12 haftada öğrendiğin tüm ilkeleri birleştirerek sensör, model, ödül ve etik sütunlarından güvenilir bir sistem nasıl kurarsın?|How do you combine sensors, model, reward, and ethics from all 12 weeks into one dependable system?',
+      'Okulun için bir karar sistemi kursan nerede insana danışması gerekirdi?|If you designed a decision system for school, when would it need human review?',
       'Çok yüksek performanslı bir model seçip etik veya veri gizliliği riskini göz ardı edersen ne olur?|What happens if you pick a strong model while leaving an ethics or privacy risk unresolved?',
       [
         'Sistem risk uyarısı verir ve sorumlu mühendislik açısından kullanıma hazır sayılmaz|The system flags a risk warning and is not ready for responsible deployment',
         'Model güçlü olduğu için etik uyarılar önemsizdir|A strong model makes ethics warnings irrelevant',
         'Tek bir doğru kombinasyon vardır, başka savunulabilir tasarım yoktur|Only one rigid combination can ever pass'
       ],
-      'İnşa edelim! Dört sütunu seç, sistemini sına ve risk uyarısı kalmadan ≥ 88/100 puana ulaş.|Let’s architect! Choose all four pillars, test your system, and clear all risks to score 88+/100.',
+      'İki modeli aynı örneklerde sına. Hangi hatanın daha önemli olduğunu ve kimin son kararı vereceğini düşün.|Test both models on the same examples. Consider which mistake matters more and who makes the final decision.',
       'Mühendislikte tek bir mutlak çözüm yoktur; hız, pil, açıklanabilirlik ve etik arasında savunulabilir dengeler kurulur.|Good engineering has multiple defensible designs, balancing performance, resources, safety, and ethics.'
     ],
     [

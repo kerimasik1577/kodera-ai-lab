@@ -1054,6 +1054,7 @@ function p5MergeStudentPacket(targetState, packet, mode = "device", targetGroupO
       ..._u(idx), ...(newer?cur:inc), ...(newer?inc:cur),
       running:false,hold:false,playing:false,training:false,sorting:false,paused:false,waiting:false,velocity:0,
       marks: mergedMarks,
+      ...(idx===11&&(cur.final13||inc.final13)?{final13:k13Merge((newer?cur:inc).final13,(newer?inc:cur).final13)}:{}),
       attempts: mergedAttempts,
       answers: mergedAnswers,
       journal: mergedJournal,
