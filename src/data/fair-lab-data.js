@@ -73,9 +73,9 @@
   var FAIR_MISSIONS = [
     [
       "Veri önyargısı|Data bias",
-      "Eski kulüp verisi %90 Grup A, %10 Grup B içerdiği için kabul oranları arasında büyük fark oluşuyor! Grup B temsiliyetini %45–50 aralığına çıkarıp farkı ≤ 6 yüzde puanına (yp) indir.|Historical data is 90% Group A vs 10% Group B, causing a large acceptance gap! Raise Group B share to 45–50% to bring the gap to ≤ 6 percentage points (pp).",
+      "Eski kulüp verisi %90 Grup A, %10 Grup B içerdiği için kabul oranları arasında büyük fark oluşuyor! Grup B temsiliyetini dengeleyerek farkı ≤ 6 yüzde puanına (yp) indir.|Historical data is 90% Group A vs 10% Group B, causing a large acceptance gap! Balance Group B representation until the gap drops to ≤ 6 percentage points (pp).",
       "Sadece grup oranını eşitlemek tek başına bir sistemdeki bütün önyargıları ortadan kaldırır mı?|Does balancing group representation alone automatically eliminate every source of bias?",
-      "Grup B temsiliyetini %45–50 arasına getir ve kabul oranı farkının ≤ 6 yp olmasını gözlemle.|Raise Group B share into 45–50% until the acceptance-rate gap reaches ≤ 6 pp."
+      "Grup B temsiliyetini kademeli artırıp kabul oranı farkının ≤ 6 yp’ye inişini gözlemle.|Gradually raise Group B representation until the acceptance-rate gap drops to ≤ 6 pp."
     ],
     [
       "Işık ve temsil|Light & diversity",
@@ -93,13 +93,13 @@
       "Gizlilik kalkanı|Privacy shield",
       "6 veri kartını incele: kişisel kimlik bilgilerini ENGELLE, yalnızca görev için gerekli anonim öğrenme verilerine İZİN VER!|Sort 6 data cards: BLOCK private personal identifiers and ALLOW only task-relevant anonymous features!",
       "Yapay zekâ sohbetlerine veya eğitim tablolarına neden kişisel kimlik bilgisi eklememeliyiz?|Why should we never paste private personal information into AI prompts or datasets?",
-      "6 kartın tamamını doğru ayır (3 Engelle + 3 İzin Ver).|Sort all 6 cards accurately (3 Block + 3 Allow)."
+      "Her kartta şu soruyu sor: Bu bilgi öğrenme başarısını ölçmek için şart mı, yoksa kimliği mi açığa çıkarıyor?|Ask for each card: is it strictly needed to measure learning, or does it expose personal identity?"
     ],
     [
       "İnsan denetimi|Human oversight",
-      "Kararsız sınır başvurularında tek başına otomatik ret yerine 'İnsan İnceleme Bölgesi'ni (%20–35) ayarla; şeffaflık ve itiraz mekanizmasının etkisini karşılaştır!|Compare full automation against a 20–35% Human Review Band for borderline applications, plus explanation and appeal rights!",
+      "Kararsız sınır başvurularında tek başına otomatik ret yerine 'İnsan İnceleme Bölgesi'ni ayarla: haksız otomatik hatayı ≤ %10’a indirirken öğretmen iş yükünü yönetilebilir tut!|Compare full automation against a Human Review Band for borderline cases: bring auto-errors to ≤ 10% while keeping teacher workload manageable!",
       "Okul, sağlık veya hukuk kararlarında insan denetimi ve itiraz hakkı neden zorunludur?|Why are human oversight and an appeal mechanism vital for school, medical or legal decisions?",
-      "Önce düşük insan denetiminin hata riskini gözlemle, sonra inceleme bölgesini %20–35 aralığına ayarla.|First observe high error at low review, then tune the review band into 20–35%."
+      "Önce düşük insan denetiminin hata riskini gözlemle, sonra hata riski ile iş yükü arasındaki dengeli aralığı bul.|First observe high error at low review, then find the balanced band between low error and manageable workload."
     ],
     [
       "Adalet düellosu|Fairness duel",

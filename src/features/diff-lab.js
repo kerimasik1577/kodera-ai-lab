@@ -14,6 +14,8 @@ function diffDenoiseTab({ s, u, go }) {
   let [shapeKey, setShapeKey] = x.useState("rocket");
   let [noiseStep, setNoiseStep] = x.useState(20);
   let [sawNoisy, setSawNoisy] = x.useState(!0);
+  let [reachedClean, setReachedClean] = x.useState(!1);
+  let [obsPick, setObsPick] = x.useState(null);
   let [animating, setAnimating] = x.useState(!1);
   let [expanded, setExpanded] = x.useState(!1);
   let timerRef = x.useRef(null);
@@ -34,19 +36,33 @@ function diffDenoiseTab({ s, u, go }) {
         clearInterval(timerRef.current);
         timerRef.current = null;
         setNoiseStep(0);
+        setReachedClean(!0);
         setAnimating(!1);
-        u({ denoised: !0 }, "diffDenoise", 0, shapeKey);
+        u({ denoised: !0 }, "diffDenoise", null, shapeKey);
       } else {
         setNoiseStep(cur);
       }
     }, 110);
   }
 
+  function answerObs(idx) {
+    setObsPick(idx);
+    let ok = idx === 0;
+    k9Check(s, 0, ok, ok ? "" : "Adım 20’den 0’a inerken noktaların ara adımlarda nasıl kademeli toparlandığına bak — hazır resim tek tıkla açılmadı!|Watch how the points gather gradually across intermediate steps from 20 to 0—no saved photo was opened in one click!");
+    if (ok) u({ denoised: !0, denoiseChecked: !0 }, "diffDenoiseCheck", 0, shapeKey);
+  }
+
+  let obsChoices = [
+    "Gürültü adım adım azaltılarak yapı kademeli netleşti|Noise shrank step by step as structure gradually cleared",
+    "Hazır bir fotoğraf arşivden tek tıkla kopyalandı|A saved photo was copied from storage in one click",
+    "Parçacıklar hiç hareket etmeden aynı yerde kaldı|Particles never moved and stayed unchanged"
+  ];
+
   let story =
     noiseStep >= 16
       ? "Adım " + noiseStep + ": Öğretici 3B difüzyon simülasyonu! 'Gürültüyü temizle'ye basıp gürültünün adım adım nasıl azaldığını gözlemle.|Step " + noiseStep + ": Educational 3D diffusion simulation! Press 'Denoise (20 → 0)' to observe gradual noise removal."
       : noiseStep === 0
-      ? "Adım 0'da gürültü temizlendi ve 3B " + G(DF.SHAPES[shapeKey].name) + " netleşti. Gerçek modeller hazır fotoğraf geri getirmez; öğrendiği örüntülerle yeni pikseller üretir.|Noise cleared at Step 0 for the 3D " + G(DF.SHAPES[shapeKey].name) + ". Real diffusion models do not retrieve stored photos; they generate new pixels from learned patterns."
+      ? "Adım 0'da gürültü temizlendi ve 3B " + G(DF.SHAPES[shapeKey].name) + " netleşti. Şimdi alttaki gözlem kontrolüyle ne gördüğünü doğrula.|Noise cleared at Step 0 for the 3D " + G(DF.SHAPES[shapeKey].name) + ". Confirm what you observed in the check below."
       : "Temizleniyor (Adım " + noiseStep + ")... Her adımda gürültü payı küçülüp yapı netleşiyor.|Denoising (Step " + noiseStep + ")... Residual noise shrinks step-by-step as structure emerges.";
 
   return W.jsxs("div", {
@@ -119,7 +135,10 @@ function diffDenoiseTab({ s, u, go }) {
             set: v => {
               setNoiseStep(v);
               if (v >= 14) setSawNoisy(!0);
-              if (v === 0 && sawNoisy) u({ denoised: !0 }, "diffDenoise", 0, shapeKey);
+              if (v === 0 && sawNoisy) {
+                setReachedClean(!0);
+                u({ denoised: !0 }, "diffDenoise", null, shapeKey);
+              }
             }
           }),
           W.jsxs("div", {
@@ -129,6 +148,34 @@ function diffDenoiseTab({ s, u, go }) {
               W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: G("Şeklin netliği|Clarity") }), W.jsx("strong", { children: "%" + Math.round((1 - noiseStep / 20) * 100) }), W.jsx("span", { children: G(DF.SHAPES[shapeKey].name) })] })
             ]
           }),
+          (reachedClean || gf(s, 0)) &&
+            W.jsxs("div", {
+              className: "socFlow",
+              children: [
+                W.jsx("b", { children: G("Gözlem kontrolü: Adım 20’den 0’a giderken şekil nasıl ortaya çıktı?|Observation check: How did the shape emerge from Step 20 to Step 0?") }),
+                obsChoices.map((c, idx) =>
+                  W.jsx(
+                    "button",
+                    {
+                      type: "button",
+                      className: obsPick === idx ? (idx === 0 ? "accent" : "activeTab") : "",
+                      onClick: () => answerObs(idx),
+                      children: G(c)
+                    },
+                    idx
+                  )
+                ),
+                obsPick !== null &&
+                  W.jsx(q, {
+                    type: obsPick === 0 ? "good" : "warn",
+                    children: G(
+                      obsPick === 0
+                        ? "Doğru! Difüzyon modelleri hazır fotoğrafı arşivden çekmez; gürültüyü adım adım azaltarak yeni yapı oluşturur.|Correct! Diffusion models do not retrieve stored photos—they reduce noise step by step to form new structure."
+                        : "Kaydırıcıyı 20 → 10 → 0 arasında hareket ettirip parçacıkların nasıl adım adım şekillendiğine tekrar bak.|Move the slider through 20 → 10 → 0 and watch how the particles gradually form the outline."
+                    )
+                  })
+              ]
+            }),
           gf(s, 0) &&
             W.jsxs("button", {
               type: "button",
@@ -151,7 +198,7 @@ function diffLatentTab({ s, u, go }) {
   ];
   let [pairIdx, setPairIdx] = x.useState(0);
   let [alpha, setAlpha] = x.useState(0);
-  let [zones, setZones] = x.useState(() => new Set(["end"]));
+  let [zones, setZones] = x.useState(() => new Set(["left"]));
   let [expanded, setExpanded] = x.useState(!1);
 
   let [kA, kB] = pairs[pairIdx];
@@ -162,10 +209,11 @@ function diffLatentTab({ s, u, go }) {
   function changeAlpha(v) {
     setAlpha(v);
     let next = new Set(zones);
-    if (v <= 0.15 || v >= 0.85) next.add("end");
+    if (v <= 0.15) next.add("left");
     if (v >= 0.3 && v <= 0.7) next.add("mid");
+    if (v >= 0.85) next.add("right");
     setZones(next);
-    if (next.has("end") && next.has("mid")) {
+    if (next.has("left") && next.has("mid") && next.has("right")) {
       u({ morphed: !0 }, "diffLatent", 1, kA + "-" + kB + "@" + Math.round(v * 100));
     }
   }
@@ -203,7 +251,7 @@ function diffLatentTab({ s, u, go }) {
             onToggleExpand: () => setExpanded(v => !v),
             badgeText: G("Gizli Uzay|Latent") + " · %" + pctB,
             storyText:
-              "Uç noktalardan (%0 veya %100) orta bölgeye (%30–%70) kaydırıp iki kavramın koordinat karışımını karşılaştır!|Slide between an endpoint (0% / 100%) and the midpoint (30–70%) to compare coordinate blending!"
+              "İki uç kavramı (%0 ve %100) ve orta melez bölgeyi (%30–%70) birlikte karşılaştır!|Compare both endpoint concepts (0% and 100%) alongside the hybrid blend (30–70%)!"
           })
         ]
       }),
@@ -236,8 +284,9 @@ function diffLatentTab({ s, u, go }) {
           W.jsx("div", {
             className: "line checkpoints",
             children: [
-              [G("Uç kavramı gözlemle (%0/%100)|Observe endpoint (0%/100%)"), zones.has("end")],
-              [G("Ara melezi dene (%30–%70)|Explore hybrid midpoint (30–70%)"), zones.has("mid")]
+              [G("Uç A (%0)|End A (0%)"), zones.has("left")],
+              [G("Ara melez (%30–%70)|Hybrid blend (30–70%)"), zones.has("mid")],
+              [G("Uç B (%100)|End B (100%)"), zones.has("right")]
             ].map(([lbl, ok], idx) => W.jsxs("span", { className: ok ? "done" : "", children: [ok && W.jsx(H, {}), lbl] }, idx))
           }),
           gf(s, 1) &&
@@ -459,6 +508,7 @@ function diffStudioTab({ s, u }) {
   let [cfg, setCfg] = x.useState(8);
   let [step, setStep] = x.useState(0);
   let [animating, setAnimating] = x.useState(!1);
+  let [lastRun, setLastRun] = x.useState(null);
   let [expanded, setExpanded] = x.useState(!1);
   let ivRef = x.useRef(null);
 
@@ -472,6 +522,9 @@ function diffStudioTab({ s, u }) {
     setAnimating(!0);
     setStep(18);
     let cur = 18;
+    let snapCfg = cfg;
+    let snapShape = shapeKey;
+    let snapPal = palKey;
     ivRef.current = setInterval(() => {
       cur -= 3;
       if (cur <= 0) {
@@ -479,7 +532,10 @@ function diffStudioTab({ s, u }) {
         ivRef.current = null;
         setStep(0);
         setAnimating(!1);
-        u({ artCreated: !0 }, "diffArt", 4, shapeKey + "-" + palKey + "-CFG" + cfg);
+        let ev = DF.evaluateCfgQuality(snapCfg);
+        setLastRun({ cfg: snapCfg, score: ev.score, solved: ev.solved });
+        k9Check(s, 4, ev.solved, ev.solved ? "" : "CFG ayarı dengesiz kaldığı için kalite %" + ev.score + " oldu. Kaliteyi ≥ %90 yapan bir CFG seçip tekrar üret!|CFG was unbalanced so quality scored " + ev.score + "%. Tune CFG for ≥ 90% quality and regenerate!", "@input[type=range]");
+        u({ artCreated: ev.solved || !!s.artCreated }, "diffArt", ev.solved ? 4 : null, snapShape + "-" + snapPal + "-CFG" + snapCfg);
       } else {
         setStep(cur);
       }
@@ -500,7 +556,7 @@ function diffStudioTab({ s, u }) {
             expanded: expanded,
             onToggleExpand: () => setExpanded(v => !v),
             badgeText: G(DF.PALETTES[palKey].name) + " · CFG " + cfg,
-            storyText: "Şeklini, stil paletini ve CFG ayarını seçip '3B Eserimi Üret!'e bas — bu öğretici simülasyonda gürültüden 3B sanat oluştur!|Pick your shape, style palette and CFG, then press 'Generate My 3D Art!' to denoise your custom piece!"
+            storyText: "Şeklini, stil paletini ve dengeli CFG ayarını seçip '3B Eserimi Üret!'e bas — bu öğretici simülasyonda gürültüden 3B sanat oluştur!|Pick your shape, style palette and a balanced CFG, then press 'Generate My 3D Art!' to denoise your custom piece!"
           })
         ]
       }),
@@ -523,6 +579,8 @@ function diffStudioTab({ s, u }) {
           }),
           W.jsx(bd, { label: "Prompt Gücü (CFG)|CFG", value: cfg, min: 3, max: 16, step: 1, format: v => "CFG " + v + " (%" + DF.evaluateCfgQuality(v).score + ")", set: setCfg }),
           W.jsx(q, { type: cfgEv.solved ? "good" : "warn", children: G(cfgEv.text) }),
+          lastRun && !lastRun.solved &&
+            W.jsx(q, { type: "warn", children: G("Son üretim CFG " + lastRun.cfg + " ile %" + lastRun.score + " kalite verdi. Hedef ≥ %90: CFG'yi dengeleyip yeniden üret!|Last run scored " + lastRun.score + "% at CFG " + lastRun.cfg + ". Target ≥ 90%: balance CFG and regenerate!") }),
           W.jsxs("button", {
             type: "button",
             className: "accent wide",

@@ -227,8 +227,8 @@ const koderaStartGuides = {
   sound: [
     [
       "“Bas Davul”u çal. Grafiğin hangi tarafı yükseldi?|Play the bass drum. Which side of the graph rises?",
-      "Piyanoyu ve flütü de çal. Grafiği karşılaştır.|Play the piano and flute. Compare the graph.",
-      "En az 3 farklı ses dene. “Görev tamam!” yazısını gör.|Try at least 3 sounds and look for “Mission done!”."
+      "Piyanoyu ve flütü de çal. En az 3 farklı sesi karşılaştır.|Play the piano and flute too. Compare at least 3 different sounds.",
+      "3 sesi dinledikten sonra gözlem sorusunu doğru yanıtla.|After listening to 3 sounds, answer the observation check correctly."
     ],
     [
       "“Başla”, “Dur” ve “Zıpla” komutlarını tek tek öğret.|Teach the start, stop and jump commands one at a time.",
@@ -259,17 +259,17 @@ const koderaStartGuides = {
   diff: [
     [
       "“Gürültüye dağıt” ile 20. adıma git.|Press “Scatter noise” to reach step 20.",
-      "“Gürültüyü temizle”ye bas. Şekli izle.|Press “Denoise”. Watch the shape.",
-      "Adım 0’a insin ve şekil yeniden görünsün.|Reach step 0 and see the shape again."
+      "“Gürültüyü temizle”ye bas. Ara adımlarda şeklin netleşmesini izle.|Press “Denoise”. Watch the shape clarify across intermediate steps.",
+      "Adım 0’a ulaşıp gözlem sorusunu doğru yanıtla.|Reach step 0 and answer the observation check correctly."
     ],
     [
-      "İki şekil seç. Kaydırıcıyı bir uca götür.|Pick a shape pair. Move the slider to one end.",
-      "Kaydırıcıyı %30 ile %70 arasına getir.|Move the slider between 30% and 70%.",
-      "Uçtaki şekli ve ortadaki karışımı denemiş ol.|Check that both the end shape and the blend are marked."
+      "İki şekil seç. Kaydırıcıyı hem %0 hem %100 uçlarında incele.|Pick a shape pair. Inspect both the 0% and 100% ends.",
+      "Kaydırıcıyı orta bölgeye (%30–70) getir. Melez biçimi karşılaştır.|Move the slider to the middle (30–70%). Compare the hybrid form.",
+      "İki ucu ve ortadaki karışımı birlikte incelemiş ol.|Check that both ends and the middle blend are marked."
     ],
     [
-      "CFG, modelin komuta bağlılığını ayarlar. Önce 5 veya altını dene.|CFG controls how closely the model follows the prompt. Try 5 or less.",
-      "Ayarı artır. Şeklin doğallığını ve komuta uyumunu izle.|Raise the setting. Watch naturalness and prompt match.",
+      "CFG, modelin komuta bağlılığını ayarlar. Önce düşük bir ayarı gözlemle.|CFG controls how closely the model follows the prompt. Observe a low setting first.",
+      "Ayarı kademeli artır. Komuta uyum ile doğallık arasındaki dengeyi izle.|Raise the setting gradually. Watch the balance between prompt fit and naturalness.",
       "İlk denemeden sonra kaliteyi en az %90’a çıkar.|After the first trial, reach at least 90% quality."
     ],
     [
@@ -279,8 +279,8 @@ const koderaStartGuides = {
     ],
     [
       "Bir şekil ve renk paleti seç.|Pick a shape and colour palette.",
-      "Komuta bağlılık ayarını (CFG) dengele. “3B Eserimi Üret!”e bas.|Balance the CFG setting and generate your artwork.",
-      "İşlem bitince seçtiğin şekli kendi renklerinle gör.|Wait until the shape appears in your colours."
+      "CFG ayarını doğallık ve uyum dengesine getir. “3B Eserimi Üret!”e bas.|Balance CFG for prompt fit and naturalness, then generate your artwork.",
+      "En az %90 kaliteyle kendi 3B eserini üret.|Generate your artwork with at least 90% quality."
     ],
     [
       "“İki hızı 3B yarıştır”a bas.|Compare the two speeds.",
@@ -322,9 +322,9 @@ const koderaStartGuides = {
   ],
   fair: [
     [
-      "“Eğitimdeki Grup B Oranı”nı artır.|Increase “Group B Share in Data”.",
+      "“Eğitimdeki Grup B Oranı”nı kademeli artır.|Gradually increase “Group B Share in Data”.",
       "A ve B’nin kabul oranlarını karşılaştır. Fark nasıl değişiyor?|Compare acceptance rates for A and B. How does the gap change?",
-      "B’nin payı %45–50, kabul farkı en fazla 6 yüzde puan olsun.|Reach 45–50% for group B and a gap of no more than 6 percentage points."
+      "Temsili dengeleyip kabul farkını en fazla 6 yüzde puana indir.|Balance representation to bring the acceptance gap to 6 percentage points or less."
     ],
     [
       "Loş ışıkta çekilen eğitim örneklerini artır.|Add more dim-light training samples.",
@@ -342,9 +342,9 @@ const koderaStartGuides = {
       "6 kartı da doğru ayır. Hedefin 6/6.|Sort all 6 cards correctly for 6/6."
     ],
     [
-      "İnsan incelemesini düşük tut. Hata riskine bak.|Start with little human review. Check the risk of errors.",
-      "İnceleme bölgesini genişlet. Öğretmenin iş yükünü izle.|Widen the review zone. Watch the teacher’s workload.",
-      "İnsan inceleme bölgesini %20–35 aralığına getir.|Set the review zone between 20% and 35%."
+      "Önce düşük insan denetiminde haksız otomatik hata oranına bak.|First check the unfair auto-error rate with low human review.",
+      "İnceleme bölgesini kademeli artır. Hata düşüşü ile iş yükünü birlikte izle.|Gradually widen the review zone. Watch error drop alongside teacher workload.",
+      "Otomatik hatayı ≤ %10’a indirirken öğretmen iş yükünü yönetilebilir tut.|Bring auto-errors to ≤ 10% while keeping teacher workload manageable."
     ],
     [
       "“İki politikayı 3B kıyasla”ya bas.|Compare both policies.",
@@ -354,18 +354,18 @@ const koderaStartGuides = {
   ],
   swarm: [
     [
-      "“Ayrılma”yı %40–90 arasına getir. Çarpışma uyarısını izle.|Set separation to 40–90%. Watch the collision warning.",
-      "“Hizalanma”yı en az %50 yap. “Birlik”i %40–92 arasında tut.|Set alignment to at least 50% and cohesion to 40–92%.",
-      "Üç kural da işaretlensin. Sürü uyumu en az %85 olsun.|Meet all 3 rules and reach at least 85% harmony."
+      "Ayrılma kaydırıcısını oynatıp çarpışma uyarısının ne zaman kaybolduğunu gözlemle.|Adjust Separation and watch when the collision warning clears.",
+      "Hizalanma ve Birlik ayarlarını sürü tek takım gibi uçana dek dengele.|Tune Alignment and Cohesion until the flock flies smoothly together.",
+      "Üç kural da güvenli onay alsın ve sürü uyumu en az %85 olsun.|Satisfy all 3 safety rules and reach at least 85% harmony."
     ],
     [
       "Fırtına sensörünü aç.|Turn on the storm sensor.",
-      "Kaçınma yarıçapını artır. Dronların rotasını izle.|Increase the avoidance radius. Watch the flight paths.",
+      "Kaçınma yarıçapını kademeli artır. Dronların rotasını ve çarpışma sayısını izle.|Gradually increase the avoidance radius. Watch flight paths and collisions.",
       "Fırtına çarpışması sayısı 0 olsun.|Bring storm collisions down to 0."
     ],
     [
-      "Sensörü aç. Kaçınma mesafesini ayarla.|Turn on the sensor and set the avoidance distance.",
-      "Görev paylaşımını seç. “Kurtarma Uçuşunu Simüle Et”e bas.|Choose how to share tasks. Simulate the rescue flight.",
+      "Sensörü ve kaçınma mesafesini güvenli uçuşa göre ayarla.|Configure the sensor and avoidance margin for safe flight.",
+      "Görev paylaşımını seçip “Kurtarma Uçuşunu Simüle Et”e bas.|Choose a task-sharing mode and simulate the rescue flight.",
       "Çarpışmadan 4 hedefe de ulaş. Sayaç 4/4 olsun.|Reach all 4 targets with no collisions for 4/4."
     ],
     [
@@ -374,9 +374,9 @@ const koderaStartGuides = {
       "Risk uyarısı kalmasın. Sistem puanın en az 88/100 olsun.|Clear all risk warnings and score at least 88/100."
     ],
     [
-      "2 dron seç. Ada tarama süresine bak.|Select 2 drones. Check the island scan time.",
-      "8 ve 14 dronu da dene. Süreleri karşılaştır.|Try 8 and 14 drones too. Compare the times.",
-      "Üç farklı sürü boyutunu da denemiş ol.|Check that all 3 sizes have been tried."
+      "2, 8 ve 14 dronluk filoları tek tek dene. Tarama sürelerini not et.|Try 2, 8 and 14 drones one by one and note each scan time.",
+      "2→8 ile 8→14 geçişlerindeki süre kazancını karşılaştır.|Compare the time saved from 2→8 versus 8→14.",
+      "Üç boyutu da denedikten sonra gözlem sorusunu doğru yanıtla.|After testing all 3 sizes, answer the observation check correctly."
     ],
     [
       "“Final Yarışını Başlat”a bas.|Start the final race.",
@@ -474,13 +474,32 @@ const koderaMissionCopy = hf.map((missions, idx) => missions.map(([title, origin
 
 function koderaHint(lab, m) {
   const hints = {
+    'city-2':'Güven eşiğini değiştirmek aracın hangi tahminlerde temkinli duracağını belirler. Sürüşten sonra yaya kaydını açıp güven puanıyla eşiği kıyasla.|Changing the threshold controls when the car stops cautiously. After driving, open the crossing log and compare confidence to the threshold.',
+    'city-5':'Güven puanı yüksek olsa bile çok sıkı bir eşik doğru tahmini durdurabilir. Eşiği en üst düzeye yaklaştırıp kaydı incele.|Even a high-confidence correct reading can trigger a stop under a strict threshold. Raise the threshold near its peak and inspect the log.',
+    'llm-1':'İki çekiliş de aynı yerden başlamalı. İlkinden sonra “Geri al”ı kullan.|Start both draws at the same point. Use Undo after the first draw.',
+    'social-0':'“Geç” klibi hemen değiştirir. Beğeni ve kaydı “Sonraki klip”le onayla.|Skip changes the clip immediately. Confirm likes and saves with Next clip.',
+    'social-3':'Kuralları sınadıktan sonra hangi hedefin eksik kaldığına bak: çeşitlilik eksikse konu sınırını daralt, ilgi düşükse ilgi ağırlığını artır.|After testing your rules, check which goal missed: tighten the topic cap for variety or raise interest weight for relevance.',
+    'rl-1':'İki ajan arasında en az 15 yüzde puan fark bırak; az keşfeden ile daha meraklı ajanın aynı haritada nasıl farklı yollar bulduğunu karşılaştır.|Keep the two rates at least 15 points apart and compare how a cautious vs. curious agent explores the same maze.',
+    'rl-2':'Önce robotun neden bayrağa gitmek yerine yıldızın yanında oyalandığına bak; sonra gerçek bayrağı yıldız döngüsünden daha kârlı hâle getir.|First watch why the robot lingers near the star instead of heading to the flag, then adjust the star rule so reaching the flag pays better.',
     'brain-1':'İki renk çapraz köşelerde. Düz bir sınırla hepsini ayırabilir misin?|The colours sit in opposite corners. Can a straight boundary separate them all?',
     'brain-2':'Her tahminden sonra hatanın ne kadar küçüldüğüne bak.|After each prediction, watch how much the error drops.',
+    'brain-3':'Önce büyük ağda çalışma ve test puanları arasındaki farka bak; sonra ağı sadeleştirerek veya yumuşatma açarak test puanını yükseltmeyi dene.|Compare training vs. test scores on the large network first, then simplify the network or add smoothing to improve unseen test accuracy.',
     'brain-4':'Farklı renkleri üst üste koymak yerine iki ayrı bölgeye yerleştir.|Give each colour its own area so the points do not overlap.',
     'brain-5':'İki ağın da aynı örneklerle çalıştığından emin ol. Hangi sınır desenin şeklini izliyor?|Use the same examples. Which boundary follows the shape of the pattern?',
+    'galaxy-0':'“Yıldızları bağla” ve “Mıknatısları ortaya kaydır” adımlarını sırayla tekrarla; mıknatısların yer değiştirmesi durduğunda kümeler dengelenmiş olur.|Alternate “Assign stars” and “Move magnets” until the centers stop moving—that is when clusters converge.',
     'galaxy-4':'Yıldızlarını birkaç ayrı bölgede topla. Mıknatıs sayısını değiştirince renkler nasıl değişiyor?|Place stars in separate areas. How do the colours change with the number of magnets?',
-    'llm-1':'İki çekiliş de aynı yerden başlamalı. İlkinden sonra “Geri al”ı kullan.|Start both draws at the same point. Use Undo after the first draw.',
-    'social-0':'“Geç” klibi hemen değiştirir. Beğeni ve kaydı “Sonraki klip”le onayla.|Skip changes the clip immediately. Confirm likes and saves with Next clip.'
+    'sound-0':'En az üç farklı enstrüman çal; kalın (pes) ve ince (tiz) seslerde hangi tarafın yükseldiğini karşılaştırıp alttaki gözlem sorusunu yanıtla.|Play at least three instruments, compare which side rises for low vs. high pitches, and answer the observation check.',
+    'diff-0':'Gürültü 20’den 0’a inerken ara adımlarda şeklin nasıl netleştiğini izle, sonra alttaki gözlem sorusunu yanıtla.|Watch how the shape clarifies across intermediate steps from 20 to 0, then complete the observation check.',
+    'diff-1':'İki uçtaki saf şekilleri (%0 ve %100) ayrı ayrı gördükten sonra orta bölgedeki melez karışımı karşılaştır.|Inspect both pure shapes at 0% and 100%, then compare the hybrid blend in the middle zone.',
+    'diff-2':'Önce düşük bir CFG değerinde şeklin komuta ne kadar uyduğunu gör, sonra kalite puanı en az %90 olana dek denge noktasını ara.|Observe how loosely a low CFG follows the prompt, then tune until the quality balance reaches at least 90%.',
+    'diff-4':'Şeklini ve paletini seçtikten sonra kalite puanının en az %90 olacağı dengeli bir CFG ayarıyla üretim yap.|After picking your shape and palette, tune CFG so the quality balance reaches at least 90% before generating.',
+    'fair-0':'Grup B payı çok düşükken oluşan kabul farkına bak; payı kademeli artırıp farkın 6 yüzde puanın altına indiği dengeyi keşfet.|Observe the gap when Group B is scarce, then raise representation gradually until the gap drops to 6 pp or less.',
+    'fair-3':'Her kartta şu soruyu sor: Bu bilgi öğrenme başarısını ölçmek için şart mı, yoksa öğrencinin kişisel kimliğini mi açığa çıkarıyor?|Ask for each card: is this strictly needed to measure learning, or does it expose personal identity?',
+    'fair-4':'Önce hiç insan denetimi yokken oluşan hata riskine bak; sonra hatayı %10 veya altına çekerken iş yükünü aşırılıktan koruyan aralığı bul.|Check error risk at zero review first, then find the band that cuts auto-errors to ≤ 10% without overloading the teacher.',
+    'swarm-0':'Dronlar çarpışıyorsa Ayrılma’yı, yönleri dağınıksa Hizalanma’yı, sürü kopuyorsa Birlik’i ayarla; üç kural da onaylandığında uyumu kontrol et.|Adjust Separation for collisions, Alignment for scattered headings, and Cohesion for drifting drones until all three rules pass.',
+    'swarm-1':'Sensör kapalıyken çarpışmaları gör; sensörü açtıktan sonra dronların fırtınadan erken dönebilmesi için kaçınma yarıçapını kademeli genişlet.|Observe hits with the sensor off; once enabled, widen the avoidance radius gradually until drones steer clear with 0 collisions.',
+    'swarm-2':'Simülasyon başarısız olursa uyarıyı oku: çarpışma varsa güvenlik ayarlarını, hedefler bitmiyorsa görev paylaşımını değiştirip tekrar dene.|If a run fails, read the diagnosis: adjust sensing/margin for collisions or task sharing if beacons remain unreached.',
+    'swarm-4':'2, 8 ve 14 dronluk tarama sürelerini yan yana karşılaştır; eklenen her yeni dronun aynı hız kazancını verip vermediğine bak.|Compare scan times for 2, 8, and 14 drones side by side and notice whether each added drone yields the same speedup.'
   };
   return hints[lab+'-'+m];
 }

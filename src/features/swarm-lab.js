@@ -43,22 +43,22 @@ function swarmBoidsTab({ s, u, go }) {
         className: "panel socFlow",
         children: [
           W.jsx("h3", { children: G("Doğadan İlham Alan 3 Boids Kuralı|3 Bio-Inspired Boids Rules") }),
-          W.jsx(bd, { label: "1. Ayrılma (Çarpışma önle · 40–90%)|1. Separation (40–90%)", value: sep, min: 0, max: 100, step: 5, format: v => "%" + v, set: v => updateBoids(v, ali, coh) }),
-          W.jsx(bd, { label: "2. Hizalanma (Aynı yön · 50%+)|2. Alignment (50%+)", value: ali, min: 0, max: 100, step: 5, format: v => "%" + v, set: v => updateBoids(sep, v, coh) }),
-          W.jsx(bd, { label: "3. Birlik (Gruba yakın kal · 40–92%)|3. Cohesion (40–92%)", value: coh, min: 0, max: 100, step: 5, format: v => "%" + v, set: v => updateBoids(sep, ali, v) }),
+          W.jsx(bd, { label: "1. Ayrılma (Çarpışmayı önle)|1. Separation (Avoid collisions)", value: sep, min: 0, max: 100, step: 5, format: v => "%" + v, set: v => updateBoids(v, ali, coh) }),
+          W.jsx(bd, { label: "2. Hizalanma (Aynı yöne dön)|2. Alignment (Match heading)", value: ali, min: 0, max: 100, step: 5, format: v => "%" + v, set: v => updateBoids(sep, v, coh) }),
+          W.jsx(bd, { label: "3. Birlik (Gruba yakın kal)|3. Cohesion (Stay together)", value: coh, min: 0, max: 100, step: 5, format: v => "%" + v, set: v => updateBoids(sep, ali, v) }),
           W.jsxs("div", {
             className: "rlStatsRow",
             children: [
               W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: G("Sürü uyumu|Flock harmony") }), W.jsx("strong", { children: "%" + ev.harmony }), W.jsx("span", { children: ev.harmony >= 85 ? G("Hedef %85+ ✓|Goal 85%+ ✓") : G("Hedef: %85+|Goal: 85%+") })] }),
-              W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: G("Çarpışma güvenliği|Collision safety") }), W.jsx("strong", { children: ev.sepSafe ? G("Güvenli|Safe") : G("Riskli!|At risk!") }), W.jsx("span", { children: G("Ayrılma|Sep") + " %" + sep + " (40–90)" })] })
+              W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: G("Çarpışma güvenliği|Collision safety") }), W.jsx("strong", { children: ev.sepSafe ? G("Güvenli|Safe") : G("Riskli!|At risk!") }), W.jsx("span", { children: G("Ayrılma|Sep") + " %" + sep })] })
             ]
           }),
           W.jsx("div", {
             className: "line checkpoints",
             children: [
-              [G("Ayrılma güvenli (40–90)|Safe separation (40–90)"), ev.sepSafe],
-              [G("Hizalanma yeterli (50+)|Aligned heading (50+)"), ev.aliOk],
-              [G("Birlik dengeli (40–92)|Balanced cohesion (40–92)"), ev.cohOk]
+              [G("Ayrılma güvenli|Safe separation"), ev.sepSafe],
+              [G("Hizalanma yeterli|Aligned heading"), ev.aliOk],
+              [G("Birlik dengeli|Balanced cohesion"), ev.cohOk]
             ].map(([lbl, ok], idx) => W.jsxs("span", { className: ok ? "done" : "", children: [ok && W.jsx(H, {}), lbl] }, idx))
           }),
           !ev.solved && ev.failReason && W.jsx(q, { type: "warn", children: G(ev.failReason) }),
@@ -359,18 +359,34 @@ function swarmScaleTab({ s, u }) {
   let SW = window.__KODERA_SWARM__;
   let [cnt, setCnt] = x.useState(2);
   let [tried, setTried] = x.useState(() => new Set([2]));
+  let [obsPick, setObsPick] = x.useState(null);
   let [expanded, setExpanded] = x.useState(!1);
 
   let scaleEval = SW.evalSwarmScale(cnt);
+  let t2 = SW.evalSwarmScale(2).scanSec;
+  let t8 = SW.evalSwarmScale(8).scanSec;
+  let t14 = SW.evalSwarmScale(14).scanSec;
 
   function pickCount(n) {
     setCnt(n);
     let next = new Set(tried);
     next.add(n);
     setTried(next);
-    let patch = { sizesTried: Math.max(s.sizesTried || 0, next.size) };
-    u(patch, "swarmScale", next.size >= 3 ? 4 : null, n + " drones");
+    u({ sizesTried: Math.max(s.sizesTried || 0, next.size) }, "swarmScale", null, n + " drones");
   }
+
+  function answerObs(idx) {
+    setObsPick(idx);
+    let ok = idx === 0;
+    k9Check(s, 4, ok, ok ? "" : "2 → 8 geçişinde kazanılan saniyeyle (" + (t2 - t8) + " sn) 8 → 14 geçişini (" + (t8 - t14) + " sn) karşılaştır!|Compare seconds saved from 2 → 8 (" + (t2 - t8) + " s) against 8 → 14 (" + (t8 - t14) + " s)!");
+    if (ok) u({ sizesTried: Math.max(s.sizesTried || 0, tried.size), scaleChecked: !0 }, "swarmScaleCheck", 4, "diminishing-returns");
+  }
+
+  let obsChoices = [
+    "Önce hızla kısaldı, sonra koordinasyon nedeniyle kazanç yavaşladı|It dropped sharply first, then gains slowed due to coordination",
+    "Eklenen her drone süreyi hep aynı sabit miktarda azalttı|Each added drone reduced time by the exact same fixed amount",
+    "Daha fazla drone her zaman taramayı daha yavaş yaptı|More drones always made scanning slower"
+  ];
 
   return W.jsxs("div", {
     className: "nnMainGrid" + (expanded ? " expanded" : ""),
@@ -401,9 +417,38 @@ function swarmScaleTab({ s, u }) {
             className: "rlStatsRow",
             children: [
               W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: G("Ada tarama süresi|Island scan time") }), W.jsx("strong", { children: scaleEval.scanSec + " sn" }), W.jsx("span", { children: cnt >= 14 ? G("En hızlı tarama|Fastest scan") : G("Daha fazla iş birliği|More teamwork") })] }),
-              W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: G("Denenen boyut|Sizes tested") }), W.jsx("strong", { children: tried.size + " / 3" }), W.jsx("span", { children: tried.size >= 3 ? G("Tamamlandı|Done") : G("3'ünü de dene|Try all 3") })] })
+              W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: G("Denenen boyut|Sizes tested") }), W.jsx("strong", { children: tried.size + " / 3" }), W.jsx("span", { children: tried.size >= 3 ? G("Gözlemini doğrula|Verify observation") : G("3'ünü de dene|Try all 3") })] })
             ]
-          })
+          }),
+          (tried.size >= 3 || gf(s, 4)) &&
+            W.jsxs("div", {
+              className: "socFlow",
+              children: [
+                W.jsx("small", { children: G("Ölçülen süreler|Measured times") + ": 2 Drone = " + t2 + " sn · 8 Drone = " + t8 + " sn · 14 Drone = " + t14 + " sn" }),
+                W.jsx("b", { children: G("Gözlem kontrolü: Drone sayısını 2 → 8 → 14 yaptığında süre nasıl değişti?|Observation check: How did scan time change from 2 → 8 → 14 drones?") }),
+                obsChoices.map((c, idx) =>
+                  W.jsx(
+                    "button",
+                    {
+                      type: "button",
+                      className: obsPick === idx ? (idx === 0 ? "accent" : "activeTab") : "",
+                      onClick: () => answerObs(idx),
+                      children: G(c)
+                    },
+                    idx
+                  )
+                ),
+                obsPick !== null &&
+                  W.jsx(q, {
+                    type: obsPick === 0 ? "good" : "warn",
+                    children: G(
+                      obsPick === 0
+                        ? "Doğru! 2→8 geçişi " + (t2 - t8) + " sn kazandırırken 8→14 geçişi " + (t8 - t14) + " sn kazandırdı; koordinasyon sınırı azalan getiri yaratır.|Correct! 2→8 saved " + (t2 - t8) + " s while 8→14 saved only " + (t8 - t14) + " s—coordination overhead creates diminishing returns."
+                        : "Üç ölçüme yan yana bak: ilk +6 drone ile ikinci +6 dronun kazandırdığı süre aynı mı?|Compare the three times side by side: did the first +6 drones save the same time as the next +6?"
+                    )
+                  })
+              ]
+            })
         ]
       })
     ]

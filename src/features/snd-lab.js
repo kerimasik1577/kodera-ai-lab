@@ -12,7 +12,8 @@
 function sndWaveTab({ s, u, go }) {
   let SND = window.__KODERA_SND__;
   let [instIdx, setInstIdx] = x.useState(0);
-  let [playedSet, setPlayedSet] = x.useState(() => new Set([0]));
+  let [playedSet, setPlayedSet] = x.useState(() => new Set());
+  let [obsPick, setObsPick] = x.useState(null);
   let [pulse, setPulse] = x.useState(1);
   let [expanded, setExpanded] = x.useState(!1);
 
@@ -27,9 +28,21 @@ function sndWaveTab({ s, u, go }) {
     let next = new Set(playedSet);
     next.add(idx);
     setPlayedSet(next);
-    let patch = { played: Math.max(s.played || 0, next.size) };
-    u(patch, "sndWave", next.size >= 3 ? 0 : null, it.id);
+    u({ played: Math.max(s.played || 0, next.size) }, "sndWave", null, it.id);
   }
+
+  function answerObs(idx) {
+    setObsPick(idx);
+    let ok = idx === 0;
+    k9Check(s, 0, ok, ok ? "" : "Bas Davul’da soldaki, Flüt veya Kuş sesinde sağdaki sütunlara bak: hangi sesler sağ tarafı yükseltti?|Compare Bass Drum on the left with Flute or Bird on the right: which pitches lift the right-side bars?");
+    if (ok) u({ played: Math.max(s.played || 0, playedSet.size), waveChecked: !0 }, "sndWaveCheck", 0, "high-right");
+  }
+
+  let obsChoices = [
+    "İnce (tiz) sesler — ör. Flüt veya Kuş|High-pitched sounds — e.g. Flute or Bird",
+    "Kalın (pes) sesler — ör. Bas Davul|Low-pitched sounds — e.g. Bass Drum",
+    "Tüm enstrümanlar hep aynı sütunu yükseltti|Every instrument lifted the exact same bar"
+  ];
 
   return W.jsxs("div", {
     className: "nnMainGrid" + (expanded ? " expanded" : ""),
@@ -68,7 +81,7 @@ function sndWaveTab({ s, u, go }) {
           W.jsx("h3", { children: G("Ses nasıl 3B sayıya dönüşür?|How sound becomes 3D numbers") }),
           W.jsx("p", {
             children: G(
-              "Mikrofon havadaki titreşimleri 12 farklı frekans bandına (spektrogram) böler. Sol sütunlar kalın (pes) sesleri, sağ sütunlar ince (tiz) sesleri gösterir!|A microphone splits air vibrations into 12 frequency bands. Left columns show deep bass; right columns show high pitches!"
+              "Mikrofon havadaki titreşimleri 12 farklı frekans bandına (spektrogram) böler. Farklı enstrümanları çalıp hangi tarafın yükseldiğini karşılaştır!|A microphone splits air vibrations into 12 frequency bands. Play different instruments and compare which side rises!"
             )
           }),
           W.jsxs("div", {
@@ -87,11 +100,39 @@ function sndWaveTab({ s, u, go }) {
                 children: [
                   W.jsx("small", { children: G("Denenen sesler|Sounds explored") }),
                   W.jsx("strong", { children: playedSet.size + " / 4" }),
-                  W.jsx("span", { children: playedSet.size >= 3 ? G("Görev tamam!|Mission done!") : G("En az 3 çal|Play at least 3") })
+                  W.jsx("span", { children: playedSet.size >= 3 ? G("Gözlemini doğrula|Verify observation") : G("En az 3 çal|Play at least 3") })
                 ]
               })
             ]
           }),
+          (playedSet.size >= 3 || gf(s, 0)) &&
+            W.jsxs("div", {
+              className: "socFlow",
+              children: [
+                W.jsx("b", { children: G("Gözlem kontrolü: Grafiğin SAĞ tarafındaki çubukları hangi sesler daha çok yükseltti?|Observation check: Which sounds lifted the RIGHT-side bars most?") }),
+                obsChoices.map((c, idx) =>
+                  W.jsx(
+                    "button",
+                    {
+                      type: "button",
+                      className: obsPick === idx ? (idx === 0 ? "accent" : "activeTab") : "",
+                      onClick: () => answerObs(idx),
+                      children: G(c)
+                    },
+                    idx
+                  )
+                ),
+                obsPick !== null &&
+                  W.jsx(q, {
+                    type: obsPick === 0 ? "good" : "warn",
+                    children: G(
+                      obsPick === 0
+                        ? "Doğru gözlem! Sol bantlar kalın (pes), sağ bantlar ince (tiz) frekansları gösterir.|Great observation! Left bands show low bass frequencies and right bands show high treble frequencies."
+                        : "Bas Davul ile Flüt veya Kuş sesini peş peşe çalıp sütunların sağa mı sola mı kaydığına tekrar bak.|Play Bass Drum and Flute or Bird back to back and notice which side lifts."
+                    )
+                  })
+              ]
+            }),
           gf(s, 0) &&
             W.jsxs("button", {
               type: "button",

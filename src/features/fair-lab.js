@@ -30,7 +30,7 @@ function fairBiasTab({ s, u, go }) {
             badgeText: G("Fark|Gap") + ": " + ev.gap + " " + G("yp|pp"),
             storyText: ev.fair
               ? "Temsil dengesi sağlandı (fark " + ev.gap + " yüzde puanı)! Unutma: Tek bir sayısal ölçütü eşitlemek bütün önyargıları otomatik bitirmez — gizli proxy sütunlar ve insan denetimi de incelenmelidir.|Representation balanced (gap " + ev.gap + " percentage points)! Remember: improving one metric alone never guarantees zero bias — proxies and human oversight matter too."
-              : "Geçmiş veride Grup B sadece %" + shareB + " temsil edildiği için kabul farkı " + ev.gap + " yüzde puanı (yp)! Grup B payını %45–50 aralığına çıkarıp farkı ≤ 6 yp yap!|Group B is only " + shareB + "% of past data, creating a " + ev.gap + " pp acceptance gap! Raise Group B into 45–50% to reach ≤ 6 pp!"
+              : "Geçmiş veride Grup B sadece %" + shareB + " temsil edildiği için kabul farkı " + ev.gap + " yüzde puanı (yp)! Farkı ≤ 6 yp'ye indirene dek temsili kademeli artır!|Group B is only " + shareB + "% of past data, creating a " + ev.gap + " pp acceptance gap! Raise Group B gradually until the gap reaches ≤ 6 pp!"
           })
         ]
       }),
@@ -299,7 +299,7 @@ function fairHumanTab({ s, u }) {
             badgeText: G("İnsan incelemesi|Human review") + ": %" + band,
             storyText: ev.solved
               ? "Dengeli insan denetimi kuruldu! Kararsız %" + band + "'lik sınır başvurular öğretmene yönlenince otomatik hata %" + ev.autoError + "'e indi — ayrıca her öğrencinin karar gerekçesini öğrenme ve itiraz hakkı korunmalıdır!|Balanced human review active! Routing " + band + "% borderline cases to a teacher dropped auto-errors to " + ev.autoError + "% — alongside transparent explanations and appeal rights!"
-              : "Şu an %" + band + " insan denetimi var ve otomatik hata %" + ev.autoError + "! Kararsız başvurular için inceleme bölgesini %20–35 arasına ayarla.|Human review is " + band + "% with " + ev.autoError + "% unfair auto-errors! Tune the borderline review band to 20–35%."
+              : "Şu an %" + band + " insan denetimi var: otomatik hata %" + ev.autoError + ", öğretmen iş yükü %" + ev.humanLoad + ". Hatayı ≤ %10'a indirirken iş yükünü yönetilebilir tutan dengeyi bul!|Human review is " + band + "%: auto-errors are " + ev.autoError + "% and workload is " + ev.humanLoad + "%. Find the band that lowers errors to ≤ 10% while keeping workload manageable!"
           })
         ]
       }),

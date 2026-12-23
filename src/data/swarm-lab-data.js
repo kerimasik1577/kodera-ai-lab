@@ -43,15 +43,15 @@
     if (!sepSafe) {
       failReason =
         s < 40
-          ? "Ayrılma (%" + s + ") güvenli alt sınırın (%40) altında: drone'lar çarpışma riskinde!|Separation (" + s + "%) is below the 40% safety floor: drones risk colliding!"
-          : "Ayrılma (%" + s + ") aşırı yüksek (>%90): drone'lar birbirinden çok uzaklaşıyor.|Separation (" + s + "%) is too high (>90%): drones scatter apart.";
+          ? "Ayrılma (%" + s + ") çok düşük: drone'lar çarpışma riskinde! Güvenli mesafe için biraz artır.|Separation (" + s + "%) is too low: drones risk colliding! Increase it for safe spacing."
+          : "Ayrılma (%" + s + ") aşırı yüksek: drone'lar birbirinden çok uzaklaşıyor; biraz düşür.|Separation (" + s + "%) is too high: drones scatter apart; lower it slightly.";
     } else if (!aliOk) {
-      failReason = "Hizalanma (%" + a + ") düşük (<%50): drone'lar ortak yön tutturamıyor.|Alignment (" + a + "%) is below 50%: drones cannot hold a common heading.";
+      failReason = "Hizalanma (%" + a + ") düşük: drone'lar ortak yön tutturamıyor; biraz artır.|Alignment (" + a + "%) is too low: drones cannot hold a common heading; raise it.";
     } else if (!cohOk) {
       failReason =
         c < 40
-          ? "Birlik (%" + c + ") düşük (<%40): sürü bütünlüğü dağılıyor.|Cohesion (" + c + "%) is below 40%: the flock drifts apart."
-          : "Birlik (%" + c + ") aşırı yüksek (>%92): drone'lar merkeze sıkışıyor.|Cohesion (" + c + "%) is above 92%: drones crowd the center.";
+          ? "Birlik (%" + c + ") düşük: sürü bütünlüğü dağılıyor; biraz artır.|Cohesion (" + c + "%) is too low: the flock drifts apart; raise it."
+          : "Birlik (%" + c + ") aşırı yüksek: drone'lar merkeze sıkışıyor; biraz düşür.|Cohesion (" + c + "%) is too high: drones crowd the center; lower it slightly.";
     }
     return {
       harmony: harmony,
@@ -86,7 +86,7 @@
       reason:
         collisions === 0
           ? "Tüm drone'lar fırtına kürelerinden güvenli yay çizerek geçti (0 çarpışma)!|All drones curved safely around both storm domes (0 collisions)!"
-          : "Kaçınma yarıçapı (" + rad.toFixed(2) + " m) dar kaldığı için " + collisions + " fırtına çarpışması yaşandı — yarıçapı ≥ 1.25 m yap!|Avoidance radius (" + rad.toFixed(2) + " m) is too tight (" + collisions + " collisions) — raise radius to ≥ 1.25 m!"
+          : "Kaçınma yarıçapı (" + rad.toFixed(2) + " m) dar kaldığı için " + collisions + " fırtına çarpışması yaşandı — erken manevra için yarıçapı biraz genişlet!|Avoidance radius (" + rad.toFixed(2) + " m) is too tight (" + collisions + " collisions) — widen the radius for earlier avoidance!"
     };
   }
 
@@ -270,21 +270,21 @@
   var SWARM_MISSIONS = [
     [
       "Sürü kuralları|Swarm rules",
-      "Ayrılma (%40–90), Hizalanma (%50+) ve Birlik (%40–92) koşullarının tamamını sağlayarak 10 3B drone'u çarpışmasız ve uyumlu (%85+) bir sürüye dönüştür!|Meet Separation (40–90%), Alignment (50%+) and Cohesion (40–92%) to guide 10 3D drones into a safe, harmonious flock (85%+)!",
-      "Ayrılma %40'ın altında kalırsa neden diğer ayarlar yüksek olsa bile sürü güvenli sayılmaz?|Why is a swarm unsafe when Separation is below 40%, even if Alignment and Cohesion are high?",
-      "Üç koşulun da yeşil onay aldığını kontrol et: Ayrılma 40–90, Hizalanma ≥ 50, Birlik 40–92.|Check all three live conditions: Separation 40–90, Alignment ≥ 50, Cohesion 40–92."
+      "Ayrılma, Hizalanma ve Birlik kurallarını dengeleyerek 10 3B drone'u çarpışmasız ve uyumlu (%85+) bir sürüye dönüştür!|Balance Separation, Alignment and Cohesion to guide 10 3D drones into a safe, harmonious flock (85%+)!",
+      "Ayrılma çok düşük kalırsa neden diğer ayarlar yüksek olsa bile sürü güvenli sayılmaz?|Why is a swarm unsafe when Separation is too low, even if Alignment and Cohesion are high?",
+      "Dronlar çarpışıyorsa Ayrılma’yı, yönleri dağınıksa Hizalanma’yı, sürü kopuyorsa Birlik’i ayarla; üç kural da onaylansın.|Adjust Separation for collisions, Alignment for scattered headings, and Cohesion for drifting drones until all three pass."
     ],
     [
       "Fırtınadan kaç|Dodge storms",
       "Fırtına Sensörünü aç ve 3B Kaçınma Yarıçapını ayarlayarak tüm drone filosunun kırmızı fırtına kürelerinden 0 çarpışmayla geçmesini sağla!|Turn on the Storm Sensor and tune the 3D Avoidance Radius so the fleet flies with 0 collisions!",
       "Sensör kapalıyken veya kaçınma yarıçapı çok küçükken sürüye ne oldu?|What happened to the swarm when the sensor was off or avoidance radius was too small?",
-      "'Fırtına Sensörünü Aç' kutusunu işaretle ve yarıçapı ≥ 1.25 m yap.|Enable 'Storm Sensor' and set avoidance radius to ≥ 1.25 m."
+      "Önce sensörü aç, sonra dronların fırtınadan erken dönebilmesi için kaçınma yarıçapını kademeli genişlet.|Enable the storm sensor first, then gradually widen the avoidance radius until collisions hit 0."
     ],
     [
       "Kurtarma görevi|Rescue mission",
       "Sensör, kaçınma yarıçapı ve görev paylaşımı ayarlarını belirleyip uçuş simülasyonunu çalıştır: 0 çarpışma ile 4/4 hedefe ulaş!|Configure sensor, avoidance radius and task-sharing strategy, then simulate the rescue flight to reach 4/4 beacons with 0 collisions!",
       "Ayarların eksik olduğunda (ör. sensör kapalı veya tek sıralı uçuş) görev neden başarısız oldu?|Why did the rescue fail when the sensor was off, radius was tight or drones flew sequentially?",
-      "Fırtına sensörünü aç, yarıçapı ≥ 1.25 m yap, 'Paralel Görev Paylaşımı'nı seç ve simülasyonu çalıştır!|Enable storm sensor, set radius ≥ 1.25 m, select 'Parallel Swarm Split' and run the simulation!"
+      "Simülasyon başarısız olursa uyarıyı oku: çarpışma varsa güvenlik ayarlarını, hedefler bitmiyorsa görev paylaşımını değiştir.|If a run fails, check the diagnosis: adjust sensing/margin for collisions or task sharing if targets remain unreached."
     ],
     [
       "Kendi AI sistemim|My AI system",
@@ -294,9 +294,9 @@
     ],
     [
       "Sürü boyutu|Swarm size",
-      "Aynı adada 2, 8 ve 14 drone boyutlarını deneyerek iş birliği ölçeğinin tarama süresine etkisini keşfet.|Test 2, 8 and 14 drones on the same island to explore how swarm size accelerates area coverage.",
+      "Aynı adada 2, 8 ve 14 drone boyutlarını deneyerek iş birliği ölçeğinin tarama süresine etkisini keşfet ve gözlemini doğrula.|Test 2, 8 and 14 drones on the same island to explore how swarm size affects scan time and confirm your observation.",
       "Drone sayısını artırmak tarama süresini neden doğrusal değil azalan hızla kısalttı?|Why does adding more drones shorten scan time with diminishing returns?",
-      "3 farklı sürü boyutu düğmesinin hepsini dene (2, 8, 14).|Try all three swarm sizes (2, 8 and 14 drones)."
+      "2, 8 ve 14 dronluk tarama sürelerini yan yana karşılaştır; eklenen her dronun aynı hız kazancını verip vermediğine bak.|Compare scan times for 2, 8 and 14 drones side by side and notice whether each added drone gives the same speedup."
     ],
     [
       "Tek vs Sürü|Solo vs Swarm",

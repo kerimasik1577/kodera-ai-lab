@@ -1,0 +1,45 @@
+/* Phase 10 — Pedagogical mission context, Predict-First inquiry widget & enriched Mission Picker */
+.k10meta{margin:8px 0 4px;display:grid;gap:6px;min-width:0}
+.k10tags{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.k10chip{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:.73rem;font-weight:750;line-height:1.35;border:1px solid var(--bord);background:var(--sub);color:var(--ink)}
+.k10st-explore{background:#e7f4ff;color:#0b4a8b;border-color:#a9d2f7}
+.k10st-cause{background:#efeaff;color:#4a249d;border-color:#c9b8f8}
+.k10st-diagnose{background:#fff0e6;color:#8f3a00;border-color:#f3bf99}
+.k10st-design{background:#e6f7f1;color:#0b5d47;border-color:#9ddbc6}
+.k10st-challenge{background:#fdf0fa;color:#7c1f67;border-color:#e8b3dc}
+.k10st-evaluate{background:#fff7df;color:#6e4b00;border-color:#e9cc78}
+.k10bloom{background:var(--pale);color:var(--ac);border-color:color-mix(in srgb,var(--ac) 28%,var(--paper))}
+.k10hook{margin:0;font-size:.87rem;line-height:1.42;color:var(--muted);font-weight:550}
+
+.k10predict{margin:8px 0 4px;border:1px solid var(--bord);border-radius:12px;background:var(--sub);overflow:hidden}
+.k10predict summary{cursor:pointer;padding:8px 11px;font-size:.84rem;font-weight:750;color:var(--ac);list-style:none;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.k10predict summary::-webkit-details-marker{display:none}
+.k10predict summary:after{content:'+';font-size:1rem;font-weight:800;color:var(--ac)}
+.k10predict[open] summary:after{content:'−'}
+.k10predict[open] summary{border-bottom:1px solid var(--bord)}
+.k10pbody{padding:9px 11px;display:grid;gap:8px}
+.k10pq{margin:0;font-size:.86rem;line-height:1.4;font-weight:650;color:var(--ink)}
+.k10opts{display:grid;gap:6px}
+.k10opts button{text-align:left;justify-content:flex-start;padding:7px 10px;min-height:36px;font-size:.82rem;line-height:1.35;background:var(--paper);color:var(--ink);border:1px solid var(--bord);border-radius:9px;white-space:normal}
+.k10opts button:hover{border-color:var(--ac)}
+.k10opts button.isPicked{background:var(--pale);color:var(--ac);border-color:var(--ac);font-weight:750}
+.k10pnote{margin:0;padding:7px 9px;border-radius:9px;background:var(--paper);border-left:3px solid var(--ac);font-size:.82rem;line-height:1.4;color:var(--ink)}
+
+.k10reflect{margin:8px 0 4px;padding:10px 12px;border-radius:12px;background:var(--successBg);border:1px solid color-mix(in srgb,var(--success) 30%,var(--paper));display:grid;gap:6px}
+.k10reflect strong{font-size:.83rem;color:var(--success)}
+.k10reflect p{margin:0;font-size:.85rem;line-height:1.42;color:var(--ink)}
+.k10reflect .k10mine{font-size:.8rem;color:var(--muted)}
+.k10logBtn{justify-self:start;min-height:34px;padding:5px 10px;font-size:.8rem}
+
+.k10pickRow{align-items:flex-start!important}
+.k10pickMain{display:grid;gap:4px;min-width:0;flex:1}
+.k10pickTop{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.k10pickXp{font-size:.78rem;font-weight:750;color:var(--muted)}
+.k10pickHook{font-style:normal;font-size:.84rem;line-height:1.38;color:var(--ink);font-weight:550}
+
+.k8rail:has(.k10predict[open]){position:static}
+body[data-contrast=true] :is(.k10chip,.k10predict,.k10reflect,.k10opts button,.k10pnote){background:var(--paper)!important;color:var(--ink)!important;border:2px solid currentColor!important}
+@media(max-width:760px){
+  .k10hook{font-size:.83rem}
+  .k10opts button{min-height:42px;font-size:.84rem}
+}
