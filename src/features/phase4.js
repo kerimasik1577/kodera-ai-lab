@@ -65,7 +65,7 @@ function KoderaPractice({lab}){
   const h=x.createElement,t=G;
   const [title,goal,initial]=koderaPracticeSpecs()[lab];
   const key='kodera.practice.v1:'+JSON.stringify([xu?'school':'device',U.who,lab]);
-  const [open,toggle]=x.useState(false);
+  const [open,toggle]=x.useState(k7UseActivity('practice'));
   const [d,set]=x.useState(()=>koderaPracticeRead(key,initial));
   const [warning,warn]=x.useState(false);
   const [muted,mute]=x.useState(false);

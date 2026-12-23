@@ -1,0 +1,21 @@
+// Named, single-match integration points for the bundled legacy controller.
+export function wire7(app, read) {
+  function once(from, to) {
+    if (app.split(from).length !== 2) throw Error('Stage 7 integration: ' + from);
+    app = app.replace(from, () => to);
+  }
+  once('function vF({Scene:e})', read('src/features/phase7.js') + '\nfunction vF({Scene:e})');
+  once('iB=[...tB,...ff,', 'iB=[...tB,...ff,...ff.flatMap(l=>[l+"/trail",l+"/practice"]),');
+  once('j={path:m,tab:h,move:E', 'j={path:m,activity:k7Activity(h),tab:k7Activity(h)?undefined:h,move:E');
+  once('W.jsx(vF,{Scene:k},_)','W.jsx(vF,{Scene:k},_+":"+k7Activity(h))');
+  once('x.useLayoutEffect(()=>{t>=3&&p>=0&&p!==n.mission&&r({mission:p})},[o]);',
+       'k7UseWorkspace(t,n,r,c,p,o);');
+  once('set:e=>t({page:e},`languageTab`','set:e=>t({page:e,mission:k7LanguageMission(e,0),...(e===2?{mode:0}:{})},`languageTab`');
+  once('value:r,set:e=>n({mode:e})}),r===0?W.jsx(dP',
+       'value:r,set:e=>n({mode:e,...(e<2?{mission:4+e}:{})})}),r===0?W.jsx(dP');
+  once('href:`#`+of[t],children:', 'href:`#`+ff[t],children:');
+  once(':af[t][1]),W.jsx(F,{}', ':pf[t][0]),W.jsx(F,{}');
+  once('W.jsx(ef,{text:h[m][1]})','!k6Projection&&W.jsx(K7Return,{lab:t,state:n,mission:m,select:_}),W.jsx(ef,{text:h[m][1]})');
+  once("let a=bf(n,t,e);","let a=k7Workspace(t,n,e);");
+  return app;
+}

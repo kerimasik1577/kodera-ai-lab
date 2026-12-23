@@ -1,0 +1,46 @@
+import fs from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+import {webcrypto} from 'node:crypto';
+const read=f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8');
+const html=read('index.html');
+const code=html.slice(html.indexOf('<script>')+8,html.lastIndexOf('</script>'));
+const memory=new Map();
+const env={
+  console,crypto:webcrypto,URL, URLSearchParams, TextEncoder, TextDecoder,
+  setTimeout,clearTimeout,performance, location:{hash:'',search:'',href:'https://example.org/'},
+  navigator:{userAgent:'test',language:'tr-TR'}, HTMLElement:class{},MutationObserver:class{observe(){}}, addEventListener(){}, document:{querySelectorAll:()=>[],addEventListener(){},documentElement:{},createElement:()=>({style:{},setAttribute(){}})},
+  localStorage:{getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,String(v)),removeItem:k=>memory.delete(k)},
+  assert
+};
+env.window=env;env.self=env;
+const run=(source)=>{try{vm.runInNewContext(source,env,{timeout:8000})}catch(e){console.error(e.stack.split('\n').map(x=>x.slice(0,145)).join('\n'));process.exit(1)}};
+run(read('samples/teaching.js'));
+run(code.slice(0,code.lastIndexOf('var cB=pm.createRoot'))+`
+const learner=vu("7A");
+for(let i=0;i<12;i++){
+  assert.equal(koderaStartGuides[ff[i]].length,6);
+  for(let n=0;n<6;n++){
+    const state=learner.labs[i];
+    Object.assign(state,k7Workspace(i,state,n));
+    assert.equal(state.mission,n);
+    if(i===0)assert.equal(state.stage,n<4?0:1);
+    if(i===1)assert.equal(state.panel,0);
+    if(i===2)assert.equal(k7LanguageMission(state.page,state.mode),n);
+    if(i>=3)assert.ok(iB.includes(ff[i]+'/'+rf[i][n||6]));
+  }
+  for(const [id,section] of [['rec-p3-','trail'],['rec-p4-','practice'],['rec-hints-','trail']]){
+    const path=k7Recommendation({id:id+i,labIdx:i},learner).path;
+    assert.equal(path,ff[i]+'/'+section);assert.ok(iB.includes(path));
+  }
+  for(const o of window.__KODERA_P5_OUTCOME_MAP__[i]){
+    const subject=k7Recommendation({id:'rec-outcome-'+o.id,labIdx:i,outcomeId:o.id},learner);
+    assert.ok(o.marks.includes(subject.mission));
+  }
+}
+assert.equal(k7Workspace(1,{mounted:1},4).panel,2);
+assert.equal(k7Workspace(2,{page:1},0).page,0);
+learner.labs[0].marks={0:1,2:2};
+assert.equal(k7Recommendation({id:'rec-mission-0',labIdx:0},learner).mission,1);
+console.log('OK · 72 task routes, activity links for 12 labs, 48 outcome targets');
+})();`);

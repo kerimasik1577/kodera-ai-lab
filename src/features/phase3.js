@@ -108,7 +108,7 @@ function KoderaJourney({lab,pilot}){
   const [problem,variable,levels,fixed,metric,max,run,why,mis,challenge,yes,no]=koderaInvestigations()[lab];
   const key='kodera.inquiry.v1:'+JSON.stringify([xu?'school':'device',U.who,lab]);
   const fresh=()=>({a:levels[0],b:levels[1],stage:0,hints:0,flip:Math.random()<.5,note:''});
-  const [open,show]=x.useState(!!pilot),[warn,setWarn]=x.useState(false);
+  const trailEntry=k7UseActivity('trail'); const [open,show]=x.useState(!!pilot||trailEntry),[warn,setWarn]=x.useState(false);
   const [data,set]=x.useState(()=>{
     try{
       const obj=pilot?pilot.data:JSON.parse(localStorage.getItem(key));

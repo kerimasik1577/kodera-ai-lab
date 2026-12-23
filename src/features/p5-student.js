@@ -349,13 +349,13 @@ function P5OutcomesView({ analytics, move }) {
 // ---------------------------------------------------------------------------
 // 34.2 — Personal Interactive AI Concepts Glossary ("Kavram Sözlüğüm")
 // ---------------------------------------------------------------------------
-function P5GlossaryView({ store, updateStore, move }) {
+function P5GlossaryView({ store, updateStore, move, review }) {
   let all = window.__KODERA_P5_GLOSSARY__ || [];
   let [search, setSearch] = x.useState("");
   let [labFilter, setLabFilter] = x.useState("all");
-  let [statusFilter, setStatusFilter] = x.useState("all");
+  let [statusFilter, setStatusFilter] = x.useState(review?"review":"all");
   let [sortBy, setSortBy] = x.useState("week");
-  let [flashMode, setFlashMode] = x.useState(!1);
+  let [flashMode, setFlashMode] = x.useState(!!review);
   let [cardIdx, setCardIdx] = x.useState(0);
   let [flipped, setFlipped] = x.useState(!1);
   let [checkPick, setCheckPick] = x.useState({});
@@ -820,7 +820,7 @@ function P5NotebookView({ entries, store, updateStore, move, openP5Print, who, g
 // ---------------------------------------------------------------------------
 // 34.4 — Wrong Answers Review & Shuffled Personal Retry Quiz ("Yanlışlarım")
 // ---------------------------------------------------------------------------
-function P5MistakesView({ user, redraw, notify }) {
+function P5MistakesView({ user, redraw, notify, retryLab }) {
   let mistakes = p5CollectMistakes(user);
   let [statusFilter, setStatusFilter] = x.useState("pending");
   let [labFilter, setLabFilter] = x.useState("all");
@@ -836,6 +836,7 @@ function P5MistakesView({ user, redraw, notify }) {
     return !0;
   });
 
+  x.useEffect(()=>{if(retryLab!=null)startRetryQuiz(pending.filter(m=>m.labIdx===retryLab))},[]);
   function startRetryQuiz(pool) {
     if (!pool.length) return;
     setQuiz({
@@ -1108,9 +1109,13 @@ function P5RecommendationsView({ recs, move, onSwitchSection }) {
                     type: "button",
                     className: "p5Btn primary",
                     onClick: () => {
-                      if (item.actionType === "mistakes") onSwitchSection("mistakes");
-                      else if (item.actionType === "glossary") onSwitchSection("glossary");
-                      else move(ff[item.labIdx]);
+                      if (item.actionType === "mistakes") onSwitchSection("mistakes",item);
+                      else if (item.actionType === "glossary") onSwitchSection("glossary",item);
+                      else {
+                        const user=U.users[U.who], dest=k7Recommendation(item,user);
+                        if(dest.mission!=null) mR(user,item.labIdx,dest.mission);
+                        move(dest.path);
+                      }
                     },
                     children: G("Etkinliğe Git →|Go to Activity →")
                   })
@@ -1128,7 +1133,9 @@ function P5RecommendationsView({ recs, move, onSwitchSection }) {
 function P5StudentDashboard() {
   let { user, group, redraw, notify, move, openLearners } = pd();
   let mode = p5ModeTag(xu);
-  let [section, setSection] = x.useState("overview");
+  let [section, selectView] = x.useState("overview");
+  const [target, setTarget] = x.useState(null);
+  function setSection(name,item=null){setTarget(item);selectView(name)}
   let [store, setStore] = x.useState(() => p5ReadStudentStore(U.who, mode));
   let [classicPrint, setClassicPrint] = x.useState(null);
   let [classicBadge, setClassicBadge] = x.useState(null);
@@ -1344,8 +1351,8 @@ function P5StudentDashboard() {
 
       section === "outcomes" && W.jsx(P5OutcomesView, { analytics, move }),
       section === "notebook" && W.jsx(P5NotebookView, { entries: notebookEntries, store, updateStore, move, openP5Print: setP5Print, who: U.who, groupName: user.group }),
-      section === "glossary" && W.jsx(P5GlossaryView, { store, updateStore, move }),
-      section === "mistakes" && W.jsx(P5MistakesView, { user, redraw, notify }),
+      section === "glossary" && W.jsx(P5GlossaryView, { review:target?.actionType==="glossary", store, updateStore, move }),
+      section === "mistakes" && W.jsx(P5MistakesView, { retryLab:target?.labIdx, user, redraw, notify }),
       section === "recommendations" && W.jsx(P5RecommendationsView, { recs, move, onSwitchSection: setSection }),
       section === "trends" && hasTrends && W.jsx(P5TrendsView, { user }),
       section === "badges" && hasBadges5D && W.jsx(P5MasteryBadgesView, { user, who: U.who, mode, store, onOpenClassic: setClassicBadge }),
