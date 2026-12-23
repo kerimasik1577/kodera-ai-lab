@@ -299,23 +299,34 @@ function P5ClassAnalyticsView({ rows, groupKey, labIdx, setLabIdx, openP5Print }
   async function handleBulkImport(ev) {
     let files = Array.from(ev.target.files || []);
     if (!files.length) return;
-    let counts = { imported: 0, updated: 0, duplicate: 0, error: 0, details: [] };
-    for (let f of files) {
-      try {
-        let text = await f.text();
-        let parsed = JSON.parse(text);
-        let packets = Array.isArray(parsed) ? parsed : [parsed];
-        for (let pkt of packets) {
-          let res = p5MergeStudentPacket(U, pkt, mode, groupKey);
-          counts[res.status] = (counts[res.status] || 0) + 1;
-          counts.details.push({ file: f.name, ...res });
-        }
-      } catch {
-        counts.error++;
-        counts.details.push({ file: f.name, status: "error", reason: "JSON ayrıştırılamadı.|Invalid JSON format." });
-      }
-    }
     ev.target.value = "";
+    const pending=[],preview=[],shadow={users:{...U.users},groups:U.groups};
+    const counts={imported:0,updated:0,duplicate:0,error:0,details:[]};
+    for(const file of files){
+      try{
+        const parsed=JSON.parse(await file.text());
+        for(const packet of Array.isArray(parsed)?parsed:[parsed]){
+          const check=p5ValidateStudentPacket(packet);
+          if(!check.ok){counts.error++;counts.details.push({status:"error",file:file.name,reason:check.reason});continue}
+          const name=k7PacketName(shadow,packet,groupKey,check);
+          const tag=shadow.users[name]?G("Güncelle|Update"):G("Yeni|New");
+          shadow.users[name]={group:groupKey,studentId:packet.studentId,legacyOrigin:packet.studentId?null:JSON.stringify([check.group,check.name])};
+          preview.push(tag+" · "+check.group+" / "+check.name+" → "+groupKey+" / "+name+
+            (name!==check.name?G(" (aynı ad, ayrı profil)| (matching name, separate profile)"):"")+
+            (!packet.studentId?G(" (eski dosya, kimlik yok)| (legacy, no ID)"):""));
+          pending.push({packet,file:file.name});
+        }
+      }catch{counts.error++;counts.details.push({file:file.name,status:"error",reason:"Dosya okunamadı.|Cannot read file."})}
+    }
+    if(pending.length&&!confirm(G("İçe aktarma önizlemesi|Import preview")+" · "+groupKey+"\n"+
+       preview.join("\n")+"\n"+G("Geçersiz dosya veya kayıt|Invalid files or records")+" · "+counts.error+
+       "\n"+G("Eski dosyalarda aynı kaynak sınıfı ve ad aynı öğrenci sayılır. Devam edilsin mi?|Legacy records match by original class and name. Continue?")))return;
+    for(const {packet,file} of pending){
+      try{
+        const res=p5MergeStudentPacket(U,packet,mode,groupKey);
+        counts[res.status]++;counts.details.push({file,...res});
+      }catch{counts.error++;counts.details.push({file,status:"error",reason:"Kayıt uygulanamadı. Dosyayı, diğer sekmeleri ve depolama alanını kontrol et.|Cannot save. Check file, other tabs and storage."})}
+    }
     redraw();
     setImportLog(counts);
     notify(
@@ -416,6 +427,7 @@ function P5ClassAnalyticsView({ rows, groupKey, labIdx, setLabIdx, openP5Print }
                     G("Geçersiz / bozuk|Rejected"), ": ", importLog.error
                   ]
                 }),
+                importLog.details.filter(d=>d.updates?.length).map((d,i)=>W.jsx("p",{children:d.name+" · "+G("Güncellenen uygulamalar|Updated practicals")+" · "+d.updates.map(slug=>G(pf[ff.indexOf(slug)][0])).join(", ")},i)),
                 importLog.details.filter(d => d.status === "error").map((d, i) =>
                   W.jsxs("p", { style: { margin: "2px 0", color: "#dc2626" }, children: [d.file, ": ", G(d.reason)] }, i)
                 )

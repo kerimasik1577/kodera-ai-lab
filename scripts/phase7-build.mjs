@@ -17,5 +17,6 @@ export function wire7(app, read) {
   once(':af[t][1]),W.jsx(F,{}', ':pf[t][0]),W.jsx(F,{}');
   once('W.jsx(ef,{text:h[m][1]})','!k6Projection&&W.jsx(K7Return,{lab:t,state:n,mission:m,select:_}),W.jsx(ef,{text:h[m][1]})');
   once("let a=bf(n,t,e);","let a=k7Workspace(t,n,e);");
+  once("function sB(){let[e,t]", "function sB(){if(!xu)k7Identities(U);let[e,t]");
   return app;
 }

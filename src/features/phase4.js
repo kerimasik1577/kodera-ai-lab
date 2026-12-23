@@ -40,10 +40,9 @@ function koderaPracticeSpecs(){
   };
 }
 
-function koderaPracticeRead(key,initial){
+function k7ValidPractice(d,initial){
   try{
-    const d=JSON.parse(localStorage.getItem(key));
-    if(!d || Object.keys(d).length!==Object.keys(initial).length)return initial;
+    if(!d || Object.keys(d).length!==Object.keys(initial).length)return false;
     const valid=Object.keys(initial).every(k=>{
       const v=d[k];
       if(k==='groups')return Array.isArray(v)&&v.length===10&&v.every(n=>Number.isInteger(n)&&n>=-1&&n<4);
@@ -56,7 +55,13 @@ function koderaPracticeRead(key,initial){
         ['fleet','outlier','reveal','proxy','review','privacy','sticker','wrong','repeat','context','profile'].includes(k)?1:2];
       return Number.isInteger(v)&&v>=min&&v<=max;
     });
-    if(valid && !(d.stage===3 && (d.source<0 || d.source!==d.topic)))return d;
+    return valid && !(d.stage===3 && (d.source<0 || d.source!==d.topic));
+  }catch{return false}
+}
+function koderaPracticeRead(key,initial){
+  try{
+    const d=k7PracticeData(JSON.parse(localStorage.getItem(key)));
+    if(k7ValidPractice(d,initial))return d;
   }catch{}
   return initial;
 }
@@ -78,7 +83,7 @@ function KoderaPractice({lab}){
     stop();
     const next={...d,...patch};
     set(next);
-    try{localStorage.setItem(key,JSON.stringify(next));warn(false)}catch{warn(true)}
+    try{localStorage.setItem(key,JSON.stringify({...next,_savedAt:Date.now()}));warn(false)}catch{warn(true)}
   }
   const section=(...children)=>h('section',{className:'kp','data-lab':lab,'aria-label':t(title)},...children);
   const head=h('button',{className:'kp-header',type:'button','aria-expanded':open,onClick:()=>{stop();toggle(!open)}},

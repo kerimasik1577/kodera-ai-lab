@@ -118,7 +118,7 @@ function KoderaJourney({lab,pilot}){
   });
   const {d,history}=data, {a,b,stage:s}=d;
   function save(next,log=history,action){
-    const v={d:next,history:log.slice(0,20)};
+    const v={d:next,history:log.slice(0,20),_savedAt:Date.now()};
     set(v);
     if(pilot){pilot.save(v,d,action);return}
     try{localStorage.setItem(key,JSON.stringify(v));setWarn(false)}catch{setWarn(true)}

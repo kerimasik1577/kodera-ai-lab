@@ -892,7 +892,58 @@ function p5EvaluateMasteryBadges(user, who, mode = "device", store = null) {
 // ---------------------------------------------------------------------------
 // 33.9 — Portable Student Export & Teacher Validated Bulk Import (GitHub Pages Safe)
 // ---------------------------------------------------------------------------
+// Local display names stay stable so v1 notebooks, rubrics and backups still resolve.
+// Identity comparisons always include the destination class. Never move an existing
+// student from another class just because the supplied nickname matches.
+function k7Id(){
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join("");
+}
+function k7Identities(state){
+  for(const group of Object.values(state.groups))group.classId ||= k7Id();
+  for(const user of Object.values(state.users))user.studentId ||= k7Id();
+}
+function k7PacketName(state,packet,group,check){
+  const legacy=!packet.studentId;
+  const match=Object.keys(state.users).find(name=>{
+    const u=state.users[name];
+    return u.group===group && (legacy
+      ? u.legacyOrigin===JSON.stringify([check.group,check.name])
+      : u.studentId===packet.studentId);
+  });
+  if(match)return match;
+  let alias=check.name;
+  for(let i=2;Object.hasOwn(state.users,alias);i++){
+    const suffix=" "+i;
+    alias=check.name.slice(0,24-suffix.length)+suffix;
+  }
+  return alias;
+}
+function k7Timestamp(value){
+  const time=typeof value==="string"?Date.parse(value):value;
+  return Number.isSafeInteger(time)&&time>0?time:0;
+}
+function k7PracticeData(value){
+  const {_savedAt,...state}=value||{};
+  return state;
+}
+function k7ApplyWrites(entries){
+  const undo=[];
+  try {
+    for(const [key,value] of entries){
+      const old=localStorage.getItem(key);
+      if(value===old)continue;
+      localStorage.setItem(key,value);
+      undo.push([key,old]);
+    }
+  } catch(err) {
+    for(const [key,old] of undo.reverse())old===null?localStorage.removeItem(key):localStorage.setItem(key,old);
+    throw err;
+  }
+}
 function p5ExportStudentPacket(who, user, mode = "device") {
+  user.studentId ||= k7Id();
+  const group=U.groups?.[user.group];
+  if(group)group.classId ||= k7Id();
   let phase3 = {};
   let phase4 = {};
   for (let slug of P5_SLUGS) {
@@ -904,7 +955,8 @@ function p5ExportStudentPacket(who, user, mode = "device") {
     if (p4Raw) phase4[slug] = p4Raw;
   }
   return {
-    schema: "kodera.student.export.v1",
+    schema: "kodera.student.export.v2",
+    studentId:user.studentId, classId:group?.classId||null,
     exportedAt: new Date().toISOString(),
     studentName: p5SafeText(who, 60),
     groupName: p5SafeText(user?.group || "5A", 40),
@@ -917,13 +969,27 @@ function p5ExportStudentPacket(who, user, mode = "device") {
 
 function p5ValidateStudentPacket(obj) {
   if (!obj || typeof obj !== "object") return { ok: !1, reason: "Geçersiz JSON nesnesi.|Invalid JSON object." };
-  if (obj.schema !== "kodera.student.export.v1") return { ok: !1, reason: "Desteklenmeyen dosya şeması.|Unsupported file schema." };
+  if (!["kodera.student.export.v1","kodera.student.export.v2"].includes(obj.schema)) return { ok: !1, reason: "Desteklenmeyen dosya şeması.|Unsupported file schema." };
+  const invalid={ok:false,reason:"Kayıt biçimini kontrol et.|Check record format."};
+  try{k6Safe(obj)}catch{return invalid}
+  if ((obj.schema.endsWith(".v2")||obj.studentId)&&!/^[a-f0-9]{32}$/.test(obj.studentId||""))return invalid;
   let name = p5SafeText(obj.studentName, 60).trim();
   if (!name) return { ok: !1, reason: "Öğrenci adı eksik.|Missing student name." };
   let group = p5SafeText(obj.groupName || obj.userData?.group || "5A", 40).trim();
   if (!obj.userData || typeof obj.userData !== "object" || !Array.isArray(obj.userData.labs) || obj.userData.labs.length < 4) {
     return { ok: !1, reason: "Laboratuvar kayıt dizisi eksik veya bozuk.|Laboratory records array missing or corrupt." };
   }
+  if(!Eu(name)||!Eu(group)||obj.userData.labs.length>12)return invalid;
+  try{
+    k6Validate({version:3,who:name,groups:{[group]:{}},users:{[name]:{group,labs:obj.userData.labs}}});
+    for(const [slug,state] of Object.entries(obj.phase4||{})){
+      const initial=koderaPracticeSpecs()[slug]?.[2];
+      if(!initial||!k7ValidPractice(k7PracticeData(state),initial))return invalid;
+    }
+    for(const [slug,entry] of Object.entries(obj.phase3||{})){
+      if(!P5_SLUGS.includes(slug)||!Array.isArray(entry?.history)||entry.history.some(v=>!k6Object(v)))return invalid;
+    }
+  }catch{return invalid}
   return { ok: !0, name, group };
 }
 
@@ -931,14 +997,16 @@ function p5MergeStudentPacket(targetState, packet, mode = "device", targetGroupO
   let check = p5ValidateStudentPacket(packet);
   if (!check.ok) return { status: "error", reason: check.reason };
 
-  let name = check.name;
+
   let group = p5SafeText(targetGroupOverride || check.group || "5A", 40).trim() || "5A";
-  let incoming = packet.userData;
+  if(!Eu(group))return {status:"error",reason:"Geçersiz sınıf|Invalid class"};
+  const name=k7PacketName(targetState,packet,group,check);
+  const stamp=k7Timestamp(packet.exportedAt);
+  const incoming = packet.userData;
   let existing = targetState.users?.[name];
 
-  if (!targetState.groups[group]) {
-    targetState.groups[group] = { lab: 0, level: 0, mission: 0, desc: "", date: "", archived: !1 };
-  }
+  const newer=!existing||stamp>=(existing.lastImportAt||0);
+  const writes=new Map();
 
   let status = existing ? "updated" : "imported";
   let baseLabs = Array.from({ length: 12 }, (_, idx) => {
@@ -960,7 +1028,8 @@ function p5MergeStudentPacket(targetState, packet, mode = "device", targetGroupO
         };
       }
     }
-    let mergedAnswers = { ...(cur.answers || {}), ...(inc.answers || {}) };
+    const mergedAnswers={...cur.answers,...inc.answers};
+    for(const [qi,attempt] of Object.entries(mergedAttempts))if(attempt?.last!=null)mergedAnswers[qi]=attempt.last;
     // Deduplicate journal entries by time + text
     let jSeen = new Set();
     let mergedJournal = [...(cur.journal || []), ...(inc.journal || [])].filter(j => {
@@ -979,8 +1048,8 @@ function p5MergeStudentPacket(targetState, packet, mode = "device", targetGroupO
       return !0;
     });
     return {
-      ...inc,
-      ...cur,
+      ..._u(idx), ...(newer?cur:inc), ...(newer?inc:cur),
+      running:false,hold:false,playing:false,training:false,sorting:false,paused:false,waiting:false,velocity:0,
       marks: mergedMarks,
       attempts: mergedAttempts,
       answers: mergedAnswers,
@@ -992,63 +1061,65 @@ function p5MergeStudentPacket(targetState, packet, mode = "device", targetGroupO
       logs: Array.isArray(cur.logs) ? cur.logs : (Array.isArray(inc.logs) ? inc.logs : []),
       rides: Array.isArray(cur.rides) ? cur.rides : (Array.isArray(inc.rides) ? inc.rides : []),
       caseLog: { ...(cur.caseLog || {}), ...(inc.caseLog || {}) },
-      reflect: p5SafeText(inc.reflect || cur.reflect || "", 800),
+      reflect: p5SafeText((newer?inc.reflect:cur.reflect) || cur.reflect || inc.reflect || "", 800),
       note: p5SafeText(cur.note || inc.note || "", 800),
       activeMs: Math.max(Number(cur.activeMs) || 0, Number(inc.activeMs) || 0)
     };
   });
 
-  // Check if nothing actually changed for duplicate detection
-  if (existing) {
-    let prevSig = JSON.stringify({ m: existing.labs?.map(l => l?.marks), a: existing.labs?.map(l => l?.attempts) });
-    let nextSig = JSON.stringify({ m: baseLabs.map(l => l.marks), a: baseLabs.map(l => l.attempts) });
-    if (prevSig === nextSig && existing.group === group) status = "duplicate";
-  }
-
-  targetState.users[name] = {
-    ...(existing || {}),
-    group,
-    labs: baseLabs
+  const nextUser={
+    ...existing,group,labs:baseLabs,
+    studentId:existing?.studentId||packet.studentId||k7Id(),
+    lastImportAt:Math.max(existing?.lastImportAt||0,stamp)
   };
-
-  // Merge Phase 3 & Phase 4 records without losing existing runs
-  for (let slug of P5_SLUGS) {
-    if (packet.phase3?.[slug] && typeof packet.phase3[slug] === "object") {
-      try {
-        let k3 = "kodera.inquiry.v1:" + JSON.stringify([mode, name, slug]);
-        let cur3 = JSON.parse(localStorage.getItem(k3) || "null") || { history: [] };
-        let seenAt = new Set((cur3.history || []).map(h => h.at));
-        let mergedHist = [...(cur3.history || [])];
-        for (let h of (packet.phase3[slug].history || [])) {
-          if (h && !seenAt.has(h.at)) {
-            seenAt.add(h.at);
-            mergedHist.push(h);
-          }
-        }
-        localStorage.setItem(k3, JSON.stringify({ ...packet.phase3[slug], ...cur3, history: mergedHist.slice(-20) }));
-      } catch {}
+  if(!packet.studentId)nextUser.legacyOrigin=JSON.stringify([check.group,check.name]);
+  const updates=[];
+  for(const slug of P5_SLUGS){
+    const key=JSON.stringify([mode,name,slug]);
+    const trail=packet.phase3?.[slug];
+    if(trail){
+      const k="kodera.inquiry.v1:"+key, old=JSON.parse(localStorage.getItem(k)||"null");
+      const history=[...new Map([...(old?.history||[]),...trail.history].map(h=>[h.at,h])).values()]
+        .sort((a,b)=>b.at-a.at).slice(0,20);
+      const latest=!old||(k7Timestamp(trail._savedAt)||stamp)>=(k7Timestamp(old._savedAt)||existing?.lastImportAt||0);
+      writes.set(k,JSON.stringify({...latest?trail:old,history}));
     }
-    if (packet.phase4?.[slug] && typeof packet.phase4[slug] === "object") {
-      try {
-        let k4 = "kodera.practice.v1:" + JSON.stringify([mode, name, slug]);
-        if (!localStorage.getItem(k4)) {
-          localStorage.setItem(k4, JSON.stringify(packet.phase4[slug]));
-        }
-      } catch {}
+    const practice=packet.phase4?.[slug];
+    if(practice){
+      const k="kodera.practice.v1:"+key, old=JSON.parse(localStorage.getItem(k)||"null");
+      const current=k7Timestamp(old?._savedAt), time=k7Timestamp(practice._savedAt)||stamp;
+      const models=koderaPracticeModels(window);
+      const win=d=>{try{return !!models[slug](d).pass}catch{return false}};
+      const tie=time===current && win(practice)&&!win(old);
+      if(!old||time>current||tie){
+        const data=k7PracticeData(practice);
+        if(JSON.stringify(data)!==JSON.stringify(k7PracticeData(old)))updates.push(slug);
+        writes.set(k,JSON.stringify({...data,_savedAt:time}));
+      }
     }
   }
-
-  if (packet.p5Student && typeof packet.p5Student === "object") {
-    let curSt = p5ReadStudentStore(name, mode);
-    p5WriteStudentStore(name, mode, {
-      glossary: { ...packet.p5Student.glossary, ...curSt.glossary },
-      notes: { ...packet.p5Student.notes, ...curSt.notes },
-      portfolio: curSt.portfolio.reflection ? curSt.portfolio : (packet.p5Student.portfolio || curSt.portfolio),
-      badgesEarned: { ...(packet.p5Student.badgesEarned || {}), ...(curSt.badgesEarned || {}) }
-    });
+  if(packet.p5Student){
+    const k="kodera.p5.student.v1", all=JSON.parse(localStorage.getItem(k)||"{}");
+    const profile=p5StudentStoreKey(name,mode), old=all[profile]||p5EmptyStudentStore(), inc=packet.p5Student;
+    const [left,right]=newer?[old,inc]:[inc,old];
+    all[profile]={glossary:{...left.glossary,...right.glossary},notes:{...left.notes,...right.notes},
+      portfolio:right.portfolio?.reflection?right.portfolio:(left.portfolio||right.portfolio||old.portfolio),
+      badgesEarned:{...left.badgesEarned,...right.badgesEarned}};
+    writes.set(k,JSON.stringify(all));
   }
-
-  return { status, name, group };
+  const same=existing&&JSON.stringify(existing.labs)===JSON.stringify(baseLabs);
+  if(same && [...writes].every(([k,v])=>localStorage.getItem(k)===v))status="duplicate";
+  const groupRecord=targetState.groups[group]||{...yu(),classId:k7Id()};
+  const nextState={...targetState,users:{...targetState.users,[name]:nextUser},groups:{...targetState.groups,[group]:groupRecord}};
+  const persist=targetState===U&&!xu;
+  if(persist){
+    if(k6Save.blocked||localStorage.getItem(k6Main)!==k6Save.raw) throw Error("conflict");
+    writes.set(k6Main,JSON.stringify(k6Validate(nextState)));
+  }
+  k7ApplyWrites(writes);
+  if(persist)k6Save.raw=writes.get(k6Main);
+  targetState.users[name]=nextUser;targetState.groups[group]=groupRecord;
+  return {status,name,group,updates};
 }
 
 // ---------------------------------------------------------------------------
