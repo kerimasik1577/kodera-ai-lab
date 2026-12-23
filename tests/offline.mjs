@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import {runtime} from './runtime.mjs';
+
+const {render,student,draft,topics,Academy,state,validate,reports,materials}=runtime(true);
+assert.equal(materials.length,12);
+assert.ok(materials.every(m=>!m.answerKey));
+const path='swarm/architect';
+const lab=student.labs[11];
+assert.equal(render(path).find('k13topics').length,1);
+assert.equal(Academy.done(lab,3),false);
+const fact='Örnekleri sınıfta test ettim';
+const first={mask:7,limit:1},second={mask:7,limit:2};
+const item=draft({step:6,problem:fact,first,second,...second,choice:1,reason:fact,guard:1,ethics:fact,pitch:fact});
+lab.final13={active:topics[0].id,drafts:{recycle:item}};
+const submit=()=>render(path).find('k13create')[0].props.onClick();
+submit();
+assert.equal(Academy.done(lab,3),true);
+const time=lab.marks[3];
+lab.final13.drafts.recycle={...lab.final13.drafts.recycle,updated:item.updated+1,pitch:'Yeni örneklerle modeli yeniden denedim.'};
+submit();
+assert.equal(lab.marks[3],time);
+assert.equal(Academy.xp(lab),50);
+assert.equal(lab.events.filter(v=>v.code==='mission').length,1);
+const restored=validate(JSON.parse(JSON.stringify(state)));
+assert.equal(reports(restored.users.Ada.labs[11]).length,1);
+console.log('OK · Offline final project, resubmission, single XP award, profile reload and student-only materials');

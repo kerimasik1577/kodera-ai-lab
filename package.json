@@ -5,15 +5,22 @@
   "type": "module",
   "description": "5–8. sınıflar için 12 haftalık etkileşimli yapay zekâ akademisi (12 3B WebGL laboratuvarı, 144 değerlendirme sorusu ve öğretmen paneli)",
   "scripts": {
-    "build": "node scripts/build.mjs",
-    "verify": "node scripts/verify.mjs",
-    "test": "node scripts/test-phase1.mjs && node scripts/test-phase7.mjs && node scripts/test-phase10.mjs && node scripts/test-phase11.mjs && node scripts/test-phase12.mjs",
     "dev": "python3 -m http.server 8080 --bind 127.0.0.1",
-    "typecheck": "tsc --noEmit"
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "verify": "node scripts/verify.mjs",
+    "pretest": "npm run typecheck && npm run build",
+    "test": "npm run test:lab && npm run test:regression && npm run verify",
+    "test:lab": "node scripts/test-lab.mjs",
+    "test:regression": "node scripts/test-phase1.mjs && node scripts/test-phase7.mjs && node scripts/test-phase10.mjs && node scripts/test-phase11.mjs && node scripts/test-phase12.mjs",
+    "test:offline": "node scripts/build.mjs --offline && node tests/offline.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "test:release": "npm test && npm run test:offline && npm run test:browser"
   },
   "devDependencies": {
     "@types/react": "19.2.2",
     "esbuild": "0.25.12",
+    "playwright-core": "1.56.1",
     "typescript": "5.9.3"
   }
 }
