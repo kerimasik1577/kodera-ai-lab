@@ -24,6 +24,7 @@ function detShadowTab({ s, u, go }) {
     let next = { ...picks, [cur.id]: val };
     setPicks(next);
     setScan(!0);
+    k9Check(s,0,val===cur.answer);
     let cnt = DT.SHADOW_CASES.filter(c => next[c.id] === c.answer).length;
     if (cnt === DT.SHADOW_CASES.length) {
       u({ shadowFound: !0 }, "detShadow", 0, "2/2");
@@ -105,6 +106,7 @@ function detMirrorTab({ s, u, go }) {
     let next = { ...picks, [cur.id]: val };
     setPicks(next);
     setScan(!0);
+    k9Check(s,1,val===cur.answer);
     let cnt = DT.MIRROR_CASES.filter(c => next[c.id] === c.answer).length;
     if (cnt === DT.MIRROR_CASES.length) {
       u({ mirrorFound: !0 }, "detMirror", 1, "2/2");
@@ -190,6 +192,7 @@ function detWatermarkTab({ s, u, go }) {
     let next = { ...answers, [card.id]: st };
     setAnswers(next);
     setScannedMap(prev => ({ ...prev, [card.id]: !0 }));
+    k9Check(s,2,st===card.status);
     let cnt = DT.WATERMARK_CARDS.filter(c => next[c.id] === c.status).length;
     if (cnt === DT.WATERMARK_CARDS.length) {
       u({ watermarksSolved: !0 }, "detWatermark", 2, "3/3");
@@ -265,6 +268,7 @@ function detBotTab({ s, u, go }) {
   function vote(isBotGuess) {
     let next = { ...votes, [acc.id]: isBotGuess };
     setVotes(next);
+    k9Check(s,3,isBotGuess===acc.isBot);
     let cnt = DT.BOT_ACCOUNTS.filter(a => next[a.id] === a.isBot).length;
     if (cnt === DT.BOT_ACCOUNTS.length) {
       u({ botsSolved: !0 }, "detBot", 3, "3/3");
@@ -331,6 +335,7 @@ function detExamTab({ s, u }) {
   function decide(verdict) {
     let next = { ...votes, [cur.id]: verdict };
     setVotes(next);
+    k9Check(s,4,verdict===cur.expected);
     let sc = DT.EXAM_CASES.filter(c => next[c.id] === c.expected).length;
     let patch = { examScore: Math.max(s.examScore || 0, sc) };
     u(patch, "detExam", sc === 4 ? 4 : null, sc + "/4");
@@ -446,6 +451,7 @@ function detDuelTab({ s, u }) {
                     className: ans === idx ? (idx === 0 ? "accent" : "activeTab") : "",
                     onClick: () => {
                       setAns(idx);
+                      k9Check(s,5,idx===0);
                       if (idx === 0) u({ duelDone: !0 }, "detDuel", 5, "correct");
                     },
                     children: G(lbl)

@@ -341,6 +341,7 @@ function nnLayersTab({ s, u, go }) {
     };
     let ok = archIdx > 0 && res.train.acc >= 90;
     if (ok) patch.layersDone = !0;
+    if(archIdx>0)k9Check(s,1,ok);
     u(patch, "nnLayers", ok ? 1 : null, archDefs[archIdx].sizes.join("-") + " → %" + res.train.acc);
   }
 
@@ -773,6 +774,7 @@ function nnOverfitTab({ s, u, go }) {
       testAcc: Math.max(s.testAcc || 0, trained.test.acc)
     };
     if (solved) patch.overfitFixed = !0;
+    if(nextSeen.size>1)k9Check(s,3,solved);
     u(patch, "nnOverfit", solved ? 3 : null, "train %" + trained.train.acc + " / test %" + trained.test.acc);
   }
 
@@ -1190,6 +1192,7 @@ function nnDuelTab({ s, u }) {
 
   function pickAns(idx) {
     setAns(idx);
+    if(resA)k9Check(s,5,idx===1);
     if (resA && idx === 1) {
       u({ duelDone: !0 }, "nnDuel", 5, "correct");
     }

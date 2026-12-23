@@ -173,6 +173,8 @@ function swarmRescueTab({ s, u, go }) {
     timersRef.current.push(
       setTimeout(() => {
         setMask(sim.rescuedMask.slice());
+        k9Check(s,2,sim.solved,sim.failReason||'',!sensorOn?'@input[type=checkbox]':
+          sim.collisions?'@input[type=range]':'Paralel|Parallel');
         setLastRun(sim);
         setLaunching(!1);
         u(
@@ -269,6 +271,8 @@ function swarmArchitectTab({ s, u, go }) {
   function runTest() {
     setTested(!0);
     let patch = { capstoneScore: Math.max(s.capstoneScore || 0, ev.total) };
+    const firstRisk=Object.keys(picks).find(key=>SW.CAPSTONE_PILLARS[key].find(opt=>opt.id===picks[key])?.flaw);
+    k9Check(s,3,ev.ready,'',firstRisk?'@select[data-part="'+firstRisk+'"]':'@.k8part select');
     u(patch, "swarmCapstone", ev.ready ? 3 : null, ev.total + "/100");
   }
 
@@ -310,7 +314,7 @@ function swarmArchitectTab({ s, u, go }) {
               children: [
                 W.jsx("span", {children:G(title)}),
                 W.jsx("select", {
-                  value: picks[key],
+                  value: picks[key], "data-part": key,
                   onChange: e => setPillar(key, e.target.value),
                   children: SW.CAPSTONE_PILLARS[key].map(opt =>
                     W.jsx("option", {value:opt.id, children:G(opt.label)}, opt.id)
@@ -468,6 +472,7 @@ function swarmDuelTab({ s, u }) {
                     className: ans === idx ? (idx === 0 ? "accent" : "activeTab") : "",
                     onClick: () => {
                       setAns(idx);
+                      k9Check(s,5,idx===0);
                       if (idx === 0) u({ duelDone: !0 }, "swarmDuel", 5, "correct");
                     },
                     children: G(lbl)

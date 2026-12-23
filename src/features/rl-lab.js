@@ -551,6 +551,8 @@ function rlHackTab({ s, u }) {
     let hacked = !greedy.goal && greedy.stars >= 2;
     let fixed = greedy.goal && recentGoals >= 60;
     setRes({ trained, greedy, recentGoals, hacked, fixed });
+    // The first encounter with the reward trap is part of the instructions.
+    if(res)k9Check(s,2,fixed,'','@input[type=range]');
     u({ hackFixed: fixed || s.hackFixed }, "rlHack", fixed ? 2 : null, fixed ? "düzeltildi" : "tuzak");
   }
 

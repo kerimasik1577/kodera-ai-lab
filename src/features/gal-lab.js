@@ -301,6 +301,7 @@ function galElbowTab({ s, u, go }) {
 
   function submitBestK(k) {
     if (!canDecide) return;
+    k9Check(s,1,k===4);
     setAnswerK(k);
     if (k === 4) {
       u({ elbowSolved: !0 }, "galElbow", 1, "K=4 (" + tried.size + " K tested)");
@@ -844,6 +845,7 @@ function galDuelTab({ s, u }) {
 
   function pickAns(idx) {
     setAns(idx);
+    if(resA)k9Check(s,5,idx===1);
     if (resA && idx === 1) {
       u({ duelDone: !0 }, "galDuel", 5, "correct");
     }

@@ -135,6 +135,9 @@ function sndCommandTab({ s, u, go }) {
     setPulse(p => p + 1);
     SND.playTone(SND.TEST_UTTERANCES[activeTestIdx].freq, 0.24, "sine");
     let solved = trained.length >= 3 && evalRes.testAcc >= 80;
+    if(nextNoisePct===undefined)k9Check(s,1,solved,
+      trained.length<3?'Üç komutu da öğretmeden test yaptın. Eksik komut düğmelerine bak.|Some commands are still missing. Train all three before testing.':'',
+      trained.length<3?'@.k8controls button.wide:not(.activeTab)':'@input[type=range]');
     u({ cmdAcc: Math.max(s.cmdAcc || 0, evalRes.testAcc) }, "sndCmd", solved ? 1 : null, evalRes.correct + "/6 (%" + evalRes.testAcc + ")");
   }
 
@@ -539,6 +542,7 @@ function sndCloneTab({ s, u }) {
     setVerdicts(next);
     setPulse(p => p + 1);
     SND.playTone(cur.isClone ? 210 : 340, 0.25, cur.isClone ? "sawtooth" : "triangle");
+    k9Check(s,4,isCloneGuess===cur.isClone);
     let okCnt = SND.VOICE_CLONE_CASES.filter(c => next[c.id] === c.isClone).length;
     if (okCnt === SND.VOICE_CLONE_CASES.length) {
       u({ clonesSolved: !0 }, "sndClone", 4, "3/3");
@@ -705,6 +709,7 @@ function sndDuelTab({ s, u }) {
                     className: ans === idx ? (idx === 1 ? "accent" : "activeTab") : "",
                     onClick: () => {
                       setAns(idx);
+                      k9Check(s,5,idx===1);
                       if (idx === 1) u({ duelDone: !0 }, "sndDuel", 5, "correct");
                     },
                     children: G(lbl)

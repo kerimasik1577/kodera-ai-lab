@@ -600,6 +600,7 @@ function diffDuelTab({ s, u }) {
                     className: ans === idx ? (idx === 0 ? "accent" : "activeTab") : "",
                     onClick: () => {
                       setAns(idx);
+                      k9Check(s,5,idx===0);
                       if (idx === 0) u({ duelDone: !0 }, "diffDuel", 5, "correct");
                     },
                     children: G(lbl)

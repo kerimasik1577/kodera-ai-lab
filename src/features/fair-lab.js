@@ -201,6 +201,10 @@ function fairPrivacyTab({ s, u, go }) {
   function pick(id, action) {
     let next = { ...choices, [id]: action };
     setChoices(next);
+    const card=FR.PRIVACY_CARDS.find(c=>c.id===id);
+    k9Check(s,3,action===(card.isPrivate?'block':'allow'),card.isPrivate
+      ?'Bu bilgi kişinin kimliğini açığa çıkarabilir. Alıştırma için gerçekten gerekli mi?|This could identify a person. Is it needed for the exercise?'
+      :'Bu veri kimliği göstermeden öğrenmeyi ölçüyor. Hangi bilgiler başarıyı izlemeye yarar?|This measures learning anonymously. Which data help track performance?');
     let cnt = FR.PRIVACY_CARDS.filter(c => next[c.id] === (c.isPrivate ? "block" : "allow")).length;
     if (cnt === FR.PRIVACY_CARDS.length) {
       u({ privacySolved: !0 }, "fairPrivacy", 3, "6/6");
@@ -393,6 +397,7 @@ function fairDuelTab({ s, u }) {
                     className: ans === idx ? (idx === 0 ? "accent" : "activeTab") : "",
                     onClick: () => {
                       setAns(idx);
+                      k9Check(s,5,idx===0);
                       if (idx === 0) u({ duelDone: !0 }, "fairDuel", 5, "correct");
                     },
                     children: G(lbl)
