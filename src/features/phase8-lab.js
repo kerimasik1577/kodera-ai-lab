@@ -40,6 +40,16 @@ function K8Split({className,children,...attrs}){
       reels&&h('details',{className:'k8queue'},h('summary',null,G('Sıradaki klipler|Up next')),extra)),
     !reels&&extra.length>0&&h('div',{className:'k8result'},extra));
 }
+// The topic selector and playback used to sit on opposite sides of the results.
+// Both control the same experiment. Preserve its original component state.
+function K8Bubble({className,children}){
+  const h=x.createElement;
+  if(k6Projection)return h('div',{className},children);
+  const [heading,explanation,topics,charts,playback,...results]=children;
+  return h(K8Split,{className:'k8bubble'},
+    h('section',{className},heading,explanation,charts,...results),
+    h('section',{className},h('h3',null,G('Tur ayarları|Round settings')),topics,playback));
+}
 function K8Rail({mode,mission,missions,select,show,hint,toggle}){
   const h=x.createElement,{idx:lab,s,group}=pd();
   const key=mode?rf[lab][mode]:ff[lab],n=mode?0:mission;
@@ -78,7 +88,7 @@ function K8Rail({mode,mission,missions,select,show,hint,toggle}){
         h('button',{onClick:()=>show('journal')},h(oa,{}),G('Tahmin yaz|Predict')))),
     lab<3&&h('details',{className:'k8discovery',key:mode},
       h('summary',null,G(mode?'Çalışma alanını değiştir|Switch workspace':'Diğer deneyler|More experiments')),h(iF,{mode})),
-    mode&&h('a',{className:'btn',href:'#'+ff[lab]},'← ',G('Ana göreve dön|Back to mission')));
+    mode>0&&h('a',{className:'btn',href:'#'+ff[lab]},'← ',G('Ana göreve dön|Back to mission')));
 }
 function K8Lab({Scene,mode,mission,missions,select,show,hint,toggle}){
   const {idx:lab,s,u,group,activity,move,tab,user}=pd(),h=x.createElement,slug=ff[lab];
@@ -96,15 +106,15 @@ function K8Lab({Scene,mode,mission,missions,select,show,hint,toggle}){
   }
   function tool(kind,title,Icon){
     const active=panel===kind;
-    return h('button',{type:'button','aria-expanded':active,className:active?'activeTab':'',
+    return h('button',{type:'button','data-action':kind,'aria-expanded':active,className:active?'activeTab':'',
       onClick:()=>{ref.current=kind;changePanel(active?'':kind)}},
       h(Icon,{}),G(title),active?' −':' +');
   }
-  function close(){changePanel('')}
+  function close(){ref.current=panel;changePanel('')}
   x.useLayoutEffect(()=>{
     if(!ref.current)return;
     if(panel)document.querySelector(panel==='practice'?'.kp-header':'.kj-head')?.focus({preventScroll:true});
-    else document.querySelector('.k8head [aria-expanded="true"],.k8head .k8tools button')?.focus({preventScroll:true});
+    else document.querySelector('.k8head [data-action="'+ref.current+'"]')?.focus({preventScroll:true});
     ref.current=null;
   },[panel]);
   const openJournal=()=>show('journal');

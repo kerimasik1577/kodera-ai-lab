@@ -219,7 +219,9 @@ for(const lang of [0,1]){
       assert.equal(match('kj').length+match('kp').length,0);
       assert.ok(plain(match('k8rail')[0]).includes(G(k7GuideSteps(ff[lab],m)[0])));
       assert.ok(match('k8goal').every(n=>plain(n).includes(G(k7GuideSteps(ff[lab],m)[2]))));
-      if(lab>=5)assert.equal(match('k8controls').length,1);
+      if(lab>=5||lab===3&&m===2)assert.equal(match('k8controls').length,1);
+      if(lab===11&&m===3)assert.equal(match('k8part').length,4);
+      assert.ok(!plain(match('k8rail')[0]).trim().endsWith(' 0'));
     }
   }
 }

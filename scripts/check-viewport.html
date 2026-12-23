@@ -25,25 +25,28 @@ const controls={
   llm:['2026!','@.lexGrid select','Belgeyi aç','Araştırma soruları','@.contextLab input[type=range]','@.corpusEditor textarea'],
   diff:['Gürültüye dağıt','Kedi','Zayıf','Tohum #','Roket','İki hızı'],
   social:['Beğen','A · İzlenen oran','Turları oynat','Konu başına kart sınırı','Uzay meraklısı','Örnek geçmiş'],
-  detective:['Işık Tarayıcısını Aç','Vaka A','Kart 1','@deniz_bil','Vaka 1','İki sahneyi'],
+  detective:['Işık Tarayıcısını Aç','Vaka A','Kart 1','deniz_bil','Vaka 1','İki sahneyi'],
   fair:['@input[type=range]','@input[type=range]','@input[type=checkbox]','Engelle','@input[type=range]','İki politikayı'],
-  swarm:['@input[type=range]','@input[type=checkbox]','@input[type=checkbox]','Zamanlayıcılı','2 Drone','Final Yarışını']
+  swarm:['@input[type=range]','@input[type=checkbox]','@input[type=checkbox]','@.k8part select','2 Drone','Final Yarışını']
 };
 const doc=()=>frame.contentDocument;
-const tick=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+// Dialog state changes are discrete React events. Yield to the render task instead
+// of waiting for animation frames in background tabs. Rect reads flush layout.
+const tick=()=>window.scheduler?.yield?.()??new Promise(resolve=>setTimeout(resolve,10));
 async function ready(find){
   const started=performance.now();
   while(performance.now()-started<8000){
     await tick();
     const result=find();
     if(result){await tick();return result}
+    await new Promise(resolve=>setTimeout(resolve,25));
   }
   throw Error('Ekran hazırlanmadı');
 }
 function findControl(query){
   const root=doc().querySelector('.k8stage');
   if(!root)return;
-  const css=query.startsWith('@')&&!query.startsWith('@deniz');
+  const css=query.startsWith('@');
   return [...root.querySelectorAll(css?query.slice(1):'button,input,select,textarea')]
     .find(el=>!el.disabled&&el.getClientRects().length&&(css||[el.innerText,el.getAttribute('aria-label')].some(s=>s?.trim().includes(query))));
 }
@@ -51,10 +54,10 @@ async function run(w,h){
   document.querySelectorAll('button').forEach(b=>b.disabled=true);
   frame.width=w;frame.height=h;frame.hidden=false;
   report.textContent='';out.textContent='Açılıyor…';
-  let ok=0,checks=0,at='home';
+  let ok=0,checks=0,homeOK=true,at='home';
   try{
     // Isolated in-memory storage, initialized before the app. Never touch a learner's saved records.
-    const response=await fetch('../index.html',{cache:'no-store'});
+    const response=await fetch('../index.html'+location.search,{cache:'no-store'});
     if(!response.ok)throw Error('index.html');
     const html=await response.text();
     const fixture={version:3,who:'Test',users:{Test:{group:'7A',labs:Array.from({length:12},()=>({}))}},
@@ -62,7 +65,7 @@ async function run(w,h){
     frame.srcdoc=html.replace('<head>',()=>'<head><base href="../"><script>const storageFixture=new Map([["kodera-studio-3",'+JSON.stringify(JSON.stringify(fixture))+']]);Object.defineProperty(window,"localStorage",{value:{getItem:k=>storageFixture.get(k)??null,setItem:(k,v)=>storageFixture.set(k,String(v)),removeItem:k=>storageFixture.delete(k)}});<\/script>');
     await ready(()=>doc().querySelector('.k8all'));
     await doc().fonts.ready;
-    if(doc().documentElement.scrollWidth>w+1)report.textContent+='Ana sayfada yatay taşma\n';
+    if(doc().documentElement.scrollWidth>w+1){homeOK=false;report.textContent+='Ana sayfada yatay taşma\n'}
     for(const [slug,targets] of Object.entries(controls)){
       at=slug;
       const home=await ready(()=>doc().querySelector('.k8all'));
@@ -94,7 +97,7 @@ async function run(w,h){
       doc().querySelector('.k8head a').click();
     }
     await ready(()=>doc().querySelector('.k8all'));
-    out.textContent=w+' × '+h+' · '+ok+' / '+checks+' geçti';
+    out.textContent=w+' × '+h+' · '+ok+' / '+checks+' geçti · '+(homeOK?'Ana sayfa uygun':'Ana sayfayı incele');
   }catch(e){out.textContent=at+' · '+e.message}
   finally{document.querySelectorAll('button').forEach(b=>b.disabled=false)}
 }

@@ -291,7 +291,7 @@ function swarmArchitectTab({ s, u, go }) {
               ? ev.ready
                 ? "Tebrikler! Savunulabilir bir sistem mimarisi kurdun (" + ev.total + "/100). Her geçerli tasarımın kendi mühendislik ödünleşimleri vardır!|Congrats! You built a sound AI architecture (" + ev.total + "/100). Every valid design balances real engineering trade-offs!"
                 : "Tasarım sınamadan geçemedi (" + ev.total + "/100) — sağdaki zayıf bileşen raporunu inceleyip mimarini güçlendir!|System did not pass (" + ev.total + "/100) — review the failure diagnostics on the right and refine your design!"
-              : "4 sütunun her birinde göreve uygun mühendislik parçasını seç — birden fazla geçerli çözüm vardır — sonra 'Sistemimi 3B Sına!'ya bas!|Select a sound component in each of the 4 pillars — multiple valid trade-offs exist — then press 'Test My System in 3D!'!"
+              : "Dört bölümden birer parça seç. Sonra “Sistemimi 3B Sına!”ya bas. Birden fazla doğru çözüm var.|Pick one option in each section and press “Test My System in 3D!”. More than one solution works."
           })
         ]
       }),
@@ -305,6 +305,19 @@ function swarmArchitectTab({ s, u, go }) {
             ["reward", "3. Ödül & Görev Kuralı|3. Reward & Policy"],
             ["ethics", "4. Etik, Gizlilik & İnsan Denetimi|4. Ethics, Privacy & Oversight"]
           ].map(([key, title]) =>
+            !k6Projection ? W.jsxs("label", {
+              className: "k8part",
+              children: [
+                W.jsx("span", {children:G(title)}),
+                W.jsx("select", {
+                  value: picks[key],
+                  onChange: e => setPillar(key, e.target.value),
+                  children: SW.CAPSTONE_PILLARS[key].map(opt =>
+                    W.jsx("option", {value:opt.id, children:G(opt.label)}, opt.id)
+                  )
+                })
+              ]
+            }, key) :
             W.jsxs(
               "div",
               {
@@ -490,7 +503,7 @@ function swarmScene({ s: e, u: t, k: n, go: r, openJournal: i }) {
         className: "line panel socialFooter",
         children: [
           W.jsx("span", { className: "socLogo", children: W.jsx(gc, {}) }),
-          W.jsx("small", { className: "growFlex", children: G("3B Boids sürü fiziği, deterministik kurtarma uçuşu simülasyonu ve 4 sütunlu final tasarımı çevrim dışı çalışır.|3D Boids flocking, deterministic rescue flight physics and 4-pillar capstone run offline.") }),
+          W.jsx("small", { className: "growFlex", children: G("3B Boids sürü fiziği, deterministik kurtarma uçuşu simülasyonu ve dört parçalı final tasarımı çevrim dışı çalışır.|3D Boids flocking, deterministic rescue flight physics and 4-pillar capstone run offline.") }),
           W.jsxs("button", { type: "button", onClick: i, children: [W.jsx(z, {}), G("Gözlem yaz|Record an observation")] }),
           gf(e, n) && n < 5 && W.jsxs("button", { type: "button", className: "accent", onClick: () => r(n + 1), children: [G(af[11][n + 1]), W.jsx(F, {})] })
         ]
