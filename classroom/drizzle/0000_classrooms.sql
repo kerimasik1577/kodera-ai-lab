@@ -1,0 +1,33 @@
+CREATE TABLE rooms (
+ id TEXT PRIMARY KEY,
+ owner TEXT NOT NULL,
+ code TEXT UNIQUE NOT NULL,
+ label TEXT NOT NULL,
+ lab INTEGER NOT NULL DEFAULT 0 CHECK(lab BETWEEN 0 AND 11),
+ task INTEGER NOT NULL DEFAULT 0 CHECK(task BETWEEN 0 AND 5),
+ policy TEXT NOT NULL DEFAULT 'free' CHECK(policy IN ('free','focus','paused')),
+ revision INTEGER NOT NULL DEFAULT 1,
+ created INTEGER NOT NULL
+);
+--> statement-breakpoint
+CREATE INDEX rooms_by_owner ON rooms(owner, created);
+--> statement-breakpoint
+CREATE TABLE seats (
+ id TEXT PRIMARY KEY,
+ room TEXT NOT NULL REFERENCES rooms(id) ON DELETE CASCADE,
+ number INTEGER NOT NULL CHECK(number BETWEEN 1 AND 60),
+ key_hash TEXT UNIQUE NOT NULL,
+ active INTEGER NOT NULL DEFAULT 1,
+ session_hash TEXT UNIQUE,
+ expiry INTEGER NOT NULL DEFAULT 0,
+ seen INTEGER NOT NULL DEFAULT 0,
+ lab INTEGER NOT NULL DEFAULT -1,
+ task INTEGER NOT NULL DEFAULT 0,
+ help INTEGER NOT NULL DEFAULT 0,
+ help_lab INTEGER NOT NULL DEFAULT -1,
+ help_task INTEGER NOT NULL DEFAULT 0,
+ reply TEXT NOT NULL DEFAULT '',
+ version INTEGER NOT NULL DEFAULT 0,
+ progress TEXT NOT NULL DEFAULT '{}',
+ UNIQUE(room, number)
+);
