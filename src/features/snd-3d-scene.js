@@ -21,6 +21,7 @@ function snd3DStage({
   storyText = ""
 }) {
   let mountRef = x.useRef(null);
+  let camApiRef = x.useRef(null);
   let lblLowRef = x.useRef(null);
   let lblMidRef = x.useRef(null);
   let lblHighRef = x.useRef(null);
@@ -190,6 +191,15 @@ function snd3DStage({
     let drag = null;
 
     let dom = renderer.domElement;
+    // Phase 12: shared zoom / keyboard orbit / reset helpers
+    const baseYaw = orbitYaw, basePitch = orbitPitch, baseDist = orbitDist;
+    const camApi = {
+      zoom: k => { orbitDist = Math.max(baseDist * 0.6, Math.min(baseDist * 1.5, orbitDist * k)); },
+      nudge: (dy, dp) => { orbitYaw += dy; orbitPitch = Math.max(0.18, Math.min(1.38, orbitPitch + dp)); },
+      reset: () => { orbitYaw = baseYaw; orbitPitch = basePitch; orbitDist = baseDist; }
+    };
+    const detachCam = k12AttachCamera(dom, camApi);
+    camApiRef.current = camApi;
     dom.onpointerdown = ev => {
       drag = { x: ev.clientX, y: ev.clientY, yaw: orbitYaw, pitch: orbitPitch };
       dom.setPointerCapture && dom.setPointerCapture(ev.pointerId);
@@ -284,7 +294,7 @@ function snd3DStage({
         highWall.position.x = (st.highCut - 5.5) * 0.48 + 0.25;
       }
 
-      let dist = st.camMode === 1 ? (compact ? 8.8 : 7.9) : orbitDist;
+      let dist = st.camMode === 1 ? (compact ? 8.8 : 7.9) * (orbitDist / baseDist) : orbitDist;
       let pitch = st.camMode === 2 ? 1.28 : st.camMode === 1 ? Math.min(orbitPitch, 0.36) : orbitPitch;
       let lookY = st.camMode === 2 ? 0.5 : 1.15;
       let horiz = dist * Math.cos(pitch);
@@ -304,6 +314,8 @@ function snd3DStage({
     rafId = requestAnimationFrame(animate);
     return () => {
       cancelAnimationFrame(rafId);
+      detachCam();
+      camApiRef.current = null;
       perf6.close(scene);
       try {
         renderer.dispose();
@@ -347,6 +359,7 @@ function snd3DStage({
                 W.jsxs("div", {
                   className: "nnTopRightCtrls",
                   children: [
+                    W.jsx(K12CamTools, { apiRef: camApiRef, onResetExtra: () => setCamMode(0) }),
                     W.jsxs("div", {
                       className: "rl3DCamGroup snd3DCamGroup",
                       role: "group",

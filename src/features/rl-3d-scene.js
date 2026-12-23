@@ -25,6 +25,7 @@ function rl3DBoard({
   badgeText = ""
 }) {
   let mountRef = x.useRef(null);
+  let camApiRef = x.useRef(null);
   let [camMode, setCamMode] = x.useState(0); // 0: Izometrik, 1: Takip, 2: Ustten
   let [webglFailed, setWebglFailed] = x.useState(!1);
   let [hoveredTile, setHoveredTile] = x.useState(-1);
@@ -509,6 +510,15 @@ function rl3DBoard({
     }
 
     let dom = renderer.domElement;
+    // Phase 12: shared zoom / keyboard orbit / reset helpers
+    const baseYaw = orbitYaw, basePitch = orbitPitch, baseDist = orbitDist;
+    const camApi = {
+      zoom: k => { orbitDist = Math.max(baseDist * 0.6, Math.min(baseDist * 1.5, orbitDist * k)); },
+      nudge: (dy, dp) => { orbitYaw += dy; orbitPitch = Math.max(0.32, Math.min(1.42, orbitPitch + dp)); },
+      reset: () => { orbitYaw = baseYaw; orbitPitch = basePitch; orbitDist = baseDist; }
+    };
+    const detachCam = k12AttachCamera(dom, camApi, { dblclick: false });
+    camApiRef.current = camApi;
     dom.onpointerdown = ev => {
       dragState = { x: ev.clientX, y: ev.clientY, yaw: orbitYaw, pitch: orbitPitch, moved: !1 };
       dom.setPointerCapture && dom.setPointerCapture(ev.pointerId);
@@ -640,13 +650,13 @@ function rl3DBoard({
       // Camera mode positioning
       if (st.camMode === 1) {
         // Follow Koda closely
-        let cx = curRx + Math.sin(orbitYaw) * 5.4;
-        let cz = curRz + Math.cos(orbitYaw) * 5.4;
-        camera.position.lerp(new Z(cx, 4.5, cz), 0.1);
+        let cx = curRx + Math.sin(orbitYaw) * 5.4 * (orbitDist / baseDist);
+        let cz = curRz + Math.cos(orbitYaw) * 5.4 * (orbitDist / baseDist);
+        camera.position.lerp(new Z(cx, 4.5 * (orbitDist / baseDist), cz), 0.1);
         camera.lookAt(curRx, 0.5, curRz);
       } else if (st.camMode === 2) {
         // Top-down tactical view (ideal for painting walls/hazards!)
-        camera.position.lerp(new Z(0, compact ? 14.2 : 13.2, 0.9), 0.14);
+        camera.position.lerp(new Z(0, (compact ? 14.2 : 13.2) * (orbitDist / baseDist), 0.9), 0.14);
         camera.lookAt(0, 0, 0);
       } else {
         // Classic 3/4 Isometric Diorama orbit
@@ -663,6 +673,8 @@ function rl3DBoard({
 
     return () => {
       cancelAnimationFrame(rafId);
+      detachCam();
+      camApiRef.current = null;
       perf6.close(scene);
       sceneApiRef.current = null;
       try {
@@ -707,6 +719,7 @@ function rl3DBoard({
             className: "rl3DPill",
             children: [W.jsx("i", {}), G("3B WebGL|3D WebGL"), badgeText ? " · " + badgeText : ""]
           }),
+          !compact && W.jsx(K12CamTools, { apiRef: camApiRef, onResetExtra: () => setCamMode(0) }),
           !compact &&
             W.jsxs("div", {
               className: "rl3DCamGroup",

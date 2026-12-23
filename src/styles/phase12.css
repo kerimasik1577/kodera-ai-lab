@@ -1,0 +1,55 @@
+/* Phase 12 — Visual Legend Bar, Wide Stage Focus Mode, 3D Camera Controls & Lab Polish */
+.k12bar{margin:0 0 10px;padding:9px 12px;border-radius:13px;border:1px solid var(--bord);background:var(--paper);box-shadow:0 2px 10px color-mix(in srgb,var(--ink) 5%,transparent);display:grid;gap:6px;min-width:0}
+.k12barTop{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.k12legToggle{display:none;min-height:30px;padding:4px 9px;font-size:.76rem;border-radius:8px;background:var(--sub);color:var(--ink);border:1px solid var(--bord)}
+.k12legend{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;flex:1 1 280px}
+.k12legItem{display:inline-flex;align-items:center;gap:5px;font-size:.77rem;font-weight:650;color:var(--ink);line-height:1.25}
+.k12swatch{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;border:1.5px solid currentColor;background:color-mix(in srgb,currentColor 11%,var(--paper));font-size:.72rem;font-weight:800;line-height:1;flex:none}
+.k12barRight{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-left:auto}
+.k12modeTag{display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;font-size:.72rem;font-weight:800;border:1px solid var(--bord);background:var(--sub);color:var(--muted)}
+.k12modeTag.is3d{background:var(--pale);color:var(--ac);border-color:color-mix(in srgb,var(--ac) 30%,var(--paper))}
+.k12modeTag.is2d{background:#eef6ff;color:#0b4a8b;border-color:#a9cdf7}
+.k12modeTag.isRate{background:#fff3e6;color:#8f3a00;border-color:#f0b984}
+.k12modeTag.isCb{background:#f3e8ff;color:#5b21b6;border-color:#d8b4fe}
+.k12wideBtn{min-height:32px;padding:4px 10px;font-size:.77rem;font-weight:750;border-radius:9px;background:var(--sub);color:var(--ac);border:1px solid color-mix(in srgb,var(--ac) 30%,var(--bord))}
+.k12wideBtn:hover,.k12wideBtn.isActive{background:var(--pale);border-color:var(--ac)}
+.k12cue{font-size:.76rem;color:var(--muted);line-height:1.35}
+
+/* Wide Stage Focus Mode across all 12 labs */
+.k8lab.k12wide .k8work{grid-template-columns:minmax(0,1fr)}
+.k8lab.k12wide .k8rail{display:none}
+.k8lab.k12wide .k8stage .k8split .nn3DStage:not(.compact){height:clamp(380px,62vh,640px)}
+.k8lab.k12wide .k8stage .k8split .world{height:clamp(360px,58vh,600px)}
+.k8lab.k12wide .k8stage .k8split .k6map>svg{max-height:clamp(280px,50vh,460px)}
+
+/* Shared 3D Camera Tools (+ / − / ↺) */
+.k12camTools{display:inline-flex;align-items:center;gap:3px;padding:2px;border-radius:10px;background:rgba(10,18,34,.72);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(8px)}
+.k12camBtn{min-width:28px;min-height:28px;padding:0 6px;border-radius:7px;border:0;background:transparent;color:#f8fafc;font-size:.86rem;font-weight:800;line-height:1;box-shadow:none}
+.k12camBtn:hover{background:rgba(255,255,255,.2);color:#fff}
+.k12camBtn:focus-visible{outline:2px solid #fbbf24;outline-offset:1px}
+
+/* Refined 3D Stage Framing, HUD Polish & 2D Interactive Diagram Polish */
+.rl3DStage{border:1px solid color-mix(in srgb,var(--ac) 22%,var(--bord));box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 24px rgba(10,20,40,.12)}
+.rl3DStage canvas:focus-visible{outline:3px solid #fbbf24;outline-offset:-3px}
+.rl3DPill{backdrop-filter:blur(8px);box-shadow:0 2px 8px rgba(0,0,0,.22)}
+.nn3DTag{backdrop-filter:blur(8px);box-shadow:0 3px 10px rgba(0,0,0,.26)}
+.k6map{border:1px solid color-mix(in srgb,var(--ac) 24%,var(--bord));border-radius:14px;background:linear-gradient(180deg,color-mix(in srgb,var(--pale) 35%,var(--paper)),var(--paper));padding:10px 12px}
+.k6map>svg{background:var(--paper);border-radius:10px;border:1px solid var(--bord)}
+.k6map figcaption{font-weight:800;font-size:.84rem;color:var(--ac);margin-bottom:6px}
+
+/* Tactile Polish for Stat Cards & Labs 1–4 Interactive Surfaces */
+.rlStatCard{transition:transform .16s ease,border-color .16s ease}
+.rlStatCard:hover{border-color:color-mix(in srgb,var(--ac) 45%,var(--bord))}
+.tile,.qOption,.listMission{transition:transform .14s ease,border-color .14s ease,box-shadow .14s ease}
+
+body[data-reduce=true] :is(.rlStatCard,.tile,.qOption,.listMission){transition:none!important;transform:none!important}
+@media(prefers-reduced-motion:reduce){:is(.rlStatCard,.tile,.qOption,.listMission){transition:none!important;transform:none!important}}
+body[data-contrast=true] :is(.k12bar,.k12swatch,.k12modeTag,.k12wideBtn,.k12camTools,.k12camBtn,.k6map){background:var(--paper)!important;color:var(--ink)!important;border:2px solid currentColor!important;backdrop-filter:none!important}
+
+@media(max-width:760px){
+  .k12bar{padding:8px 10px}
+  .k12legToggle{display:inline-flex;align-items:center}
+  .k12legend{flex-basis:100%}
+  .k12barRight{margin-left:0}
+  .k12camBtn{min-width:34px;min-height:34px}
+}

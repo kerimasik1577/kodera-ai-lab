@@ -18,6 +18,7 @@ function diff3DStage({
   storyText = ""
 }) {
   let mountRef = x.useRef(null);
+  let camApiRef = x.useRef(null);
   let lblTopRef = x.useRef(null);
   let lblNoiseRef = x.useRef(null);
 
@@ -146,6 +147,15 @@ function diff3DStage({
     let orbitDist = compact ? 9.6 : 8.8;
     let drag = null;
     let dom = renderer.domElement;
+    // Phase 12: shared zoom / keyboard orbit / reset helpers
+    const baseYaw = orbitYaw, basePitch = orbitPitch, baseDist = orbitDist;
+    const camApi = {
+      zoom: k => { orbitDist = Math.max(baseDist * 0.6, Math.min(baseDist * 1.5, orbitDist * k)); },
+      nudge: (dy, dp) => { orbitYaw += dy; orbitPitch = Math.max(0.08, Math.min(1.36, orbitPitch + dp)); },
+      reset: () => { orbitYaw = baseYaw; orbitPitch = basePitch; orbitDist = baseDist; }
+    };
+    const detachCam = k12AttachCamera(dom, camApi);
+    camApiRef.current = camApi;
     dom.onpointerdown = ev => {
       drag = { x: ev.clientX, y: ev.clientY, yaw: orbitYaw, pitch: orbitPitch };
       dom.setPointerCapture && dom.setPointerCapture(ev.pointerId);
@@ -222,7 +232,7 @@ function diff3DStage({
         it.mat.emissive.copy(it.curCol).multiplyScalar(0.18);
       }
 
-      let dist = st.camMode === 1 ? (compact ? 7.2 : 6.4) : orbitDist;
+      let dist = st.camMode === 1 ? (compact ? 7.2 : 6.4) * (orbitDist / baseDist) : orbitDist;
       let pitch = st.camMode === 2 ? 1.25 : st.camMode === 1 ? Math.min(orbitPitch, 0.28) : orbitPitch;
       let lookY = st.camMode === 2 ? 1.1 : 1.65;
       let horiz = dist * Math.cos(pitch);
@@ -241,6 +251,8 @@ function diff3DStage({
     rafId = requestAnimationFrame(animate);
     return () => {
       cancelAnimationFrame(rafId);
+      detachCam();
+      camApiRef.current = null;
       perf6.close(scene);
       try {
         renderer.dispose();
@@ -287,6 +299,7 @@ function diff3DStage({
                 W.jsxs("div", {
                   className: "nnTopRightCtrls",
                   children: [
+                    W.jsx(K12CamTools, { apiRef: camApiRef, onResetExtra: () => setCamMode(0) }),
                     W.jsxs("div", {
                       className: "rl3DCamGroup diff3DCamGroup",
                       role: "group",

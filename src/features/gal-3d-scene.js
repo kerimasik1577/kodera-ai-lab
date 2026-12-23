@@ -30,6 +30,7 @@ function gal3DStage({
   onPickWord = null
 }) {
   let mountRef = x.useRef(null);
+  let camApiRef = x.useRef(null);
   let labelsWrapRef = x.useRef(null);
 
   let [camMode, setCamMode] = x.useState(0); // 0: 3B Galaksi, 1: Yakın, 2: Üstten
@@ -519,6 +520,15 @@ function gal3DStage({
     }
 
     let dom = renderer.domElement;
+    // Phase 12: shared zoom / keyboard orbit / reset helpers
+    const baseYaw = orbitYaw, basePitch = orbitPitch, baseDist = orbitDist;
+    const camApi = {
+      zoom: k => { orbitDist = Math.max(baseDist * 0.6, Math.min(baseDist * 1.5, orbitDist * k)); },
+      nudge: (dy, dp) => { orbitYaw += dy; orbitPitch = Math.max(0.14, Math.min(1.42, orbitPitch + dp)); },
+      reset: () => { orbitYaw = baseYaw; orbitPitch = basePitch; orbitDist = baseDist; }
+    };
+    const detachCam = k12AttachCamera(dom, camApi, { dblclick: false });
+    camApiRef.current = camApi;
     dom.onpointerdown = ev => {
       dragState = { x: ev.clientX, y: ev.clientY, yaw: orbitYaw, pitch: orbitPitch, moved: !1 };
       dom.setPointerCapture && dom.setPointerCapture(ev.pointerId);
@@ -591,10 +601,10 @@ function gal3DStage({
       let dist = orbitDist;
       let pitch = orbitPitch;
       if (st.camMode === 1) {
-        dist = compact ? 8.2 : 7.4;
+        dist = (compact ? 8.2 : 7.4) * (orbitDist / baseDist);
         pitch = Math.min(orbitPitch, 0.34);
       } else if (st.camMode === 2) {
-        dist = compact ? 11.4 : 10.6;
+        dist = (compact ? 11.4 : 10.6) * (orbitDist / baseDist);
         pitch = 1.32;
         lookY = 0.8;
       }
@@ -658,6 +668,8 @@ function gal3DStage({
 
     return () => {
       cancelAnimationFrame(rafId);
+      detachCam();
+      camApiRef.current = null;
       perf6.close(scene);
       sceneApiRef.current = null;
       try {
@@ -671,7 +683,7 @@ function gal3DStage({
     sceneApiRef.current && sceneApiRef.current.sync();
   }, [mode, points, centroids, assignments, showLinks, radarRadius, anomalyFlags, selectedWordId, nearestIds, analogy]);
 
-  if (webglFailed || k6Flat()) return W.jsx(K6Map,{kind:"gal",mode,points,centroids,assignments,anomalyFlags,onPickWord,onDropStar,nearestIds,selectedWordId,badgeText,storyText});
+  if (webglFailed || k6Flat()) return W.jsx(K6Map,{kind:"gal",mode,anomalyRadius:mode==="anomaly"?radarRadius:0,points,centroids,assignments,anomalyFlags,onPickWord,onDropStar,nearestIds,selectedWordId,badgeText,storyText});
 
   return W.jsxs("div", {
     className: "nnStageWrap",
@@ -697,6 +709,7 @@ function gal3DStage({
                 W.jsxs("div", {
                   className: "nnTopRightCtrls",
                   children: [
+                    W.jsx(K12CamTools, { apiRef: camApiRef, onResetExtra: () => setCamMode(0) }),
                     W.jsxs("div", {
                       className: "rl3DCamGroup gal3DCamGroup",
                       role: "group",

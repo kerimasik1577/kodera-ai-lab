@@ -24,6 +24,7 @@ function det3DStage({
   storyText = ""
 }) {
   let mountRef = x.useRef(null);
+  let camApiRef = x.useRef(null);
   let lbl1Ref = x.useRef(null);
   let lbl2Ref = x.useRef(null);
 
@@ -1063,6 +1064,15 @@ function det3DStage({
     let orbitDist = compact ? 10.6 : 9.6;
     let drag = null;
     let dom = renderer.domElement;
+    // Phase 12: shared zoom / keyboard orbit / reset helpers
+    const baseYaw = orbitYaw, basePitch = orbitPitch, baseDist = orbitDist;
+    const camApi = {
+      zoom: k => { orbitDist = Math.max(baseDist * 0.6, Math.min(baseDist * 1.5, orbitDist * k)); },
+      nudge: (dy, dp) => { orbitYaw += dy; orbitPitch = Math.max(0.14, Math.min(1.36, orbitPitch + dp)); },
+      reset: () => { orbitYaw = baseYaw; orbitPitch = basePitch; orbitDist = baseDist; }
+    };
+    const detachCam = k12AttachCamera(dom, camApi);
+    camApiRef.current = camApi;
     dom.onpointerdown = ev => {
       drag = { x: ev.clientX, y: ev.clientY, yaw: orbitYaw, pitch: orbitPitch };
       dom.setPointerCapture && dom.setPointerCapture(ev.pointerId);
@@ -1138,7 +1148,7 @@ function det3DStage({
         bp.orb.position.set(bp.nx * u, 1.56 + (bp.ny - 1.56) * u, bp.nz * u);
       }
 
-      let dist = st.camMode === 1 ? (compact ? 7.4 : 6.6) : orbitDist;
+      let dist = st.camMode === 1 ? (compact ? 7.4 : 6.6) * (orbitDist / baseDist) : orbitDist;
       let pitch = st.camMode === 2 ? 1.28 : st.camMode === 1 ? Math.min(orbitPitch, 0.34) : orbitPitch;
       let lookY = st.camMode === 2 ? 0.65 : 1.18;
       let horiz = dist * Math.cos(pitch);
@@ -1157,6 +1167,8 @@ function det3DStage({
     rafId = requestAnimationFrame(animate);
     return () => {
       cancelAnimationFrame(rafId);
+      detachCam();
+      camApiRef.current = null;
       perf6.close(scene);
       sceneApiRef.current = null;
       for (let i = 0; i < textures.length; i++) {
@@ -1228,6 +1240,7 @@ function det3DStage({
                 W.jsxs("div", {
                   className: "nnTopRightCtrls",
                   children: [
+                    W.jsx(K12CamTools, { apiRef: camApiRef, onResetExtra: () => setCamMode(0) }),
                     W.jsxs("div", {
                       className: "rl3DCamGroup det3DCamGroup",
                       role: "group",

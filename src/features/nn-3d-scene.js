@@ -25,6 +25,7 @@ function nn3DStage({
   onViewChange = null
 }) {
   let mountRef = x.useRef(null);
+  let camApiRef = x.useRef(null);
   let labelInRef = x.useRef(null);
   let labelHidRef = x.useRef(null);
   let labelOutRef = x.useRef(null);
@@ -648,6 +649,15 @@ function nn3DStage({
     }
 
     let dom = renderer.domElement;
+    // Phase 12: shared zoom / keyboard orbit / reset helpers
+    const baseYaw = orbitYaw, basePitch = orbitPitch, baseDist = orbitDist;
+    const camApi = {
+      zoom: k => { orbitDist = Math.max(baseDist * 0.6, Math.min(baseDist * 1.5, orbitDist * k)); },
+      nudge: (dy, dp) => { orbitYaw += dy; orbitPitch = Math.max(0.14, Math.min(1.38, orbitPitch + dp)); },
+      reset: () => { orbitYaw = baseYaw; orbitPitch = basePitch; orbitDist = baseDist; }
+    };
+    const detachCam = k12AttachCamera(dom, camApi, { dblclick: false });
+    camApiRef.current = camApi;
     dom.onpointerdown = ev => {
       dragState = { x: ev.clientX, y: ev.clientY, yaw: orbitYaw, pitch: orbitPitch, moved: !1 };
       dom.setPointerCapture && dom.setPointerCapture(ev.pointerId);
@@ -830,11 +840,11 @@ function nn3DStage({
       let targetPitch = orbitPitch;
       if (st.viewMode === 1) {
         targetLookY = 2.88;
-        targetDist = compact ? 9.2 : 8.2;
+        targetDist = (compact ? 9.2 : 8.2) * (orbitDist / baseDist);
         targetPitch = Math.min(orbitPitch, 0.3);
       } else if (st.viewMode === 2) {
         targetLookY = 0.45;
-        targetDist = compact ? 11.2 : 10.2;
+        targetDist = (compact ? 11.2 : 10.2) * (orbitDist / baseDist);
         targetPitch = Math.max(orbitPitch, 0.64);
       }
 
@@ -861,6 +871,8 @@ function nn3DStage({
 
     return () => {
       cancelAnimationFrame(rafId);
+      detachCam();
+      camApiRef.current = null;
       perf6.close(scene);
       sceneApiRef.current = null;
       try {
@@ -943,6 +955,7 @@ function nn3DStage({
                 W.jsxs("div", {
                   className: "nnTopRightCtrls",
                   children: [
+                    W.jsx(K12CamTools, { apiRef: camApiRef }),
                     W.jsxs("div", {
                       className: "rl3DCamGroup nn3DCamGroup",
                       role: "group",

@@ -23,6 +23,7 @@ function fair3DStage({
   storyText = ""
 }) {
   let mountRef = x.useRef(null);
+  let camApiRef = x.useRef(null);
   let lblARef = x.useRef(null);
   let lblBRef = x.useRef(null);
   let lblTopRef = x.useRef(null);
@@ -471,6 +472,15 @@ function fair3DStage({
     let orbitDist = compact ? 10.2 : 9.3;
     let drag = null;
     let dom = renderer.domElement;
+    // Phase 12: shared zoom / keyboard orbit / reset helpers
+    const baseYaw = orbitYaw, basePitch = orbitPitch, baseDist = orbitDist;
+    const camApi = {
+      zoom: k => { orbitDist = Math.max(baseDist * 0.6, Math.min(baseDist * 1.5, orbitDist * k)); },
+      nudge: (dy, dp) => { orbitYaw += dy; orbitPitch = Math.max(0.08, Math.min(1.28, orbitPitch + dp)); },
+      reset: () => { orbitYaw = baseYaw; orbitPitch = basePitch; orbitDist = baseDist; }
+    };
+    const detachCam = k12AttachCamera(dom, camApi);
+    camApiRef.current = camApi;
     dom.onpointerdown = ev => {
       drag = { x: ev.clientX, y: ev.clientY, yaw: orbitYaw, pitch: orbitPitch };
       dom.setPointerCapture && dom.setPointerCapture(ev.pointerId);
@@ -568,7 +578,7 @@ function fair3DStage({
       ancL.set(lx, ly + 0.45, 0);
       ancR.set(rx, ry + 0.45, 0);
 
-      let dist = st.camMode === 1 ? (compact ? 7.6 : 6.8) : orbitDist;
+      let dist = st.camMode === 1 ? (compact ? 7.6 : 6.8) * (orbitDist / baseDist) : orbitDist;
       let pitch = st.camMode === 2 ? 1.18 : st.camMode === 1 ? 0.22 : orbitPitch;
       let lookY = 1.82;
       let horiz = dist * Math.cos(pitch);
@@ -588,6 +598,8 @@ function fair3DStage({
     rafId = requestAnimationFrame(animate);
     return () => {
       cancelAnimationFrame(rafId);
+      detachCam();
+      camApiRef.current = null;
       perf6.close(scene);
       for (let i = 0; i < textures.length; i++) {
         try { textures[i].dispose(); } catch {}
@@ -599,7 +611,7 @@ function fair3DStage({
     };
   }, [compact, U.settings.dark, k6quality(), webglFailed]);
 
-  if (webglFailed || k6Flat()) return W.jsx(K6Map,{kind:"fair",rateA,rateB,labelA,labelB,badgeText,storyText});
+  if (webglFailed || k6Flat()) return W.jsx(K6Map,{kind:"fair",rateA,rateB,labelA,labelB,fair,badgeText,storyText});
 
   let gap = Math.abs(rateA - rateB);
 
@@ -632,6 +644,7 @@ function fair3DStage({
                 W.jsxs("div", {
                   className: "nnTopRightCtrls",
                   children: [
+                    W.jsx(K12CamTools, { apiRef: camApiRef, onResetExtra: () => setCamMode(0) }),
                     W.jsxs("div", {
                       className: "rl3DCamGroup fair3DCamGroup",
                       role: "group",

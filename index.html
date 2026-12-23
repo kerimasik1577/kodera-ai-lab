@@ -2869,6 +2869,62 @@ body[data-contrast=true] :is(.k11OCard,.k11Chip,.k11ConfBar,.k11ConfBtns button,
   .k11OutcomeGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .k11SumGrid,.k11BloomGrid{grid-template-columns:1fr}
 }
+
+/* Phase 12 — Visual Legend Bar, Wide Stage Focus Mode, 3D Camera Controls & Lab Polish */
+.k12bar{margin:0 0 10px;padding:9px 12px;border-radius:13px;border:1px solid var(--bord);background:var(--paper);box-shadow:0 2px 10px color-mix(in srgb,var(--ink) 5%,transparent);display:grid;gap:6px;min-width:0}
+.k12barTop{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.k12legToggle{display:none;min-height:30px;padding:4px 9px;font-size:.76rem;border-radius:8px;background:var(--sub);color:var(--ink);border:1px solid var(--bord)}
+.k12legend{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;flex:1 1 280px}
+.k12legItem{display:inline-flex;align-items:center;gap:5px;font-size:.77rem;font-weight:650;color:var(--ink);line-height:1.25}
+.k12swatch{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;border:1.5px solid currentColor;background:color-mix(in srgb,currentColor 11%,var(--paper));font-size:.72rem;font-weight:800;line-height:1;flex:none}
+.k12barRight{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-left:auto}
+.k12modeTag{display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;font-size:.72rem;font-weight:800;border:1px solid var(--bord);background:var(--sub);color:var(--muted)}
+.k12modeTag.is3d{background:var(--pale);color:var(--ac);border-color:color-mix(in srgb,var(--ac) 30%,var(--paper))}
+.k12modeTag.is2d{background:#eef6ff;color:#0b4a8b;border-color:#a9cdf7}
+.k12modeTag.isRate{background:#fff3e6;color:#8f3a00;border-color:#f0b984}
+.k12modeTag.isCb{background:#f3e8ff;color:#5b21b6;border-color:#d8b4fe}
+.k12wideBtn{min-height:32px;padding:4px 10px;font-size:.77rem;font-weight:750;border-radius:9px;background:var(--sub);color:var(--ac);border:1px solid color-mix(in srgb,var(--ac) 30%,var(--bord))}
+.k12wideBtn:hover,.k12wideBtn.isActive{background:var(--pale);border-color:var(--ac)}
+.k12cue{font-size:.76rem;color:var(--muted);line-height:1.35}
+
+/* Wide Stage Focus Mode across all 12 labs */
+.k8lab.k12wide .k8work{grid-template-columns:minmax(0,1fr)}
+.k8lab.k12wide .k8rail{display:none}
+.k8lab.k12wide .k8stage .k8split .nn3DStage:not(.compact){height:clamp(380px,62vh,640px)}
+.k8lab.k12wide .k8stage .k8split .world{height:clamp(360px,58vh,600px)}
+.k8lab.k12wide .k8stage .k8split .k6map>svg{max-height:clamp(280px,50vh,460px)}
+
+/* Shared 3D Camera Tools (+ / − / ↺) */
+.k12camTools{display:inline-flex;align-items:center;gap:3px;padding:2px;border-radius:10px;background:rgba(10,18,34,.72);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(8px)}
+.k12camBtn{min-width:28px;min-height:28px;padding:0 6px;border-radius:7px;border:0;background:transparent;color:#f8fafc;font-size:.86rem;font-weight:800;line-height:1;box-shadow:none}
+.k12camBtn:hover{background:rgba(255,255,255,.2);color:#fff}
+.k12camBtn:focus-visible{outline:2px solid #fbbf24;outline-offset:1px}
+
+/* Refined 3D Stage Framing, HUD Polish & 2D Interactive Diagram Polish */
+.rl3DStage{border:1px solid color-mix(in srgb,var(--ac) 22%,var(--bord));box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 24px rgba(10,20,40,.12)}
+.rl3DStage canvas:focus-visible{outline:3px solid #fbbf24;outline-offset:-3px}
+.rl3DPill{backdrop-filter:blur(8px);box-shadow:0 2px 8px rgba(0,0,0,.22)}
+.nn3DTag{backdrop-filter:blur(8px);box-shadow:0 3px 10px rgba(0,0,0,.26)}
+.k6map{border:1px solid color-mix(in srgb,var(--ac) 24%,var(--bord));border-radius:14px;background:linear-gradient(180deg,color-mix(in srgb,var(--pale) 35%,var(--paper)),var(--paper));padding:10px 12px}
+.k6map>svg{background:var(--paper);border-radius:10px;border:1px solid var(--bord)}
+.k6map figcaption{font-weight:800;font-size:.84rem;color:var(--ac);margin-bottom:6px}
+
+/* Tactile Polish for Stat Cards & Labs 1–4 Interactive Surfaces */
+.rlStatCard{transition:transform .16s ease,border-color .16s ease}
+.rlStatCard:hover{border-color:color-mix(in srgb,var(--ac) 45%,var(--bord))}
+.tile,.qOption,.listMission{transition:transform .14s ease,border-color .14s ease,box-shadow .14s ease}
+
+body[data-reduce=true] :is(.rlStatCard,.tile,.qOption,.listMission){transition:none!important;transform:none!important}
+@media(prefers-reduced-motion:reduce){:is(.rlStatCard,.tile,.qOption,.listMission){transition:none!important;transform:none!important}}
+body[data-contrast=true] :is(.k12bar,.k12swatch,.k12modeTag,.k12wideBtn,.k12camTools,.k12camBtn,.k6map){background:var(--paper)!important;color:var(--ink)!important;border:2px solid currentColor!important;backdrop-filter:none!important}
+
+@media(max-width:760px){
+  .k12bar{padding:8px 10px}
+  .k12legToggle{display:inline-flex;align-items:center}
+  .k12legend{flex-basis:100%}
+  .k12barRight{margin-left:0}
+  .k12camBtn{min-width:34px;min-height:34px}
+}
 </style>
 </head>
 <body>
@@ -13707,6 +13763,7 @@ function rl3DBoard({
   badgeText = ""
 }) {
   let mountRef = x.useRef(null);
+  let camApiRef = x.useRef(null);
   let [camMode, setCamMode] = x.useState(0); // 0: Izometrik, 1: Takip, 2: Ustten
   let [webglFailed, setWebglFailed] = x.useState(!1); k7UseFallback(webglFailed);
   let [hoveredTile, setHoveredTile] = x.useState(-1);
@@ -14191,6 +14248,15 @@ function rl3DBoard({
     }
 
     let dom = renderer.domElement;
+    // Phase 12: shared zoom / keyboard orbit / reset helpers
+    const baseYaw = orbitYaw, basePitch = orbitPitch, baseDist = orbitDist;
+    const camApi = {
+      zoom: k => { orbitDist = Math.max(baseDist * 0.6, Math.min(baseDist * 1.5, orbitDist * k)); },
+      nudge: (dy, dp) => { orbitYaw += dy; orbitPitch = Math.max(0.32, Math.min(1.42, orbitPitch + dp)); },
+      reset: () => { orbitYaw = baseYaw; orbitPitch = basePitch; orbitDist = baseDist; }
+    };
+    const detachCam = k12AttachCamera(dom, camApi, { dblclick: false });
+    camApiRef.current = camApi;
     dom.onpointerdown = ev => {
       dragState = { x: ev.clientX, y: ev.clientY, yaw: orbitYaw, pitch: orbitPitch, moved: !1 };
       dom.setPointerCapture && dom.setPointerCapture(ev.pointerId);
@@ -14322,13 +14388,13 @@ function rl3DBoard({
       // Camera mode positioning
       if (st.camMode === 1) {
         // Follow Koda closely
-        let cx = curRx + Math.sin(orbitYaw) * 5.4;
-        let cz = curRz + Math.cos(orbitYaw) * 5.4;
-        camera.position.lerp(new Z(cx, 4.5, cz), 0.1);
+        let cx = curRx + Math.sin(orbitYaw) * 5.4 * (orbitDist / baseDist);
+        let cz = curRz + Math.cos(orbitYaw) * 5.4 * (orbitDist / baseDist);
+        camera.position.lerp(new Z(cx, 4.5 * (orbitDist / baseDist), cz), 0.1);
         camera.lookAt(curRx, 0.5, curRz);
       } else if (st.camMode === 2) {
         // Top-down tactical view (ideal for painting walls/hazards!)
-        camera.position.lerp(new Z(0, compact ? 14.2 : 13.2, 0.9), 0.14);
+        camera.position.lerp(new Z(0, (compact ? 14.2 : 13.2) * (orbitDist / baseDist), 0.9), 0.14);
         camera.lookAt(0, 0, 0);
       } else {
         // Classic 3/4 Isometric Diorama orbit
@@ -14345,6 +14411,8 @@ function rl3DBoard({
 
     return () => {
       cancelAnimationFrame(rafId);
+      detachCam();
+      camApiRef.current = null;
       perf6.close(scene);
       sceneApiRef.current = null;
       try {
@@ -14389,6 +14457,7 @@ function rl3DBoard({
             className: "rl3DPill",
             children: [W.jsx("i", {}), G("3B WebGL|3D WebGL"), badgeText ? " · " + badgeText : ""]
           }),
+          !compact && W.jsx(K12CamTools, { apiRef: camApiRef, onResetExtra: () => setCamMode(0) }),
           !compact &&
             W.jsxs("div", {
               className: "rl3DCamGroup",
@@ -15497,6 +15566,7 @@ function nn3DStage({
   onViewChange = null
 }) {
   let mountRef = x.useRef(null);
+  let camApiRef = x.useRef(null);
   let labelInRef = x.useRef(null);
   let labelHidRef = x.useRef(null);
   let labelOutRef = x.useRef(null);
@@ -16120,6 +16190,15 @@ function nn3DStage({
     }
 
     let dom = renderer.domElement;
+    // Phase 12: shared zoom / keyboard orbit / reset helpers
+    const baseYaw = orbitYaw, basePitch = orbitPitch, baseDist = orbitDist;
+    const camApi = {
+      zoom: k => { orbitDist = Math.max(baseDist * 0.6, Math.min(baseDist * 1.5, orbitDist * k)); },
+      nudge: (dy, dp) => { orbitYaw += dy; orbitPitch = Math.max(0.14, Math.min(1.38, orbitPitch + dp)); },
+      reset: () => { orbitYaw = baseYaw; orbitPitch = basePitch; orbitDist = baseDist; }
+    };
+    const detachCam = k12AttachCamera(dom, camApi, { dblclick: false });
+    camApiRef.current = camApi;
     dom.onpointerdown = ev => {
       dragState = { x: ev.clientX, y: ev.clientY, yaw: orbitYaw, pitch: orbitPitch, moved: !1 };
       dom.setPointerCapture && dom.setPointerCapture(ev.pointerId);
@@ -16302,11 +16381,11 @@ function nn3DStage({
       let targetPitch = orbitPitch;
       if (st.viewMode === 1) {
         targetLookY = 2.88;
-        targetDist = compact ? 9.2 : 8.2;
+        targetDist = (compact ? 9.2 : 8.2) * (orbitDist / baseDist);
         targetPitch = Math.min(orbitPitch, 0.3);
       } else if (st.viewMode === 2) {
         targetLookY = 0.45;
-        targetDist = compact ? 11.2 : 10.2;
+        targetDist = (compact ? 11.2 : 10.2) * (orbitDist / baseDist);
         targetPitch = Math.max(orbitPitch, 0.64);
       }
 
@@ -16333,6 +16412,8 @@ function nn3DStage({
 
     return () => {
       cancelAnimationFrame(rafId);
+      detachCam();
+      camApiRef.current = null;
       perf6.close(scene);
       sceneApiRef.current = null;
       try {
@@ -16415,6 +16496,7 @@ function nn3DStage({
                 W.jsxs("div", {
                   className: "nnTopRightCtrls",
                   children: [
+                    W.jsx(K12CamTools, { apiRef: camApiRef }),
                     W.jsxs("div", {
                       className: "rl3DCamGroup nn3DCamGroup",
                       role: "group",
@@ -17895,6 +17977,7 @@ function gal3DStage({
   onPickWord = null
 }) {
   let mountRef = x.useRef(null);
+  let camApiRef = x.useRef(null);
   let labelsWrapRef = x.useRef(null);
 
   let [camMode, setCamMode] = x.useState(0); // 0: 3B Galaksi, 1: Yakın, 2: Üstten
@@ -18384,6 +18467,15 @@ function gal3DStage({
     }
 
     let dom = renderer.domElement;
+    // Phase 12: shared zoom / keyboard orbit / reset helpers
+    const baseYaw = orbitYaw, basePitch = orbitPitch, baseDist = orbitDist;
+    const camApi = {
+      zoom: k => { orbitDist = Math.max(baseDist * 0.6, Math.min(baseDist * 1.5, orbitDist * k)); },
+      nudge: (dy, dp) => { orbitYaw += dy; orbitPitch = Math.max(0.14, Math.min(1.42, orbitPitch + dp)); },
+      reset: () => { orbitYaw = baseYaw; orbitPitch = basePitch; orbitDist = baseDist; }
+    };
+    const detachCam = k12AttachCamera(dom, camApi, { dblclick: false });
+    camApiRef.current = camApi;
     dom.onpointerdown = ev => {
       dragState = { x: ev.clientX, y: ev.clientY, yaw: orbitYaw, pitch: orbitPitch, moved: !1 };
       dom.setPointerCapture && dom.setPointerCapture(ev.pointerId);
@@ -18456,10 +18548,10 @@ function gal3DStage({
       let dist = orbitDist;
       let pitch = orbitPitch;
       if (st.camMode === 1) {
-        dist = compact ? 8.2 : 7.4;
+        dist = (compact ? 8.2 : 7.4) * (orbitDist / baseDist);
         pitch = Math.min(orbitPitch, 0.34);
       } else if (st.camMode === 2) {
-        dist = compact ? 11.4 : 10.6;
+        dist = (compact ? 11.4 : 10.6) * (orbitDist / baseDist);
         pitch = 1.32;
         lookY = 0.8;
       }
@@ -18523,6 +18615,8 @@ function gal3DStage({
 
     return () => {
       cancelAnimationFrame(rafId);
+      detachCam();
+      camApiRef.current = null;
       perf6.close(scene);
       sceneApiRef.current = null;
       try {
@@ -18536,7 +18630,7 @@ function gal3DStage({
     sceneApiRef.current && sceneApiRef.current.sync();
   }, [mode, points, centroids, assignments, showLinks, radarRadius, anomalyFlags, selectedWordId, nearestIds, analogy]);
 
-  if (webglFailed || k6Flat()) return W.jsx(K6Map,{kind:"gal",mode,points,centroids,assignments,anomalyFlags,onPickWord,onDropStar,nearestIds,selectedWordId,badgeText,storyText});
+  if (webglFailed || k6Flat()) return W.jsx(K6Map,{kind:"gal",mode,anomalyRadius:mode==="anomaly"?radarRadius:0,points,centroids,assignments,anomalyFlags,onPickWord,onDropStar,nearestIds,selectedWordId,badgeText,storyText});
 
   return W.jsxs("div", {
     className: "nnStageWrap",
@@ -18562,6 +18656,7 @@ function gal3DStage({
                 W.jsxs("div", {
                   className: "nnTopRightCtrls",
                   children: [
+                    W.jsx(K12CamTools, { apiRef: camApiRef, onResetExtra: () => setCamMode(0) }),
                     W.jsxs("div", {
                       className: "rl3DCamGroup gal3DCamGroup",
                       role: "group",
@@ -19670,6 +19765,7 @@ function snd3DStage({
   storyText = ""
 }) {
   let mountRef = x.useRef(null);
+  let camApiRef = x.useRef(null);
   let lblLowRef = x.useRef(null);
   let lblMidRef = x.useRef(null);
   let lblHighRef = x.useRef(null);
@@ -19839,6 +19935,15 @@ function snd3DStage({
     let drag = null;
 
     let dom = renderer.domElement;
+    // Phase 12: shared zoom / keyboard orbit / reset helpers
+    const baseYaw = orbitYaw, basePitch = orbitPitch, baseDist = orbitDist;
+    const camApi = {
+      zoom: k => { orbitDist = Math.max(baseDist * 0.6, Math.min(baseDist * 1.5, orbitDist * k)); },
+      nudge: (dy, dp) => { orbitYaw += dy; orbitPitch = Math.max(0.18, Math.min(1.38, orbitPitch + dp)); },
+      reset: () => { orbitYaw = baseYaw; orbitPitch = basePitch; orbitDist = baseDist; }
+    };
+    const detachCam = k12AttachCamera(dom, camApi);
+    camApiRef.current = camApi;
     dom.onpointerdown = ev => {
       drag = { x: ev.clientX, y: ev.clientY, yaw: orbitYaw, pitch: orbitPitch };
       dom.setPointerCapture && dom.setPointerCapture(ev.pointerId);
@@ -19933,7 +20038,7 @@ function snd3DStage({
         highWall.position.x = (st.highCut - 5.5) * 0.48 + 0.25;
       }
 
-      let dist = st.camMode === 1 ? (compact ? 8.8 : 7.9) : orbitDist;
+      let dist = st.camMode === 1 ? (compact ? 8.8 : 7.9) * (orbitDist / baseDist) : orbitDist;
       let pitch = st.camMode === 2 ? 1.28 : st.camMode === 1 ? Math.min(orbitPitch, 0.36) : orbitPitch;
       let lookY = st.camMode === 2 ? 0.5 : 1.15;
       let horiz = dist * Math.cos(pitch);
@@ -19953,6 +20058,8 @@ function snd3DStage({
     rafId = requestAnimationFrame(animate);
     return () => {
       cancelAnimationFrame(rafId);
+      detachCam();
+      camApiRef.current = null;
       perf6.close(scene);
       try {
         renderer.dispose();
@@ -19996,6 +20103,7 @@ function snd3DStage({
                 W.jsxs("div", {
                   className: "nnTopRightCtrls",
                   children: [
+                    W.jsx(K12CamTools, { apiRef: camApiRef, onResetExtra: () => setCamMode(0) }),
                     W.jsxs("div", {
                       className: "rl3DCamGroup snd3DCamGroup",
                       role: "group",
@@ -20865,6 +20973,7 @@ function diff3DStage({
   storyText = ""
 }) {
   let mountRef = x.useRef(null);
+  let camApiRef = x.useRef(null);
   let lblTopRef = x.useRef(null);
   let lblNoiseRef = x.useRef(null);
 
@@ -20993,6 +21102,15 @@ function diff3DStage({
     let orbitDist = compact ? 9.6 : 8.8;
     let drag = null;
     let dom = renderer.domElement;
+    // Phase 12: shared zoom / keyboard orbit / reset helpers
+    const baseYaw = orbitYaw, basePitch = orbitPitch, baseDist = orbitDist;
+    const camApi = {
+      zoom: k => { orbitDist = Math.max(baseDist * 0.6, Math.min(baseDist * 1.5, orbitDist * k)); },
+      nudge: (dy, dp) => { orbitYaw += dy; orbitPitch = Math.max(0.08, Math.min(1.36, orbitPitch + dp)); },
+      reset: () => { orbitYaw = baseYaw; orbitPitch = basePitch; orbitDist = baseDist; }
+    };
+    const detachCam = k12AttachCamera(dom, camApi);
+    camApiRef.current = camApi;
     dom.onpointerdown = ev => {
       drag = { x: ev.clientX, y: ev.clientY, yaw: orbitYaw, pitch: orbitPitch };
       dom.setPointerCapture && dom.setPointerCapture(ev.pointerId);
@@ -21069,7 +21187,7 @@ function diff3DStage({
         it.mat.emissive.copy(it.curCol).multiplyScalar(0.18);
       }
 
-      let dist = st.camMode === 1 ? (compact ? 7.2 : 6.4) : orbitDist;
+      let dist = st.camMode === 1 ? (compact ? 7.2 : 6.4) * (orbitDist / baseDist) : orbitDist;
       let pitch = st.camMode === 2 ? 1.25 : st.camMode === 1 ? Math.min(orbitPitch, 0.28) : orbitPitch;
       let lookY = st.camMode === 2 ? 1.1 : 1.65;
       let horiz = dist * Math.cos(pitch);
@@ -21088,6 +21206,8 @@ function diff3DStage({
     rafId = requestAnimationFrame(animate);
     return () => {
       cancelAnimationFrame(rafId);
+      detachCam();
+      camApiRef.current = null;
       perf6.close(scene);
       try {
         renderer.dispose();
@@ -21134,6 +21254,7 @@ function diff3DStage({
                 W.jsxs("div", {
                   className: "nnTopRightCtrls",
                   children: [
+                    W.jsx(K12CamTools, { apiRef: camApiRef, onResetExtra: () => setCamMode(0) }),
                     W.jsxs("div", {
                       className: "rl3DCamGroup diff3DCamGroup",
                       role: "group",
@@ -21917,6 +22038,7 @@ function det3DStage({
   storyText = ""
 }) {
   let mountRef = x.useRef(null);
+  let camApiRef = x.useRef(null);
   let lbl1Ref = x.useRef(null);
   let lbl2Ref = x.useRef(null);
 
@@ -22956,6 +23078,15 @@ function det3DStage({
     let orbitDist = compact ? 10.6 : 9.6;
     let drag = null;
     let dom = renderer.domElement;
+    // Phase 12: shared zoom / keyboard orbit / reset helpers
+    const baseYaw = orbitYaw, basePitch = orbitPitch, baseDist = orbitDist;
+    const camApi = {
+      zoom: k => { orbitDist = Math.max(baseDist * 0.6, Math.min(baseDist * 1.5, orbitDist * k)); },
+      nudge: (dy, dp) => { orbitYaw += dy; orbitPitch = Math.max(0.14, Math.min(1.36, orbitPitch + dp)); },
+      reset: () => { orbitYaw = baseYaw; orbitPitch = basePitch; orbitDist = baseDist; }
+    };
+    const detachCam = k12AttachCamera(dom, camApi);
+    camApiRef.current = camApi;
     dom.onpointerdown = ev => {
       drag = { x: ev.clientX, y: ev.clientY, yaw: orbitYaw, pitch: orbitPitch };
       dom.setPointerCapture && dom.setPointerCapture(ev.pointerId);
@@ -23031,7 +23162,7 @@ function det3DStage({
         bp.orb.position.set(bp.nx * u, 1.56 + (bp.ny - 1.56) * u, bp.nz * u);
       }
 
-      let dist = st.camMode === 1 ? (compact ? 7.4 : 6.6) : orbitDist;
+      let dist = st.camMode === 1 ? (compact ? 7.4 : 6.6) * (orbitDist / baseDist) : orbitDist;
       let pitch = st.camMode === 2 ? 1.28 : st.camMode === 1 ? Math.min(orbitPitch, 0.34) : orbitPitch;
       let lookY = st.camMode === 2 ? 0.65 : 1.18;
       let horiz = dist * Math.cos(pitch);
@@ -23050,6 +23181,8 @@ function det3DStage({
     rafId = requestAnimationFrame(animate);
     return () => {
       cancelAnimationFrame(rafId);
+      detachCam();
+      camApiRef.current = null;
       perf6.close(scene);
       sceneApiRef.current = null;
       for (let i = 0; i < textures.length; i++) {
@@ -23121,6 +23254,7 @@ function det3DStage({
                 W.jsxs("div", {
                   className: "nnTopRightCtrls",
                   children: [
+                    W.jsx(K12CamTools, { apiRef: camApiRef, onResetExtra: () => setCamMode(0) }),
                     W.jsxs("div", {
                       className: "rl3DCamGroup det3DCamGroup",
                       role: "group",
@@ -23673,6 +23807,7 @@ function fair3DStage({
   storyText = ""
 }) {
   let mountRef = x.useRef(null);
+  let camApiRef = x.useRef(null);
   let lblARef = x.useRef(null);
   let lblBRef = x.useRef(null);
   let lblTopRef = x.useRef(null);
@@ -24121,6 +24256,15 @@ function fair3DStage({
     let orbitDist = compact ? 10.2 : 9.3;
     let drag = null;
     let dom = renderer.domElement;
+    // Phase 12: shared zoom / keyboard orbit / reset helpers
+    const baseYaw = orbitYaw, basePitch = orbitPitch, baseDist = orbitDist;
+    const camApi = {
+      zoom: k => { orbitDist = Math.max(baseDist * 0.6, Math.min(baseDist * 1.5, orbitDist * k)); },
+      nudge: (dy, dp) => { orbitYaw += dy; orbitPitch = Math.max(0.08, Math.min(1.28, orbitPitch + dp)); },
+      reset: () => { orbitYaw = baseYaw; orbitPitch = basePitch; orbitDist = baseDist; }
+    };
+    const detachCam = k12AttachCamera(dom, camApi);
+    camApiRef.current = camApi;
     dom.onpointerdown = ev => {
       drag = { x: ev.clientX, y: ev.clientY, yaw: orbitYaw, pitch: orbitPitch };
       dom.setPointerCapture && dom.setPointerCapture(ev.pointerId);
@@ -24218,7 +24362,7 @@ function fair3DStage({
       ancL.set(lx, ly + 0.45, 0);
       ancR.set(rx, ry + 0.45, 0);
 
-      let dist = st.camMode === 1 ? (compact ? 7.6 : 6.8) : orbitDist;
+      let dist = st.camMode === 1 ? (compact ? 7.6 : 6.8) * (orbitDist / baseDist) : orbitDist;
       let pitch = st.camMode === 2 ? 1.18 : st.camMode === 1 ? 0.22 : orbitPitch;
       let lookY = 1.82;
       let horiz = dist * Math.cos(pitch);
@@ -24238,6 +24382,8 @@ function fair3DStage({
     rafId = requestAnimationFrame(animate);
     return () => {
       cancelAnimationFrame(rafId);
+      detachCam();
+      camApiRef.current = null;
       perf6.close(scene);
       for (let i = 0; i < textures.length; i++) {
         try { textures[i].dispose(); } catch {}
@@ -24249,7 +24395,7 @@ function fair3DStage({
     };
   }, [compact, U.settings.dark, k6quality(), webglFailed]);
 
-  if (webglFailed || k6Flat()) return W.jsx(K6Map,{kind:"fair",rateA,rateB,labelA,labelB,badgeText,storyText});
+  if (webglFailed || k6Flat()) return W.jsx(K6Map,{kind:"fair",rateA,rateB,labelA,labelB,fair,badgeText,storyText});
 
   let gap = Math.abs(rateA - rateB);
 
@@ -24282,6 +24428,7 @@ function fair3DStage({
                 W.jsxs("div", {
                   className: "nnTopRightCtrls",
                   children: [
+                    W.jsx(K12CamTools, { apiRef: camApiRef, onResetExtra: () => setCamMode(0) }),
                     W.jsxs("div", {
                       className: "rl3DCamGroup fair3DCamGroup",
                       role: "group",
@@ -24785,6 +24932,7 @@ function swarm3DStage({
   storyText = ""
 }) {
   let mountRef = x.useRef(null);
+  let camApiRef = x.useRef(null);
   let lblFleetRef = x.useRef(null);
   let lblIslandRef = x.useRef(null);
 
@@ -25345,6 +25493,15 @@ function swarm3DStage({
     let orbitDist = compact ? 10.8 : 9.8;
     let drag = null;
     let dom = renderer.domElement;
+    // Phase 12: shared zoom / keyboard orbit / reset helpers
+    const baseYaw = orbitYaw, basePitch = orbitPitch, baseDist = orbitDist;
+    const camApi = {
+      zoom: k => { orbitDist = Math.max(baseDist * 0.6, Math.min(baseDist * 1.5, orbitDist * k)); },
+      nudge: (dy, dp) => { orbitYaw += dy; orbitPitch = Math.max(0.16, Math.min(1.36, orbitPitch + dp)); },
+      reset: () => { orbitYaw = baseYaw; orbitPitch = basePitch; orbitDist = baseDist; }
+    };
+    const detachCam = k12AttachCamera(dom, camApi);
+    camApiRef.current = camApi;
     dom.onpointerdown = ev => {
       drag = { x: ev.clientX, y: ev.clientY, yaw: orbitYaw, pitch: orbitPitch };
       dom.setPointerCapture && dom.setPointerCapture(ev.pointerId);
@@ -25525,7 +25682,7 @@ function swarm3DStage({
         ancFleet.set(centerSum.x / activeN, centerSum.y / activeN + 0.72, centerSum.z / activeN);
       }
 
-      let dist = st.camMode === 1 ? (compact ? 7.6 : 6.8) : orbitDist;
+      let dist = st.camMode === 1 ? (compact ? 7.6 : 6.8) * (orbitDist / baseDist) : orbitDist;
       let pitch = st.camMode === 2 ? 1.28 : st.camMode === 1 ? 0.32 : orbitPitch;
       let lookY = st.camMode === 2 ? 0.8 : 1.28;
       let horiz = dist * Math.cos(pitch);
@@ -25544,6 +25701,8 @@ function swarm3DStage({
     rafId = requestAnimationFrame(animate);
     return () => {
       cancelAnimationFrame(rafId);
+      detachCam();
+      camApiRef.current = null;
       perf6.close(scene);
       for (let i = 0; i < textures.length; i++) {
         try { textures[i].dispose(); } catch {}
@@ -25581,6 +25740,7 @@ function swarm3DStage({
                 W.jsxs("div", {
                   className: "nnTopRightCtrls",
                   children: [
+                    W.jsx(K12CamTools, { apiRef: camApiRef, onResetExtra: () => setCamMode(0) }),
                     W.jsxs("div", {
                       className: "rl3DCamGroup swarm3DCamGroup",
                       role: "group",
@@ -30004,6 +30164,250 @@ function K11TeacherAssessmentCard({ rows, labFilter = 'all', studentFilter = 'al
           : hEl('p', { style: { margin: '6px 0 0' } }, G('Öğrenciler kısa testlerde isteğe bağlı eminlik düzeyini işaretledikçe sınıf kalibrasyon özeti burada görünür.|Class calibration stats appear here once students use the optional confidence selector in quick checks.')))));
 }
 
+// Phase 12 — Visual Legend & Interactive Affordance Catalog for all 12 labs.
+// Each legend entry uses [symbol, standardColor, colorblindSafeColor, bilingualLabel]
+// so visual cues NEVER rely on color alone.
+
+const k12LabVisuals = {
+  training: {
+    has3D: false,
+    cue3D: 'Kartları tıklayıp sınıflandır, test bandında görmediği nesneleri tek tek sına.|Click items to inspect or label, then test unseen objects on the belt.',
+    cue2D: 'Kartları tıklayıp sınıflandır, test bandında görmediği nesneleri tek tek sına.|Click items to inspect or label, then test unseen objects on the belt.',
+    legend: [
+      ['●', '#2563eb', '#005a94', 'Plastik|Plastic'],
+      ['■', '#64748b', '#475569', 'Metal|Metal'],
+      ['▲', '#d97706', '#b34900', 'Kâğıt|Paper'],
+      ['◆', '#0d9488', '#006752', 'Cam|Glass']
+    ]
+  },
+  city: {
+    has3D: false,
+    cue3D: 'Hava durumunu ve güven eşiğini değiştir, sürüşten sonra karar kaydındaki kamera karelerini incele.|Adjust weather and confidence threshold, then inspect camera frames in the decision log.',
+    cue2D: 'Hava durumunu ve güven eşiğini değiştir, sürüşten sonra karar kaydındaki kamera karelerini incele.|Adjust weather and confidence threshold, then inspect camera frames in the decision log.',
+    legend: [
+      ['■', '#2563eb', '#005a94', 'Tabela tahmini|Sign prediction'],
+      ['▲', '#d97706', '#b34900', 'Yaya / Dikkat|Pedestrian / Caution'],
+      ['◎', '#7c3aed', '#663c7a', 'Güven eşiği|Confidence threshold'],
+      ['▬', '#dc2626', '#9a3412', 'Fren kararı|Brake action']
+    ]
+  },
+  llm: {
+    has3D: false,
+    cue3D: 'Metin parçalarını, olasılık çubuklarını ve kaynak belgeleri yan yana karşılaştır.|Compare tokens, probability bars, and reference documents side by side.',
+    cue2D: 'Metin parçalarını, olasılık çubuklarını ve kaynak belgeleri yan yana karşılaştır.|Compare tokens, probability bars, and reference documents side by side.',
+    legend: [
+      ['◫', '#2563eb', '#005a94', 'Metin parçası (token)|Token'],
+      ['▬', '#7c3aed', '#663c7a', 'Aday olasılığı|Next-word probability'],
+      ['✓', '#059669', '#006752', 'Kaynak destekli|Source supported'],
+      ['✕', '#dc2626', '#b34900', 'Çelişen / Yetersiz|Contradicted / Unverified']
+    ]
+  },
+  social: {
+    has3D: false,
+    cue3D: 'Klipleri beğen, kaydet veya geç; her tepkinin sıradaki önerileri nasıl kaydırdığını izle.|Like, save, or skip clips and watch each reaction reorder upcoming recommendations.',
+    cue2D: 'Klipleri beğen, kaydet veya geç; her tepkinin sıradaki önerileri nasıl kaydırdığını izle.|Like, save, or skip clips and watch each reaction reorder upcoming recommendations.',
+    legend: [
+      ['♥', '#e11d48', '#b34900', 'Beğeni sinyali|Like signal'],
+      ['★', '#d97706', '#663c7a', 'Kaydetme|Save signal'],
+      ['⏭', '#64748b', '#475569', 'Geçme|Skip signal'],
+      ['◎', '#059669', '#006752', 'Konu çeşitliliği|Topic diversity']
+    ]
+  },
+  rl: {
+    has3D: true,
+    cue3D: 'Sürükle: 3B döndür · +/−: Yakınlaş · ↺ veya 0 tuşu: Açıyı sıfırla · Kareye tıkla: İncele.|Drag: orbit 3D · +/−: zoom · ↺ or 0 key: reset view · Click tile: inspect.',
+    cue2D: '2B ızgarada karelere tıkla; oklar öğrenilen en güçlü hareket yönünü gösterir.|Click tiles on the 2D grid; arrows show the strongest learned action.',
+    legend: [
+      ['●', '#0e8e6c', '#006752', 'Ajan robot|Agent robot'],
+      ['⚑', '#2563eb', '#005a94', 'Hedef bayrağı|Goal flag'],
+      ['★', '#d97706', '#b34900', 'Bonus yıldız|Bonus star'],
+      ['▲', '#dc2626', '#663c7a', 'Tuzak cezası|Hazard penalty']
+    ]
+  },
+  brain: {
+    has3D: true,
+    cue3D: 'Sürükle: 3B beyni döndür · +/−: Yakınlaş · ↺ veya 0 tuşu: Açıyı sıfırla · Topa tıkla: İncele.|Drag: orbit 3D brain · +/−: zoom · ↺ or 0 key: reset view · Click sphere: inspect.',
+    cue2D: '2B karar haritasında renkli bölgeler ağın tahminini, sarı halkalar hataları gösterir.|In the 2D boundary map, shaded zones show predictions and amber rings mark errors.',
+    legend: [
+      ['●', '#1d57d6', '#005a94', 'Mavi sınıf (1)|Blue class (1)'],
+      ['▲', '#e11d48', '#b34900', 'Mercan sınıf (0)|Coral class (0)'],
+      ['◎', '#d97706', '#663c7a', 'Yanlış tahmin halkası|Error ring'],
+      ['▬', '#059669', '#006752', 'Sinaps ağırlığı|Synapse weight']
+    ]
+  },
+  galaxy: {
+    has3D: true,
+    cue3D: 'Sürükle: 3B galaksiyi döndür · +/−: Yakınlaş · ↺ veya 0 tuşu: Açıyı sıfırla.|Drag: orbit 3D galaxy · +/−: zoom · ↺ or 0 key: reset view.',
+    cue2D: '2B dağılım grafiğinde her ✚ işareti küme merkezini, ! işareti aykırı yıldızı gösterir.|In the 2D scatter plot, ✚ marks each cluster center and ! marks outliers.',
+    legend: [
+      ['●', '#0a7da6', '#005a94', 'Yıldız noktası|Star point'],
+      ['✚', '#7c3aed', '#663c7a', 'Küme mıknatısı|Cluster centroid'],
+      ['◎', '#059669', '#006752', 'Anomali radarı|Anomaly radar'],
+      ['!', '#d97706', '#b34900', 'Aykırı yıldız|Outlier star']
+    ]
+  },
+  sound: {
+    has3D: true,
+    cue3D: 'Sürükle: 3B ses dağını döndür · +/−: Yakınlaş · Çift tık veya ↺: Açıyı sıfırla.|Drag: orbit 3D spectrogram · +/−: zoom · Double-click or ↺: reset view.',
+    cue2D: '2B frekans grafiğinde soldaki sütunlar pes (bas), sağdaki sütunlar tiz sesleri gösterir.|In the 2D chart, left bars show low bass frequencies and right bars show high treble.',
+    legend: [
+      ['◀', '#2563eb', '#005a94', 'Pes / Bas (sol)|Low / Bass (left)'],
+      ['■', '#059669', '#006752', 'Orta melodi|Mid melody'],
+      ['▶', '#b5179e', '#663c7a', 'Tiz / İnce (sağ)|High / Treble (right)'],
+      ['◫', '#64748b', '#475569', 'Filtrelenen bant|Filtered band']
+    ]
+  },
+  diff: {
+    has3D: true,
+    cue3D: 'Sürükle: 3B heykeli 360° döndür · +/−: Yakınlaş · Çift tık veya ↺: Açıyı sıfırla.|Drag: orbit 3D sculpture · +/−: zoom · Double-click or ↺: reset view.',
+    cue2D: '2B parçacık haritasında gürültü azaldıkça noktaların hedef yapıya yaklaşmasını izle.|In the 2D particle view, watch scattered dots converge into structure as noise drops.',
+    legend: [
+      ['✦', '#d9480f', '#b34900', 'Gürültü adımı|Noise step'],
+      ['◆', '#2563eb', '#005a94', 'Netleşen yapı|Emerging shape'],
+      ['◎', '#059669', '#006752', 'CFG dengesi|CFG balance'],
+      ['↻', '#7c3aed', '#663c7a', 'Tohum (Seed)|Seed']
+    ]
+  },
+  detective: {
+    has3D: true,
+    cue3D: 'Sürükle: Sahneyi her açıdan incele · +/−: Yakınlaş · Çift tık veya ↺: Açıyı sıfırla.|Drag: inspect from any angle · +/−: zoom · Double-click or ↺: reset view.',
+    cue2D: '2B inceleme çiziminde ışık ışınlarını, ayna eksenini ve etkinlik ritmini karşılaştır.|In the 2D diagram, compare light rays, mirror axis, and activity rhythm.',
+    legend: [
+      ['☀', '#d97706', '#b34900', 'Işık yönü|Light source'],
+      ['▬', '#be123c', '#663c7a', 'Gölge / Yansıma|Shadow / Reflection'],
+      ['✓', '#059669', '#006752', 'C2PA / Kanıt|C2PA / Evidence'],
+      ['?', '#475569', '#212121', 'Kanıt yetersiz|Insufficient evidence']
+    ]
+  },
+  fair: {
+    has3D: true,
+    cue3D: 'Sürükle: 3B Adalet Terazisini döndür · +/−: Yakınlaş · Çift tık veya ↺: Açıyı sıfırla.|Drag: orbit 3D Justice Scale · +/−: zoom · Double-click or ↺: reset view.',
+    cue2D: '2B terazi çubuğu iki grup arasındaki yüzde puan farkına göre eğilir.|The 2D scale beam tilts according to the percentage-point gap between groups.',
+    legend: [
+      ['●', '#1666b4', '#005a94', 'Grup A / Parlak|Group A / Bright'],
+      ['▲', '#9333ea', '#b34900', 'Grup B / Loş|Group B / Dim'],
+      ['⚖', '#059669', '#006752', 'Adil denge|Fair balance'],
+      ['⛨', '#475569', '#212121', 'Gizlilik & denetim|Privacy & oversight']
+    ]
+  },
+  swarm: {
+    has3D: true,
+    cue3D: 'Sürükle: 3B Eko-Adayı döndür · +/−: Yakınlaş · Çift tık veya ↺: Açıyı sıfırla.|Drag: orbit 3D Eco-Island · +/−: zoom · Double-click or ↺: reset view.',
+    cue2D: '2B ada haritasında kırmızı halkalar fırtınayı, kesikli çemberler kaçınma payını gösterir.|In the 2D island map, red circles mark storms and dashed rings show avoidance margins.',
+    legend: [
+      ['▲', '#2563eb', '#005a94', 'Kurtarma dronu|Rescue drone'],
+      ['◎', '#dc2626', '#b34900', 'Fırtına bölgesi|Storm hazard'],
+      ['⚑', '#a16207', '#663c7a', 'Acil işaretçi|Emergency beacon'],
+      ['✓', '#059669', '#006752', 'Kurtarılan hedef|Rescued beacon']
+    ]
+  }
+};
+
+// Phase 12 — Unified Interactive Stage Bar (Visual Legend, Live Mode Telemetry, Wide Stage Focus)
+// and Accessible 3D Camera Helpers (Zoom In/Out, Reset, Double-Click, Keyboard Orbit, Ctrl+Wheel).
+
+function k12AttachCamera(dom, api, opts) {
+  if (!dom || !api) return () => {};
+  const useDbl = !(opts && opts.dblclick === false);
+  const onDblClick = () => { if (useDbl) api.reset?.(); };
+  const onWheel = ev => {
+    if (!ev.ctrlKey && !ev.metaKey) return;
+    ev.preventDefault();
+    api.zoom?.(ev.deltaY > 0 ? 1.12 : 0.89);
+  };
+  const onKeyDown = ev => {
+    if (ev.key === 'ArrowLeft') { ev.preventDefault(); api.nudge?.(-0.22, 0); }
+    else if (ev.key === 'ArrowRight') { ev.preventDefault(); api.nudge?.(0.22, 0); }
+    else if (ev.key === 'ArrowUp') { ev.preventDefault(); api.nudge?.(0, 0.14); }
+    else if (ev.key === 'ArrowDown') { ev.preventDefault(); api.nudge?.(0, -0.14); }
+    else if (ev.key === '+' || ev.key === '=') { ev.preventDefault(); api.zoom?.(0.88); }
+    else if (ev.key === '-' || ev.key === '_') { ev.preventDefault(); api.zoom?.(1.14); }
+    else if (ev.key === '0' || ev.key === 'r' || ev.key === 'R') { ev.preventDefault(); api.reset?.(); }
+  };
+  dom.tabIndex = 0;
+  dom.addEventListener('dblclick', onDblClick);
+  dom.addEventListener('wheel', onWheel, { passive: false });
+  dom.addEventListener('keydown', onKeyDown);
+  return () => {
+    dom.removeEventListener('dblclick', onDblClick);
+    dom.removeEventListener('wheel', onWheel);
+    dom.removeEventListener('keydown', onKeyDown);
+  };
+}
+
+function K12CamTools({ apiRef, onResetExtra }) {
+  const hEl = x.createElement;
+  return hEl('div', { className: 'k12camTools', role: 'group', 'aria-label': G('Kamera kontrolleri|Camera controls') },
+    hEl('button', {
+      type: 'button',
+      className: 'k12camBtn',
+      title: G('Yakınlaş (+)|Zoom in (+)'),
+      'aria-label': G('Yakınlaş|Zoom in'),
+      onClick: () => apiRef.current?.zoom?.(0.86)
+    }, '+'),
+    hEl('button', {
+      type: 'button',
+      className: 'k12camBtn',
+      title: G('Uzaklaş (−)|Zoom out (−)'),
+      'aria-label': G('Uzaklaş|Zoom out'),
+      onClick: () => apiRef.current?.zoom?.(1.16)
+    }, '−'),
+    hEl('button', {
+      type: 'button',
+      className: 'k12camBtn',
+      title: G('Kamera açısını sıfırla (0)|Reset camera view (0)'),
+      'aria-label': G('Kamera açısını sıfırla|Reset camera view'),
+      onClick: () => { apiRef.current?.reset?.(); onResetExtra?.(); }
+    }, '↺'));
+}
+
+function K12StageBar({ slug, wide, onToggleWide }) {
+  const hEl = x.createElement;
+  const [legendOpen, setLegendOpen] = x.useState(() => !(typeof window !== 'undefined' && window.matchMedia?.('(max-width:760px)')?.matches));
+  if (k6Projection) return null;
+  const spec = k12LabVisuals[slug];
+  if (!spec) return null;
+
+  const flat = k7FlatView();
+  const cbPalette = !!U.settings?.palette6;
+  const cue = flat ? spec.cue2D : spec.cue3D;
+  const speedTag = k6Time.paused
+    ? G('Duraklatıldı|Paused')
+    : k6Time.rate !== 1
+      ? k6Time.rate + '×'
+      : '';
+
+  return hEl('div', { className: 'k12bar', role: 'region', 'aria-label': G('Sahne görsel anahtarı ve kontrolleri|Stage visual legend and controls') },
+    hEl('div', { className: 'k12barTop' },
+      hEl('button', {
+        type: 'button',
+        className: 'k12legToggle',
+        'aria-expanded': legendOpen,
+        onClick: () => setLegendOpen(v => !v)
+      }, G('Görsel anahtar|Visual key'), legendOpen ? ' −' : ' +'),
+      legendOpen && hEl('ul', { className: 'k12legend' },
+        spec.legend.map(([sym, col, cbCol, label], idx) =>
+          hEl('li', { key: idx, className: 'k12legItem' },
+            hEl('span', {
+              className: 'k12swatch',
+              'aria-hidden': true,
+              style: { color: cbPalette ? cbCol : col, borderColor: cbPalette ? cbCol : col }
+            }, sym),
+            hEl('span', null, G(label))))),
+      hEl('div', { className: 'k12barRight' },
+        spec.has3D && hEl('span', { className: 'k12modeTag ' + (flat ? 'is2d' : 'is3d') },
+          flat ? G('2B Sahne|2D View') : G('3B Sahne|3D View')),
+        speedTag && hEl('span', { className: 'k12modeTag isRate' }, speedTag),
+        cbPalette && hEl('span', { className: 'k12modeTag isCb' }, G('Yüksek ayrım|CB palette')),
+        typeof onToggleWide === 'function' && hEl('button', {
+          type: 'button',
+          className: 'k12wideBtn' + (wide ? ' isActive' : ''),
+          'aria-pressed': !!wide,
+          onClick: onToggleWide
+        }, G(wide ? '← Standart görünüm|← Standard view' : '⤢ Geniş sahne|⤢ Wide stage')))),
+    hEl('small', { className: 'k12cue' }, G(cue)));
+}
+
 function K8Goal({guide,mission}){
   const {idx,s}=pd(),h=x.createElement;
   const key=guide||ff[idx],n=mission??s.mission??0;
@@ -30094,6 +30498,9 @@ function K8Rail({mode,mission,missions,select,show,hint,paused}){
 function K8Lab({Scene,mode,mission,missions,select,show,hint}){
   const {idx:lab,s,u,group,activity,move,tab,user}=pd(),h=x.createElement,slug=ff[lab];
   const [panel,setPanel]=x.useState(activity||'');
+  const [wide,setWide]=x.useState(false);
+  x.useEffect(()=>{if(!wide)return;const onKey=e=>{if(e.key==='Escape')setWide(false)};window.addEventListener('keydown',onKey);return ()=>window.removeEventListener('keydown',onKey)},[wide]);
+  x.useEffect(()=>{setWide(false)},[slug]);
   const ref=x.useRef(null);
   function changePanel(kind){
     if(activity){
@@ -30119,7 +30526,7 @@ function K8Lab({Scene,mode,mission,missions,select,show,hint}){
     ref.current=null;
   },[panel]);
   const openJournal=()=>show('journal');
-  return h('div',{className:'k8lab'},
+  return h('div',{className:'k8lab'+(wide?' k12wide':'')},
     h('div',{className:'k8head'},
       h('a',{href:'#home',className:'back','aria-label':G('Laboratuvarlar|Labs')},h(lt,{})),
       h('h1',null,G(pf[lab][0])),
@@ -30135,7 +30542,7 @@ function K8Lab({Scene,mode,mission,missions,select,show,hint}){
     h('div',{className:'k8work'},
       h(K8Rail,{mode,mission,missions,select,show,hint,paused:!!panel,key:slug+'-'+mode+'-'+mission}),
       h('div',{className:'k8bench'},
-        h('div',{className:'k8stage'},mode?h(aF,{mode}):
+        h('div',{className:'k8stage'},!mode&&h(K12StageBar,{slug,wide,onToggleWide:()=>setWide(v=>!v)}),mode?h(aF,{mode}):
           h(Scene,{s,u,level:group.level,go:select,k:mission,openJournal})),
         h('aside',{className:'k8single'},
           h(K8Goal,{guide:mode?rf[lab][mode]:slug,mission:mode?0:mission}),
@@ -36546,9 +36953,13 @@ function K6Map(p){
   const h=x.createElement, g=G, els=[], [xy,move]=x.useState([0,0,0]);
   let label='',actions=null;
   const dot=(cx,cy,fill,r=6)=>els.push(h('circle',{cx,cy,r,fill}));
-  const line=(x1,y1,x2,y2)=>els.push(h('line',{x1,y1,x2,y2,stroke:'#94aecd',strokeWidth:2}));
-  const txt=(x,y,s)=>els.push(h('text',{x,y,textAnchor:'middle',fill:'#122e52',fontSize:13,fontWeight:700},s));
-  const colors=U.settings.palette6?['#005a94','#b34900','#663c7a','#006752','#212121']:['#1666b4','#a4470b','#6d3fb7','#0a7568','#9d3372'];
+  const tri=(cx,cy,fill,r=6)=>els.push(h('polygon',{points:`${cx},${cy-r} ${cx-r},${cy+r*0.85} ${cx+r},${cy+r*0.85}`,fill}));
+  const dia=(cx,cy,fill,r=6)=>els.push(h('polygon',{points:`${cx},${cy-r} ${cx+r},${cy} ${cx},${cy+r} ${cx-r},${cy}`,fill}));
+  const sq=(cx,cy,fill,r=5)=>els.push(h('rect',{x:cx-r,y:cy-r,width:r*2,height:r*2,rx:1.5,fill}));
+  const shape=(kind,cx,cy,fill,r)=>{if(kind===1)tri(cx,cy,fill,r);else if(kind===2)dia(cx,cy,fill,r);else if(kind===3)sq(cx,cy,fill,r-1);else dot(cx,cy,fill,r)};
+  const line=(x1,y1,x2,y2,stroke='#94aecd',w=2,dash)=>els.push(h('line',{x1,y1,x2,y2,stroke,strokeWidth:w,strokeDasharray:dash||void 0}));
+  const txt=(x,y,s,fill='#122e52',sz=12)=>els.push(h('text',{x,y,textAnchor:'middle',fill,fontSize:sz,fontWeight:700},s));
+  const colors=U.settings.palette6?['#005a94','#b34900','#663c7a','#006752','#212121']:['#1666b4','#c8432b','#6d3fb7','#0a7568','#9d3372'];
   const row=(...a)=>h('div',{className:'k6row'},...a);
   const add=(cb,n,limit)=>row(...['X','Y','Z'].slice(0,n).map((v,i)=>h('label',null,v+' '+xy[i],
     h('input',{type:'range',min:-limit,max:limit,step:.1,value:xy[i],onChange:e=>move(xy.map((z,j)=>i===j?+e.target.value:z))}))),
@@ -36556,69 +36967,154 @@ function K6Map(p){
   if(p.kind==='gal'||p.kind==='nn'){
     const nn=p.kind==='nn',list=nn?(p.showTest&&p.testData||p.data):p.points;
     const points=list.map(v=>[+(v.x??v.x1??0),+(nn?(v.x2??0):(v.y??0))]);
-    const scale=80/Math.max(.1,...points.flat().map(Math.abs));
-    const coord=([x,y])=>[180+x*scale,105-y*scale];
-    line(0,105,360,105);line(180,8,180,202);
+    const maxAbs=Math.max(.1,...points.flat().map(Math.abs));
+    const scale=80/maxAbs;
+    const coord=([vx,vy])=>[180+vx*scale,105-vy*scale];
+    // Soft decision-boundary heatmap grid for Neural Net 2D view
+    if(nn&&p.net&&window.__KODERA_NN__?.forward){
+      const cols=16,rows=10,cw=320/cols,ch=184/rows;
+      for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+        const px=20+c*cw+cw/2,py=13+r*ch+ch/2;
+        const x1=(px-180)/scale,x2=(105-py)/scale;
+        const pr=window.__KODERA_NN__.forward(p.net,x1,x2).prob;
+        const fill=pr>=.5?colors[0]:colors[1];
+        const op=(0.06+Math.abs(pr-.5)*0.34).toFixed(2);
+        els.push(h('rect',{x:20+c*cw,y:13+r*ch,width:cw+0.6,height:ch+0.6,fill,fillOpacity:op}));
+      }
+    }
+    // Subtle coordinate grid + axes
+    for(const gx of [100,260])line(gx,12,gx,198,'#e2ebf5',1,'3 3');
+    for(const gy of [55,155])line(16,gy,344,gy,'#e2ebf5',1,'3 3');
+    line(16,105,344,105,'#94aecd',1.6);line(180,10,180,200,'#94aecd',1.6);
+    txt(348,101,nn?'x₁':'X','#64748b',10);txt(190,18,nn?'x₂':'Y','#64748b',10);
+    // Galaxy anomaly radar ring around cluster centroids
+    if(!nn&&p.anomalyRadius>0&&p.centroids?.length){
+      p.centroids.forEach(c=>{
+        const [cx,cy]=coord([c.x,c.y]);
+        els.push(h('circle',{cx,cy,r:Math.min(95,p.anomalyRadius*scale),fill:'#0a7568',fillOpacity:.08,stroke:'#0a7568',strokeWidth:1.5,strokeDasharray:'4 3'}));
+      });
+    }
     points.forEach((pt,i)=>{
       let [cx,cy]=coord(pt),v=list[i],id=nn?v.y:p.assignments[i],chosen=nn?i===p.sampleIdx:v.id===p.selectedWordId;
-      if(p.centroids?.[id]){let c=p.centroids[id];line(cx,cy,...coord([c.x,c.y]))}
-      dot(cx,cy,nn?(id?'#1666b4':'#b64535'):colors[id%5]||'#47638a',chosen?10:5);
+      if(p.centroids?.[id]){let c=p.centroids[id];line(cx,cy,...coord([c.x,c.y]),colors[id%5]||'#94aecd',1.2,'2 2')}
+      shape(nn?(id?0:1):(id>=0?id%4:0),cx,cy,nn?(id?colors[0]:colors[1]):colors[id%5]||'#47638a',chosen?9:5.5);
       if(nn&&p.net){
         const pred=window.__KODERA_NN__.forward(p.net,v.x1,v.x2).prob>=.5?1:0;
-        if(pred!==Number(id))els.push(h('circle',{cx,cy,r:chosen?13:8,stroke:'#bd7400',strokeWidth:2,fill:'none'}));
+        if(pred!==Number(id))els.push(h('circle',{cx,cy,r:chosen?13:9,stroke:'#d97706',strokeWidth:2.2,fill:'none'}));
       }
-      if(nn||id>=0||p.anomalyFlags?.[i])txt(cx,cy-7,p.anomalyFlags?.[i]?'!':String(id));
+      if(p.anomalyFlags?.[i])els.push(h('circle',{cx,cy,r:10,stroke:'#d97706',strokeWidth:2,strokeDasharray:'3 2',fill:'none'}));
+      if(nn||id>=0||p.anomalyFlags?.[i])txt(cx,cy-8,p.anomalyFlags?.[i]?'!':String(id),'#122e52',10);
     });
-    p.centroids?.forEach((v,i)=>txt(...coord([v.x,v.y]),'✚ '+i));
+    p.centroids?.forEach((v,i)=>{
+      const [cx,cy]=coord([v.x,v.y]);
+      els.push(h('circle',{cx,cy,r:11,fill:'#fff',fillOpacity:.85,stroke:colors[i%5]||'#122e52',strokeWidth:2}));
+      txt(cx,cy+4,'✚',colors[i%5]||'#122e52',12);
+    });
     label=(nn?g('Katmanlar|Layers')+' '+(p.net?.sizes||[]).join(' → '):g('Kümeler|Clusters')+' '+p.centroids.length)+' · '+list.length+g(' örnek| samples');
     if(p.onDropStar||p.onTerrainClick)actions=add(p.onDropStar||p.onTerrainClick,nn?2:3,nn?1:2);
     if(p.onPointClick||p.onPickWord)actions=h('label',null,g('Örnek seç|Select sample'),h('select',{value:nn?p.sampleIdx:p.selectedWordId,onChange:e=>nn?p.onPointClick(+e.target.value):p.onPickWord(e.target.value)},...list.map((v,i)=>h('option',{value:nn?i:v.id},v.label?g(v.label):'#'+(i+1)))));
   }else if(p.kind==='diff'){
-    for(const v of p.orbs)dot(180+v.x*28,115-v.y*28,'#'+Number(v.c).toString(16).padStart(6,'0'),Math.max(3,(v.s||.15)*29));
+    els.push(h('rect',{x:10,y:10,width:340,height:190,rx:12,fill:'#0f172a'}));
+    const clarity=Math.round((1-(p.noiseStep||0)/20)*100);
+    els.push(h('rect',{x:22,y:18,width:140,height:7,rx:3.5,fill:'#334155'}));
+    els.push(h('rect',{x:22,y:18,width:Math.max(4,Math.round(1.4*clarity)),height:7,rx:3.5,fill:'#38bdf8'}));
+    txt(290,25,g('Netlik|Clarity')+' %'+clarity,'#e2e8f0',10);
+    for(const v of p.orbs){
+      const cx=180+v.x*28,cy=118-v.y*28,rad=Math.max(3,(v.s||.15)*29),col='#'+Number(v.c).toString(16).padStart(6,'0');
+      els.push(h('circle',{cx,cy,r:rad+2,fill:col,fillOpacity:.22}));
+      dot(cx,cy,col,rad);
+    }
     label=p.conceptLabel+' · '+g('Gürültü|Noise')+' '+p.noiseStep+'/20 · CFG '+p.cfgVal;
-  }else if(p.kind==='snd'||p.kind==='fair'){
-    const fair=p.kind==='fair',vals=fair?[p.rateA,p.rateB]:p.spectrum.map(v=>Math.round(v*100)),w=320/Math.max(1,vals.length);
+  }else if(p.kind==='snd'){
+    const vals=p.spectrum.map(v=>Math.round(v*100)),w=320/Math.max(1,vals.length);
+    // Frequency zone backdrops (Low / Mid / High)
+    els.push(h('rect',{x:20,y:22,width:106,height:146,fill:'#dbeafe',fillOpacity:.45}));
+    els.push(h('rect',{x:126,y:22,width:108,height:146,fill:'#dcfce7',fillOpacity:.45}));
+    els.push(h('rect',{x:234,y:22,width:106,height:146,fill:'#fae8ff',fillOpacity:.45}));
+    txt(73,16,g('Pes|Bass'),'#1d4ed8',10);txt(180,16,g('Orta|Mid'),'#047857',10);txt(287,16,g('Tiz|Treble'),'#a21caf',10);
+    if(p.showFilter){
+      const fx=20+p.lowCut*w,fw=Math.max(w,(p.highCut-p.lowCut+1)*w);
+      els.push(h('rect',{x:fx,y:22,width:fw,height:146,fill:'none',stroke:'#059669',strokeWidth:2,strokeDasharray:'4 3'}));
+    }
     vals.forEach((v,i)=>{
-      const x=20+i*w;
-      els.push(h('rect',{x:x+3,y:164-v*1.36,width:w-6,height:Math.max(0,v*1.36),rx:3,fill:p.showFilter&&(i<p.lowCut||i>p.highCut)?'#8795ab':colors[i%2]}));
-      txt(x+w/2,156-v*1.36,v);txt(x+w/2,186,fair?g(i?p.labelB:p.labelA):i+1)
+      const bx=20+i*w,cut=p.showFilter&&(i<p.lowCut||i>p.highCut);
+      const fill=cut?'#94a3b8':i<4?colors[0]:i<8?colors[3]:colors[2];
+      els.push(h('rect',{x:bx+3,y:168-v*1.32,width:w-6,height:Math.max(2,v*1.32),rx:3,fill,fillOpacity:cut?.45:.92}));
+      txt(bx+w/2,162-v*1.32,v,'#122e52',9.5);txt(bx+w/2,186,i+1,'#475569',10);
     });
-    label=(fair?g('Kabul oranı|Admission rate'):g('Frekans bantları|Frequency bands'))+' (%) · '+vals.join(', ');
+    label=g('Frekans bantları|Frequency bands')+' (%) · '+vals.join(', ');
+  }else if(p.kind==='fair'){
+    const rA=Number(p.rateA)||0,rB=Number(p.rateB)||0,gap=Math.abs(rA-rB);
+    const tilt=Math.max(-18,Math.min(18,(rB-rA)*0.45));
+    // Live tilting Balance Scale Beam above the two towers
+    els.push(h('polygon',{points:'180,34 170,50 190,50',fill:p.fair?'#059669':'#b45309'}));
+    line(92,34-tilt*0.5,268,34+tilt*0.5,p.fair?'#059669':'#b45309',3.5);
+    dot(92,34-tilt*0.5,colors[0],5);dot(268,34+tilt*0.5,colors[2],5);
+    txt(180,20,(p.fair?g('Adil Denge|Balanced'):g('Eğik Terazi|Tilted'))+' · Δ'+gap+' '+g('yp|pp'),p.fair?'#047857':'#9a3412',11);
+    for(const gy of [80,124,168])line(36,gy,324,gy,'#e2ebf5',1,'3 3');
+    [[0,rA,p.labelA,colors[0]],[1,rB,p.labelB,colors[2]]].forEach(([i,v,lbl,col])=>{
+      const bx=i?216:64,bh=Math.max(4,v*1.05);
+      els.push(h('rect',{x:bx,y:172-bh,width:80,height:bh,rx:6,fill:col}));
+      txt(bx+40,165-bh,'%'+v,'#122e52',12);
+      txt(bx+40,192,g(lbl),'#1e293b',11);
+    });
+    label=g('Kabul oranı|Admission rate')+' (%) · '+rA+', '+rB;
   }else if(p.kind==='swarm'){
-    for(const v of p.showStorms?window.__KODERA_SWARM__.STORMS:[])dot(180+v.x*33,104+v.z*29,'#f5b0a8',v.r*30);
+    // Eco-island silhouette
+    els.push(h('rect',{x:8,y:8,width:344,height:194,rx:12,fill:'#e0f2fe'}));
+    els.push(h('ellipse',{cx:180,cy:105,rx:132,ry:76,fill:'#bbf7d0',stroke:'#4ade80',strokeWidth:2}));
+    for(const v of p.showStorms?window.__KODERA_SWARM__.STORMS:[]){
+      const sx=180+v.x*33,sy=104+v.z*29;
+      if(p.avoidStorms&&p.avoidRadius)els.push(h('circle',{cx:sx,cy:sy,r:Math.min(72,p.avoidRadius*28),fill:'#2563eb',fillOpacity:.09,stroke:'#2563eb',strokeWidth:1.5,strokeDasharray:'4 3'}));
+      els.push(h('circle',{cx:sx,cy:sy,r:v.r*28,fill:'#fca5a5',fillOpacity:.65,stroke:'#dc2626',strokeWidth:1.8}));
+    }
     window.__KODERA_SWARM__.BEACONS.forEach((v,i)=>{
-      const a=180+v.x*33,b=104+v.z*29;
-      line(180,104,a,b);dot(a,b,p.rescuedMask[i]?colors[3]:colors[1],8);txt(a,b-11,(i+1)+(p.rescuedMask[i]?' ✓':''));
+      const a=180+v.x*33,b=104+v.z*29,ok=!!p.rescuedMask[i];
+      line(180,104,a,b,ok?'#059669':'#94a3b8',1.4,'3 3');
+      if(ok)els.push(h('circle',{cx:a,cy:b,r:13,fill:'#059669',fillOpacity:.18}));
+      dot(a,b,ok?colors[3]:colors[1],8);txt(a,b-12,(i+1)+(ok?' ✓':''),'#0f172a',11);
     });
-    for(let i=0;i<p.droneCount;i++)dot(180+Math.cos(i*6.28/p.droneCount)*(9+p.separation*.15),104+Math.sin(i*6.28/p.droneCount)*(9+p.separation*.15),colors[0],3);
+    for(let i=0;i<p.droneCount;i++){
+      const ang=i*6.28/p.droneCount,rad=11+p.separation*.16;
+      tri(180+Math.cos(ang)*rad,104+Math.sin(ang)*rad,colors[0],4.5);
+    }
     label=p.droneCount+g(' araç · Teslimat | drones · Delivered ')+p.rescuedMask.filter(Boolean).length+'/4';
   }else{
     label=p.scannerOn?g('Tarayıcı açık|Scanner on'):g('Tarayıcı kapalı|Scanner off');
     const shadow=p.sceneKind.includes('shadow');
     if(shadow){
-      dot(58,42,'#efac23',20);
-      for(const x of [115,245]){line(x,60,x,135);line(x,135,x+((x===245&&p.sceneKind==='shadow_fake')?-65:65),163);dot(x,60,colors[0],15)}
-      if(p.sceneKind.includes('ambiguous'))els.push(h('rect',{x:0,y:129,width:360,height:53,fill:'#c6d5e6'}));
+      els.push(h('rect',{x:10,y:10,width:340,height:170,rx:10,fill:p.sceneKind.includes('ambiguous')?'#e2e8f0':'#f0f9ff'}));
+      dot(58,40,'#f59e0b',18);
+      for(const sx of [115,245]){
+        if(!p.sceneKind.includes('ambiguous'))line(58,40,sx,60,'#f59e0b',1.3,'4 3');
+        line(sx,60,sx,135,'#334155',3);
+        line(sx,135,sx+((sx===245&&p.sceneKind==='shadow_fake')?-65:65),163,sx===245&&p.sceneKind==='shadow_fake'?'#dc2626':'#475569',3.5);
+        dot(sx,60,colors[0],14);
+      }
+      if(p.sceneKind.includes('ambiguous')){els.push(h('rect',{x:10,y:126,width:340,height:54,rx:6,fill:'#cbd5e1',fillOpacity:.9}));txt(180,156,g('Bulutlu — gölge yönü belirsiz|Overcast — shadow unclear'),'#334155',11)}
     }else if(p.sceneKind.startsWith('mirror')){
-      line(180,16,180,168);
-      dot(94,81,'#176294',29);
-      txt(113,145,'★');
+      els.push(h('rect',{x:10,y:10,width:340,height:170,rx:10,fill:'#f8fafc'}));
+      line(180,14,180,174,'#0284c7',3,'6 3');
+      txt(180,26,g('Ayna|Mirror'),'#0284c7',10);
+      dot(94,84,'#176294',26);txt(113,144,'★','#d97706',14);
       if(p.sceneKind==='mirror_ambiguous'){
-         els.push(h('rect',{x:182,y:22,width:152,height:146,rx:10,fill:'#c1d6e6'}));
-         txt(253,100,'?');
+         els.push(h('rect',{x:186,y:26,width:148,height:142,rx:10,fill:'#cbd5e1'}));
+         txt(260,102,'?','#334155',24);
       }else{
-         dot(266,81,p.sceneKind==='mirror_fake'?'#ad3d08':'#176294',29);
-         if(p.sceneKind==='mirror_real')txt(247,145,'★');
+         dot(266,84,p.sceneKind==='mirror_fake'?'#dc2626':'#176294',26);
+         if(p.sceneKind==='mirror_real')txt(247,144,'★','#d97706',14);
       }
       label+=' · '+g('Ayna ekseni ortada. Renkleri ve şekilleri karşılaştır.|Mirror axis in the middle. Compare shapes and colors.');
     }else if(p.sceneKind==='bot'){
+      els.push(h('rect',{x:14,y:16,width:332,height:150,rx:8,fill:'#f8fafc'}));
+      if(p.isBotAccount)els.push(h('rect',{x:14,y:52,width:332,height:24,fill:'#fee2e2',fillOpacity:.7}));
       for(let i=0;i<7;i++){
-        const x=33+i*49,v=p.isBotAccount?93:30+((67*i)%105);
-        line(x,158,x,158-v);dot(x,158-v,colors[0]);txt(x,176,i+1)
+        const bx=38+i*47,v=p.isBotAccount?93:30+((67*i)%105);
+        line(bx,158,bx,158-v,p.isBotAccount?'#dc2626':colors[0],4);dot(bx,158-v,p.isBotAccount?'#dc2626':colors[0],5);txt(bx,176,(i*3+2)+'h','#475569',9.5);
       }
       label+=' · '+g('Şematik etkinlik ritmi|Illustrative activity pattern');
     }else{txt(180,84,p.badgeText||g('İz incelemesi|Evidence review'));txt(180,124,p.scannerOn?p.watermarkPattern:'—')}
-    txt(180,198,p.clueFound?g('✓ İpucu bulundu|✓ Clue found'):label);
+    txt(180,198,p.clueFound?g('✓ İpucu bulundu|✓ Clue found'):label,'#122e52',11);
   }
   return h('figure',{className:'k6map'},h('figcaption',null,'2D · '+label),
    h('svg',{viewBox:'0 0 360 210',role:'img','aria-label':label},...els),actions,
