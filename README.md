@@ -19,6 +19,10 @@
 | [Adil Yapay Zekâ Mahkemesi](https://kerimasik1577.github.io/kodera-ai-lab/#fair) | Kabul oranlarını karşılaştır ve insan denetimini dene. |
 | [Akıllı Sistem Mucidi](https://kerimasik1577.github.io/kodera-ai-lab/#swarm) | Kurtarma uçuşunu planla ve tasarımını sına. |
 
+## Aşama 15 · Öğretmen hesabı ve sınıf yönetimi
+
+[Sınıf sürümü kılavuzunda](docs/PHASE-15-CLASSROOM.md) öğretmen hesabı, öğrenci kartları, görev atama, erişim denetimi, otomatik ilerleme kaydı ve yardım istekleri açıklanır. Bu sürüm ayrı bir sunucuda çalışır. Aşağıdaki GitHub Pages bağlantıları bireysel ve cihazda kayıtlı sürüme aittir.
+
 ## 12. hafta · Final projem
 
 [Final projesini aç](https://kerimasik1577.github.io/kodera-ai-lab/#swarm/architect) ve beş konudan birini seç. Karar modelini kur, aynı sekiz örnekte iki sürümü karşılaştır, riskleri değerlendir ve sonuçlarını sun. Raporunu **Gelişimim → Portfolyom** bölümünden yeniden açabilirsin.
