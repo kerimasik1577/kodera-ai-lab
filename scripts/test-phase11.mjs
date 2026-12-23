@@ -57,6 +57,26 @@ const run = source => {
   }
 };
 
+// Regression test: Phase 11 outcomes, 4-outcome mini-map & diagnostic scan MUST work on cold start
+// BEFORE deferred samples/learning.js or samples/teaching.js is loaded!
+run(code.slice(0, code.lastIndexOf("var cB=pm.createRoot")) + `
+{
+  assert.equal(window.__KODERA_P5_OUTCOME_MAP__, undefined, "Cold start has no deferred pack yet");
+  for (let lab = 0; lab < 12; lab++) {
+    const oList = k11OutcomeList(lab);
+    assert.equal(oList.length, 4, "Cold-start 4 outcomes available for lab " + lab);
+    const diag = k11BuildDiagnosticItems(lab, { attempts: {} });
+    assert.equal(diag.length, 4);
+    assert.equal(new Set(diag.map(qi => k11QuestionMeta(lab, qi).outcomeId)).size, 4, "Cold-start scan covers 4 distinct outcomes in lab " + lab);
+    for (const o of oList) {
+      assert.equal(o.text.split("|").length, 2, "Cold-start bilingual outcome text " + o.id);
+      assert.ok(G(o.text, 0).length >= 15 && G(o.text, 1).length >= 15);
+    }
+  }
+  console.log("OK · Cold-start regression check: all 48 outcomes & 4-outcome diagnostic scans work before deferred pack loads");
+}
+})();`);
+
 run(read("samples/teaching.js"));
 run(code.slice(0, code.lastIndexOf("var cB=pm.createRoot")) + `
 {

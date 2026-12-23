@@ -141,7 +141,7 @@ function K11Quiz({ close, select }) {
   }
 
   const LabIcon = wf[r];
-  const oMap = window.__KODERA_P5_OUTCOME_MAP__?.[r] || [];
+  const oMap = k11OutcomeList(r);
   const selfDoneCount = [selfState.explain, selfState.evidence, selfState.limits].filter(v => v >= 1).length;
   const curMeta = curQi != null ? k11QuestionMeta(r, curQi) : null;
   const curCalib = curPick != null ? k11CalibClassify(curConf, curPick === 0) : null;
@@ -181,7 +181,7 @@ function K11Quiz({ close, select }) {
               key: o.id,
               type: 'button',
               className: 'k11OCard is-' + tone,
-              title: G(p5OutcomeText(r, o.id)),
+              title: G(o.text),
               onClick: () => startMode(5, k11BuildOutcomeItems(r, o.id), { outcomeId: o.id })
             },
             hEl('b', null, o.id),

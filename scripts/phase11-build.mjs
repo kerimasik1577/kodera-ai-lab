@@ -1,13 +1,14 @@
 // Phase 11 build wiring: inject assessment engine + upgraded K11Quiz modal
 // and mount Bloom cognitive / misconception insight cards in Student & Teacher dashboards.
-export function wire11(app, read) {
+export function wire11(app, read, outcomeTable = {}) {
   function once(anchor, replacement) {
     if (app.split(anchor).length !== 2) throw Error('Phase 11 boundary changed: ' + anchor);
     app = app.replace(anchor, () => replacement);
   }
 
   const start = 'function K8Goal({guide,mission})';
-  once(start, ['src/data/phase11.js', 'src/features/phase11.js'].map(read).join('\n') + '\n' + start);
+  const seed = 'const k11OutcomeTable=' + JSON.stringify(outcomeTable).replaceAll('<', '\\u003c') + ';\n';
+  once(start, seed + ['src/data/phase11.js', 'src/features/phase11.js'].map(read).join('\n') + '\n' + start);
 
   // Swap lab quiz modal from gF to K11Quiz (passing mission selector `_` for 1-click remediation)
   const quizMount = 'l===`quiz`&&W.jsx(gF,{close:g})';

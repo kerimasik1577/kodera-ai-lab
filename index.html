@@ -28943,7 +28943,7 @@ function k10Info(slug, n) {
 }
 
 function k10OutcomeText(labIdx, outcomeId) {
-  const list = window.__KODERA_P5_TEACHER__?.[labIdx]?.lesson?.outcomes;
+  const list = window.__KODERA_P5_TEACHER__?.[labIdx]?.lesson?.outcomes || (typeof k11OutcomeTable !== 'undefined' ? k11OutcomeTable[labIdx] : null);
   const hit = Array.isArray(list) ? list.find(o => o.id === outcomeId) : null;
   return hit ? G(hit.text) : '';
 }
@@ -29033,6 +29033,7 @@ function K10PickerRow({ index, title, desc, done, active, onSelect }) {
   h(dt, {}));
 }
 
+const k11OutcomeTable={"0":[{"id":"L0-O1","qIdx":[0,2,10],"marks":[0],"text":"Eğitim verisi ile görmediği test verisi arasındaki ayrımı açıklar.|Explains the split between training data and unseen test data."},{"id":"L0-O2","qIdx":[3,5,7],"marks":[1,2],"text":"Yanlış etiketlerin ve sınıf dengesizliğinin sınıflandırma başarısını nasıl bozduğunu deneyle gösterir.|Demonstrates how wrong labels and class imbalance degrade classification performance."},{"id":"L0-O3","qIdx":[1,4,8],"marks":[3,4],"text":"Özellik seçiminin (siluet yerine renk/doku sensörü) karışıklıkları nasıl azalttığını değerlendirir.|Evaluates how feature selection (colour/texture sensors over silhouette alone) reduces confusion."},{"id":"L0-O4","qIdx":[6,9,11],"marks":[5],"text":"Tek bir nesnedeki güven puanı ile sınıf bazlı test başarısını ayırarak adil test tasarlar.|Separates single-item confidence from per-class test recall to design a fair test."}],"1":[{"id":"L1-O1","qIdx":[0,1,6],"marks":[0],"text":"Modelin algılama tahmini ile aracın karar eşiğine bağlı fren eylemini ayırt eder.|Distinguishes model perception prediction from threshold-driven braking action."},{"id":"L1-O2","qIdx":[2,5,7],"marks":[1,4],"text":"Yağmur, gece ve sis gibi ortam değişimlerinin yalnızca güneşli veride eğitilen modeli nasıl zayıflattığını kanıtlar.|Shows how rain, night, and fog weaken a model trained only on sunny data."},{"id":"L1-O3","qIdx":[3,4,9],"marks":[2,3],"text":"Karar eşiğini değiştirmenin yanlış pozitif ve yanlış negatif sayılarını nasıl etkilediğini hesaplar.|Calculates how shifting the decision threshold changes false positives and false negatives."},{"id":"L1-O4","qIdx":[8,10,11],"marks":[5],"text":"Kritik güvenlik sistemlerinde neden tek eşik ayarı yerine çevresel sınırların (sis vb.) tanımlanması gerektiğini savunur.|Justifies setting operational boundaries (such as fog limits) rather than relying on threshold tweaks alone."}],"2":[{"id":"L2-O1","qIdx":[0,1,7],"marks":[0],"text":"Metnin tokenlara ayrıldığını ve bir sonraki sözcüğün olasılık dağılımından seçildiğini açıklar.|Explains tokenisation and next-token probability selection."},{"id":"L2-O2","qIdx":[2,3,5],"marks":[1,2],"text":"Sıcaklık ve bağlam değişikliklerinin aday olasılıklarını nasıl etkilediğini deneyle gösterir.|Demonstrates experimentally how temperature and context shift candidate probabilities."},{"id":"L2-O3","qIdx":[4,10,11],"marks":[3,4],"text":"Yüksek olasılıklı bir sözcüğün bilginin doğru olduğu anlamına gelmediğini kanıtlar (halüsinasyon).|Proves that high next-token probability does not guarantee factual truth (hallucination)."},{"id":"L2-O4","qIdx":[6,8,9],"marks":[5],"text":"İddiaları kaynak belgelerle karşılaştırarak desteklenen, çelişen ve kanıtı yetersiz ifadeleri ayırır.|Classifies claims against sources as supported, contradicted, or insufficient evidence."}],"3":[{"id":"L3-O1","qIdx":[0,2,5],"marks":[0,1],"text":"Etkileşim sinyallerinin (izleme süresi, beğeni, geçme) öneri puanlarını ve sıralamayı nasıl değiştirdiğini açıklar.|Explains how signals (watch time, likes, skips) shift ranking scores and feed order."},{"id":"L3-O2","qIdx":[1,6,10],"marks":[2,4],"text":"Tek yönlü etkileşimlerin filtre balonu oluşturduğunu iki profil karşılaştırmasıyla kanıtlar.|Demonstrates via two-profile comparison how one-sided interactions create filter bubbles."},{"id":"L3-O3","qIdx":[3,7,9],"marks":[3],"text":"Uzun izleme veya tekrar izleme gibi davranışların tek bir kesin kullanıcı niyetini göstermediğini yorumlar.|Interprets why long watch time or replays do not prove a single viewer motive."},{"id":"L3-O4","qIdx":[4,8,11],"marks":[5],"text":"Çeşitlilik kuralı ekleyerek daha sağlıklı ve dengeli bir öneri akışı tasarlar.|Designs a healthier, balanced recommendation feed by introducing a diversity rule."}],"4":[{"id":"L4-O1","qIdx":[0,4,6],"marks":[0],"text":"Pekiştirmeli öğrenmenin temel döngüsünü (durum → eylem → ödül → Q güncellemesi) açıklar.|Explains the RL loop (state → action → reward → Q-value update)."},{"id":"L4-O2","qIdx":[1,2,9],"marks":[1,4],"text":"Keşif oranı (ε) ile sömürü arasındaki dengeyi deney sonuçlarıyla yorumlar.|Interprets the exploration (ε) vs. exploitation trade-off from trial results."},{"id":"L4-O3","qIdx":[3,5,10],"marks":[2],"text":"Ödül hilesini (tekrarlı yıldız tuzağı) tanır ve toplam puan ile gerçek hedef başarısını ayırır.|Identifies reward hacking (repeatable star loop) and separates total score from goal success."},{"id":"L4-O4","qIdx":[7,8,11],"marks":[3,5],"text":"Ajanın güvenli ve hedefe odaklı davranması için dengeli ödül-ceza kuralı tasarlar.|Designs balanced reward-penalty rules so an agent reaches the goal safely."}],"5":[{"id":"L5-O1","qIdx":[0,1,9],"marks":[0],"text":"Tek bir nöronun ağırlık (w) ve eşikle doğrusal karar sınırı oluşturduğunu ve kaybı düşürdüğünü açıklar.|Explains how a single neuron uses weights and bias to form a linear boundary and reduce loss."},{"id":"L5-O2","qIdx":[2,7,10],"marks":[1,4],"text":"Gizli katman ekleyerek Çapraz XOR ve halka gibi doğrusal olmayan desenlerin nasıl çözüldüğünü gösterir.|Demonstrates how adding hidden layers solves non-linear patterns like XOR and rings."},{"id":"L5-O3","qIdx":[3,4,11],"marks":[2],"text":"Geri yayılım ve öğrenme hızının (η) ağırlık güncellemelerine etkisini deneyle yorumlar.|Interprets how backpropagation and learning rate (η) control weight updates."},{"id":"L5-O4","qIdx":[5,6,8],"marks":[3,5],"text":"Eğitim ve test başarısını ayrı okuyarak aşırı öğrenmeyi (ve sahte ipucu ezberini) tespit eder.|Separates training and test accuracy to diagnose overfitting and spurious feature memorisation."}],"6":[{"id":"L6-O1","qIdx":[0,9,11],"marks":[0],"text":"Etiketli gözetimli öğrenme ile etiketsiz gözetimsiz kümeleme arasındaki farkı açıklar.|Distinguishes labelled supervised learning from unlabelled unsupervised clustering."},{"id":"L6-O2","qIdx":[2,4,5],"marks":[1,4],"text":"K-Means küme merkezlerinin (mıknatısların) iterasyonlarla nasıl yerleştiğini ve K seçimini dirsek grafiğiyle yorumlar.|Explains K-Means centroid updates and evaluates K choices using an elbow chart."},{"id":"L6-O3","qIdx":[6,7,10],"marks":[2],"text":"Anlam uzayında yakın konumların benzerliği temsil ettiğini ve bu ders haritasının öğretici bir gösterim olduğunu açıklar.|Explains spatial similarity in word space and notes the classroom map is a pre-built teaching demo."},{"id":"L6-O4","qIdx":[1,3,8],"marks":[3,5],"text":"Aykırı değerleri (anomali) mesafe yarıçapıyla tespit eder ve yarıçap ödünleşimini değerlendirir.|Detects outliers via distance radius and evaluates false-alarm vs. missed-anomaly trade-offs."}],"7":[{"id":"L7-O1","qIdx":[0,1,6],"marks":[0,4],"text":"3B spektrogramda pes ve tiz seslerin frekans sütunlarını ve bant-geçişli filtrenin etkisini yorumlar.|Interprets low vs. high frequency bands on a 3D spectrogram and band-pass filter effects."},{"id":"L7-O2","qIdx":[2,4,7],"marks":[1],"text":"Ses sınıflandırıcısında eğitim örüntüleri ile görmediği 6 test örneğini ayırarak gürültü etkisini ölçer.|Separates training patterns from 6 unseen test clips to measure noise impact."},{"id":"L7-O3","qIdx":[5,9,11],"marks":[2],"text":"Tek bir test kaydındaki model güven puanı ile 6 örneklik toplu test doğruluğunu ayrı değerlendirir.|Separates single-clip model confidence from batch test accuracy across 6 unseen clips."},{"id":"L7-O4","qIdx":[3,8,10],"marks":[3,5],"text":"Markov AI bestecisinin duygu yerine geçiş olasılığı kullandığını açıklar ve ses klonlama dolandırıcılığına karşı güvenli adım belirler.|Explains Markov transition probabilities (not emotion) and safe responses to voice-cloning scams."}],"8":[{"id":"L8-O1","qIdx":[0,4,10],"marks":[0],"text":"Difüzyon sürecinin hazır bir fotoğrafı silgiyle açmak değil, gürültüden adım adım yeni biçim üretmek olduğunu açıklar.|Explains that diffusion creates new visuals iteratively from noise rather than uncovering a hidden photo."},{"id":"L8-O2","qIdx":[1,6,8],"marks":[1,4],"text":"Aynı tohum (seed) ve aynı ayarların tekrar üretilebilir sonuç verdiğini, kontrollü deneyde tek değişken değiştirildiğini kanıtlar.|Demonstrates reproducibility with identical seed/settings and single-variable control."},{"id":"L8-O3","qIdx":[2,5,11],"marks":[2],"text":"CFG değerinin çok düşük veya aşırı yüksek olmasının kaliteyi düşürdüğünü, dengeli aralığın (6–10) en iyi sonucu verdiğini yorumlar.|Interprets why both too-low and excessive CFG hurt quality while a balanced range (6–10) works best."},{"id":"L8-O4","qIdx":[3,7,9],"marks":[3,5],"text":"Latent uzayda kavram karıştırmayı yorumlar ve yapay zekâ destekli görsellerde şeffaf etiketleme/etik ilkelerini uygular.|Interprets latent-space blending and applies transparent AI-art attribution ethics."}],"9":[{"id":"L9-O1","qIdx":[0,3,5],"marks":[0,1],"text":"Gölge ve ayna incelemelerinde çelişki, tutarlılık ve 'kanıt yetersiz' durumlarını kanıta dayalı ayırır.|Distinguishes inconsistency, consistency, and 'insufficient evidence' in shadow and mirror cases."},{"id":"L9-O2","qIdx":[1,2,7],"marks":[2,4],"text":"C2PA dijital imzasının neyi doğruladığını ve kaydın yokluğunun neden tek başına 'sahte' demek olmadığını açıklar.|Explains what C2PA verifies and why absent metadata alone never proves a fake."},{"id":"L9-O3","qIdx":[6,8,10],"marks":[3],"text":"Senkronize bot ağı davranışları ile doğal insan hesap akışını veriye bakarak ayırt eder.|Distinguishes coordinated bot-network activity from natural human posting patterns."},{"id":"L9-O4","qIdx":[4,9,11],"marks":[5],"text":"Gerçek görsel + yanlış başlık tuzaklarını birincil ve bağımsız kaynakları kontrol ederek çözer.|Resolves authentic-photo + false-caption traps by checking primary and independent sources."}],"10":[{"id":"L10-O1","qIdx":[0,2,5],"marks":[0],"text":"Veri önyargısının temsil eksikliğinden kaynaklandığını ve grup farkının yüzde puan (yp) olarak ölçüldüğünü açıklar.|Explains representation bias and expresses group disparities accurately in percentage points (pp)."},{"id":"L10-O2","qIdx":[1,3,6],"marks":[1,4],"text":"Dolaylı (proxy) değişkenlerin gizli önyargı taşıdığını deneyle tespit edip giderir.|Detects and removes hidden proxy variables carrying indirect bias."},{"id":"L10-O3","qIdx":[7,8,10],"marks":[2],"text":"Gereksiz kişisel verileri (TC no, ev adresi, şifre vb.) yapay zekâ tablolarından koruma ilkesini uygular.|Applies data minimisation to shield private personal attributes from AI tables."},{"id":"L10-O4","qIdx":[4,9,11],"marks":[3,5],"text":"Tek bir sayısal metriği eşitlemenin yetmediğini; insan denetimi ve itiraz hakkının zorunlu olduğunu savunur.|Argues that equalising one metric is not enough—human oversight and appeal processes remain essential."}],"11":[{"id":"L11-O1","qIdx":[0,1,2],"marks":[0,1],"text":"Boids kurallarının (Ayrılma, Hizalanma, Birlik) sürü uyumu ve çarpışma güvenliği üzerindeki etkilerini ayrı ayrı yorumlar.|Interprets how Separation, Alignment, and Cohesion affect swarm harmony and collision safety separately."},{"id":"L11-O2","qIdx":[3,5,6],"marks":[2,4],"text":"Fırtına sensörü, kaçınma yarıçapı ve görev paylaşımının gerçek uçuş fiziği ve kurtarma başarısına etkisini deneyle kanıtlar.|Proves experimentally how storm sensors, avoidance radius, and dispatch govern rescue physics outcomes."},{"id":"L11-O3","qIdx":[4,7,9],"marks":[3],"text":"Sürü ölçeği (tek araç vs. çoklu filo) ile pil/bütçe kısıtları arasındaki mühendislik ödünleşimini değerlendirir.|Evaluates trade-offs between swarm scale (solo vs. fleet), resilience, and battery/budget constraints."},{"id":"L11-O4","qIdx":[8,10,11],"marks":[5],"text":"12 haftalık AI ilkelerini (veri, model, güvenlik, etik, insan denetimi) bütünleştiren savunulabilir bir sistem tasarlar.|Designs a defensible end-to-end AI system combining data, models, safety, ethics, and human oversight."}]};
 // Phase 11 — Assessment & Evaluation Engine
 // Provides Bloom cognitive profiling across all 144 questions, exact outcome-to-mission
 // remediation mapping, diagnostic round generators, optional confidence calibration,
@@ -29123,13 +29124,26 @@ function k11SkillForIndex(qi) {
   return k11SkillById.transfer;
 }
 
+function k11OutcomeList(labIdx) {
+  const seed = typeof k11OutcomeTable !== 'undefined' ? k11OutcomeTable[labIdx] : null;
+  const live = window.__KODERA_P5_OUTCOME_MAP__?.[labIdx];
+  if (Array.isArray(live) && live.length) {
+    return live.map(o => {
+      const liveText = window.__KODERA_P5_TEACHER__?.[labIdx]?.lesson?.outcomes?.find(x => x.id === o.id)?.text;
+      const seedText = seed?.find(x => x.id === o.id)?.text;
+      return { ...o, text: liveText || seedText || (o.id + '|' + o.id) };
+    });
+  }
+  return Array.isArray(seed) ? seed : [];
+}
+
 // Resolve exact outcome & linked mission for any of the 144 questions (fixes arbitrary qi % 6).
 function k11QuestionMeta(labIdx, qi) {
   const skill = k11SkillForIndex(qi);
-  const oList = window.__KODERA_P5_OUTCOME_MAP__?.[labIdx] || [];
+  const oList = k11OutcomeList(labIdx);
   const hit = oList.find(o => Array.isArray(o.qIdx) && o.qIdx.includes(Number(qi))) || oList[0] || null;
   const outcomeId = hit ? hit.id : 'L' + labIdx + '-O1';
-  const outcomeText = typeof p5OutcomeText === 'function' ? p5OutcomeText(labIdx, outcomeId) : outcomeId + '|' + outcomeId;
+  const outcomeText = hit?.text || (outcomeId + '|' + outcomeId);
   const marks = hit && Array.isArray(hit.marks) && hit.marks.length ? hit.marks : [Number(qi) % 6];
   const missionIdx = marks[0];
   const missionTitle = (typeof hf !== 'undefined' && hf[labIdx]?.[missionIdx]?.[0]) || '';
@@ -29149,7 +29163,7 @@ function k11QuestionMeta(labIdx, qi) {
 
 // Pick 1 representative question per outcome (4 items total), favoring unanswered -> missed -> least tried.
 function k11BuildDiagnosticItems(labIdx, labState) {
-  const oList = window.__KODERA_P5_OUTCOME_MAP__?.[labIdx] || [];
+  const oList = k11OutcomeList(labIdx);
   const attempts = labState?.attempts || {};
   if (!oList.length) return [0, 3, 6, 9];
   const picks = [];
@@ -29168,14 +29182,14 @@ function k11BuildDiagnosticItems(labIdx, labState) {
 }
 
 function k11BuildOutcomeItems(labIdx, outcomeId) {
-  const oList = window.__KODERA_P5_OUTCOME_MAP__?.[labIdx] || [];
+  const oList = k11OutcomeList(labIdx);
   const hit = oList.find(o => o.id === outcomeId);
   return hit && Array.isArray(hit.qIdx) ? hit.qIdx.slice() : [];
 }
 
 // Interleave all 12 items across the 4 outcomes so even partial progress samples every outcome.
 function k11BuildFullCheckItems(labIdx) {
-  const oList = window.__KODERA_P5_OUTCOME_MAP__?.[labIdx] || [];
+  const oList = k11OutcomeList(labIdx);
   if (oList.length !== 4) return Array.from({ length: 12 }, (_, i) => i);
   const out = [];
   const maxLen = Math.max(...oList.map(o => (o.qIdx || []).length));
@@ -29629,7 +29643,7 @@ function K11Quiz({ close, select }) {
   }
 
   const LabIcon = wf[r];
-  const oMap = window.__KODERA_P5_OUTCOME_MAP__?.[r] || [];
+  const oMap = k11OutcomeList(r);
   const selfDoneCount = [selfState.explain, selfState.evidence, selfState.limits].filter(v => v >= 1).length;
   const curMeta = curQi != null ? k11QuestionMeta(r, curQi) : null;
   const curCalib = curPick != null ? k11CalibClassify(curConf, curPick === 0) : null;
@@ -29669,7 +29683,7 @@ function K11Quiz({ close, select }) {
               key: o.id,
               type: 'button',
               className: 'k11OCard is-' + tone,
-              title: G(p5OutcomeText(r, o.id)),
+              title: G(o.text),
               onClick: () => startMode(5, k11BuildOutcomeItems(r, o.id), { outcomeId: o.id })
             },
             hEl('b', null, o.id),

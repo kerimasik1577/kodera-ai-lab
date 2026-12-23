@@ -28,7 +28,7 @@ function k10Info(slug, n) {
 }
 
 function k10OutcomeText(labIdx, outcomeId) {
-  const list = window.__KODERA_P5_TEACHER__?.[labIdx]?.lesson?.outcomes;
+  const list = window.__KODERA_P5_TEACHER__?.[labIdx]?.lesson?.outcomes || (typeof k11OutcomeTable !== 'undefined' ? k11OutcomeTable[labIdx] : null);
   const hit = Array.isArray(list) ? list.find(o => o.id === outcomeId) : null;
   return hit ? G(hit.text) : '';
 }

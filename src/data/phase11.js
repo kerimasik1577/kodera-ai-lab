@@ -88,13 +88,26 @@ function k11SkillForIndex(qi) {
   return k11SkillById.transfer;
 }
 
+function k11OutcomeList(labIdx) {
+  const seed = typeof k11OutcomeTable !== 'undefined' ? k11OutcomeTable[labIdx] : null;
+  const live = window.__KODERA_P5_OUTCOME_MAP__?.[labIdx];
+  if (Array.isArray(live) && live.length) {
+    return live.map(o => {
+      const liveText = window.__KODERA_P5_TEACHER__?.[labIdx]?.lesson?.outcomes?.find(x => x.id === o.id)?.text;
+      const seedText = seed?.find(x => x.id === o.id)?.text;
+      return { ...o, text: liveText || seedText || (o.id + '|' + o.id) };
+    });
+  }
+  return Array.isArray(seed) ? seed : [];
+}
+
 // Resolve exact outcome & linked mission for any of the 144 questions (fixes arbitrary qi % 6).
 function k11QuestionMeta(labIdx, qi) {
   const skill = k11SkillForIndex(qi);
-  const oList = window.__KODERA_P5_OUTCOME_MAP__?.[labIdx] || [];
+  const oList = k11OutcomeList(labIdx);
   const hit = oList.find(o => Array.isArray(o.qIdx) && o.qIdx.includes(Number(qi))) || oList[0] || null;
   const outcomeId = hit ? hit.id : 'L' + labIdx + '-O1';
-  const outcomeText = typeof p5OutcomeText === 'function' ? p5OutcomeText(labIdx, outcomeId) : outcomeId + '|' + outcomeId;
+  const outcomeText = hit?.text || (outcomeId + '|' + outcomeId);
   const marks = hit && Array.isArray(hit.marks) && hit.marks.length ? hit.marks : [Number(qi) % 6];
   const missionIdx = marks[0];
   const missionTitle = (typeof hf !== 'undefined' && hf[labIdx]?.[missionIdx]?.[0]) || '';
@@ -114,7 +127,7 @@ function k11QuestionMeta(labIdx, qi) {
 
 // Pick 1 representative question per outcome (4 items total), favoring unanswered -> missed -> least tried.
 function k11BuildDiagnosticItems(labIdx, labState) {
-  const oList = window.__KODERA_P5_OUTCOME_MAP__?.[labIdx] || [];
+  const oList = k11OutcomeList(labIdx);
   const attempts = labState?.attempts || {};
   if (!oList.length) return [0, 3, 6, 9];
   const picks = [];
@@ -133,14 +146,14 @@ function k11BuildDiagnosticItems(labIdx, labState) {
 }
 
 function k11BuildOutcomeItems(labIdx, outcomeId) {
-  const oList = window.__KODERA_P5_OUTCOME_MAP__?.[labIdx] || [];
+  const oList = k11OutcomeList(labIdx);
   const hit = oList.find(o => o.id === outcomeId);
   return hit && Array.isArray(hit.qIdx) ? hit.qIdx.slice() : [];
 }
 
 // Interleave all 12 items across the 4 outcomes so even partial progress samples every outcome.
 function k11BuildFullCheckItems(labIdx) {
-  const oList = window.__KODERA_P5_OUTCOME_MAP__?.[labIdx] || [];
+  const oList = k11OutcomeList(labIdx);
   if (oList.length !== 4) return Array.from({ length: 12 }, (_, i) => i);
   const out = [];
   const maxLen = Math.max(...oList.map(o => (o.qIdx || []).length));

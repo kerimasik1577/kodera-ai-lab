@@ -232,11 +232,20 @@ function main() {
   appJs=wire8(appJs,readFile);
   appJs=wire9(appJs,readFile);
   appJs=wire10(appJs,readFile);
-  appJs=wire11(appJs,readFile);
   const pack=p5DataChunks.join("\n");
   new vm.Script(pack);
   // The student release only needs learning outcomes, rubric headings and vocabulary.
   const {window:full}=vm.runInNewContext(pack+"\n;({window})",{window:{}});
+  const k11OutcomeTable={};
+  for(let i=0;i<12;i++){
+    const oList=full.__KODERA_P5_OUTCOME_MAP__[i]||[];
+    const tList=full.__KODERA_P5_TEACHER__[i]?.lesson?.outcomes||[];
+    k11OutcomeTable[i]=oList.map(o=>({
+      id:o.id,qIdx:o.qIdx,marks:o.marks,
+      text:(tList.find(x=>x.id===o.id)||{}).text||(o.id+"|"+o.id)
+    }));
+  }
+  appJs=wire11(appJs,readFile,k11OutcomeTable);
   const slim={...full,
     __KODERA_P5_TEACHER__:Object.values(full.__KODERA_P5_TEACHER__).map(({week,labIdx,slug,lesson})=>
       ({week,labIdx,slug,lesson:{outcomes:lesson.outcomes}})),
