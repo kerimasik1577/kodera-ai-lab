@@ -404,7 +404,7 @@
       "Sürü kurallarında Ayrılma, Hizalanma ve Birlik kaydırıcılarıyla 3B drone filosunu %85+ uyuma getirin.|Tune Separation, Alignment and Cohesion to hit 85%+ flock harmony.",
       "Fırtınadan kaçta 3B fırtına sensörünü açıp 0 çarpışmayla güvenli uçuşu sağlayın.|Enable the 3D storm sensor for 0-collision flight.",
       "Kurtarma görevinde 4 acil işaretçiyi sürüyle eşzamanlı kurtartın.|Deploy the fleet across all 4 Eco-Island beacons.",
-      "Kendi AI sistemim (12. Hafta Finali) sekmesinde 4 sütunu seçip sistemlerini sınıfa sunmalarını sağlayın.|Have teams design and present their 4-pillar Smart System Capstone.",
+      "Dördüncü görevde bir problem seçtirin. İki modelin sonuçlarını ve insan denetiminin rolünü proje raporuyla sundurun.|In mission four, choose a problem. Present the two models and the role of human oversight using the project report.",
       "Tek vs Sürü düellosu ve 12 soruluk final testiyle 12 haftalık Kodera AI Lab mezuniyet sertifikasını verin!|Celebrate graduation with Solo vs Swarm duel, the final quiz and certificates!"
     ],
     variable: "Boids kuralları, fırtına sensörü yarıçapı ve sürü boyutu|Boids weights, storm sensor radius and swarm size",
@@ -412,7 +412,7 @@
     rows: ["A · Tek Robot|A · Solo Drone", "B · 10'lu İş Birlikçi Sürü|B · 10-Drone Swarm"],
     cols: ["Kurtarma süresi|Rescue time", "Arıza dayanıklılığı|Resilience", "Ada taraması|Coverage"],
     why: "12 haftalık yolculukta teknik becerilerin (veri, sinir ağı, görü, RL) yanına neden güvenlik ve etik de ekledik?|Why did our 12-week journey pair technical skills with safety and ethics?",
-    challenge: "Kendi AI sistemim finalinde %100 tam puan al ve 12 haftalık Kodera AI Lab Mezuniyet Kupasına ulaş!|Score 100% on the My AI System Capstone and celebrate your 12-Week AI Academy graduation!",
+    challenge: "Başka bir konuda ikinci bir rapor oluştur. Aynı eşik neden farklı hatalar üretti?|Create a second report on a different topic. Why did the same threshold produce different errors?",
     exit: "12 haftada öğrendiğin tüm yapay zekâ dallarından seni en çok heyecanlandıran hangisi oldu ve onunla dünyadaki hangi sorunu çözmek isterdin?|Which AI field from our 12 weeks excited you most, and what real-world problem would you solve with it?",
     answer:
       "Açık uçlu değerlendirme: Öğrencinin seçtiği AI yöntemini (görü, ses, sinir ağı, RL, kümeleme, sürü) somut bir problem ve etik/güvenlik önlemiyle eşleştirmesi beklenir.|Open-ended reflection connecting a learned AI method to a real problem plus a safety/ethics safeguard.",

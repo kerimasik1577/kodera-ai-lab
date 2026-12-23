@@ -966,7 +966,7 @@ const k10Missions = {
       'Gerçek görev başarısı hem güvenli engelden kaçınmayı hem de kısıtlı süre içinde doğru iş bölümünü birlikte gerektirir.|Mission success demands both safe obstacle avoidance and effective task division under time limits.'
     ],
     [
-      'design', 'yarat', 'L11-O3',
+      'design', 'yarat', 'L11-O4',
       'Bütüncül AI sistem mimarisi|End-to-end AI system design',
       'Okulun için bir karar sistemi kursan nerede insana danışması gerekirdi?|If you designed a decision system for school, when would it need human review?',
       'Çok yüksek performanslı bir model seçip etik veya veri gizliliği riskini göz ardı edersen ne olur?|What happens if you pick a strong model while leaving an ethics or privacy risk unresolved?',
@@ -992,7 +992,7 @@ const k10Missions = {
       'Çoklu sistemlerde kaynak eklemek önce büyük hız kazandırır; sonra koordinasyon maliyeti getiriyi yavaşlatır (azalan getiri).|Adding agents yields big early speedups, then coordination overhead limits extra gains (diminishing returns).'
     ],
     [
-      'evaluate', 'degerlendir', 'L11-O4',
+      'evaluate', 'degerlendir', 'L11-O3',
       'Dayanıklılık ve sürü avantajı|Fault tolerance & resilience',
       'Görev ortasında bir drone arızalanırsa tek robotlu sistem mi, yoksa sürü zekâsı mı görevi kurtarabilir?|If a drone breaks down mid-mission, can a single robot or a coordinated swarm still finish the job?',
       'Tek drone ile 10 dronluk sürüyü final yarışında kıyasladığında arıza durumunda ne fark oluşur?|Comparing one solo drone against a 10-drone swarm in the finale, what happens if one fails?',

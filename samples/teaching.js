@@ -3511,7 +3511,7 @@
         {
           min: 5,
           phase: "Ara Değerlendirme|Mid-Lesson Check",
-          teacher: "12 Hafta Final sekmesinde 81 kombinasyondan birden fazla (16 adet) savunulabilir mimarinin geçerli olduğunu gösterir: 'Neden tek bir doğru tasarım yok?'|Shows in Capstone that multiple (16/81) architectures are valid: 'Why is there more than one defensible engineering design?'",
+          teacher: "Mimari alıştırmasında iki geçerli tasarım gösterir. Öğrencilerden bir tasarım kararının bedelini açıklamalarını ister.|Demonstrate two valid designs in Architecture practice. Ask about the cost of one design decision.",
           student: "Farklı tasarımların hassasiyet, maliyet ve hız arasında farklı dengeler kurduğunu açıklar.|Explains different valid designs balance precision, cost, and speed differently."
         }
       ],
@@ -3530,15 +3530,15 @@
         },
         {
           min: 15,
-          phase: "Aşama 4 · Uygulama (Fırtınada Yardım Uçuşu) + Final Mimarisi|Phase 4 · Hands-on (Relief Flights) + Capstone Architecture",
-          teacher: "Aşama 4 'Fırtınada yardım uçuşu' uygulamasında (12 kredi bütçe, 0 çarpışma, pil dolmadan 4/4 teslimat) öğrencilerin bütçe–sensör–pil optimizasyonu yapmasını ve 12 Hafta Final mimarisini tamamlamasını yönetir.|Runs Phase 4 'Relief flights in a storm' (12-credit budget, 0 collisions, 4/4 before battery deadline) plus the 12-week Capstone architecture.",
-          student: "4 araç (8 kredi) + Geniş sensör (2 kredi) + 55 adımlık pil (2 kredi) = 12 kredi ile 4/4, 0 çarpışma çözümünü bulur ve 12 Hafta Final sistemini test eder.|Finds the 12-credit optimum (4 drones 8 + Wide sensor 2 + 55-step battery 2 → 4/4, 0 collisions) and tests their Capstone design."
+          phase: "Final projesi ve iki modelin sınanması|Final project and model comparison",
+          teacher: "Öğrencilerin beş konudan birini seçmesini sağlar. A ve B için aynı sekiz örneği kullandırır. Hangi yanlış kararın kimi etkilediğini sorar. Hızlı bitirenler yardım uçuşunu deneyebilir.|Have learners pick a topic and test A and B on the same eight cases. Ask who is affected by each type of error. Early finishers can try the relief flight.",
+          student: "Sorunu tanımlar, veri seçer, eşiği belirler. İlk denemeden sonra ayarı değiştirip tekrar sınar. Uygun önlemi seçer ve gerekçesini yazar.|Define the problem, select inputs and set a threshold. Revise and retest. Pick a safeguard and explain the choice."
         },
         {
           min: 5,
           phase: "Sonuçları Tartışma & Portfolyo Hazırlığı|Results Debrief & Portfolio Prep",
-          teacher: "İki öğrencinin farklı ama geçerli final mimarilerini karşılaştırır; öğrencilere 'Gelişimim → Portfolyom' bölümünden dönem sonu portfolyolarını oluşturabileceklerini gösterir.|Compares two students' different valid capstone architectures and previews 'My Progress → My Portfolio'.",
-          student: "Kendi mimarisinin güçlü yanını ve ödünleşimini bir cümleyle sunar.|Presents their architecture's strength and trade-off in one sentence."
+          teacher: "Raporu açtırır. Sayıların sınıf deneyiyle sınırlı olduğunu hatırlatır. Gerekçede ölçüm, risk ve insan denetimi arar. Yazılı yanıtların anlamını öğretmen değerlendirir.|Open the report and stress the limits of eight simulated cases. Review reasoning for measurements, risk and human oversight. The teacher assesses the written argument.",
+          student: "Sınıfa sun düğmesiyle kararını, hata sayılarını ve sonraki denemesini anlatır. Raporunu Portfolyom bölümünden tekrar açar.|Use Present to explain the decision, error counts and next experiment. Reopen the report in My Portfolio."
         },
         {
           min: 5,
@@ -3550,7 +3550,7 @@
       assessment: "Biçimlendirici: Aşama 3 pil kısıtı hesabı + Aşama 4 12-kredi 4/4 kurtarma. Özetleyici: Lab 12 Kısa Test (12 soru), Final Mimarisi, Akıllı Sistem Mucidi rubriği ve Dönem Sonu Portfolyosu.|Formative: Phase 3 battery math + Phase 4 12-credit 4/4 rescue. Summative: Lab 12 Quick Check, Capstone architecture, rubric, and End-of-Term Portfolio.",
       differentiation: {
         support: "Aşama 4'te bütçe tablosunu (Araç + Sensör + Pil ≤ 12 kredi) kâğıtta toplatarak geçerli bütçe kombinasyonlarını önce eletin.|Pre-sum the budget table (Fleet + Sensor + Battery ≤ 12) on paper before simulating.",
-        core: "Boids güvenliği, Ada Kurtarma, 12 Hafta Final mimarisi ve Aşama 4 bütçeli kurtarma uçuşunun tamamını tamamlatın.|Complete Boids safety, Island Rescue, Capstone architecture, and Phase 4 budgeted rescue.",
+        core: "Sürü güvenliği ve kurtarmadan sonra bir final projesi tamamlatın. İki farklı deneme, en az 6/8 doğru veren seçim, etik önlem ve gerekçeli rapor arayın.|After swarm safety and rescue, complete one project. Look for two different trials, a selected model with at least 6/8 correct, a safeguard and a reasoned report.",
         extension: "Sürü Ölçeği (2, 8, 14 drone) tarama süresi ve enerji/maliyet dengesini inceleyip gerçek bir afet senaryosu için filo öneri raporu yazdırın.|Analyse Swarm Scale scan times (2, 8, 14 drones) vs. cost/energy and draft a disaster-response fleet brief."
       },
       closure: "Ana fikir: Gerçek yapay zekâ sistemleri tek bir algoritmadan değil; veri, algılama, öğrenme, sürü koordinasyonu, kısıt dengesi, etik ve insan denetiminin uyumlu bütünlüğünden oluşur.|Key takeaway: Real AI systems are never one lone algorithm—they integrate data, sensing, learning, coordination, resource limits, ethics, and human oversight."
@@ -3576,7 +3576,7 @@
       seating: "Mühendislik takımları için 2'li veya 4'lü masa düzeni; final sunumuna uygun.|Engineering team tables (2–4 students) ready for capstone presentations.",
       grouping: {
         individual: "Her öğrenci kendi final sistemini tasarlar ve kişisel dönem sonu portfolyosunu hazırlar.|Each student designs their own capstone system and builds their personal portfolio.",
-        group: "İkili takımlar farklı geçerli final mimarileri kurup ödünleşimlerini (hassasiyet vs. maliyet) sınıfa sunar.|Pairs build contrasting valid capstone designs and present trade-offs to the class."
+        group: "İkililer aynı konuyu farklı eşiklerle dener ve kaçan örneklerle gereksiz işlemleri karşılaştırır.|Pairs try different thresholds on one topic and compare missed cases and unnecessary actions."
       },
       troubleshooting: [
         { issue: "Aşama 4'te öğrenci 4 araç (8) + Geniş sensör (2) + 96 adım pil (4) = 14 kredi seçip uçuş başlamıyor.|Student picks 8+2+4=14 credits in Phase 4 and flights do not launch.", fix: "12 kredi bütçe sınırı aşıldığı için simülasyon bilinçli olarak kalkışı engeller; 55 adımlık pilin (2 kredi, toplam 12) tüm 4 hedefe yetip yetmediğini test ettirin!|Exceeding 12 credits intentionally blocks launch—have them test whether the 55-step battery (total 12 credits) still reaches all 4 sites!" }
@@ -3728,7 +3728,7 @@
         cause: "Çoktan seçmeli sınavlarda tek şıkka alışık olma.|Multiple-choice single-answer habit.",
         truth: "Güvenlik, bütçe, etik ve insan denetimi eşiklerini karşılayan birden fazla savunulabilir sistem mimarisi vardır; her biri farklı ödünleşimler içerir.|Multiple valid architectures can meet safety, budget, ethics, and oversight requirements with different trade-offs.",
         probe: "12 Hafta Final'de 16 farklı geçerli mimari bulunması ne anlama gelir?|What does having 16 passing Capstone architectures mean?",
-        fix: "12 Hafta Final sekmesinde iki farklı geçerli mimari kurup artı-eksi raporlarını karşılaştırın.|Build two distinct passing Capstone configurations and compare their trade-off reports."
+        fix: "Mimari alıştırmasında iki geçerli tasarımı karşılaştırın.|Compare two valid designs in Architecture practice."
       },
       {
         id: "L11-M4",
@@ -3744,7 +3744,7 @@
         cause: "Otonomi kavramını 'tamamen insansız ve hatasız' sanma.|Equating autonomy with infallible human-free operation.",
         truth: "Beklenmedik hava, sensör arızası, etik ikilem ve sorumluluk nedeniyle her kritik sistemde insan izleme ve müdahale (acil durdurma/onay) yetkisi zorunludur.|Unexpected hazards, hardware faults, and moral accountability make human monitoring and override mandatory.",
         probe: "12 Hafta Final mimarisinde insan denetimini kapattığında sistem neden onay almaz?|Why does disabling human oversight fail approval in the 12-Week Capstone?",
-        fix: "12 Hafta Final sekmesinde insan denetimi bileşenini kapatıp başarısızlık tanısını birlikte okuyun.|Disable human oversight in Capstone and inspect the diagnostic explanation."
+        fix: "Mimari alıştırmasında insan denetimini değiştirin. Sonra projenizde hangi kararın insana bırakılacağını tartışın.|Vary human oversight in Architecture practice. Discuss which project decision needs human review."
       }
     ]
   };
@@ -4877,7 +4877,7 @@
       },
       openQuestions: [
         "Boids'de 30/80/80 ayarında uyum yüksek görünmesine rağmen sistem neden güvenlik uyarısı verdi?|In Boids, why did 30/80/80 trigger a safety warning despite high alignment?",
-        "12 Hafta Final tasarımında neden tek bir doğru yerine birden fazla (16 adet) geçerli sistem mimarisi vardır?|Why does the 12-Week Capstone allow multiple (16) valid architectures rather than one single answer?"
+        "Final projenin A ve B modellerinde gereksiz karar ve kaçan örnek sayıları nasıl değişti? Hangi sürümü neden seçtin?|How did extra actions and misses change from A to B in your project? Which model did you choose and why?"
       ],
       transfer: "Okulun için akıllı geri dönüşüm ve enerji tasarruf sistemi tasarlıyorsun. 12 haftalık ilkelerle (veri, model, gizlilik, insan denetimi) 4 maddelik özet yaz.|Design a smart recycling & energy-saving system for your school using 4 principles from Weeks 1–12 (data, model, privacy, human oversight).",
       selfChecks: [
@@ -4900,11 +4900,11 @@
       chartAnswer: "Hayır; 9 + 2 = 11 dk gerekir, 10 dk pille yalnız 1 dk yedek kalır ve güvenlik sınırı ihlal edilir. Daha kısa rota seçilmelidir.|No; 9 + 2 = 11 min exceeds the 10-min battery, violating the mandatory 2-min reserve.",
       openAnswers: [
         "Ayrılma=30 güvenlik eşiğinin (35) altında kaldığı için çarpışma riski doğdu; uyum yüksek olsa da güvenlik ayrı denetlenir.|Separation=30 fell below the 35 safety floor, creating collision risk; harmony and safety are checked separately.",
-        "Mühendislikte güvenlik, etik ve insan denetimini karşılayan birden fazla tasarım vardır; biri daha hassas, biri daha düşük maliyetli olabilir.|Multiple engineering designs satisfy safety, ethics, and oversight while balancing precision vs. cost differently."
+        "Deneme kayıtlarına bakın. İki modelin hatalarını ayrı sayıp bir örneğin etkisini açıklayan gerekçeyi kabul edin.|Check the recorded trials. Look for both error counts and an explanation of the impact of one case."
       ],
       transferAnswer: "Dengeli/görmediği testli sensör sınıflandırıcı + yüz/kişisel veri toplamayan gizlilik + farklı sınıflarda adil test + öğrenci/öğretmen insan denetimi ve kapatma anahtarı.|Balanced unseen-tested sensor model + zero face/personal data + cross-room fair testing + human oversight and manual override.",
       alternatives: [
-        "12 Hafta Final'deki 16 geçerli mimariden herhangi ikisini ödünleşimleriyle karşılaştıran öğrenci tam puan alır.|Comparing any two of the 16 passing Capstone architectures earns full credit."
+        "A veya B seçilebilir. Tercih edilen model en az 6/8 doğru vermeli ve gerekçe sonuçlarla uyumlu olmalıdır.|Either model can be selected. Expect at least 6/8 correct and reasoning consistent with the recorded results."
       ],
       partialCredit: "12 kredilik çözümü bulup bütçe/pil ödünleşimini açıklamayana 1.5/2 verin.|Award 1.5/2 if the 12-credit config is found without explaining the budget–battery trade-off."
     },
@@ -4934,10 +4934,10 @@
         "12 haftalık hata örneklerini (sis, halüsinasyon, ödül hilesi, proxy) insan denetimine bağlar.|Links 12-week failure modes directly to the need for human oversight."
       ],
       [
-        "Okul akıllı sistemi için yalnızca yüz tanıma gibi mahremiyet riskli öneri yazar.|Suggests privacy-invasive ideas like school-wide face recognition.",
-        "Yalnızca sensör veya yalnız enerji fikri yazar; etik/gizlilik eksiktir.|Proposes sensing alone while omitting privacy and oversight.",
-        "Veri, model, gizlilik ve insan denetimini içeren 4 maddelik okul projesi yazar.|Writes a 4-point smart school system covering data, model, privacy, and oversight.",
-        "Ölçülebilir başarı metriği, hata inceleme süreci ve yedek güvenlik içeren final sistemi tasarlar.|Designs a complete capstone system with KPIs, audits, and failsafes."
+        "Sorunu veya etkilenen kişileri tanımlamaz.|Does not identify the problem or who is affected.",
+        "Veriyi ve modeli adlandırır ama hatayı veya etik riski açıklamaz.|Names data and model without explaining errors or ethical risk.",
+        "İki deneyi karşılaştırıp kararını verilerle savunur ve bir önlem önerir.|Compares trials, defends a choice with data and proposes a safeguard.",
+        "Her iki hata türünün etkisini, insan denetimini ve yeni verilerle bir sonraki sınamayı açıklar.|Explains the effects of both error types, human review and another test with new data."
       ]
     )
   };
@@ -5020,8 +5020,8 @@
     11: [
       { id: "L11-O1", qIdx: [0, 1, 2], marks: [0, 1], slug: "swarm" },
       { id: "L11-O2", qIdx: [3, 5, 6], marks: [2, 4], slug: "swarm" },
-      { id: "L11-O3", qIdx: [4, 7, 9], marks: [3], slug: "swarm" },
-      { id: "L11-O4", qIdx: [8, 10, 11], marks: [5], slug: "swarm" }
+      { id: "L11-O3", qIdx: [4, 7, 9], marks: [5], slug: "swarm" },
+      { id: "L11-O4", qIdx: [8, 10, 11], marks: [3], slug: "swarm" }
     ]
   };
 

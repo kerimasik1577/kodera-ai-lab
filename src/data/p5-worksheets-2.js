@@ -528,7 +528,7 @@
       },
       openQuestions: [
         "Boids'de 30/80/80 ayarında uyum yüksek görünmesine rağmen sistem neden güvenlik uyarısı verdi?|In Boids, why did 30/80/80 trigger a safety warning despite high alignment?",
-        "12 Hafta Final tasarımında neden tek bir doğru yerine birden fazla (16 adet) geçerli sistem mimarisi vardır?|Why does the 12-Week Capstone allow multiple (16) valid architectures rather than one single answer?"
+        "Final projenin A ve B modellerinde gereksiz karar ve kaçan örnek sayıları nasıl değişti? Hangi sürümü neden seçtin?|How did extra actions and misses change from A to B in your project? Which model did you choose and why?"
       ],
       transfer: "Okulun için akıllı geri dönüşüm ve enerji tasarruf sistemi tasarlıyorsun. 12 haftalık ilkelerle (veri, model, gizlilik, insan denetimi) 4 maddelik özet yaz.|Design a smart recycling & energy-saving system for your school using 4 principles from Weeks 1–12 (data, model, privacy, human oversight).",
       selfChecks: [
@@ -551,11 +551,11 @@
       chartAnswer: "Hayır; 9 + 2 = 11 dk gerekir, 10 dk pille yalnız 1 dk yedek kalır ve güvenlik sınırı ihlal edilir. Daha kısa rota seçilmelidir.|No; 9 + 2 = 11 min exceeds the 10-min battery, violating the mandatory 2-min reserve.",
       openAnswers: [
         "Ayrılma=30 güvenlik eşiğinin (35) altında kaldığı için çarpışma riski doğdu; uyum yüksek olsa da güvenlik ayrı denetlenir.|Separation=30 fell below the 35 safety floor, creating collision risk; harmony and safety are checked separately.",
-        "Mühendislikte güvenlik, etik ve insan denetimini karşılayan birden fazla tasarım vardır; biri daha hassas, biri daha düşük maliyetli olabilir.|Multiple engineering designs satisfy safety, ethics, and oversight while balancing precision vs. cost differently."
+        "Deneme kayıtlarına bakın. İki modelin hatalarını ayrı sayıp bir örneğin etkisini açıklayan gerekçeyi kabul edin.|Check the recorded trials. Look for both error counts and an explanation of the impact of one case."
       ],
       transferAnswer: "Dengeli/görmediği testli sensör sınıflandırıcı + yüz/kişisel veri toplamayan gizlilik + farklı sınıflarda adil test + öğrenci/öğretmen insan denetimi ve kapatma anahtarı.|Balanced unseen-tested sensor model + zero face/personal data + cross-room fair testing + human oversight and manual override.",
       alternatives: [
-        "12 Hafta Final'deki 16 geçerli mimariden herhangi ikisini ödünleşimleriyle karşılaştıran öğrenci tam puan alır.|Comparing any two of the 16 passing Capstone architectures earns full credit."
+        "A veya B seçilebilir. Tercih edilen model en az 6/8 doğru vermeli ve gerekçe sonuçlarla uyumlu olmalıdır.|Either model can be selected. Expect at least 6/8 correct and reasoning consistent with the recorded results."
       ],
       partialCredit: "12 kredilik çözümü bulup bütçe/pil ödünleşimini açıklamayana 1.5/2 verin.|Award 1.5/2 if the 12-credit config is found without explaining the budget–battery trade-off."
     },
@@ -585,10 +585,10 @@
         "12 haftalık hata örneklerini (sis, halüsinasyon, ödül hilesi, proxy) insan denetimine bağlar.|Links 12-week failure modes directly to the need for human oversight."
       ],
       [
-        "Okul akıllı sistemi için yalnızca yüz tanıma gibi mahremiyet riskli öneri yazar.|Suggests privacy-invasive ideas like school-wide face recognition.",
-        "Yalnızca sensör veya yalnız enerji fikri yazar; etik/gizlilik eksiktir.|Proposes sensing alone while omitting privacy and oversight.",
-        "Veri, model, gizlilik ve insan denetimini içeren 4 maddelik okul projesi yazar.|Writes a 4-point smart school system covering data, model, privacy, and oversight.",
-        "Ölçülebilir başarı metriği, hata inceleme süreci ve yedek güvenlik içeren final sistemi tasarlar.|Designs a complete capstone system with KPIs, audits, and failsafes."
+        "Sorunu veya etkilenen kişileri tanımlamaz.|Does not identify the problem or who is affected.",
+        "Veriyi ve modeli adlandırır ama hatayı veya etik riski açıklamaz.|Names data and model without explaining errors or ethical risk.",
+        "İki deneyi karşılaştırıp kararını verilerle savunur ve bir önlem önerir.|Compares trials, defends a choice with data and proposes a safeguard.",
+        "Her iki hata türünün etkisini, insan denetimini ve yeni verilerle bir sonraki sınamayı açıklar.|Explains the effects of both error types, human review and another test with new data."
       ]
     )
   };

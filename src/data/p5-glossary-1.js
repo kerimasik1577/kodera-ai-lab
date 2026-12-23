@@ -76,8 +76,8 @@
     11: [
       { id: "L11-O1", qIdx: [0, 1, 2], marks: [0, 1], slug: "swarm" },
       { id: "L11-O2", qIdx: [3, 5, 6], marks: [2, 4], slug: "swarm" },
-      { id: "L11-O3", qIdx: [4, 7, 9], marks: [3], slug: "swarm" },
-      { id: "L11-O4", qIdx: [8, 10, 11], marks: [5], slug: "swarm" }
+      { id: "L11-O3", qIdx: [4, 7, 9], marks: [5], slug: "swarm" },
+      { id: "L11-O4", qIdx: [8, 10, 11], marks: [3], slug: "swarm" }
     ]
   };
 
