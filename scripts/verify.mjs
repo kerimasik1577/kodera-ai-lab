@@ -13,6 +13,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
 const html = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
 
+const academyCode = html.split('/* academy:start */')[1]?.split('/* academy:end */')[0];
+if (!academyCode) throw Error('Academy module missing from the release');
+const academy = vm.runInNewContext(academyCode + '\nAcademy', {});
 const checks = [
   ["Reels catalog initialized", html.includes("__KODERA_REELS_CATALOG__")],
   ["Real HTML5 video element in Reels", html.includes('className: "reelsVideo"')],
@@ -37,8 +40,9 @@ const checks = [
   ["Lab 11 3D WebP cover & badge embedded", !html.includes("__KODERA_FAIR_COVER_WEBP__") && !html.includes("__KODERA_FAIR_BADGE_WEBP__")],
   ["Lab 12 Swarm & Finale engine + 3D stage", html.includes("__KODERA_SWARM__") && html.includes("function swarm3DStage(") && html.includes("function swarmScene(")],
   ["Lab 12 3D WebP cover & badge embedded", !html.includes("__KODERA_SWARM_COVER_WEBP__") && !html.includes("__KODERA_SWARM_BADGE_WEBP__")],
-  ["All 12 lab routes registered", html.includes("ff=[`training`,`city`,`llm`,`social`,`rl`,`brain`,`galaxy`,`sound`,`diff`,`detective`,`fair`,`swarm`]")],
-  ["All 12 labs wired to main router", html.includes("k=[hI,EL,xP,sm,rlScene,nnScene,galScene,sndScene,diffScene,detScene,fairScene,swarmScene][_]")],
+  ["All 12 lab routes registered", academy.slugs.join('/') === 'training/city/llm/social/rl/brain/galaxy/sound/diff/detective/fair/swarm'
+    && academy.slugs.every(slug=>academy.paths.includes(slug)) && html.includes('iB=[...tB,...Academy.paths]')],
+  ["All 12 labs wired to main router", html.includes('k=['+academy.labs.map(l=>l.scene).join(',')+'][_]')],
   ["Home Page 4-Unit × 3-Week curriculum layout", html.includes("Ünite 1 · Veri ve Öğrenme") && html.includes("Ünite 4 · Güvenlik, Etik & Büyük Final") && html.includes("`/48 `")],
   ["Progress 15 badges / 144 quizzes / 48 missions", html.includes("`/15 `") && html.includes("`/144`") && html.includes("`/24 `")],
   ["Teacher Panel 12-lab columns (Ses..Sürü)", html.includes("`Galaksi|Galaxy`,`Ses|Sound`,`Sanat|Diff`,`Dedektif|Detect`,`Adalet|Fair`,`Sürü|Swarm`")],
@@ -47,7 +51,7 @@ const checks = [
   ["Mission pill disambiguated aria-label", html.includes("G(`Görev|Mission`)+` `+(t+1)+` · `+G(e)")],
   ["Phase 1 144-question bilingual bank bundled", html.includes("__KODERA_QB__") && html.includes("window.__KODERA_QB__?.[t]||e")],
   ["Phase 1 choice-specific quiz feedback active", html.includes("v===1&&_[5]?_[5]:v===2&&_[6]?_[6]:_[4]")],
-  ["Phase 1 scoring/XP deduplication guard active", html.includes("typeof e.marks[k]===`number`?e.marks[k]:Date.now()")],
+  ["Phase 1 scoring/XP deduplication guard active", html.includes("Academy.applyUpdate(") && html.includes("vf=Academy.xp")],
   ["Phase 1 Sound 6 unseen test clips active", html.includes("evaluateCommandBatch") && html.includes("TEST_UTTERANCES")],
   ["Phase 1 Detective insufficient-evidence scenes active", html.includes("shadow_ambiguous") && html.includes("mirror_ambiguous")],
   ["Phase 1 Swarm deterministic rescue physics active", html.includes("simulateRescueMission") && !html.includes("(step + 1) * 320")]

@@ -99,29 +99,10 @@ function p5ReadPhase4(who, mode, slug) {
   }
 }
 
-function p5LabCoreDone(lab) {
-  if (!lab || !lab.marks) return 0;
-  let n = 0;
-  for (let i = 0; i < 4; i++) if (lab.marks[i]) n++;
-  return n;
-}
-
-function p5LabExtraDone(lab) {
-  if (!lab || !lab.marks) return 0;
-  let n = 0;
-  for (let i = 4; i < 6; i++) if (lab.marks[i]) n++;
-  return n;
-}
-
-function p5LabXp(lab) {
-  return p5LabCoreDone(lab) * 50 + p5LabExtraDone(lab) * 25;
-}
-
-// Keep task completion distinct from correctness. Round once at the displayed scope.
-function k7Progress(core,extra,trails,practicals,answered,labs=1) {
-  const score=(40*core/4+10*extra/2+15*trails+20*practicals+15*answered/12)/labs;
-  return Math.min(100,Math.max(0,Math.round(score*10)/10));
-}
+const p5LabCoreDone = Academy.count;
+const p5LabExtraDone = Academy.extraCount;
+const p5LabXp = Academy.xp;
+const k7Progress = Academy.completion;
 function p5MasteryLevel(pct,answered,task,applied) {
   if(!answered||!Number.isFinite(pct))return "unassessed";
   if(answered<2)return "insufficient";
@@ -1014,10 +995,7 @@ function p5MergeStudentPacket(targetState, packet, mode = "device", targetGroupO
   let baseLabs = Array.from({ length: 12 }, (_, idx) => {
     let cur = existing?.labs?.[idx] || {};
     let inc = incoming.labs?.[idx] || {};
-    let mergedMarks = { ...(cur.marks || {}) };
-    for (let [mk, mv] of Object.entries(inc.marks || {})) {
-      if (mv && (!mergedMarks[mk] || Number(mv) < Number(mergedMarks[mk]))) mergedMarks[mk] = mv;
-    }
+    const mergedMarks = Academy.mergeMarks(cur.marks,inc.marks);
     let mergedAttempts = { ...(cur.attempts || {}) };
     for (let [qi, ia] of Object.entries(inc.attempts || {})) {
       if (!ia || typeof ia !== "object") continue;

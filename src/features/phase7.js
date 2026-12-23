@@ -36,7 +36,8 @@ function k7Recommendation(item,user) {
   const marks=user.labs[lab].marks||{};
   const mapped=window.__KODERA_P5_OUTCOME_MAP__?.[lab]?.find(v=>v.id===item.outcomeId)?.marks;
   const pool=item.id.startsWith('rec-outcome-')&&mapped?.length?mapped:[0,1,2,3];
-  return {path:slug,mission:pool.find(i=>!marks[i])??pool[0]};
+  const mission=pool.find(i=>!marks[i])??pool[0];
+  return {path:Academy.missionPath(lab,mission),mission};
 }
 
 // Static Pages supports separate views, not authentication. Existing school roles

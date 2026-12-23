@@ -408,10 +408,15 @@ assert(capReasonsOk, "Every failing Capstone design reports specific diagnostic 
 // =========================================================================
 section("4. Scoring, XP Deduplication & Storage Compatibility Tests");
 
-// Extract hardened gf/_f/vf directly from built index.html
-const scoreMatch = html.match(/gf=\(e,t\)=>[^;]+?,vf=e=>\{[^}]+\}/);
-assert(!!scoreMatch, "Extracted hardened gf/_f/vf scoring functions from built index.html");
-const scoreEnv = vm.runInNewContext(`(function(){ let ${scoreMatch[0]}; return { gf, _f, vf }; })()`, {});
+// Exercise the exact progress module served by index.html rather than a copy.
+const moduleText = html.split("/* academy:start */")[1]?.split("/* academy:end */")[0];
+assert(!!moduleText, "Found compiled academy module in the release");
+const compiled = vm.runInNewContext(moduleText + "\nAcademy",{});
+const scoreEnv = {vf:compiled.xp};
+const repeated={};
+assert(compiled.applyUpdate(repeated,0,{},"testItem",0,false,42).length===1 &&
+  compiled.applyUpdate(repeated,0,{},"testItem",0,false,43).length===0 && repeated.marks[0]===42,
+  "Only the first successful verdict updates the timestamp or grants XP");
 
 const mockLab = { marks: {} };
 assert(scoreEnv.vf(mockLab) === 0, "Empty lab starts at 0 XP");

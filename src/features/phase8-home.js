@@ -1,15 +1,5 @@
 // The class task is independent from the next uncompleted curriculum mission.
-function k8Lesson(user){
-  for(const lab of k7Weeks){
-    for(let mission=0;mission<4;mission++)
-      if(!gf(user.labs[lab],mission))return {lab,mission};
-  }
-  for(const lab of k7Weeks){
-    for(const mission of [4,5])
-      if(!gf(user.labs[lab],mission))return {lab,mission};
-  }
-  return null;
-}
+const k8Lesson = Academy.nextLesson;
 function k8Last(user){
   const saved=user.resume8;
   if(saved&&typeof saved.path==='string'&&iB.includes(saved.path)){
@@ -43,14 +33,15 @@ function k8Open(ctx,lab,mission){
   const state=ctx.user.labs[lab];
   Object.assign(state,k7Workspace(lab,state,mission));
   ctx.redraw();
-  ctx.move(ff[lab]);
+  ctx.move(Academy.missionPath(lab,mission));
 }
 function k8ResumeTitle(last,user){
   const {lab,sub}=last,slug=ff[lab];
   if(sub==='practice')return G(koderaPracticeSpecs()[slug][0]);
   if(sub==='trail')return G('Deney rotası|Experiment trail');
-  if(lab<3&&sub&&rf[lab].indexOf(sub)>0)return G(af[lab][rf[lab].indexOf(sub)]);
-  return G(hf[lab][user.labs[lab].mission||0][0]);
+  const discovery=Academy.discoveryIndex(lab,sub);
+  if(discovery)return G(af[lab][discovery]);
+  return G(hf[lab][Academy.selectedMission(lab,sub,user.labs[lab].mission)][0]);
 }
 function K8Badges(){
   const h=x.createElement,{user}=pd(),classic=dR(user),items=[];

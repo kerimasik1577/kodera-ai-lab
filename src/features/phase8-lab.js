@@ -56,7 +56,7 @@ function K8Rail({mode,mission,missions,select,show,hint,paused}){
   const steps=k7GuideSteps(key,n);
   const complete=mode?!!s.extras?.[key]:gf(s,n);
   const title=mode?af[lab][mode]:missions[n][0];
-  const next=[0,1,2,3,4,5].find(i=>i>n&&!gf(s,i))??[0,1,2,3,4,5].find(i=>!gf(s,i));
+  const next=Academy.nextMission(s,n);
   const count=missions.filter((_,i)=>gf(s,i)).length;
   const [fold,collapse]=x.useState(false);
   const read=mode?[0,1].map(lang=>steps.map(v=>G(v,lang)).join(' ')).join('|'):missions[n][1];
