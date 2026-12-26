@@ -123,7 +123,7 @@
       c: "kadin",
       answer: "kralice",
       explain:
-        "3B uzayda 'Erkek → Kadın' oku ile 'Kral → Kraliçe' oku birbirine paraleldir! Yapay zekâ bu yönü kopyalayarak Kraliçe'yi bulur.|In 3D space, the 'Man → Woman' arrow is parallel to 'King → Queen'! AI copies that direction to land on Queen."
+        "Bu örnek modelde Erkek → Kadın yönünü Kral kelimesine uygulayınca Kraliçe’ye ulaşırsın.|In this example model, applying the Man → Woman direction to King takes you to Queen."
     },
     {
       id: "sky",
@@ -133,7 +133,7 @@
       c: "gece",
       answer: "ay",
       explain:
-        "Güneş'ten Gündüz'ü çıkarıp Gece yönüne gidince 3B ok tam 'Ay' yıldızına ulaşır!|Subtracting Day from Sun and moving in the Night direction lands the 3D arrow straight on Moon!"
+        "Bu örnek modelde Gündüz → Gece yönünü Güneş kelimesine uygulayınca Ay’a ulaşırsın.|In this example model, applying the Day → Night direction to Sun takes you to Moon."
     }
   ];
 
@@ -262,8 +262,8 @@
     return +sum.toFixed(1);
   }
 
-  function runKMeansFull(points, K, mode, seed, maxIters) {
-    var cents = initCentroids(points, K, mode || "smart", seed || 77);
+  function runKMeansFull(points, K, mode, seed, maxIters, initial) {
+    var cents = initial || initCentroids(points, K, mode || "smart", seed || 77);
     var assigns = assignClusters(points, cents);
     var limit = maxIters || 16;
     var iters = 0;
@@ -350,37 +350,37 @@
       "Mıknatıs oyunu|Magnet game",
       "Etiketsiz yıldızları 3 gruba ayır! '1. Yıldızları bağla' ve '2. Mıknatısları kaydır' adımlarını uygulayarak K-Means'in kendi kendine gruplamasını izle.|Group unlabeled stars into 3 families! Step through '1. Assign stars' and '2. Move magnets' to watch K-Means self-organize.",
       "Hiç öğretmen veya etiket olmadan yapay zekâ bu 3 yıldız ailesini nasıl buldu?|How did AI find these 3 star families without any teacher or labels?",
-      "'1. Yıldızları bağla' ve '2. Mıknatısları kaydır' düğmelerine sırayla bas (ya da 'Otomatik grupla' de).|Press '1. Assign stars' and '2. Move magnets' in order (or press 'Auto-cluster')."
+      "Bir tur elle yap, ardından otomatik grupla.|Complete one round by hand, then auto-cluster."
     ],
     [
       "Doğru K avı|Find the right K",
-      "Bu uzay galaksisinde kaç doğal küme olduğunu keşfet! En az 3 farklı K değerini deneyerek kendi Dirsek Grafiğini oluştur ve kırılma noktasını belirle.|Discover how many natural clusters appear in this galaxy! Test at least 3 different K values to build your Elbow chart and spot the bend.",
-      "K sayısını çok küçük (2) veya çok büyük (6) seçmek kümeleri nasıl etkiledi? Her gerçek veri setinde tek bir mutlak K olur mu?|How did choosing K too small (2) or too large (6) affect clusters? Does every real dataset have only one absolute K?",
-      "Önce K=2..6 düğmelerinden en az üçünü deneyip grafiği oluştur; eğrinin keskin kırılıp düzleştiği K değerini seç.|First test at least three K values from 2 to 6 to plot the curve, then select the K where the drop flattens sharply."
+      "Aynı yıldızları 2, 3 ve 4 gruba ayır. Dirsek grafiğini incele.|Try 2, 3 and 4 groups on the same stars and read the elbow chart.",
+      "Neden daha fazla grup her zaman işimize yaramaz?|Why are more groups not always useful?",
+      "Uzaklık puanındaki düşüşlerin nerede küçüldüğünü bul.|Find where the drops in distance score get smaller."
     ],
     [
       "Anlam uzayı|Meaning space",
-      "Öğretim amaçlı hazırlanmış 3B Anlam Galaksisi'nde bir kelimenin en yakın komşularını incele ve 3B vektör oklarıyla kelime matematiğini dene.|Explore nearest neighbours in this classroom 3D Meaning Galaxy, then test 3D vector-arrow word math.",
+      "Kartları eşleştir. Kelime haritasında yakın komşuları ve bir ok deneyini incele.|Match cards, inspect nearby words on the map and try an arrow experiment.",
       "Gerçek dil modelleri bu kelime konumlarını milyonlarca metinden nasıl öğrenir?|How do real language models learn word coordinates from millions of texts?",
-      "Önce bir kelime seçip 3B komşularını gör, ardından sağ panelden bir 3B vektör oku deneyi çalıştır.|First click a word to inspect its 3D neighbours, then run a 3D vector analogy on the right."
+      "Önce meyveleri ve hayvanları eşleştir, sonra bir kelime seç.|Pair fruits and animals first, then pick a word."
     ],
     [
       "Anomali radarı|Anomaly radar",
-      "3B Radar Eşiği kaydırıcısını ayarlayarak normal yıldızlara yanlış alarm vermeden aykırı yıldızların tamamını (%100) yakala.|Tune the 3D Radar Radius slider to catch all outlier stars with zero false alarms on normal stars.",
-      "Radar küresini çok daraltırsak veya çok genişletirsek hangi iki farklı hata oluşur?|What two opposite errors occur when the radar bubble is too small vs too large?",
-      "Kaydırıcıyı yavaşça oynat: yanlış alarm (normal yıldız) ve kaçan aykırı sayılarını aynı anda 0 yapan denge yarıçapını bul.|Adjust the slider gently until both false alarms (normal stars) and missed outliers reach 0."
+      "Gruba uymayan 4 yıldızı yanlış alarm vermeden bul.|Find the 4 stars that do not fit with no false alarms.",
+      "Eşiği çok artırmak veya azaltmak hangi hatalara yol açar?|What happens if the threshold is too high or too low?",
+      "Yanlış alarm ve kaçırılan yıldız sayaçlarını birlikte izle.|Watch false alarms and missed stars together."
     ],
     [
       "Kendi galaksim|My galaxy",
-      "3B sahneye tıklayarak en az 6 kendi yıldızını yerleştir, mıknatıs sayısını (K) seç ve K-Means'in senin galaksini gruplamasını izle.|Click the 3D space to plant at least 6 custom stars, choose K magnets and run K-Means on your own galaxy.",
+      "Dokunarak veya klavyeyle 6 yeni yıldız ekle ve grupla.|Add 6 new stars by touch or keyboard, then cluster them.",
       "Kendi yıldızlarını tek bir yığın yerine ayrı adalar halinde dizdiğinde K-Means nasıl davrandı?|How did K-Means behave when you placed stars in separate islands vs one pile?",
-      "3B sahneye en az 6 kez tıkla ve 'Galaksimi grupla' düğmesine bas.|Click the 3D stage at least 6 times and press 'Cluster my galaxy'."
+      "Hazır yıldızlar sayılmaz. Altı yıldız ekleyince galaksini grupla.|Preset stars do not count. Add six stars and cluster your galaxy."
     ],
     [
       "Başlangıç tuzağı|Start trap",
-      "Aynı galakside 'Şanssız Başlangıç' ile 'Akıllı Başlangıç (K-Means++)' mıknatıslarını yan yana 3B yarıştır ve soruyu yanıtla.|Race 'Unlucky Start' vs 'Smart Start (K-Means++)' side-by-side in 3D on the same galaxy and answer the question.",
-      "Mıknatısların hepsini aynı köşeden başlatmak neden daha kötü bir gruplamaya yol açtı?|Why did starting all magnets in one corner cause a worse clustering?",
-      "'İki yöntemi 3B yarıştır'a bas, toplam uzaklık puanlarını karşılaştır ve soruyu yanıtla.|Press 'Race both in 3D', compare total distance scores and answer the question."
+      "Aynı yıldızlarda üç merkezin iki farklı başlangıcını karşılaştır.|Compare two starts for three centres on the same stars.",
+      "Başlangıçlar farklı olunca sonuçlar her zaman farklı mı olur?|Do different starts always give different results?",
+      "Önce merkezlerin başlangıcına bak. Sonra iki sonucu karşılaştır.|Look at the starting centres first. Then compare both results."
     ]
   ];
 

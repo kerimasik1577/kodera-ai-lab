@@ -91,7 +91,7 @@ function k7MapStory(p){
     if(value.includes('Ayna Odasını döndür'))return G('Ortadaki çizgi aynadır. İki taraftaki şekilleri ve renkleri karşılaştır.|The center line is the mirror. Compare the shapes and colors on both sides.');
     if(value.includes('sahneyi döndür'))return G('Çizimi ve notu incele. Kanıt hangi kararı destekliyor?|Read the diagram and note. Which decision does the evidence support?');
   }
-  if(p.kind==='gal'&&p.onDropStar)return G('X, Y ve Z değerlerini ayarla. Her yıldız için “Nokta ekle”ye bas.|Adjust X, Y and Z. Use “Add point” for each star.');
+  if(p.kind==='gal'&&p.onDropStar)return G('Haritaya dokun veya ok tuşlarıyla konumu seçip “Nokta ekle”ye bas. X sağa sola, Z yukarı aşağı taşır. Y, görünmeyen yüksekliği değiştirir ve uzaklığı etkiler.|Tap the map or use arrow keys and “Add point”. X moves across, Z moves up and down. Y changes height, which affects distance even though it is hidden.');
   if(p.kind==='nn'){
     if(p.onTerrainClick)return G('Renk seç. X ve Y değerlerini değiştirip “Nokta ekle”ye bas.|Choose a color, set X and Y and press “Add point”.');
     if(/tepe|vadi|[3]B|[3]D|dağ/.test(value))return G('Sarı halkalar yanlış tahminleri gösterir. Eğitimden sonra doğruluk oranını ve halkaların sayısını karşılaştır.|Yellow rings mark mistakes. Compare accuracy and ring counts after training.');
@@ -105,7 +105,7 @@ function k7GuideSteps(guide,mission){
   if(!steps||!k7FlatView())return steps;
   const flat=steps.map(k7FlatCopy);
   const first={
-    'galaxy-4':'X, Y ve Z değerlerini değiştir. “Nokta ekle” ile en az 6 yıldız oluştur.|Change X, Y and Z. Use “Add point” to place at least 6 stars.',
+    'galaxy-4':'Haritaya dokun veya “Nokta ekle” ile 6 yeni yıldız oluştur.|Tap the map or use “Add point” to place 6 new stars.',
     'brain-4':'Renk seç. X ve Y değerlerini ayarlayıp “Nokta ekle” ile iki renkte toplam en az 4 nokta ekle.|Choose a color, set X and Y and use “Add point” for at least 4 points across both colors.',
     'brain-2':'“Örnek seç” listesinden bir nokta seç. “İleri geçiş”e bas.|Pick a point in “Select sample”. Press “Forward pass”.',
     'detective-1':'A vakasını aç. Ortadaki ayna çizgisinin iki tarafını karşılaştır.|Open case A. Compare both sides of the mirror line.'

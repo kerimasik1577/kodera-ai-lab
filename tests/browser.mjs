@@ -353,7 +353,7 @@ try {
     assert.ok((await p.locator('.k9coach').innerText()).includes('2 farklı nesne'), 'Returning from Trail preserves mid-step Training M0 state');
 
     // 2b. Galaxy M0 reproduced bug: Assign stars -> Show me MUST focus Move magnets (never Assign stars),
-    //     hint progression resets on step change, repeated cycle targets Assign stars, Reset returns to step 0!
+    //     hint progression resets on step change, first round targets Auto-cluster, Reset returns to step 0!
     await p.goto('http://localhost/index.html#galaxy/cluster');
     await p.locator('.page-galaxy .k9coach').waitFor();
     await p.locator('.k9coach .k9buttons button', {hasText: 'İpucu al'}).click();
@@ -368,10 +368,23 @@ try {
     await p.locator('.k8stage button', {hasText: 'Mıknatısları ortaya kaydır'}).click();
     await p.locator('.k9coach .k9buttons button', {hasText: 'Yerini göster'}).click();
     const galRepeat = await p.evaluate(() => document.activeElement?.textContent?.trim() || '');
-    assert.ok(galRepeat.includes('Yıldızları bağla'), `Galaxy M0 repeated cycle focused: ${galRepeat}`);
+    assert.ok(galRepeat.includes('Otomatik grupla'), `Galaxy M0 repeated cycle focused: ${galRepeat}`);
     await p.locator('.k8stage button[aria-label="Sıfırla"]').click();
     await p.locator('.k9coach .k9buttons button', {hasText: 'Yerini göster'}).click();
     assert.ok((await p.evaluate(() => document.activeElement?.textContent?.trim() || '')).includes('Yıldızları bağla'), 'Galaxy M0 reset restores first target');
+
+    // Repeated and out-of-order group counts must not unlock or scramble the chart.
+    await p.goto('http://localhost/index.html#galaxy/elbow');
+    const groupCount=k=>p.locator('[data-gal-k="'+k+'"]');
+    await groupCount(4).click();
+    await groupCount(4).click();
+    assert.ok((await p.locator('.k9coach').innerText()).includes('2/3'));
+    assert.ok(await groupCount(5).isDisabled());
+    assert.equal(await p.locator('.k8stage .rlChartSvg').count(),0);
+    await groupCount(3).click();
+    assert.deepEqual(await p.locator('.k8stage .rlChartSvg > text').allTextContents(),['2','3','4','5','6']);
+    await p.locator('[data-k9-group="gal-elbow-verdict"] button',{hasText:'6 gruptan sonra'}).click();
+    assert.ok((await p.locator('.k8stage').innerText()).includes('düşüşleri karşılaştır'));
 
     // 2c. RL M0 0/20/40/60 transitions + past-tense completed step text + dynamic Show me
     await p.goto('http://localhost/index.html#rl/arena');

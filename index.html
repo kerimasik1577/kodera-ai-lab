@@ -1795,6 +1795,18 @@
   }
 }
 
+/* Anlam Galaksisi */
+.galPairs {max-width: 640px; margin: 0 auto}
+.galCards, .galRadarCounts, .galPosition {display:grid; gap:10px; grid-template-columns:repeat(2,minmax(0,1fr))}
+.galCards button {min-height:76px; justify-content:center; font-size:1.05rem}
+.galCards button:disabled {opacity:.8; color:var(--success); background:var(--successBg)}
+.galRadarCounts .rlStatCard:last-child, .galPosition small {grid-column:1/-1}
+.galPosition {grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:10px}
+.galPosition input {width:100%; min-width:0; display:block}
+.galPosition button {grid-column:1/-1; justify-content:center}
+.galArrowSteps {border-inline-start:4px solid var(--ac); padding-inline-start:12px}
+.galLab :is(.galRadarCounts,.galPosition,.galArrowSteps) {overflow-wrap:anywhere}
+
 /* Only the optional hands-on area owns these colours and sizing rules. */
 .kp {
   --ink4:#17345d; --teal4:#046256; --border4:#c8daee; --muted4:#48617f;
@@ -4934,7 +4946,7 @@ dialog.pop.k13slide{width:min(1000px,94vw)}
       c: "kadin",
       answer: "kralice",
       explain:
-        "3B uzayda 'Erkek → Kadın' oku ile 'Kral → Kraliçe' oku birbirine paraleldir! Yapay zekâ bu yönü kopyalayarak Kraliçe'yi bulur.|In 3D space, the 'Man → Woman' arrow is parallel to 'King → Queen'! AI copies that direction to land on Queen."
+        "Bu örnek modelde Erkek → Kadın yönünü Kral kelimesine uygulayınca Kraliçe’ye ulaşırsın.|In this example model, applying the Man → Woman direction to King takes you to Queen."
     },
     {
       id: "sky",
@@ -4944,7 +4956,7 @@ dialog.pop.k13slide{width:min(1000px,94vw)}
       c: "gece",
       answer: "ay",
       explain:
-        "Güneş'ten Gündüz'ü çıkarıp Gece yönüne gidince 3B ok tam 'Ay' yıldızına ulaşır!|Subtracting Day from Sun and moving in the Night direction lands the 3D arrow straight on Moon!"
+        "Bu örnek modelde Gündüz → Gece yönünü Güneş kelimesine uygulayınca Ay’a ulaşırsın.|In this example model, applying the Day → Night direction to Sun takes you to Moon."
     }
   ];
 
@@ -5073,8 +5085,8 @@ dialog.pop.k13slide{width:min(1000px,94vw)}
     return +sum.toFixed(1);
   }
 
-  function runKMeansFull(points, K, mode, seed, maxIters) {
-    var cents = initCentroids(points, K, mode || "smart", seed || 77);
+  function runKMeansFull(points, K, mode, seed, maxIters, initial) {
+    var cents = initial || initCentroids(points, K, mode || "smart", seed || 77);
     var assigns = assignClusters(points, cents);
     var limit = maxIters || 16;
     var iters = 0;
@@ -5161,37 +5173,37 @@ dialog.pop.k13slide{width:min(1000px,94vw)}
       "Mıknatıs oyunu|Magnet game",
       "Etiketsiz yıldızları 3 gruba ayır! '1. Yıldızları bağla' ve '2. Mıknatısları kaydır' adımlarını uygulayarak K-Means'in kendi kendine gruplamasını izle.|Group unlabeled stars into 3 families! Step through '1. Assign stars' and '2. Move magnets' to watch K-Means self-organize.",
       "Hiç öğretmen veya etiket olmadan yapay zekâ bu 3 yıldız ailesini nasıl buldu?|How did AI find these 3 star families without any teacher or labels?",
-      "'1. Yıldızları bağla' ve '2. Mıknatısları kaydır' düğmelerine sırayla bas (ya da 'Otomatik grupla' de).|Press '1. Assign stars' and '2. Move magnets' in order (or press 'Auto-cluster')."
+      "Bir tur elle yap, ardından otomatik grupla.|Complete one round by hand, then auto-cluster."
     ],
     [
       "Doğru K avı|Find the right K",
-      "Bu uzay galaksisinde kaç doğal küme olduğunu keşfet! En az 3 farklı K değerini deneyerek kendi Dirsek Grafiğini oluştur ve kırılma noktasını belirle.|Discover how many natural clusters appear in this galaxy! Test at least 3 different K values to build your Elbow chart and spot the bend.",
-      "K sayısını çok küçük (2) veya çok büyük (6) seçmek kümeleri nasıl etkiledi? Her gerçek veri setinde tek bir mutlak K olur mu?|How did choosing K too small (2) or too large (6) affect clusters? Does every real dataset have only one absolute K?",
-      "Önce K=2..6 düğmelerinden en az üçünü deneyip grafiği oluştur; eğrinin keskin kırılıp düzleştiği K değerini seç.|First test at least three K values from 2 to 6 to plot the curve, then select the K where the drop flattens sharply."
+      "Aynı yıldızları 2, 3 ve 4 gruba ayır. Dirsek grafiğini incele.|Try 2, 3 and 4 groups on the same stars and read the elbow chart.",
+      "Neden daha fazla grup her zaman işimize yaramaz?|Why are more groups not always useful?",
+      "Uzaklık puanındaki düşüşlerin nerede küçüldüğünü bul.|Find where the drops in distance score get smaller."
     ],
     [
       "Anlam uzayı|Meaning space",
-      "Öğretim amaçlı hazırlanmış 3B Anlam Galaksisi'nde bir kelimenin en yakın komşularını incele ve 3B vektör oklarıyla kelime matematiğini dene.|Explore nearest neighbours in this classroom 3D Meaning Galaxy, then test 3D vector-arrow word math.",
+      "Kartları eşleştir. Kelime haritasında yakın komşuları ve bir ok deneyini incele.|Match cards, inspect nearby words on the map and try an arrow experiment.",
       "Gerçek dil modelleri bu kelime konumlarını milyonlarca metinden nasıl öğrenir?|How do real language models learn word coordinates from millions of texts?",
-      "Önce bir kelime seçip 3B komşularını gör, ardından sağ panelden bir 3B vektör oku deneyi çalıştır.|First click a word to inspect its 3D neighbours, then run a 3D vector analogy on the right."
+      "Önce meyveleri ve hayvanları eşleştir, sonra bir kelime seç.|Pair fruits and animals first, then pick a word."
     ],
     [
       "Anomali radarı|Anomaly radar",
-      "3B Radar Eşiği kaydırıcısını ayarlayarak normal yıldızlara yanlış alarm vermeden aykırı yıldızların tamamını (%100) yakala.|Tune the 3D Radar Radius slider to catch all outlier stars with zero false alarms on normal stars.",
-      "Radar küresini çok daraltırsak veya çok genişletirsek hangi iki farklı hata oluşur?|What two opposite errors occur when the radar bubble is too small vs too large?",
-      "Kaydırıcıyı yavaşça oynat: yanlış alarm (normal yıldız) ve kaçan aykırı sayılarını aynı anda 0 yapan denge yarıçapını bul.|Adjust the slider gently until both false alarms (normal stars) and missed outliers reach 0."
+      "Gruba uymayan 4 yıldızı yanlış alarm vermeden bul.|Find the 4 stars that do not fit with no false alarms.",
+      "Eşiği çok artırmak veya azaltmak hangi hatalara yol açar?|What happens if the threshold is too high or too low?",
+      "Yanlış alarm ve kaçırılan yıldız sayaçlarını birlikte izle.|Watch false alarms and missed stars together."
     ],
     [
       "Kendi galaksim|My galaxy",
-      "3B sahneye tıklayarak en az 6 kendi yıldızını yerleştir, mıknatıs sayısını (K) seç ve K-Means'in senin galaksini gruplamasını izle.|Click the 3D space to plant at least 6 custom stars, choose K magnets and run K-Means on your own galaxy.",
+      "Dokunarak veya klavyeyle 6 yeni yıldız ekle ve grupla.|Add 6 new stars by touch or keyboard, then cluster them.",
       "Kendi yıldızlarını tek bir yığın yerine ayrı adalar halinde dizdiğinde K-Means nasıl davrandı?|How did K-Means behave when you placed stars in separate islands vs one pile?",
-      "3B sahneye en az 6 kez tıkla ve 'Galaksimi grupla' düğmesine bas.|Click the 3D stage at least 6 times and press 'Cluster my galaxy'."
+      "Hazır yıldızlar sayılmaz. Altı yıldız ekleyince galaksini grupla.|Preset stars do not count. Add six stars and cluster your galaxy."
     ],
     [
       "Başlangıç tuzağı|Start trap",
-      "Aynı galakside 'Şanssız Başlangıç' ile 'Akıllı Başlangıç (K-Means++)' mıknatıslarını yan yana 3B yarıştır ve soruyu yanıtla.|Race 'Unlucky Start' vs 'Smart Start (K-Means++)' side-by-side in 3D on the same galaxy and answer the question.",
-      "Mıknatısların hepsini aynı köşeden başlatmak neden daha kötü bir gruplamaya yol açtı?|Why did starting all magnets in one corner cause a worse clustering?",
-      "'İki yöntemi 3B yarıştır'a bas, toplam uzaklık puanlarını karşılaştır ve soruyu yanıtla.|Press 'Race both in 3D', compare total distance scores and answer the question."
+      "Aynı yıldızlarda üç merkezin iki farklı başlangıcını karşılaştır.|Compare two starts for three centres on the same stars.",
+      "Başlangıçlar farklı olunca sonuçlar her zaman farklı mı olur?|Do different starts always give different results?",
+      "Önce merkezlerin başlangıcına bak. Sonra iki sonucu karşılaştır.|Look at the starting centres first. Then compare both results."
     ]
   ];
 
@@ -19892,10 +19904,29 @@ function nnScene({ s: e, u: t, k: n, go: r, openJournal: i }) {
  *   - Full 60/40 hero layout + one-click Büyüt (Expand) + 3 camera modes + direct 3D click picking
  */
 
+function galRadarMark(point, flag) {
+  if (!flag) return "";
+  if (flag.flagged) return point.anomaly ? "hit" : "false";
+  return point.anomaly ? "miss" : "";
+}
+
+function GalStarControls({ add }) {
+  const h = x.createElement;
+  const [pos, setPos] = x.useState([0, 1.5, 0]);
+  return h("div", { className: "galPosition" },
+    h("small", null, G("Klavye ile eklemek için ok tuşlarıyla konum seç. X sağa sola, Z ileri geri, Y yukarı aşağı hareket ettirir.|Use the arrow keys to set a position. X moves sideways, Z moves in depth, Y moves up and down.")),
+    ...["X", "Y", "Z"].map((name, i) => h("label", { key: name }, name + " " + pos[i],
+      h("input", { type: "range", min: i === 1 ? 0.4 : -2, max: i === 1 ? 2.6 : 2, step: 0.1, value: pos[i],
+        onChange: e => setPos(pos.map((v, j) => i === j ? +e.target.value : v)) }))),
+    h("button", { type: "button", onClick: () => add(...pos) }, G("Nokta ekle|Add point")));
+}
+
 function gal3DStage({
   mode = "cluster", // "cluster" | "embed" | "anomaly" | "sandbox"
+  groupCount = null,
   points = [],
   centroids = [],
+  previous = null,
   assignments = [],
   showLinks = !0,
   radarRadius = 0,
@@ -19939,6 +19970,7 @@ function gal3DStage({
     mode: mode,
     points: points,
     centroids: centroids,
+    previous,
     assignments: assignments,
     showLinks: showLinks,
     radarRadius: radarRadius,
@@ -20075,6 +20107,8 @@ function gal3DStage({
     let starGeo = new Cb(0.215, 18, 14);
     let dropLineGeo = new _b(0.012, 0.012, 1, 6);
     let alertRingGeo = new wb(0.32, 0.048, 8, 24);
+    const errorShapes = { hit: alertRingGeo, false: new wb(0.48, 0.045, 6, 3), miss: new wb(0.42, 0.045, 6, 4) };
+    const markers = [];
     let selRingGeo = new wb(0.34, 0.05, 10, 28);
     let magnetConeGeo = new vb(0.3, 0.36, 6);
     let magnetHalo1Geo = new wb(0.46, 0.036, 8, 28);
@@ -20100,8 +20134,8 @@ function gal3DStage({
       if (len < 0.25) return;
       let dir = diff.clone().normalize();
       let headLen = 0.32;
-      let shaftLen = Math.max(0.1, len - headLen - 0.16);
-      let mat = new c8({ color: hex, emissive: hex, shininess: 95 });
+      let shaftLen = Math.max(0.1, len - headLen - 0.38);
+      let mat = new m3({ color: hex, depthTest: false });
       let shaft = new E3(arrowShaftGeo, mat);
       let startOff = p0.clone().addScaledVector(dir, 0.12);
       let shaftMid = startOff.clone().addScaledVector(dir, shaftLen * 0.5);
@@ -20112,6 +20146,7 @@ function gal3DStage({
       let headPos = startOff.clone().addScaledVector(dir, shaftLen + headLen * 0.45);
       head.position.copy(headPos);
       head.quaternion.setFromUnitVectors(upVec, dir);
+      shaft.renderOrder = head.renderOrder = 6;
       vectorsRoot.add(shaft, head);
     }
 
@@ -20125,6 +20160,7 @@ function gal3DStage({
       clearGroup(linksRoot);
       clearGroup(domesRoot);
       clearGroup(vectorsRoot);
+      markers.length = 0;
       animatedRings = [];
       labelMeta = [];
 
@@ -20132,7 +20168,10 @@ function gal3DStage({
       let cents = st.centroids || [];
       let assigns = st.assignments || [];
       let nearSet = new Set(st.nearestIds || []);
-
+      st.previous?.forEach((start, i) => {
+        const end = cents[i];
+        add3DArrow(new Z(start.x, start.y, start.z), new Z(end.x, end.y, end.z), palette[i].hex, 0.065);
+      });
       // 1. Render 3D Star Spheres + vertical height stem to pedestal for effortless 3D depth perception!
       for (let i = 0; i < pts.length; i++) {
         let pt = pts[i];
@@ -20146,7 +20185,7 @@ function gal3DStage({
           em = grpCol;
           if (pt.id === st.selectedWordId) scale = 1.38;
           else if (nearSet.has(pt.id)) scale = 1.2;
-          else if (st.analogy && (pt.id === st.analogy.a || pt.id === st.analogy.b || pt.id === st.analogy.c || pt.id === st.analogy.answer)) {
+          else if (st.analogy && (pt.id === st.analogy.a || pt.id === st.analogy.b || pt.id === st.analogy.c || st.analogy.reveal && pt.id === st.analogy.answer)) {
             scale = 1.32;
           }
         } else if (st.mode === "anomaly" && st.anomalyFlags && st.anomalyFlags[i]) {
@@ -20186,17 +20225,17 @@ function gal3DStage({
           starsRoot.add(stem);
         }
 
-        // Spinning alert ring for flagged anomalies
-        if (st.mode === "anomaly" && st.anomalyFlags && st.anomalyFlags[i] && st.anomalyFlags[i].flagged) {
-          let ring = new E3(alertRingGeo, new m3({ color: 0xfde047, transparent: !0, opacity: 0.96 }));
-          ring.rotation.x = Math.PI / 2;
-          ring.position.set(pt.x, pt.y, pt.z);
-          starsRoot.add(ring);
-          animatedRings.push(ring);
+        const mark = galRadarMark(pt, st.anomalyFlags?.[i]);
+        if (mark) {
+          const outline = new E3(errorShapes[mark], new m3({ color: mark === "miss" ? 0x6d28d9 : mark === "false" ? 0xff8700 : 0xfde047, depthTest: false }));
+          outline.position.copy(sp.position);
+          outline.renderOrder = 5;
+          markers.push({ outline, mark });
+          starsRoot.add(outline);
         }
 
         // Highlight halo on selected word or analogy target
-        if (st.mode === "embed" && (pt.id === st.selectedWordId || (st.analogy && pt.id === st.analogy.answer))) {
+        if (st.mode === "embed" && (pt.id === st.selectedWordId || (st.analogy && st.analogy.reveal && pt.id === st.analogy.answer))) {
           let hRing = new E3(selRingGeo, new m3({ color: 0xfbbf24, transparent: !0, opacity: 0.96 }));
           hRing.rotation.x = Math.PI / 2;
           hRing.position.set(pt.x, pt.y, pt.z);
@@ -20302,7 +20341,7 @@ function gal3DStage({
           // Reference relation arrow (e.g., Erkek -> Kadın) in cyan
           add3DArrow(pB, pC, 0x06b6d4, 0.055);
           // Parallel analogy arrow (e.g., Kral -> Kraliçe) in radiant gold!
-          add3DArrow(pA, pAns, 0xfbbf24, 0.068);
+          if (st.analogy.reveal) add3DArrow(pA, pAns, 0xfbbf24, 0.068);
         }
       }
 
@@ -20316,7 +20355,7 @@ function gal3DStage({
             let isFocus =
               w.id === st.selectedWordId ||
               nearSet.has(w.id) ||
-              (st.analogy && (w.id === st.analogy.a || w.id === st.analogy.b || w.id === st.analogy.c || w.id === st.analogy.answer));
+              (st.analogy && (w.id === st.analogy.a || w.id === st.analogy.b || w.id === st.analogy.c || st.analogy.reveal && w.id === st.analogy.answer));
             let el = document.createElement("span");
             el.className = "nn3DTag galWordTag" + (isFocus ? " focus" : "");
             el.textContent = G(w.label);
@@ -20469,6 +20508,11 @@ function gal3DStage({
       for (let i = 0; i < animatedRings.length; i++) {
         animatedRings[i].rotation.z = elapsed * 1.9 + i;
       }
+      for (const {outline, mark} of markers) {
+        outline.quaternion.copy(camera.quaternion);
+        if (mark === "false") outline.rotateZ(Math.PI / 2);
+        if (mark === "miss") outline.rotateZ(Math.PI / 4);
+      }
       for (let m = 0; m < magnetGroups.length; m++) {
         let mg = magnetGroups[m];
         mg.curPos.lerp(mg.targetPos, 0.12);
@@ -20563,9 +20607,9 @@ function gal3DStage({
 
   x.useEffect(() => {
     sceneApiRef.current && sceneApiRef.current.sync();
-  }, [mode, points, centroids, assignments, showLinks, radarRadius, anomalyFlags, selectedWordId, nearestIds, analogy]);
+  }, [mode, previous, points, centroids, assignments, showLinks, radarRadius, anomalyFlags, selectedWordId, nearestIds, analogy]);
 
-  if (webglFailed || k6Flat()) return W.jsx(K6Map,{kind:"gal",mode,anomalyRadius:mode==="anomaly"?radarRadius:0,points,centroids,assignments,anomalyFlags,onPickWord,onDropStar,nearestIds,selectedWordId,badgeText,storyText});
+  if (webglFailed || k6Flat()) return W.jsx(K6Map,{kind:"gal",mode,compact,groupCount,previous,analogy,anomalyRadius:mode==="anomaly"?radarRadius:0,points,centroids,assignments,anomalyFlags,onPickWord,onDropStar,nearestIds,selectedWordId,badgeText,storyText});
 
   return W.jsxs("div", {
     className: "nnStageWrap",
@@ -20644,6 +20688,7 @@ function gal3DStage({
             })
         ]
       }),
+      onDropStar && W.jsx(GalStarControls, { add: onDropStar }),
       !compact &&
         storyText &&
         W.jsxs("div", {
@@ -20665,8 +20710,8 @@ function gal3DStage({
  *   5: Başlangıç tuzağı (duel)  — Side-by-side 3D Unlucky Start vs Smart Start (K-Means++)
  */
 
-function galElbowChart({ curve = [], activeK = 2, tested = null }) {
-  let visible = curve.filter(c => c.k >= 2 && (!tested || tested.has(c.k)));
+function galElbowChart({ curve = [], activeK = 2, tested = new Set() }) {
+  const visible = curve.filter(c => c.k >= 2).sort((a, b) => a.k - b.k);
   if (!visible.length) return null;
   let w = 320;
   let h = 114;
@@ -20692,12 +20737,12 @@ function galElbowChart({ curve = [], activeK = 2, tested = null }) {
         className: "rlChartSvg",
         style: { height: "112px" },
         role: "img",
-        "aria-label": k7LabText("Deneylerinden oluşan dirsek grafiği|Elbow chart built from your tests"),
+        "aria-label": k7LabText("Grup sayısı ve uzaklık puanı|Groups and distance score") + " " + visible.map(c => c.k + ": " + c.inertia).join(", "),
         children: [
           W.jsx("line", { x1: padL, y1: h - padB, x2: w - padR, y2: h - padB, stroke: "var(--line)", strokeDasharray: "4 4" }),
           ks.map((kVal, idx) => {
             let xPos = padL + (idx / (ks.length - 1)) * (w - padL - padR);
-            return W.jsx("text", { x: xPos, y: h - 6, textAnchor: "middle", fontSize: "10", fontWeight: kVal === activeK ? "800" : "600", fill: kVal === activeK ? "var(--ac)" : "var(--muted)", children: "K=" + kVal }, "lbl" + kVal);
+            return W.jsx("text", { x: xPos, y: h - 6, textAnchor: "middle", fontSize: "10", fontWeight: kVal === activeK ? "800" : "600", fill: kVal === activeK ? "var(--ac)" : "var(--muted)", children: String(kVal) }, "lbl" + kVal);
           }),
           coords.length >= 2 && W.jsx("polyline", { fill: "none", stroke: "var(--ac)", strokeWidth: "2.8", strokeLinecap: "round", strokeLinejoin: "round", points: poly }),
           coords.map(c =>
@@ -20709,8 +20754,8 @@ function galElbowChart({ curve = [], activeK = 2, tested = null }) {
                     cx: c.x,
                     cy: c.y,
                     r: c.k === activeK ? 6.5 : 4.4,
-                    fill: c.k === activeK ? "#f59e0b" : "var(--ac)",
-                    stroke: "#fff",
+                    fill: c.k === activeK ? "#f59e0b" : tested.has(c.k) ? "var(--ac)" : "var(--paper)",
+                    stroke: tested.has(c.k) ? "#fff" : "var(--muted)",
                     strokeWidth: "1.8"
                   }),
                   W.jsx("text", {
@@ -20732,8 +20777,8 @@ function galElbowChart({ curve = [], activeK = 2, tested = null }) {
       W.jsxs("div", {
         className: "rlChartMeta",
         children: [
-          W.jsx("span", { children: k7LabText("Denenen K değerleri grafiğe eklenir|Tested K values plot live") }),
-          W.jsxs("span", { children: [k7LabText("Denenen|Tested"), ": ", visible.length, "/5 · K=", activeK] })
+          W.jsx("span", { children: k7LabText("Grup sayısı (K) · Dolu noktaları sen denedin. Boş noktaları model hesapladı.|Group count (K) · You tried the filled points. The model calculated the hollow ones.") }),
+          W.jsx("span", { children: k7LabText("Denenen|Tried") + " " + tested.size + "/5" })
         ]
       })
     ]
@@ -20753,6 +20798,7 @@ function galClusterTab({ s, u, go }) {
   let [assignments, setAssignments] = x.useState(() => points.map(() => -1));
   let [phase, setPhase] = x.useState("start"); // start | assigned | moved | done
   let [round, setRound] = x.useState(0);
+  const [previous, setPrevious] = x.useState(null);
   let [firstInertia, setFirstInertia] = x.useState(null);
   let [expanded, setExpanded] = x.useState(!1);
 
@@ -20767,6 +20813,7 @@ function galClusterTab({ s, u, go }) {
   });
 
   function stepAssign() {
+    setPrevious(null);
     let nextA = GAL.assignClusters(points, centroids);
     if (firstInertia === null) setFirstInertia(GAL.computeInertia(points, nextA, centroids));
     setAssignments(nextA);
@@ -20775,11 +20822,12 @@ function galClusterTab({ s, u, go }) {
   }
 
   function stepMove() {
-    let curA = assignments[0] === -1 ? GAL.assignClusters(points, centroids) : assignments;
+    const curA = assignments;
     let nextC = GAL.moveCentroids(points, curA, centroids);
     let nextA = GAL.assignClusters(points, nextC);
     let movedDist = centroids.reduce((acc, c, idx) => acc + GAL.dist3(c, nextC[idx]), 0);
     let nextRound = round + 1;
+    setPrevious(centroids);
     setCentroids(nextC);
     setAssignments(curA);
     setRound(nextRound);
@@ -20793,15 +20841,17 @@ function galClusterTab({ s, u, go }) {
   }
 
   function autoSolve() {
-    let solved = GAL.runKMeansFull(points, 3, "smart", 77, 14);
+    const solved = GAL.runKMeansFull(points, 3, "smart", 77, 14, centroids);
+    if (centroids.some((c, i) => GAL.dist3(c, solved.centroids[i]) > 0.05)) setPrevious(centroids);
     setCentroids(solved.centroids);
     setAssignments(solved.assignments);
-    setRound(r => Math.max(r + 1, 3));
+    setRound(r => r + solved.iterations);
     setPhase("done");
-    u({ steps: (s.steps || 0) + 3 }, "galAuto", 0, "inertia " + solved.inertia);
+    u({ steps: (s.steps || 0) + solved.iterations }, "galAuto", 0, "inertia " + solved.inertia);
   }
 
   function resetGame() {
+    setPrevious(null);
     setCentroids([
       { x: -0.5, y: 1.5, z: -0.3 },
       { x: 0.4, y: 1.8, z: -0.2 },
@@ -20815,11 +20865,11 @@ function galClusterTab({ s, u, go }) {
 
   let story =
     phase === "done"
-      ? "Harika! Hiç etiket olmadan 3 kristal mıknatıs kendiliğinden 3 yıldız ailesinin tam merkezine yerleşti!|Awesome! Without a single label, the 3 crystal magnets glided straight into the heart of all 3 star families!"
+      ? "Her yıldız en yakın mıknatısa bağlandı. Her mıknatıs da kendi grubunun ortasına kaydı. Etiket olmadan üç grup bulduk.|Each star joined its closest magnet. Each magnet moved to the middle of its group. We found three groups without labels."
       : phase === "assigned"
-      ? "Her yıldız en yakın mıknatısın rengini aldı! Şimdi '2. Mıknatısları ortaya kaydır'a bas ve 3B kayışı izle!|Every star matched its closest magnet! Now click '2. Move magnets to center' and watch them glide in 3D!"
+      ? "Her yıldız en yakın mıknatısa bağlandı. Şimdi mıknatısları ortaya kaydır.|Each star joined its nearest magnet. Now move the magnets to the centres."
       : phase === "moved"
-      ? "Mıknatıslar gruplarının ortasına kaydı! Tekrar '1. Yıldızları bağla' → '2. Mıknatısları kaydır' yap.|Magnets glided to their group centers! Repeat '1. Assign stars' → '2. Move magnets' once more."
+      ? "Oklar eski konumdan yeni merkeze gidiyor. Otomatik grupla ile devam et veya bir tur daha kendin dene.|Arrows run from the old positions to the new centres. Auto-cluster or try another round yourself."
       : "Bu 27 yıldızın hiç etiketi yok! Önce '1. Yıldızları bağla'ya basıp her yıldızı en yakın kristal mıknatısa bağla.|These 27 stars have NO labels! Press '1. Assign stars' first to link every star to its nearest crystal magnet.";
 
   return W.jsxs(K8Split, {
@@ -20831,11 +20881,12 @@ function galClusterTab({ s, u, go }) {
           W.jsx(gal3DStage, {
             mode: "cluster",
             points: points,
+            previous,
             centroids: centroids,
             assignments: assignments,
             expanded: expanded,
             onToggleExpand: () => setExpanded(v => !v),
-            badgeText: k7LabText("K=3 Mıknatıs|K=3 Magnets") + (inertia !== null ? " · " + k7LabText("Uzaklık|Dist") + ": " + inertia : ""),
+            badgeText: k7LabText("3 mıknatıs|3 magnets") + (inertia === null ? "" : " · " + k7LabText("Uzaklık puanı |Distance score ") + inertia),
             storyText: story
           }),
           W.jsxs("div", {
@@ -20843,18 +20894,22 @@ function galClusterTab({ s, u, go }) {
             children: [
               W.jsxs("button", {
                 type: "button",
-                className: phase === "start" || phase === "moved" ? "accent" : "",
+                className: phase === "start" ? "accent" : "",
+                disabled: phase === "assigned" || phase === "done",
                 onClick: stepAssign,
                 children: [W.jsx(ys, {}), k7LabText("1. Yıldızları bağla (Renklendir)|1. Assign stars")]
               }),
               W.jsxs("button", {
                 type: "button",
                 className: phase === "assigned" ? "accent" : "",
+                disabled: phase !== "assigned",
                 onClick: stepMove,
                 children: [W.jsx(ca, {}), k7LabText("2. Mıknatısları ortaya kaydır|2. Move magnets")]
               }),
               W.jsxs("button", {
                 type: "button",
+                className: phase === "moved" ? "accent" : "",
+                disabled: phase !== "moved",
                 onClick: autoSolve,
                 children: [W.jsx(ba, {}), k7LabText("Otomatik grupla|Auto-cluster")]
               }),
@@ -20877,7 +20932,7 @@ function galClusterTab({ s, u, go }) {
               W.jsx("h3", { children: k7LabText("K-Means nasıl çalışır?|How K-Means works") }),
               W.jsx("p", {
                 children: k7LabText(
-                  "Gözetimsiz öğrenmede öğretmen yoktur! Yapay zekâ iki basit adımı tekrarlayarak gizli grupları kendi bulur:|In unsupervised learning there is no teacher! AI finds hidden families by repeating two simple steps:"
+                  "Yıldızlar en yakın mıknatısın rengini alır. Mıknatıs da o yıldızların ortasına gider. Bir mıknatıs taşınınca hangi yıldızın en yakın komşusu değişebilir?|Stars take the colour of their closest magnet. Each magnet moves to the middle of those stars. Which stars might switch groups when a magnet moves?"
                 )
               }),
               W.jsxs("div", {
@@ -20894,7 +20949,7 @@ function galClusterTab({ s, u, go }) {
                   W.jsxs("div", {
                     className: "rlStatCard",
                     children: [
-                      W.jsx("small", { children: k7LabText("Toplam uzaklık|Total distance") }),
+                      W.jsx("small", { children: k7LabText("Toplam uzaklık puanı|Total distance score") }),
                       W.jsx("strong", { children: inertia !== null ? String(inertia) : "—" }),
                       W.jsx("span", { children: k7LabText("Düşük = Daha sıkı!|Lower = Tighter!") })
                     ]
@@ -20948,13 +21003,19 @@ function galElbowTab({ s, u, go }) {
   let curve = x.useMemo(() => GAL.computeElbowCurve(points, 6), []);
 
   let [kVal, setKVal] = x.useState(2);
+  const [previousK, setPreviousK] = x.useState(null);
   let [tried, setTried] = x.useState(() => new Set([2]));
   let [answerK, setAnswerK] = x.useState(-1);
   let [expanded, setExpanded] = x.useState(!1);
 
   let cur = curve.find(c => c.k === kVal) || curve[1];
-  let canDecide = tried.size >= 3;
-  let nextK = [2, 3, 4, 5, 6].find(k => !tried.has(k)) || 4;
+  const canDecide = [2, 3, 4].every(k => tried.has(k));
+  const nextK = [2, 3, 4].find(k => !tried.has(k));
+  const previous = curve.find(c => c.k === previousK);
+  const change = previous && +(cur.inertia - previous.inertia).toFixed(1);
+  const difference = !previous ? k7LabText("İlk deneme|First trial")
+    : k7LabText("Önceki grup sayısı |Previous group count ") + previousK + " · " + previous.inertia + " → " + cur.inertia +
+      " (" + (change > 0 ? "+" : "") + change + ")";
   typeof k9UseLive === "function" && k9UseLive("galaxy", 1, {
     triedCount: tried.size,
     kVal: kVal,
@@ -20963,6 +21024,9 @@ function galElbowTab({ s, u, go }) {
   });
 
   function pickK(k) {
+    if (k === kVal || (k > 4 && !canDecide)) return;
+    setPreviousK(kVal);
+    setAnswerK(-1);
     setKVal(k);
     setTried(prev => {
       let n = new Set(prev);
@@ -20980,20 +21044,9 @@ function galElbowTab({ s, u, go }) {
     }
   }
 
-  let story =
-    "K=" +
-    kVal +
-    " için toplam uzaklık (hata) = " +
-    cur.inertia +
-    ". Farklı K değerlerini dene (" +
-    tried.size +
-    "/3+ denendi) ve grafiğin nerede keskin kırılıp düzleştiğini kendin keşfet!|At K=" +
-    kVal +
-    ", total distance (inertia) = " +
-    cur.inertia +
-    ". Test at least 3 K values (" +
-    tried.size +
-    "/3+ tried) and spot where the curve bends and flattens!";
+  const story = canDecide
+    ? "Aynı yıldızlarda 5 ve 6 grubun puanları da hesaplandı. Grafikte düşüşün ne zaman küçüldüğünü bul.|Scores for 5 and 6 groups were also calculated on these stars. Find where the drops get smaller."
+    : "Aynı yıldızlarla 2, 3 ve 4 grubu dene. Her denemede yalnızca grup sayısı değişir.|Try 2, 3 and 4 groups with the same stars. Only the number of groups changes.";
 
   return W.jsxs(K8Split, {
     className: "nnMainGrid" + (expanded ? " expanded" : ""),
@@ -21008,22 +21061,24 @@ function galElbowTab({ s, u, go }) {
             assignments: cur.assignments,
             expanded: expanded,
             onToggleExpand: () => setExpanded(v => !v),
-            badgeText: "K = " + kVal + " · " + k7LabText("Uzaklık|Dist") + ": " + cur.inertia,
+            badgeText: k7LabText("Grup sayısı (K) |Group count (K) ") + kVal + " · " + k7LabText("Uzaklık puanı |Distance score ") + cur.inertia,
             storyText: story
           }),
           W.jsxs("div", {
             className: "line wrapLine",
             children: [
-              W.jsx("b", { children: k7LabText("Mıknatıs sayısı (K) dene:|Try magnet count (K):") }),
+              W.jsx("b", { children: k7LabText("Grup sayısı (K)|Group count (K)") }),
               [2, 3, 4, 5, 6].map(k =>
                 W.jsx(
                   "button",
                   {
                     type: "button",
+                    "data-gal-k": k,
+                    disabled: k > 4 && !canDecide,
                     className: kVal === k ? "activeTab" : "",
                     "aria-pressed": kVal === k,
                     onClick: () => pickK(k),
-                    children: "K = " + k + (tried.has(k) ? " ✓" : "")
+                    children: String(k) + (tried.has(k) ? " ✓" : "")
                   },
                   k
                 )
@@ -21035,22 +21090,20 @@ function galElbowTab({ s, u, go }) {
       W.jsxs("aside", {
         className: "panel socFlow",
         children: [
-          W.jsx("h3", { children: k7LabText("Dirsek Grafiği (Deneylerinden Oluşur)|Elbow Chart (Built from Your Tests)") }),
-          W.jsx("p", {
-            children: k7LabText(
-              "Her farklı K değerine tıkladığında o nokta grafiğe eklenir. En az 3 farklı K deneyip eğrinin nerede keskin kırılıp düzleştiğini bul!|Each K you test gets plotted below. Test at least 3 K values to see where the error curve bends and flattens!"
-            )
-          }),
-          W.jsx(galElbowChart, { curve: curve, activeK: kVal, tested: tried }),
+          W.jsx("h3", { children: k7LabText("Toplam uzaklık puanı|Total distance score") + " · " + cur.inertia }),
+          W.jsx("b", { role: "status", children: difference }),
+          W.jsx("p", { children: k7LabText("Puan, yıldızların kendi merkezlerine uzaklıklarının kareleri toplamıdır. Uzak bir yıldız puanı daha çok artırır.|The score adds up squared distances to each star’s centre. A faraway star adds more to the score.") }),
+          canDecide && W.jsx("h3", { children: k7LabText("Dirsek grafiği|Elbow chart") }),
+          canDecide && W.jsx(galElbowChart, { curve, activeK: kVal, tested: tried }),
           W.jsx("div", {
             className: "checkpoints",
             children: [
-              [k7LabText("En az 3 farklı K dene|Test 3+ K values") + " (" + Math.min(3, tried.size) + "/3)", canDecide],
-              [k7LabText("Kırılma noktasını onayla|Confirm elbow K"), gf(s, 1)]
+              [k7LabText("2, 3 ve 4 grubu dene|Try 2, 3 and 4 groups") + " (" + Math.min(3, tried.size) + "/3)", canDecide],
+              [k7LabText("Kırılma noktasını onayla|Confirm elbow K"), answerK === 4]
             ].map(([lbl, ok], idx) => W.jsxs("span", { className: ok ? "done" : "", children: [ok && W.jsx(H, {}), lbl] }, idx))
           }),
-          W.jsx("h3", { children: k7LabText("Kararın: Bu veri için en dengeli K hangisi?|Your verdict: Best balanced K?") }),
-          W.jsx("div", {
+          canDecide && W.jsx("h3", { children: k7LabText("Yeni grup eklemek nereden sonra az fark yarattı?|After how many groups did adding another make little difference?") }),
+          canDecide && W.jsx("div", {
             className: "line wrapLine",
             "data-k9-group": "gal-elbow-verdict",
             children: [2, 3, 4, 5, 6].map(k =>
@@ -21061,7 +21114,7 @@ function galElbowTab({ s, u, go }) {
                   disabled: !canDecide,
                   className: answerK === k ? (k === 4 ? "accent" : "activeTab") : "",
                   onClick: () => submitBestK(k),
-                  children: "K = " + k
+                  children: k + k7LabText(" gruptan sonra| groups")
                 },
                 k
               )
@@ -21069,7 +21122,7 @@ function galElbowTab({ s, u, go }) {
           }),
           !canDecide &&
             W.jsx("small", {
-              children: k7LabText("Karar vermek için önce sol taraftan en az 3 farklı K düğmesini dene.|Test at least 3 different K buttons on the left before submitting your verdict.")
+              children: k7LabText("2, 3 ve 4 grubu denediğinde grafik açılacak. Her sayı bir kez sayılır.|Try 2, 3 and 4 to open the chart. Each number counts once.")
             }),
           answerK > 0 &&
             W.jsx(q, {
@@ -21077,10 +21130,10 @@ function galElbowTab({ s, u, go }) {
               children:
                 answerK === 4
                   ? k7LabText(
-                      "Harika çıkarım! K=4’te toplam uzaklık keskin biçimde düşüyor, K=5 ve 6’da ise artık neredeyse yataylaşıyor. (Not: Gerçek veri setlerinde amaç ve ayrıntı düzeyine göre birden fazla anlamlı K olabilir.)|Great deduction! Distance drops sharply at K=4 and barely changes at K=5–6. (Note: Real datasets can have more than one useful K depending on your goal.)"
+                      "Bu yıldızlarda 4 gruptan sonra düşüş küçüldü. Daha fazla grup, birbirine yakın yıldızları gereksiz yere bölebilir. En düşük puan her zaman en yararlı gruplama değildir.|Here the drops became small after 4 groups. Extra groups can split similar stars unnecessarily. The lowest score is not always the most useful grouping."
                     )
                   : k7LabText(
-                      "Grafiğindeki sayılara tekrar bak: hangi K’de büyük bir düşüş olup sonraki K’lerde çizgi neredeyse yataylaşıyor?|Check your plotted numbers again: after which K does the curve drop sharply and then flatten?"
+                      "En küçük sayıyı arama. Yan yana iki puan arasındaki düşüşleri karşılaştır. Büyük düşüşler nerede bitiyor?|Compare drops between neighbouring scores instead of looking for the lowest number. Where do the large drops end?"
                     )
             }),
           gf(s, 1) &&
@@ -21105,7 +21158,27 @@ function galEmbedTab({ s, u, go }) {
   let [expanded, setExpanded] = x.useState(!1);
   let [exploredWord, setExploredWord] = x.useState(!1);
   let [ranAnalogy, setRanAnalogy] = x.useState(!1);
+  const [pairs, setPairs] = x.useState([]);
+  const [firstCard, setFirstCard] = x.useState(null);
+  const [miss, setMiss] = x.useState(false);
+  const [arrowStep, setArrowStep] = x.useState(0);
+  const cards = [
+    { label: "Elma|Apple", group: "fruit" }, { label: "Kedi|Cat", group: "animal" },
+    { label: "Köpek|Dog", group: "animal" }, { label: "Muz|Banana", group: "fruit" }
+  ];
+  const wordName = id => k7LabText(words.find(w => w.id === id).label);
+  const mapReady = pairs.length === 4;
+  function pair(i) {
+    setMiss(false);
+    if (firstCard === null) return setFirstCard(i);
+    if (i !== firstCard) {
+      if (cards[firstCard].group === cards[i].group) setPairs([...pairs, firstCard, i]);
+      else setMiss(true);
+    }
+    setFirstCard(null);
+  }
   typeof k9UseLive === "function" && k9UseLive("galaxy", 2, {
+    mapReady, matched: pairs.length / 2, arrowStep,
     exploredWord: exploredWord,
     ranAnalogy: ranAnalogy
   });
@@ -21115,6 +21188,7 @@ function galEmbedTab({ s, u, go }) {
   let activeAnalogy = analogyIdx >= 0 ? GAL.ANALOGIES[analogyIdx] : null;
 
   function pickWord(id) {
+    setArrowStep(0);
     setSelectedId(id);
     setAnalogyIdx(-1);
     setExploredWord(!0);
@@ -21123,26 +21197,36 @@ function galEmbedTab({ s, u, go }) {
     }
   }
 
-  function runAnalogy(idx) {
+  function startArrow(idx) {
     setAnalogyIdx(idx);
-    setRanAnalogy(!0);
-    let an = GAL.ANALOGIES[idx];
-    setSelectedId(an.answer);
-    u(
-      { analogiesDone: (s.analogiesDone || 0) + 1 },
-      "galAnalogy",
-      exploredWord ? 2 : null,
-      an.id
-    );
+    setSelectedId(GAL.ANALOGIES[idx].a);
+    setArrowStep(1);
   }
 
-  let story = activeAnalogy
-    ? activeAnalogy.explain
-    : "'" +
-      k7LabText(selectedWord.label) +
-      "' yıldızına en yakın 3 komşu mavi ışınlarla bağlandı! (Bu 3B konumlar öğretim amacıyla hazırlandı; gerçek modeller bunları büyük metinlerden öğrenir.)|The 3 closest neighbours to '" +
-      k7LabText(selectedWord.label) +
-      "' are linked! (These 3D spots are pre-placed for class; real models learn vectors from huge texts.)";
+  function advanceArrow() {
+    if (arrowStep === 1) return setArrowStep(2);
+    setArrowStep(3);
+    setSelectedId(activeAnalogy.answer);
+    setRanAnalogy(true);
+    u({ analogiesDone: (s.analogiesDone || 0) + 1 }, "galAnalogy", 2, activeAnalogy.id);
+  }
+
+  if (!mapReady) {
+    const h = x.createElement;
+    return h(K8Split, { className: "nnMainGrid" },
+      h("section", { className: "panel socFlow galPairs" },
+        h("h3", null, k7LabText("Hangi kelimeler birbirine yakın?|Which words belong together?")),
+        h("p", null, k7LabText("Bir kart seç, sonra aynı gruptaki diğer karta dokun.|Pick one card, then its partner in the same group.")),
+        h("div", { className: "galCards", "data-k9-group": "gal-pairs" },
+          ...cards.map(({ label }, i) => h("button", { key: i, type: "button", disabled: pairs.includes(i),
+            "aria-pressed": i === firstCard, className: firstCard === i ? "accent" : "", onClick: () => pair(i) },
+            (pairs.includes(i) ? "✓ " : "") + k7LabText(label))))),
+      h("b", { className: "panel", role: "status" }, pairs.length / 2 + "/2 · " + (miss ? k7LabText("Bu ikisi farklı gruplarda. Tekrar dene.|Different groups. Try again.") :
+        firstCard === null ? k7LabText("Bir kart seç.|Pick a card.") : k7LabText(cards[firstCard].label) + k7LabText(" için eşini seç.| — choose its partner."))));
+  }
+  const story = arrowStep === 3 ? activeAnalogy.explain
+    : arrowStep ? "Başlangıç kelimesini ve okun yönünü sırayla izle.|Follow the starting word and the direction of the arrow."
+    : "Meyveleri ve hayvanları eşleştirdin. Bu örnek anlam modelinde ilişkili kelimeler birbirine yakın durur.|You paired fruits and animals. In this example model, related words sit close together.";
 
   return W.jsxs(K8Split, {
     className: "nnMainGrid" + (expanded ? " expanded" : ""),
@@ -21155,10 +21239,10 @@ function galEmbedTab({ s, u, go }) {
             points: words,
             selectedWordId: selectedId,
             nearestIds: activeAnalogy ? [] : nearest.map(n => n.word.id),
-            analogy: activeAnalogy,
+            analogy: arrowStep >= 2 ? { ...activeAnalogy, reveal: arrowStep === 3 } : null,
             expanded: expanded,
             onToggleExpand: () => setExpanded(v => !v),
-            badgeText: activeAnalogy ? k7LabText("3B Kelime Matematiği!|3D Word Math!") : k7LabText(selectedWord.label),
+            badgeText: k7LabText(selectedWord.label),
             storyText: story,
             onPickWord: pickWord
           }),
@@ -21176,7 +21260,7 @@ function galEmbedTab({ s, u, go }) {
       W.jsxs("aside", {
         className: "panel socFlow",
         children: [
-          W.jsx("h3", { children: k7LabText("1. Bir kelime seç (3B komşularını gör)|1. Pick a word (see 3D neighbours)") }),
+          W.jsx("h3", { children: k7LabText("1. Bir kelime seç|1. Pick a word") }),
           W.jsx("div", {
             className: "galChipList",
             children: ["kedi", "roket", "futbol", "kral", "gunes", "kitap"].map(id => {
@@ -21193,11 +21277,11 @@ function galEmbedTab({ s, u, go }) {
               );
             })
           }),
-          W.jsxs("div", {
+          !activeAnalogy && W.jsxs("div", {
             className: "nnDeltaList",
             children: [
               W.jsxs("small", {
-                children: [k7LabText("En yakın 3B anlam komşuları|Nearest 3D neighbours"), " (", k7LabText(selectedWord.label), "):"]
+                children: [k7LabText("En yakın anlam komşuları|Nearest neighbours"), " (", k7LabText(selectedWord.label), "):"]
               }),
               nearest.map((n, idx) =>
                 W.jsxs(
@@ -21214,7 +21298,7 @@ function galEmbedTab({ s, u, go }) {
               )
             ]
           }),
-          W.jsx("h3", { children: k7LabText("2. 3B Kelime Matematiği (Vektör Okları)|2. 3D Word Math (Vector Arrows)") }),
+          W.jsx("h3", { children: k7LabText("2. Bir ok deneyi seç|2. Choose an arrow experiment") }),
           W.jsx("div", {
             className: "socFlow",
             "data-k9-group": "gal-embed-analogies",
@@ -21224,33 +21308,32 @@ function galEmbedTab({ s, u, go }) {
                 {
                   type: "button",
                   className: "wide " + (analogyIdx === idx ? "accent" : ""),
-                  onClick: () => runAnalogy(idx),
-                  children: [W.jsx(ys, {}), k7LabText(an.title)]
+                  disabled: !exploredWord,
+                  onClick: () => startArrow(idx),
+                  children: [W.jsx(ys, {}), wordName(an.a) + k7LabText(" ile başla| · Start here")]
                 },
                 an.id
               )
             )
           }),
+          activeAnalogy && x.createElement("div", { className: "socFlow galArrowSteps", "aria-live": "polite" },
+            x.createElement("b", null, k7LabText("1. Başlangıç · |1. Start · ") + wordName(activeAnalogy.a)),
+            arrowStep >= 2 && x.createElement("b", null, k7LabText("2. Değişen özellik · |2. Change · ") + wordName(activeAnalogy.b) + " → " + wordName(activeAnalogy.c)),
+            arrowStep === 3 && x.createElement("b", null, k7LabText("3. Varış · |3. Arrival · ") + wordName(activeAnalogy.answer)),
+            arrowStep < 3 && x.createElement("button", { type: "button", className: "accent", onClick: advanceArrow },
+              k7LabText(arrowStep === 1 ? "Değişen özelliği göster|Show the change" : "Varış kelimesini göster|Show the destination"))),
           W.jsx("div", {
             className: "checkpoints",
             children: [
               [k7LabText("1. Bir kelime seçip komşularını gör|1. Inspect a word’s neighbours"), exploredWord],
-              [k7LabText("2. Bir 3B vektör oku dene|2. Run a 3D vector analogy"), ranAnalogy]
+              [k7LabText("2. Okun varışını gör|2. Follow the arrow to its destination"), ranAnalogy]
             ].map(([lbl, ok], idx) => W.jsxs("span", { className: ok ? "done" : "", children: [ok && W.jsx(H, {}), lbl] }, idx))
           }),
           W.jsx("small", {
             children: k7LabText(
-              "Bilimsel not: Bu 3B uzay ders için önceden konumlandırılmış sade bir modeldir; gerçek dil modelleri kelime vektörlerini büyük metinlerden yüzlerce boyutta öğrenir.|Scientific note: These 3D spots are pre-placed for teaching; real language models learn vectors in hundreds of dimensions from huge text corpora."
+              "Konumlar ders için hazırlanmış örnek bir anlam modelidir. Gerçek dil modelleri kelimelerin ilişkilerini metinlerden öğrenir.|Positions are part of an example meaning model made for this lesson. Real language models learn word relationships from texts."
             )
           }),
-          activeAnalogy &&
-            W.jsx(q, {
-              type: "good",
-              children:
-                k7LabText("3B Altın Ok cevabı gösterdi: |The 3D Golden Arrow points to: ") +
-                k7LabText(words.find(w => w.id === activeAnalogy.answer).label) +
-                "!"
-            }),
           gf(s, 2) &&
             W.jsxs("button", {
               type: "button",
@@ -21289,11 +21372,11 @@ function galAnomalyTab({ s, u, go }) {
     }
   }
 
-  let story = evalR.perfect
-    ? "Mükemmel radar ayarı! 3B koruma küreleri tüm normal yıldızları sararken dışarıda kalan 4/4 aykırı yıldızı 0 yanlış alarmla yakaladın!|Perfect radar! The 3D domes cover every normal star while catching all 4/4 outliers with 0 false alarms!"
+  const story = evalR.perfect
+    ? "Gruba uymayan 4 yıldızı da buldun. Yanlış alarm kalmadı.|You found all 4 stars outside the groups with no false alarms."
     : evalR.fp > 0
-    ? "Radar küresi çok dar! " + evalR.fp + " tane normal yıldız dışarıda kalıp yanlış alarm verdi — kaydırıcıyı biraz sağa çek!|Radar dome is too tight! " + evalR.fp + " normal stars triggered false alarms — slide right!"
-    : "Radar küresi çok geniş! " + evalR.fn + " tane aykırı (sahte) yıldız içeri sızıp kaçtı — kaydırıcıyı biraz sola çek!|Radar dome is too wide! " + evalR.fn + " outliers slipped inside — slide left!";
+    ? "Bazı normal yıldızlar alarm verdi. Eşiği biraz artır ve iki sayacı izle.|Some ordinary stars triggered alarms. Raise the threshold a little and watch both counters."
+    : "Radar bazı yıldızları kaçırdı. Eşiği biraz azalt ve iki sayacı izle.|The radar missed some stars. Lower the threshold a little and watch both counters.";
 
   return W.jsxs(K8Split, {
     className: "nnMainGrid" + (expanded ? " expanded" : ""),
@@ -21310,14 +21393,15 @@ function galAnomalyTab({ s, u, go }) {
             showLinks: !1,
             expanded: expanded,
             onToggleExpand: () => setExpanded(v => !v),
-            badgeText: k7LabText("Yakalanan|Caught") + ": " + evalR.tp + "/4 · " + k7LabText("Yanlış alarm|False alarm") + ": " + evalR.fp,
+            badgeText: k7LabText("Yanlış alarm |False alarms ") + evalR.fp + " · " + k7LabText("Kaçırılan |Missed ") + evalR.fn,
             storyText: story
           }),
           W.jsxs("div", {
             className: "nnSynGuide",
             children: [
-              W.jsxs("span", { children: [W.jsx("i", { className: "rlDot dotCyan" }), k7LabText("Küredeki yıldızlar = Normal|Inside domes = Normal")] }),
-              W.jsxs("span", { children: [W.jsx("i", { className: "rlDot dotHazard" }), k7LabText("Sarı halkalı kırmızı = Anomali alarmı!|Yellow-ringed red = Anomaly alert!")] })
+              W.jsx("span", { children: k7LabText("△ Yanlış alarm · normal yıldız|△ False alarm · ordinary star") }),
+              W.jsx("span", { children: k7LabText("□ Kaçırılan yıldız|□ Missed star") }),
+              W.jsx("span", { children: k7LabText("◎ Doğru alarm|◎ Correct alert") })
             ]
           })
         ]
@@ -21325,14 +21409,14 @@ function galAnomalyTab({ s, u, go }) {
       W.jsxs("aside", {
         className: "panel socFlow",
         children: [
-          W.jsx("h3", { children: k7LabText("3B Anomali Radarı|3D Anomaly Radar") }),
+          W.jsx("h3", { children: k7LabText("Gruba uymayan yıldız|A star that does not fit the group") }),
           W.jsx("p", {
             children: k7LabText(
-              "Uzay istasyonu sensörlerinden 4 tanesi bozuk (anomali) sinyal gönderiyor! 3B radar kürelerinin yarıçapını öyle ayarla ki tüm 4 aykırı yakalansın, normal yıldızlar yanlış alarm vermesin.|4 sensors are sending faulty (anomaly) signals! Tune the 3D radar dome radius to catch all 4 outliers with 0 false alarms."
+              "Bir yıldız en yakın merkeze eşikten daha uzaksa radar alarm verir. Gruba uymayan 4 yıldızı bul. Normal yıldızlara alarm verme.|The radar flags a star if its nearest centre is farther away than the threshold. Find the 4 stars that do not fit without flagging ordinary stars."
             )
           }),
           W.jsx(bd, {
-            label: "3B Radar Yarıçapı (Eşik)|3D Radar Radius (Threshold)",
+            label: "Radar eşiği|Radar threshold",
             value: +radius.toFixed(2),
             min: 0.6,
             max: 2.2,
@@ -21340,32 +21424,16 @@ function galAnomalyTab({ s, u, go }) {
             format: v => Number(v).toFixed(2),
             set: changeRadius
           }),
-          W.jsxs("div", {
-            className: "rlStatsRow",
-            children: [
-              W.jsxs("div", {
-                className: "rlStatCard",
-                children: [
-                  W.jsx("small", { children: k7LabText("Yakalanan aykırı|Anomalies caught") }),
-                  W.jsx("strong", { children: evalR.tp + " / 4" }),
-                  W.jsx("span", { children: evalR.tp === 4 ? k7LabText("Hepsi yakalandı!|All caught!") : evalR.fn + " " + k7LabText("kaçtı!|missed!") })
-                ]
-              }),
-              W.jsxs("div", {
-                className: "rlStatCard",
-                children: [
-                  W.jsx("small", { children: k7LabText("Yanlış alarm|False alarms") }),
-                  W.jsx("strong", { children: String(evalR.fp) }),
-                  W.jsx("span", { children: evalR.fp === 0 ? k7LabText("Tertemiz!|Clean!") : k7LabText("Normal yıldızlar!|Normal stars!") })
-                ]
-              })
-            ]
-          }),
+          x.createElement("div", { className: "galRadarCounts", role: "status" },
+            ...[["△ Yanlış alarm|△ False alarms", evalR.fp], ["□ Kaçırılan yıldız|□ Missed stars", evalR.fn],
+              ["◎ Yakalanan|◎ Caught", evalR.tp + "/4"]].map(([label, value]) =>
+              x.createElement("div", { className: "rlStatCard", key: label },
+                x.createElement("small", null, k7LabText(label)), x.createElement("strong", null, value)))),
           evalR.perfect &&
             W.jsx(q, {
               type: "good",
               children: k7LabText(
-                "Tebrikler! %100 hassasiyetle 4 aykırı yıldızı yakaladın ve 0 normal yıldızı rahatsız ettin.|Congrats! Caught 4/4 anomalies with 0 false alarms!"
+                "İki sayaç da sıfırda. Eşik çok küçükse normal yıldızlar da alarm verir. Çok büyükse gruba uymayan yıldızlar gözden kaçar.|Both counts are zero. A low threshold can flag ordinary stars. A high threshold can miss unusual ones."
               )
             }),
           gf(s, 3) &&
@@ -21392,7 +21460,7 @@ function galSandboxTab({ s, u }) {
     { id: 5, x: 0.1, y: 1.3, z: 1.6 },
     { id: 6, x: 0.4, y: 1.5, z: 1.9 }
   ]);
-  let [added, setAdded] = x.useState(0);
+  const added = points.filter(p => p.student).length;
   let [kVal, setKVal] = x.useState(3);
   let [centroids, setCentroids] = x.useState([]);
   let [assignments, setAssignments] = x.useState(() => new Array(6).fill(-1));
@@ -21406,10 +21474,14 @@ function galSandboxTab({ s, u }) {
     inertia: inertia
   });
 
+  function editStars(next) {
+    setPoints(next);
+    setAssignments(next.map(() => -1));
+    setCentroids([]);
+    setInertia(null);
+  }
   function dropStar(xVal, yVal, zVal) {
-    setPoints(prev => [...prev.slice(-49), { id: Date.now(), x: xVal, y: yVal, z: zVal }]);
-    setAssignments(prev => [...prev.slice(-49), -1]);
-    setAdded(c => c + 1);
+    editStars([...points.slice(-49), { id: Date.now(), x: xVal, y: yVal, z: zVal, student: true }]);
   }
 
   function clusterMine() {
@@ -21430,13 +21502,14 @@ function galSandboxTab({ s, u }) {
         children: [
           W.jsx(gal3DStage, {
             mode: "sandbox",
+            groupCount: kVal,
             points: points,
             centroids: centroids,
             assignments: assignments,
             expanded: expanded,
             onToggleExpand: () => setExpanded(v => !v),
-            badgeText: k7LabText("3B Editör|3D Builder") + " · " + points.length + " " + k7LabText("yıldız|stars"),
-            storyText: "3B dairesel platformun üstüne tıklayarak kendi yıldız adalarını kur, K mıknatıs sayısını seç ve 'Galaksimi grupla'ya bas!|Click above the 3D circular pedestal to plant star islands, pick K magnets and press 'Cluster my galaxy'!",
+            badgeText: k7LabText("Eklediğin yıldızlar |Your stars ") + Math.min(6, added) + "/6",
+            storyText: "Sahneye dokun veya klavyeyle konum seçip yıldız ekle. Altı yeni yıldız ekleyince galaksini grupla.|Tap the scene or use the keyboard to place stars. Add six new stars, then cluster your galaxy.",
             onDropStar: dropStar
           }),
           W.jsxs("div", {
@@ -21451,22 +21524,13 @@ function galSandboxTab({ s, u }) {
               }),
               W.jsx("button", {
                 type: "button",
-                onClick: () => {
-                  setPoints(prev => prev.slice(0, -1));
-                  setAssignments(prev => prev.slice(0, -1));
-                },
+                onClick: () => editStars(points.slice(0, -1)),
                 disabled: !points.length,
                 children: k7LabText("Son yıldızı sil|Undo")
               }),
               W.jsx("button", {
                 type: "button",
-                onClick: () => {
-                  setPoints([]);
-                  setCentroids([]);
-                  setAssignments([]);
-                  setAdded(0);
-                  setInertia(null);
-                },
+                onClick: () => editStars([]),
                 children: k7LabText("Temizle|Clear")
               })
             ]
@@ -21477,7 +21541,7 @@ function galSandboxTab({ s, u }) {
         className: "panel socFlow",
         children: [
           W.jsx("h3", { children: k7LabText("Kendi galaksi ayarların|Custom galaxy controls") }),
-          W.jsx("small", { children: k7LabText("Kaç mıknatıs (K) koyalım?|How many magnets (K)?") }),
+          W.jsx("small", { children: k7LabText("Grup sayısı (K)|Group count (K)") }),
           W.jsx("div", {
             className: "line wrapLine",
             children: [2, 3, 4, 5].map(k =>
@@ -21486,8 +21550,9 @@ function galSandboxTab({ s, u }) {
                 {
                   type: "button",
                   className: kVal === k ? "activeTab" : "",
-                  onClick: () => setKVal(k),
-                  children: "K = " + k
+                  onClick: () => { if (k !== kVal) { setKVal(k); editStars(points); } },
+                  "aria-pressed": kVal === k,
+                  children: String(k)
                 },
                 k
               )
@@ -21497,7 +21562,7 @@ function galSandboxTab({ s, u }) {
             W.jsxs("div", {
               className: "rlStatCard",
               children: [
-                W.jsx("small", { children: k7LabText("Galaksinin sıkılık skoru (Toplam uzaklık)|Tightness score (Inertia)") }),
+                W.jsx("small", { children: k7LabText("Toplam uzaklık puanı|Total distance score") }),
                 W.jsx("strong", { children: String(inertia) }),
                 W.jsx("span", { children: points.length + " " + k7LabText("yıldız|stars") + " · " + kVal + " " + k7LabText("grup|clusters") })
               ]
@@ -21516,6 +21581,11 @@ function galSandboxTab({ s, u }) {
 }
 
 // Tab 5 · Başlangıç tuzağı (Extra Experiment 2: Unlucky Corner Start vs Smart K-Means++ Duel!)
+function galDuelOutcome(a, b) {
+  if (a === b) return k7LabText("Uzaklık puanları eşit. Bu denemede iki yöntem de aynı puanı aldı.|The distance scores are tied. Neither method scored better here.");
+  return (a < b ? "A" : "B") + k7LabText(" bu denemede daha düşük uzaklık puanı aldı.| had a lower distance score in this trial.");
+}
+
 function galDuelTab({ s, u }) {
   let GAL = window.__KODERA_GAL__;
   let points = GAL.DUEL_GALAXY;
@@ -21523,6 +21593,7 @@ function galDuelTab({ s, u }) {
   let [resA, setResA] = x.useState(null);
   let [resB, setResB] = x.useState(null);
   let [ans, setAns] = x.useState(-1);
+  const outcome = resA && galDuelOutcome(resA.inertia, resB.inertia);
   typeof k9UseLive === "function" && k9UseLive("galaxy", 5, {
     ran: !!resA,
     distA: resA ? resA.inertia : null,
@@ -21533,8 +21604,9 @@ function galDuelTab({ s, u }) {
   let initSmart = x.useMemo(() => GAL.initCentroids(points, 3, "smart", 77), []);
 
   function runDuel() {
-    let a = GAL.runKMeansFull(points, 3, "bad", 77, 12);
-    let b = GAL.runKMeansFull(points, 3, "smart", 77, 12);
+    setAns(-1);
+    const a = GAL.runKMeansFull(points, 3, "bad", 77, 12, initBad);
+    const b = GAL.runKMeansFull(points, 3, "smart", 77, 12, initSmart);
     setResA(a);
     setResB(b);
     u({ duelDone: !0 }, "galDuel", null, "bad:" + a.inertia + " vs smart:" + b.inertia);
@@ -21554,12 +21626,12 @@ function galDuelTab({ s, u }) {
       W.jsxs("div", {
         className: "panel line spread wrapLine",
         children: [
-          W.jsx("b", { children: k7LabText("Aynı 3B galaksi, iki farklı başlangıç!|Same 3D galaxy, two starting strategies!") }),
+          W.jsx("b", { children: k7LabText("Aynı yıldızlar, 3 grup. Yalnız ilk merkezlerin konumları farklı.|Same stars, 3 groups. Only the starting positions differ.") }),
           W.jsxs("button", {
             type: "button",
             className: "accent",
-            onClick: runDuel,
-            children: [W.jsx(ba, {}), k7LabText("İki yöntemi 3B yarıştır|Race both in 3D")]
+            onClick: resA ? () => { setResA(null); setResB(null); setAns(-1); } : runDuel,
+            children: [W.jsx(ba, {}), k7LabText(resA ? "Başlangıçları tekrar göster|Show starts again" : "İki sonucu göster|Show both results")]
           })
         ]
       }),
@@ -21572,9 +21644,9 @@ function galDuelTab({ s, u }) {
               W.jsxs("div", {
                 className: "line spread",
                 children: [
-                  W.jsx("h3", { children: k7LabText("A · Şanssız başlangıç (Aynı köşe)|A · Unlucky start (One corner)") }),
+                  W.jsx("h3", { children: "A · " + k7LabText(resA ? "Sonuç|Result" : "Merkezler aynı köşede|Centres in one corner") }),
                   W.jsx("span", {
-                    className: "tag warn",
+                    className: "tag",
                     children: resA ? k7LabText("Uzaklık|Dist") + ": " + resA.inertia : k7LabText("Hazır|Ready")
                   })
                 ]
@@ -21585,7 +21657,7 @@ function galDuelTab({ s, u }) {
                 centroids: resA ? resA.centroids : initBad,
                 assignments: resA ? resA.assignments : points.map(() => -1),
                 compact: !0,
-                badgeText: k7LabText("Şanssız|Unlucky") + (resA ? " · " + resA.inertia : "")
+                badgeText: "A · " + k7LabText(resA ? "Sonuç|Result" : "Başlangıç|Start")
               })
             ]
           }),
@@ -21595,9 +21667,9 @@ function galDuelTab({ s, u }) {
               W.jsxs("div", {
                 className: "line spread",
                 children: [
-                  W.jsx("h3", { children: k7LabText("B · Akıllı başlangıç (K-Means++)|B · Smart start (K-Means++)") }),
+                  W.jsx("h3", { children: "B · " + k7LabText(resA ? "Sonuç|Result" : "Merkezler ayrı bölgelerde|Centres spread apart") }),
                   W.jsx("span", {
-                    className: "tag good",
+                    className: "tag",
                     children: resB ? k7LabText("Uzaklık|Dist") + ": " + resB.inertia : k7LabText("Hazır|Ready")
                   })
                 ]
@@ -21608,7 +21680,7 @@ function galDuelTab({ s, u }) {
                 centroids: resB ? resB.centroids : initSmart,
                 assignments: resB ? resB.assignments : points.map(() => -1),
                 compact: !0,
-                badgeText: "K-Means++" + (resB ? " · " + resB.inertia : "")
+                badgeText: "B · " + k7LabText(resA ? "Sonuç|Result" : "Başlangıç|Start")
               })
             ]
           })
@@ -21621,25 +21693,15 @@ function galDuelTab({ s, u }) {
           children: [
             W.jsx("h3", { children: k7LabText("Yarış yorumu|Duel reflection") }),
             W.jsx("p", {
-              children: k7LabText(
-                "Aynı galakside B (K-Means++) uzaklığı " +
-                  resB.inertia +
-                  "'e düşürürken A neden " +
-                  resA.inertia +
-                  "'te tıkandı?|Why did B (K-Means++) reach " +
-                  resB.inertia +
-                  " while A got stuck at " +
-                  resA.inertia +
-                  " on the exact same galaxy?"
-              )
+              children: outcome + " " + k7LabText("Bu deneyde neyi değiştirdik?|What did we change in this experiment?")
             }),
             W.jsx("div", {
               className: "line wrapLine",
               "data-k9-group": "gal-duel-quiz",
               children: [
-                "A yönteminde küme merkezleri hiç hareket etmediği için|Because centroids never moved in method A",
-                "Mıknatısları baştan birbirinden uzağa (akıllıca) dağıtmak her ailenin ayrı yakalanmasını sağladığı için|Spreading starting magnets far apart lets each star family be captured cleanly",
-                "B'de daha çok mıknatıs (K=6) kullanıldığı için|Because B used more magnets (K=6)"
+                "A) Yıldızların yerlerini.|A) The stars’ positions.",
+                "B) Mıknatısların başlangıç yerlerini.|B) The magnets’ starting positions.",
+                "C) Grup sayısını.|C) The number of groups."
               ].map((lbl, idx) =>
                 W.jsx(
                   "button",
@@ -21659,10 +21721,10 @@ function galDuelTab({ s, u }) {
                 children:
                   ans === 1
                     ? k7LabText(
-                        "Doğru! K-Means++ başlangıç mıknatıslarını birbirinden uzak seçerek sıkışma tuzağını önler.|Correct! K-Means++ spreads initial magnets far apart to avoid poor local traps."
+                        "Doğru. İlk merkezler değişince yıldızların en yakın olduğu mıknatıs değişebilir. Bazen farklı başlangıçlar aynı puanı verir.|Correct. Moving the starting centres can change which magnet is closest to each star. Different starts can also produce equal scores."
                       )
                     : k7LabText(
-                        "İki tarafta da K=3 mıknatıs ve aynı yıldızlar vardı — tek fark mıknatısların nerede başladığıydı!|Both sides had K=3 magnets and identical stars — only their starting positions differed!"
+                        "Yıldızlar ve grup sayısı aynı kaldı. İki başlangıca tekrar bakıp yeniden dene.|The stars and group count stayed the same. Compare the two starts and retry."
                       )
               })
           ]
@@ -21703,7 +21765,7 @@ function galScene({ s: e, u: t, k: n, go: r, openJournal: i }) {
           W.jsx("small", {
             className: "growFlex",
             children: k7LabText(
-              "Gerçek 3B K-Means kümeleme, kelime vektörleri ve anomali radarı tarayıcıda çevrim dışı çalışır.|Real 3D K-Means clustering, word embeddings and anomaly radar run 100% offline in the browser."
+              "Gruplama, kelime haritası ve radar tarayıcıda çevrim dışı da çalışır.|Clustering, the word map and radar also work offline."
             )
           }),
           W.jsxs("button", { type: "button", onClick: i, children: [W.jsx(z, {}), k7LabText("Gözlem yaz|Record an observation")] }),
@@ -29485,30 +29547,30 @@ const koderaStartGuides = {
     [
       "“Yıldızları bağla”ya bas. Renkleri izle.|Press “Assign stars”. Watch the colours.",
       "“Mıknatısları ortaya kaydır”a bas.|Press “Move magnets”.",
-      "“3 aileyi bul” işaretlenene kadar bu iki adımı tekrarla.|Repeat both steps until “Find 3 families” is checked."
+      "Bir tur elle yap, sonra otomatik grupla veya elle devam et.|Run one round by hand, then auto-cluster or continue manually."
     ],
     [
-      "K, mıknatıs sayısıdır. En az 3 farklı sayı dene.|K counts magnets. Try at least 3 values.",
+      "Grup sayısı (K) için 2, 3 ve 4 değerlerini dene.|Try 2, 3 and 4 groups (K).",
       "Grafiğin hızla düşüp sonra düzleştiği yeri bul.|Find where the graph drops steeply and then flattens.",
       "Grafiğin kıvrıldığı yere karşılık gelen grup sayısını seç.|Select the number of groups at that bend."
     ],
     [
-      "Bir kelime seç. Yakınındaki kelimeleri oku.|Choose a word and read its neighbours.",
-      "Bir ok deneyi seç. Okun hangi kelimeye gittiğini izle.|Choose an arrow experiment. See which word the arrow reaches.",
-      "Hem kelime seçimi hem ok deneyi işaretlensin.|Check that both the word and arrow tasks are marked."
+      "İki meyveyi ve iki hayvanı eşleştir. Sonra bir kelime seç.|Match the two fruits and the two animals, then select a word.",
+      "Ok deneyinde başlangıçtan varışa ilerle.|Follow the arrow from start to destination.",
+      "Bir kelimenin komşularını bul ve okun hangi kelimeye ulaştığını gör.|Find a word’s neighbours and follow the arrow to its destination."
     ],
     [
       "Radar eşiğini biraz kaydır.|Move the radar threshold slightly.",
       "Yanlış alarmları ve kaçan yıldızları say. Eşiği tekrar ayarla.|Check false alarms and missed stars. Adjust the threshold again.",
-      "Tüm aykırı yıldızları bul. Yanlış alarm kalmasın.|Find every unusual star with no false alarms."
+      "Gruba uymayan 4 yıldızı bul. Yanlış alarm kalmasın.|Find all 4 stars that do not fit, with no false alarms."
     ],
     [
-      "Sahneye tıklayarak en az 6 yeni yıldız ekle.|Click the scene to add at least 6 new stars.",
+      "Sahneye dokun veya “Nokta ekle” ile 6 yeni yıldız oluştur.|Tap the scene or use “Add point” to place 6 new stars.",
       "Mıknatıs sayısını seç. “Galaksimi grupla”ya bas.|Choose the number of magnets. Press “Cluster my galaxy”.",
       "Eklediğin yıldızların gruplara ayrıldığını gör.|See your stars grouped into clusters."
     ],
     [
-      "“İki yöntemi 3B yarıştır”a bas.|Race the two methods.",
+      "3B sahnelerde ilk merkezlere bak, sonra “İki sonucu göster”e bas.|Inspect the first centres in the 3D scenes, then press “Show both results”.",
       "Aynı yıldızlarla başlayan iki yöntemin toplam uzaklıklarını karşılaştır.|Compare the total distances for the same stars.",
       "Başlangıç konumunun etkisiyle ilgili soruyu doğru yanıtla.|Answer the question about starting positions correctly."
     ]
@@ -29799,12 +29861,12 @@ function koderaHint(lab, m) {
     'brain-3':'Önce büyük ağda çalışma ve test puanları arasındaki farka bak; sonra ağı sadeleştirerek veya yumuşatma açarak test puanını yükseltmeyi dene.|Compare training vs. test scores on the large network first, then simplify the network or add smoothing to improve unseen test accuracy.',
     'brain-4':'Farklı renkleri üst üste koymak yerine iki ayrı bölgeye yerleştir.|Give each colour its own area so the points do not overlap.',
     'brain-5':'İki ağın da aynı örneklerle çalıştığından emin ol. Hangi sınır desenin şeklini izliyor?|Use the same examples. Which boundary follows the shape of the pattern?',
-    'galaxy-0':'“Yıldızları bağla” ve “Mıknatısları ortaya kaydır” adımlarını sırayla tekrarla; mıknatısların yer değiştirmesi durduğunda kümeler dengelenmiş olur.|Alternate “Assign stars” and “Move magnets” until the centers stop moving—that is when clusters converge.',
-    'galaxy-1':'Denenen K değerleri arasında toplam uzaklığın önce keskin düşüp sonra neredeyse düzleştiği kırılma noktasına bak.|Look across your tested K values for the bend where total distance drops sharply and then flattens.',
+    'galaxy-0':'Her yıldız en yakın mıknatısa bağlanır. Bir turdan sonra otomatik gruplamayı dene.|Each star joins its closest magnet. Try automatic clustering after one round.',
+    'galaxy-1':'Grup sayısını artırdığında uzaklık puanının önce hızla, sonra yavaş düştüğü yeri bul.|Find where the score starts falling more slowly as you add groups.',
     'galaxy-2':'Seçtiğin kelimenin en yakın 3 komşusuna ve ok deneyinde okun hangi anlam komşusuna ulaştığına bak.|Inspect your chosen word’s 3 closest neighbours and see which related word the arrow reaches.',
-    'galaxy-3':'Yanlış alarm sayacı ile kaçan aykırı sayacını birlikte izle; yarıçapı değiştirdikçe ikisi zıt yönde hareket eder.|Watch false alarms and missed outliers together—adjusting the radius moves them in opposite directions.',
+    'galaxy-3':'Eşiği değiştirirken yanlış alarmları ve kaçırılan yıldızları birlikte izle.|Watch false alarms and missed stars together as you adjust the threshold.',
     'galaxy-4':'Yıldızlarını birkaç ayrı bölgede topla. “Galaksimi grupla” sonrası mıknatıs sayısına göre renkler nasıl ayrılıyor?|Place stars in separate areas and see how colours group after pressing “Cluster my galaxy”.',
-    'galaxy-5':'İki tarafta da aynı yıldızlar ve aynı K sayısı var; yalnızca mıknatısların başlangıç yerleri değişince toplam uzaklık nasıl değişti?|Both sides have identical stars and K; compare how starting magnet positions changed the total distance.',
+    'galaxy-5':'Yıldızlar ve grup sayısı aynı. Sadece mıknatısların ilk yerleri değişince uzaklık puanı nasıl değişti?|Both sides have identical stars and K; compare how starting magnet positions changed the total distance.',
     'sound-0':'En az üç farklı enstrüman çal; kalın (pes) ve ince (tiz) seslerde hangi tarafın yükseldiğini karşılaştırıp alttaki gözlem sorusunu yanıtla.|Play at least three instruments, compare which side rises for low vs. high pitches, and answer the observation check.',
     'sound-1':'Üç komutun da öğretildiğini kontrol et; yeni test kayıtlarında gürültü düzeyi değiştikçe doğruluk ve güven nasıl etkileniyor bak.|Make sure all three commands are taught, then watch how background noise affects accuracy and confidence on unseen clips.',
     'sound-2':'Sol ve sağ kesimleri dış gürültü bantlarını azaltırken ortadaki melodi bantlarını koruyacak biçimde karşılaştır.|Balance low and high cuts to trim outer noise bands while preserving the middle melody bands.',
@@ -29952,7 +30014,7 @@ function k7MapStory(p){
     if(value.includes('Ayna Odasını döndür'))return G('Ortadaki çizgi aynadır. İki taraftaki şekilleri ve renkleri karşılaştır.|The center line is the mirror. Compare the shapes and colors on both sides.');
     if(value.includes('sahneyi döndür'))return G('Çizimi ve notu incele. Kanıt hangi kararı destekliyor?|Read the diagram and note. Which decision does the evidence support?');
   }
-  if(p.kind==='gal'&&p.onDropStar)return G('X, Y ve Z değerlerini ayarla. Her yıldız için “Nokta ekle”ye bas.|Adjust X, Y and Z. Use “Add point” for each star.');
+  if(p.kind==='gal'&&p.onDropStar)return G('Haritaya dokun veya ok tuşlarıyla konumu seçip “Nokta ekle”ye bas. X sağa sola, Z yukarı aşağı taşır. Y, görünmeyen yüksekliği değiştirir ve uzaklığı etkiler.|Tap the map or use arrow keys and “Add point”. X moves across, Z moves up and down. Y changes height, which affects distance even though it is hidden.');
   if(p.kind==='nn'){
     if(p.onTerrainClick)return G('Renk seç. X ve Y değerlerini değiştirip “Nokta ekle”ye bas.|Choose a color, set X and Y and press “Add point”.');
     if(/tepe|vadi|[3]B|[3]D|dağ/.test(value))return G('Sarı halkalar yanlış tahminleri gösterir. Eğitimden sonra doğruluk oranını ve halkaların sayısını karşılaştır.|Yellow rings mark mistakes. Compare accuracy and ring counts after training.');
@@ -29966,7 +30028,7 @@ function k7GuideSteps(guide,mission){
   if(!steps||!k7FlatView())return steps;
   const flat=steps.map(k7FlatCopy);
   const first={
-    'galaxy-4':'X, Y ve Z değerlerini değiştir. “Nokta ekle” ile en az 6 yıldız oluştur.|Change X, Y and Z. Use “Add point” to place at least 6 stars.',
+    'galaxy-4':'Haritaya dokun veya “Nokta ekle” ile 6 yeni yıldız oluştur.|Tap the map or use “Add point” to place 6 new stars.',
     'brain-4':'Renk seç. X ve Y değerlerini ayarlayıp “Nokta ekle” ile iki renkte toplam en az 4 nokta ekle.|Choose a color, set X and Y and use “Add point” for at least 4 points across both colors.',
     'brain-2':'“Örnek seç” listesinden bir nokta seç. “İleri geçiş”e bas.|Pick a point in “Select sample”. Press “Forward pass”.',
     'detective-1':'A vakasını aç. Ortadaki ayna çizgisinin iki tarafını karşılaştır.|Open case A. Compare both sides of the mirror line.'
@@ -30055,11 +30117,11 @@ const k9Cards={
   ],
   galaxy:[
     ['Yıldızları bağla|Assign stars','Bir çizgide 2 ve 6 konumundaki yıldızları aynı mıknatısa bağla. Yeni merkez (2 + 6) ÷ 2 = 4 olur.|Assign stars at 2 and 6 on a line to one magnet. Its new centre is (2 + 6) ÷ 2 = 4.','K-Means, en yakın merkeze atama ve merkezleri güncelleme adımlarını tekrarlar.|K-Means alternates between assigning points to nearby centres and updating the centres.'],
-    ['K = 3','K = 2, 3, 4 için uzaklıklar 90, 35, 33 olsun. Düşüş önce 55, sonra 2 olur. Bu örnekte dirsek 3’tedir. Kendi grafiğini aynı yolla oku.|For K = 2, 3, 4 let distances be 90, 35, 33. The drops are 55 then 2. This example bends at 3. Read your graph the same way.','Dirsek yöntemi, yeni küme eklemenin sağladığı kazancın küçüldüğü yeri arar.|The elbow method looks for diminishing returns from adding more clusters.','Seçtiğin noktadan önceki ve sonraki düşüşleri karşılaştır. Büyük düşüş nerede küçülmeye başlıyor?|Compare drops before and after your choice. Where does a large drop become small?'],
-    ['=Kedi|=Cat','“Gündüz”den “gece”ye geçişi “güneş”e uygularsan “ay”a yaklaşmayı beklersin. Okun ulaştığı komşuyu kontrol et.|Apply the shift from day to night to “sun”. You might get near “moon”. Check the neighbour the arrow reaches.','Bu modelde benzer anlamlar yakın noktalarla, ilişkiler ise yönlerle gösterilir.|This model uses nearby points for related meanings and directions for relationships.'],
-    ['@input[type=range]','4 aykırı yıldızın hepsi bulundu ama 2 normal yıldız da seçildi. Yanlış alarm 2’dir. Eşiği biraz artırıp iki sayaca da bak.|Finding all 4 outliers plus 2 ordinary stars gives 2 false alarms. Raise the distance threshold slightly and recheck both counts.','Eşik değişince yanlış alarm ve gözden kaçan aykırı örnek sayıları değişebilir.|A threshold affects false alarms and missed outliers.'],
-    ['@.k6map input,canvas.nn3DCanvas','Solda üç, sağda üç yıldız oluştur. K = 2 ile çalıştırıp iki merkezin konumuna bak.|Place three stars on the left and three on the right. Run K = 2 and locate the two centres.','Kümeleme, noktaların birbirine yakınlığından grup önerir.|Clustering proposes groups based on how close points are.','Hazır yıldızlar sayılmıyor. Kendin en az altı yıldız ekleyip yeniden çalıştır.|Preset stars do not count. Add at least six yourself, then rerun.'],
-    ['İki yöntemi|Race both','İki merkezi aynı köşeye koyduğunda uzaktaki grup başta boş kalır. Merkezleri ayırıp toplam uzaklığı yeniden ölç.|Starting both centres in one corner leaves a distant group uncovered. Spread them out and measure total distance again.','Başlangıç merkezleri aynı veriyle farklı küme sonuçlarına yol açabilir.|Initial centres can produce different clusters on the same data.','Yıldızlar iki tarafta aynı. Başlangıçtaki mıknatısların birbirine ne kadar yakın olduğuna bak.|The stars are identical. Compare how close the initial magnets are.']
+    ['@[data-gal-k="3"]','Grup sayısı (K) 2, 3 ve 4 iken puanlar 90, 35, 33 olsun. Düşüş önce 55, sonra 2 olur. Bu örnekte dirsek 3’tedir. Kendi grafiğini aynı yolla oku.|For K = 2, 3, 4 let distances be 90, 35, 33. The drops are 55 then 2. This example bends at 3. Read your graph the same way.','Dirsek yöntemi, yeni küme eklemenin sağladığı kazancın küçüldüğü yeri arar.|The elbow method looks for diminishing returns from adding more clusters.','Seçtiğin noktadan önceki ve sonraki düşüşleri karşılaştır. Büyük düşüş nerede küçülmeye başlıyor?|Compare drops before and after your choice. Where does a large drop become small?'],
+    ['@.galCards button','“Gündüz”den “gece”ye geçişi “güneş”e uygularsan “ay”a yaklaşmayı beklersin. Okun ulaştığı komşuyu kontrol et.|Apply the shift from day to night to “sun”. You might get near “moon”. Check the neighbour the arrow reaches.','Bu modelde benzer anlamlar yakın noktalarla, ilişkiler ise yönlerle gösterilir.|This model uses nearby points for related meanings and directions for relationships.'],
+    ['@input[type=range]','Gruba uymayan 4 yıldızın hepsi bulundu ama 2 normal yıldız da seçildi. Yanlış alarm 2’dir. Eşiği biraz artırıp iki sayaca da bak.|Finding all 4 outliers plus 2 ordinary stars gives 2 false alarms. Raise the distance threshold slightly and recheck both counts.','Eşik değişince yanlış alarm ve gözden kaçan aykırı örnek sayıları değişebilir.|A threshold affects false alarms and missed outliers.'],
+    ['@.k6map input,canvas.nn3DCanvas','Solda üç, sağda üç yıldız oluştur. Grup sayısını 2 seçip iki merkezin konumuna bak.|Place three stars on the left and three on the right. Run K = 2 and locate the two centres.','Kümeleme, noktaların birbirine yakınlığından grup önerir.|Clustering proposes groups based on how close points are.','Hazır yıldızlar sayılmıyor. Kendin en az altı yıldız ekleyip yeniden çalıştır.|Preset stars do not count. Add at least six yourself, then rerun.'],
+    ['İki sonucu göster|Show both results','Üç merkezin de aynı köşede olduğu başlangıcı bul. Diğer başlangıçta merkezler hangi yıldızlara yakın?|Find the start with all three centres in one corner. Which stars are close to the other starting centres?','Başlangıç merkezleri aynı veriyle farklı küme sonuçlarına yol açabilir.|Initial centres can produce different clusters on the same data.','Yıldızlar iki tarafta aynı. Başlangıçtaki mıknatısların birbirine ne kadar yakın olduğuna bak.|The stars are identical. Compare how close the initial magnets are.']
   ],
   sound:[
     ['Bas Davul|Bass Drum','Pes bir davulda soldaki, tiz bir flütte sağdaki çubuklar yükselebilir. Piyanoyu da çalıp üç tepeyi karşılaştır.|A low drum can raise bars on the left, a high flute those on the right. Add a piano and compare all three peaks.','Frekans dağılımı, farklı seslerin ayırt edilmesine yardımcı olur.|Frequency patterns help distinguish sounds.'],
@@ -30568,51 +30630,50 @@ function k9ResolveGuide(slug,n,s,done,live){
   }else if(slug==='galaxy'){
     if(n===0){
       const phase=L?L.phase:'start', round=L?L.round:0;
-      const assigned=phase==='assigned'||phase==='done';
       const moved=phase==='moved'||phase==='done';
       steps=[
-        mk('assign',phase==='moved'?'Tekrar “1. Yıldızları bağla”ya bas (Tur '+(round+1)+').|Press “1. Assign stars” again (Round '+(round+1)+').':'“1. Yıldızları bağla”ya bas.|Press “1. Assign stars”.',assigned,'Yıldızları bağla|Assign stars',{hint1:'Her yıldız kendine en yakın mıknatısın rengini alır.|Each star takes the colour of its nearest magnet.'}),
-        mk('move','“2. Mıknatısları ortaya kaydır”a bas.|Press “2. Move magnets”.',phase==='done','Mıknatısları ortaya kaydır|Move magnets',{hint1:'Mıknatıslar kendi renklerindeki yıldızların tam ortasına kayar.|Each magnet glides to the centre of its own coloured stars.'})
+        mk('assign','“1. Yıldızları bağla”ya bas.|Press “1. Assign stars”.',phase!=='start','Yıldızları bağla|Assign stars',{hint1:'Her yıldız en yakın mıknatısın rengini alır.|Each star takes the colour of its nearest magnet.'}),
+        mk('move','“2. Mıknatısları ortaya kaydır”a bas.|Press “2. Move magnets”.',moved,'Mıknatısları ortaya kaydır|Move magnets',{hint1:'Mıknatıslar kendi renklerindeki yıldızların ortasına kayar.|Magnets move to the middle of their own stars.'}),
+        mk('auto','“Otomatik grupla” ile devam et veya bir tur daha elle dene.|Choose “Auto-cluster” or try another manual round.',phase==='done','Otomatik grupla|Auto-cluster')
       ];
-      progress=G('Tur |Round ')+round+' · '+(phase==='assigned'?G('2. adım|Step 2'):G('1. adım|Step 1'));
+      progress=G('Tamamlanan tur |Rounds done ')+round;
     }else if(n===1){
-      const tried=L?L.triedCount:1, nextK=L?L.nextK:3, rem=Math.max(1,3-tried);
+      const tried=L?.triedCount??1, nextK=L?.nextK??3;
       steps=[
-        mk('try-k',tried>=3?tried+' farklı K değeri denedin.|You tried '+tried+' different K values.':rem+' farklı K değeri daha dene ('+tried+'/3): “K = '+nextK+'”.|Try '+rem+' more K value(s) ('+tried+'/3): “K = '+nextK+'”.',tried>=3,'K = '+nextK),
-        mk('verdict','Dirsek grafiğinin kırılıp düzleştiği en dengeli K kararını seç.|Pick the balanced K where the elbow chart bends and flattens.',done,'@[data-k9-group="gal-elbow-verdict"]')
+        mk('try-k',tried>=3?'2, 3 ve 4 grubu denedin.|You tried 2, 3 and 4 groups.':'Grup sayısı (K) olarak '+nextK+' seç ve puandaki değişime bak.|Select '+nextK+' groups and check the score change.',tried>=3,'@[data-gal-k="'+nextK+'"]'),
+        mk('verdict','Yeni grup eklemek nereden sonra az fark yarattı? Grafiğe bakıp seç.|After how many groups did adding another make little difference? Read the chart and choose.',done,'@[data-k9-group="gal-elbow-verdict"]')
       ];
-      progress=Math.min(3,tried)+'/3 K';
+      progress=Math.min(3,tried)+'/3 '+G('deneme|tests');
     }else if(n===2){
-      const expW=L?L.exploredWord:false, ranA=L?L.ranAnalogy:false;
+      const step=L?.arrowStep||0;
       steps=[
-        mk('word','Bir kelime seçip en yakın 3 komşusunu incele.|Pick a word and inspect its 3 nearest neighbours.',expW,'=Kedi|=Cat'),
-        mk('analogy','Bir kelime matematiği (vektör oku) deneyi seç.|Run a word-math vector arrow experiment.',done,'@[data-k9-group="gal-embed-analogies"]')
+        mk('pair','İki meyveyi ve iki hayvanı eşleştir.|Pair the two fruits and the two animals.',L?.mapReady,'@.galCards button:not(:disabled)'),
+        mk('word','Bir kelime seçip en yakın 3 komşusunu incele.|Pick a word and inspect its 3 nearest neighbours.',L?.exploredWord,'=Kedi|=Cat'),
+        mk('analogy','Bir başlangıç kelimesi seç.|Choose a starting word.',step>=1,'@[data-k9-group="gal-embed-analogies"]'),
+        mk('change','“Değişen özelliği göster”e bas.|Press “Show the change”.',step>=2,'Değişen özelliği göster|Show the change'),
+        mk('arrival','Varış kelimesini tahmin et, sonra göster.|Predict the destination, then reveal it.',done,'Varış kelimesini göster|Show the destination')
       ];
+      if(!L?.mapReady)progress=(L?.matched||0)+'/2 '+G('eşleşme|pairs');
     }else if(n===3){
       const fp=L?L.fp:null, fn=L?L.fn:null;
       const msg=fp>0?fp+' yanlış alarm var. Radar yarıçapını biraz artır.|'+fp+' false alarm(s). Increase radar radius slightly.'
-        :fn>0?fn+' aykırı yıldız kaçtı. Radar yarıçapını biraz azalt.|'+fn+' outlier(s) missed. Decrease radar radius slightly.'
-        :'Radar yarıçapı kaydırıcısını oynatıp tüm aykırıları yakala.|Adjust the radar radius slider to catch all outliers.';
+        :fn>0?fn+' yıldız kaçtı. Eşiği biraz azalt.|'+fn+' stars missed. Lower the threshold a little.'
+        :'Gruba uymayan 4 yıldızı bul. İki sayacı da sıfırla.|Find all 4 stars that do not fit. Bring both counts to zero.';
       steps=[mk('radar',msg,done,'@input[type=range]')];
-      if(L)progress=L.tp+'/4 · '+L.fp+' '+G('yanlış alarm|false alarms');
+      if(L)progress='△ '+L.fp+' · □ '+L.fn;
     }else if(n===4){
       const added=L?L.added:0, rem=Math.max(1,6-added);
-      const starTxt=added>=6
-        ?(k7FlatView()
-          ?added+' yeni nokta ekledin.|You added '+added+' new points.'
-          :'Sahneye '+added+' yeni yıldız ekledin.|You added '+added+' new stars.')
-        :k7FlatView()
-          ?rem+' yeni yıldız daha ekle (“Nokta ekle” · '+added+'/6).|Add '+rem+' more star(s) (“Add point” · '+added+'/6).'
-          :'Sahneye '+rem+' yeni yıldız daha ekle ('+added+'/6).|Add '+rem+' more new star(s) ('+added+'/6).';
+      const starTxt=added>=6?added+' yıldız ekledin.|You added '+added+' stars.':
+        rem+' yıldız daha ekle. Sahneye dokun veya “Nokta ekle”yi kullan.|Add '+rem+' more stars. Tap the scene or use “Add point”.';
       steps=[
-        mk('stars',starTxt,added>=6,'@.k6map input,canvas.nn3DCanvas'),
+        mk('stars',starTxt,added>=6,'@.k6map input,.galPosition input'),
         mk('cluster','“Galaksimi grupla (K-Means)” düğmesine bas.|Press “Cluster my galaxy”.',done,'Galaksimi grupla|Cluster my galaxy')
       ];
       progress=Math.min(6,added)+'/6 '+G('yıldız|stars');
     }else if(n===5){
       const ran=L?L.ran:false;
       steps=[
-        mk('race','“İki yöntemi 3B yarıştır”a bas.|Press “Race both in 3D”.',ran,'İki yöntemi|Race both'),
+        mk('race','İlk merkezlerin yerlerine bak, sonra “İki sonucu göster”e bas.|Compare the starting centres, then press “Show both results”.',ran,'İki sonucu göster|Show both results'),
         mk('quiz','Toplam uzaklıkları karşılaştırıp alttaki soruyu yanıtla.|Compare total distances and answer the question below.',done,'@[data-k9-group="gal-duel-quiz"]')
       ];
     }
@@ -31126,8 +31187,8 @@ function k9ExtractSnapshot(slug,n,s,L){
     if(n===1)return {triedCount:k9Num(L?.triedCount)||3,kVal:4};
     if(n===2)return {done:true};
     if(n===3&&L&&k9Num(L.radius)!=null)return {radius:L.radius,tp:L.tp,fp:L.fp};
-    if(n===4&&L&&L.pointsLen)return {pointsLen:L.pointsLen,kVal:L.kVal};
-    if(n===5)return {duel:true};
+    if(n===4&&L&&L.pointsLen)return {added:L.added,pointsLen:L.pointsLen,kVal:L.kVal};
+    if(n===5)return {duel:true,distA:L?.distA,distB:L?.distB};
     return null;
   }
   if(slug==='sound'){
@@ -31253,7 +31314,7 @@ function k9DescribeNewTrial(slug,n,L){
     if(n===4&&L.ran&&L.hazC!=null)return G('Temkinli '+L.hazC+' · Cesur '+L.hazB+' tuzak|Cautious '+L.hazC+' · Bold '+L.hazB+' hazards');
   }else if(slug==='galaxy'){
     if(n===0&&L.round>0&&L.inertia!=null)return G(L.round+' tur · uzaklık '+L.inertia+'|'+L.round+' rounds · distance '+L.inertia);
-    if(n===4&&L.clustered&&L.added>0)return G(L.pointsLen+' yıldız · K='+L.kVal+'|'+L.pointsLen+' stars · K='+L.kVal);
+    if(n===4&&L.clustered&&L.added>0)return G(L.pointsLen+' yıldız · Grup sayısı (K) '+L.kVal+'|'+L.pointsLen+' stars · Group count (K) '+L.kVal);
   }else if(slug==='sound'){
     if(n===1&&L.tested&&L.correct!=null)return G(L.correct+'/'+L.total+' (%'+L.testAcc+')|'+L.correct+'/'+L.total+' ('+L.testAcc+'%)');
     if(n===3&&L.composed)return G(L.noteCount+' notayla yeni melodi üretildi|New melody composed from '+L.noteCount+' notes');
@@ -31441,21 +31502,25 @@ function k9RenderSummary(slug,n,snap,card){
         :G('Etiket olmadan 3 yıldız ailesi birbirinden ayrıldı.|Three star families separated cleanly without any labels.');
       why=G('Mıknatıslar her turda kendi yıldızlarının ortasına yaklaştığı için doğal gruplar ortaya çıktı.|Moving each magnet to its stars’ centre naturally settles on the real groups.');
     }else if(n===1){
-      did=G('En az 3 farklı mıknatıs sayısı (K) deneyip grafiği oluşturduktan sonra karar verdin.|You tested at least 3 magnet counts (K) on the chart and made your choice.');
-      changed=G('Grafikte büyük düşüşün durup çizginin düzleştiği kırılma noktasını (K=4) buldun.|You spotted the bend (K=4) where adding magnets stopped giving big gains.');
-      why=G('Gerçek grup sayısına ulaşınca yeni mıknatıs eklemek yıldızları neredeyse hiç yakınlaştırmaz.|Once you match the real group count, extra magnets barely reduce distances further.');
+      did=G('Aynı yıldızları farklı grup sayılarıyla denedin.|You tried different group counts on the same stars.');
+      changed=G('Bu örnekte 4 gruptan sonra uzaklık puanındaki düşüş küçüldü.|In this example the drops in distance score became small after 4 groups.');
+      why=G('Fazladan bir grup, benzer yıldızları gereksiz yere bölebilir. En düşük puan tek başına yeterli değildir.|An extra group can split similar stars unnecessarily. The lowest score alone does not decide.');
     }else if(n===2){
       did=G('Bir kelimenin yakın komşularını inceledin ve kelime oku deneyini çalıştırdın.|You checked a word’s close neighbours and ran a direction-arrow test.');
       changed=G('Benzer anlamlı kelimelerin birbirine yakın durduğunu ve okun ilişkili kelimeye gittiğini gördün.|You saw related words sit close together and the arrow point to the matching word.');
       why=G('Kelimeler harita üzerindeki konumlarla temsil edildiğinde benzerlik mesafe, ilişki ise yön olur.|When words sit on a map, closeness reflects similarity and arrows capture relationships.');
     }else if(n===3&&snap.radius!=null){
       did=G('Radar yarıçapını '+snap.radius+' değerine ayarlayıp kümelerin dışındaki yıldızları taradın.|You tuned the radar radius to '+snap.radius+' to scan outside normal clusters.');
-      changed=G('4/4 aykırı yıldız yakalandı ve yanlış alarm 0’a indi.|All 4/4 outliers were caught with 0 false alarms.');
+      changed=G('Gruba uymayan 4 yıldızı buldun. Yanlış alarm ve kaçırılan yıldız sayısı sıfır.|All four unusual stars found, with no false alarms or misses.');
       why=G('Dengeli bir eşik, normal yıldızları içeride bırakıp sıradışı olanları dışarıda yakalar.|A balanced threshold keeps normal stars inside while catching the unusual ones.');
     }else if(n===4&&snap.pointsLen){
-      did=G('Kendi '+snap.pointsLen+' yıldızını yerleştirip '+snap.kVal+' grup oluşturttun.|You placed '+snap.pointsLen+' stars and grouped them into '+snap.kVal+' clusters.');
+      did=G('Toplam '+snap.pointsLen+' yıldızı '+snap.kVal+' gruba ayırdın.|You grouped '+snap.pointsLen+' stars into '+snap.kVal+' groups.');
       changed=G('Yıldızlar yakınlıklarına göre '+snap.kVal+' renge ayrıldı.|The stars split into '+snap.kVal+' colour groups by closeness.');
       why=G('Gruplama kuralı etiket bilmeden birbirine yakın duran yıldızları aynı takıma toplar.|Clustering gathers nearby stars into the same group without needing labels.');
+    }else if(n===5&&snap.distA!=null&&snap.distB!=null){
+      did=G('Aynı yıldızları 3 mıknatısla iki kez grupladın.|You grouped the same stars twice with three magnets.');
+      changed='A '+snap.distA+' · B '+snap.distB+' · '+galDuelOutcome(snap.distA,snap.distB);
+      why=G('İlk konumlar değişince en yakın mıknatıs değişebilir. Farklı başlangıçlar eşit puan da verebilir.|A different start may change the closest magnet. Different starts can also tie.');
     }
   }else if(slug==='sound'){
     if(n===0){
@@ -32416,16 +32481,16 @@ const k10Missions = {
     ],
     [
       'cause', 'analiz', 'L6-O2',
-      'Dirsek yöntemi ve K seçimi|Elbow method & choosing K',
-      'Küme sayısını (K) önceden bilmediğimiz bir veri setinde makul grup sayısını nasıl seçeriz?|When nobody tells you how many groups exist in a dataset, how do you pick a sensible K?',
-      'K değerini artırdıkça toplam uzaklık grafiği nasıl bir şekil çizer?|As you try larger values of K, how does the total-distance (inertia) curve behave?',
+      'Dirsek yöntemi ve grup sayısı (K)|Elbow method and group count (K)',
+      'Yıldızları kaç gruba ayırmak yararlı olur?|How many groups would help us understand these stars?',
+      'Grup sayısı (K) arttıkça uzaklık puanı nasıl değişir?|How does the distance score change as you add groups?',
       [
         'Önce hızla düşer, sonra ek kümelerin sağladığı kazanç belirgin biçimde yavaşlar|It drops sharply at first, then flattens as extra clusters add little gain',
-        'K büyüdükçe toplam uzaklık sürekli yükselir|Total distance rises higher as K increases',
-        'Her gerçek veri setinde yalnızca tek bir mutlak doğru K vardır|Every real dataset has only one absolute true K'
+        'Grup sayısı arttıkça uzaklık puanı sürekli yükselir|The distance score always rises as you add more groups',
+        'Her veri kümesi için tek bir doğru grup sayısı vardır|Every dataset has exactly one correct group count'
       ],
-      'Keşfedelim! En az 3 farklı K dene, dirsek grafiğinin kırıldığı noktayı veriyle yorumla.|Let’s explore! Try at least 3 K values and read where the curve bends and flattens.',
-      'Dirsek grafiği ek kümelerin kazancının küçüldüğü noktayı gösterir; gerçek verilerde K seçimi amaca göre yorumlanır.|The elbow curve reveals diminishing returns; in real datasets, choosing K also depends on your goal.'
+      'Önce 2, 3 ve 4 grubu dene. Ardından grafikteki düşüşleri karşılaştır.|Try 2, 3 and 4 groups first. Then compare the drops on the chart.',
+      'Yeni bir grup uzaklık puanını çok az düşürüyorsa benzer yıldızları gereksiz yere ayırıyor olabiliriz.|If a group barely lowers the score, we may be splitting similar stars unnecessarily.'
     ],
     [
       'explore', 'anla', 'L6-O3',
@@ -32437,33 +32502,33 @@ const k10Missions = {
         'Yakın noktalar yalnızca aynı harfle başlayan kelimelerdir|Nearby points are only words starting with the same letter',
         'Konumlar tamamen alfabetik sıraya göre dizilir|Positions are purely alphabetical'
       ],
-      'Gezelim! Bir kelime seçip komşularını oku, sonra bir vektör oku deneyi çalıştır.|Let’s explore! Pick a word to inspect its neighbors, then run a vector arrow experiment.',
-      'Gerçek modeller kelime konumlarını milyonlarca metindeki kullanım sıklığından öğrenir; bu sahne o fikri öğretici olarak canlandırır.|Real models learn word coordinates from huge text corpora; this map illustrates that geometry.'
+      'Önce kartları eşleştir. Haritada bir kelime seçip komşularına bak, sonra ok deneyini yap.|Match the cards. Choose a word on the map, look at its neighbours and try an arrow experiment.',
+      'Bu harita örnek bir anlam modelidir. Gerçek modeller, kelimelerin hangi bağlamlarda kullanıldığından öğrenir.|This map is an example model. Real models learn from the contexts in which words appear.'
     ],
     [
       'design', 'uygula', 'L6-O4',
       'Aykırı değer (Anomali) eşiği|Anomaly detection threshold',
-      'Bir sensör ağında normalden sapan arızalı ölçümleri yanlış alarm üretmeden nasıl yakalarsın?|How can a sensor monitor catch true anomalies without drowning you in false alarms?',
+      'Gruba uymayan yıldızları nasıl bulursun?|How can you find the stars that do not fit a group?',
       'Radar yarıçapını çok dar veya çok geniş tutarsan hangi iki zıt hata ortaya çıkar?|What two opposite mistakes occur if the radar radius is too small versus too large?',
       [
-        'Çok dar olursa normal yıldızlar yanlış alarm verir; çok geniş olursa aykırılar kaçar|Too tight causes false alarms; too wide lets real outliers slip past',
-        'Yarıçap küçüldükçe hem yanlış alarm hem kaçan aykırı her zaman 0 olur|A smaller radius always makes both errors zero',
+        'Dar eşik yanlış alarma yol açabilir. Geniş eşik gruba uymayan yıldızların kaçmasına neden olabilir.|A low threshold can cause false alarms. A high one can miss stars that do not fit.',
+        'Eşiği azaltınca iki hata da her zaman sıfırlanır|Lowering the threshold always eliminates both errors',
         'Yarıçap değişse de yakalanan yıldız sayısı aynı kalır|Changing radius never changes which stars are flagged'
       ],
-      'Dengeleyelim! Kaydırıcıyı adım adım ayarla, yanlış alarm ve kaçan aykırı sayaçlarını birlikte izle.|Let’s balance it! Adjust the threshold and watch false alarms and missed outliers together.',
+      'Eşiği yavaşça değiştir. Yanlış alarm ve kaçırılan yıldız sayılarına birlikte bak.|Move the threshold slowly. Watch false alarms and missed stars together.',
       'Aykırı değer tespitinde eşik ayarı bir hassasiyet dengesidir: yanlış alarmlar ile kaçırılan olaylar birlikte izlenmelidir.|Anomaly thresholds always trade off false alarms against missed outliers.'
     ],
     [
       'challenge', 'yarat', 'L6-O2',
       'Kendi veri dağılımın|Custom cluster design',
       'Yıldızları tek bir yığın yerine birkaç ayrı adaya yerleştirdiğinde kümeleme nasıl tepki verir?|How does clustering respond when you place stars in separate islands instead of one lump?',
-      'Kendi eklediğin 6+ yıldız üzerinde K sayısını değiştirirsen gruplar nasıl yeniden oluşur?|When you change K on your own 6+ stars, how do the groups reorganize?',
+      'Kendi yıldızlarını ekledikten sonra grup sayısını değiştirirsen ne olur?|What happens if you change the group count after adding your stars?',
       [
         'Mıknatıslar noktaların yoğunlaştığı bölgelere göre sınırları yeniden böler|Magnets re-partition the stars around the densest regions',
         'K-Means yalnızca hazır yıldızları gruplayabilir|K-Means only works on built-in stars',
         'Eklediğin yıldızların konumu kümeleri hiç etkilemez|Star placement never affects the clusters'
       ],
-      'Deneyelim! En az 6 yeni yıldız ekle, K değerini seç ve K-Means’i çalıştır.|Let’s try! Add at least 6 stars, pick K, and run K-Means to see the clusters form.',
+      'En az 6 yeni yıldız ekle. Grup sayısını seç ve galaksini grupla.|Add at least 6 new stars. Choose a group count and cluster your galaxy.',
       'Kümeleme verinin kendisindeki yakınlık yapısını okur; aynı algoritma farklı nokta düzenlerinde farklı gruplar önerir.|Clustering reflects the structure in your data; different point layouts yield different groupings.'
     ],
     [
@@ -32472,12 +32537,12 @@ const k10Missions = {
       'Aynı yıldızlara K-Means uygularken mıknatısların başlangıç yerleri sonucu değiştirebilir mi?|When running K-Means on the exact same stars, can the magnets’ starting spots change the outcome?',
       'Tüm mıknatısları tek bir köşeden başlatmakla dengeli dağıtarak başlatmak arasında ne fark beklersin?|What difference do you expect between starting all magnets in one corner vs. spreading them out?',
       [
-        'Aynı köşeden başlamak kötü yerel çözüme takılıp daha büyük uzaklık bırakabilir|Starting bunched up can trap clusters in a worse solution with higher distance',
+        'Aynı köşeden başlamak daha yüksek uzaklık puanına yol açabilir|Starting in one corner can lead to a higher distance score',
         'Başlangıç yeri ne olursa olsun K-Means her zaman aynı sonucu verir|K-Means always produces the exact same clusters regardless of start',
         'Köşeden başlamak her zaman daha düşük uzaklık verir|Bunched starts always yield lower total distance'
       ],
-      'Yarıştıralım! İki yöntemi aynı yıldızlarda çalıştır, toplam uzaklıkları karşılaştır ve soruyu yanıtla.|Let’s race! Run both methods on the same stars, compare total distances, and answer.',
-      'K-Means başlangıç merkezlerine duyarlıdır; akıllı başlatma (ör. K-Means++) daha güvenilir kümeler bulmaya yardım eder.|K-Means is sensitive to starting centers; smarter initialization (like K-Means++) improves reliability.'
+      'Önce iki başlangıca bak. Sonra sonuçları gösterip uzaklık puanlarını karşılaştır.|Compare both starts first. Then reveal the results and compare the distance scores.',
+      'İlk merkezler hangi yıldızların aynı gruba gireceğini etkileyebilir. Bazen iki farklı başlangıç eşit puan verir.|Starting positions can affect which stars end up together. Sometimes different starts give equal scores.'
     ]
   ],
 
@@ -34074,12 +34139,12 @@ const k12LabVisuals = {
   galaxy: {
     has3D: true,
     cue3D: 'Sürükle: 3B galaksiyi döndür · +/−: Yakınlaş · ↺ veya 0 tuşu: Açıyı sıfırla.|Drag: orbit 3D galaxy · +/−: zoom · ↺ or 0 key: reset view.',
-    cue2D: '2B dağılım grafiğinde her ✚ işareti küme merkezini, ! işareti aykırı yıldızı gösterir.|In the 2D scatter plot, ✚ marks each cluster center and ! marks outliers.',
+    cue2D: '2B harita yukarıdan görünür. ✚ merkezdir. Yükseklik görünmez ama uzaklığa katılır.|The 2D map looks down from above. ✚ marks a centre. Height is hidden but counts towards distance.',
     legend: [
       ['●', '#0a7da6', '#005a94', 'Yıldız noktası|Star point'],
       ['✚', '#7c3aed', '#663c7a', 'Küme mıknatısı|Cluster centroid'],
-      ['◎', '#059669', '#006752', 'Anomali radarı|Anomaly radar'],
-      ['!', '#d97706', '#b34900', 'Aykırı yıldız|Outlier star']
+      ['△', '#b45309', '#b34900', 'Yanlış alarm|False alarm'],
+      ['□', '#6d28d9', '#663c7a', 'Kaçırılan yıldız|Missed star']
     ]
   },
   sound: {
@@ -34615,7 +34680,7 @@ function K8Goal({guide,mission}){
   if(!target)return null;
   if(key==='brain'&&passed)return h(K8BrainResult,{s,n,target});
   return h('section',{className:'k8goal'+(passed?' isDone':'')},
-    h('strong',null,h(passed?H:oc,{}),G(passed?'Hedefe ulaştın|Goal achieved':'Hedef|Goal')),
+    h('strong',null,h(passed?H:oc,{}),G(!passed?'Hedef|Goal':key==='galaxy'?'Görev tamamlandı|Mission completed':'Hedefe ulaştın|Goal achieved')),
     h('p',null,G(target)));
 }
 
@@ -41352,7 +41417,7 @@ async function k6Offline(redraw){
 }
 // Live projections use the exact arrays from the original lab controllers.
 function K6Map(p){
-  const h=x.createElement, g=G, els=[], [xy,move]=x.useState([0,0,0]);
+  const h=x.createElement, g=G, els=[], [xy,move]=x.useState(p.onDropStar?[0,1.5,0]:[0,0,0]);
   let label='',actions=null;
   const dot=(cx,cy,fill,r=6)=>els.push(h('circle',{cx,cy,r,fill}));
   const tri=(cx,cy,fill,r=6)=>els.push(h('polygon',{points:`${cx},${cy-r} ${cx-r},${cy+r*0.85} ${cx+r},${cy+r*0.85}`,fill}));
@@ -41364,7 +41429,7 @@ function K6Map(p){
   const colors=U.settings.palette6?['#005a94','#b34900','#663c7a','#006752','#212121']:['#1666b4','#c8432b','#6d3fb7','#0a7568','#9d3372'];
   const row=(...a)=>h('div',{className:'k6row'},...a);
   const add=(cb,n,limit)=>row(...['X','Y','Z'].slice(0,n).map((v,i)=>h('label',null,v+' '+xy[i],
-    h('input',{type:'range',min:-limit,max:limit,step:.1,value:xy[i],onChange:e=>move(xy.map((z,j)=>i===j?+e.target.value:z))}))),
+    h('input',{type:'range',min:p.onDropStar?[-3.9,0.4,-2][i]:-limit,max:p.onDropStar?[3.9,2.6,2][i]:limit,step:.1,value:xy[i],onChange:e=>move(xy.map((z,j)=>i===j?+e.target.value:z))}))),
     h('button',{onClick:()=>cb(...xy.slice(0,n))},g('Nokta ekle|Add point')));
   let svgClick=null;
   if(p.kind==='gal'||p.kind==='nn'){
@@ -41372,9 +41437,9 @@ function K6Map(p){
     const trainList=nn?(p.showTrain!==false?(p.data||[]):[]):p.points;
     const testList=nn&&p.showTest&&p.testData?p.testData:[];
     const list=nn?[...trainList,...testList]:trainList;
-    const points=list.map(v=>[+(v.x??v.x1??0),+(nn?(v.x2??0):(v.y??0))]);
-    const maxAbs=Math.max(nn?1:.1,...points.flat().map(Math.abs));
-    const scale=80/maxAbs;
+    const points=list.map(v=>[+(v.x??v.x1??0),+(nn?(v.x2??0):(v.z??0))]);
+    const maxAbs=p.onDropStar?2:Math.max(nn?1:.1,...points.flat().map(Math.abs));
+    const scale=p.onDropStar?44:80/maxAbs;
     const coord=([vx,vy])=>[180+vx*scale,105-vy*scale];
     const nnSeg=netObj=>{
       if(!netObj||!netObj.sizes||netObj.sizes.length!==2||netObj.sizes[0]!==2||netObj.sizes[1]!==1)return null;
@@ -41406,7 +41471,7 @@ function K6Map(p){
     for(const gx of [100,260])line(gx,12,gx,198,'#e2ebf5',1,'3 3');
     for(const gy of [55,155])line(16,gy,344,gy,'#e2ebf5',1,'3 3');
     line(16,105,344,105,'#94aecd',1.6);line(180,10,180,200,'#94aecd',1.6);
-    txt(348,101,nn?'x₁':'X','#64748b',10);txt(190,18,nn?'x₂':'Y','#64748b',10);
+    txt(348,101,nn?'x₁':'X','#64748b',10);txt(190,18,nn?'x₂':'Z','#64748b',10);
     // Dividing lines for linear neural nets (dashed previous line + solid current line)
     if(nn&&p.prevNet){
       const ps=nnSeg(p.prevNet);
@@ -41419,31 +41484,75 @@ function K6Map(p){
     // Galaxy anomaly radar ring around cluster centroids
     if(!nn&&p.anomalyRadius>0&&p.centroids?.length){
       p.centroids.forEach(c=>{
-        const [cx,cy]=coord([c.x,c.y]);
+        const [cx,cy]=coord([c.x,c.z]);
         els.push(h('circle',{cx,cy,r:Math.min(95,p.anomalyRadius*scale),fill:'#0a7568',fillOpacity:.08,stroke:'#0a7568',strokeWidth:1.5,strokeDasharray:'4 3'}));
       });
     }
     const hlSet=p.highlightIndices?(p.highlightIndices instanceof Set?p.highlightIndices:new Set(p.highlightIndices)):null;
+    const galPos=v=>coord([v.x,v.z]);
+    const arrow=(from,to,color)=>{
+      const [ax,ay]=galPos(from),[bx,by]=galPos(to);
+      const len=Math.hypot(bx-ax,by-ay);
+      if(len<1)return;
+      const angle=Math.atan2(by-ay,bx-ax);
+      const tip=Math.max(2,len-Math.min(len*.3,10));
+      els.push(h('g',{transform:'translate('+ax+' '+ay+') rotate('+(angle*180/Math.PI)+')','data-gal-arrow':true},
+        h('circle',{r:4,fill:'white',stroke:color,strokeWidth:1.6}),
+        h('path',{d:'M0 0 H'+tip+' m-6 -4 l6 4 -6 4',fill:'none',stroke:color,strokeWidth:2.6})));
+    };
+    if(!nn&&p.mode==='embed'){
+      const find=id=>list.find(v=>v.id===id),selected=find(p.selectedWordId);
+      for(const id of p.nearestIds||[])if(selected&&find(id))line(...galPos(selected),...galPos(find(id)),'#0284c7',2);
+    }
+    const radarMarks=[];
     const trainCount=trainList.length;
     points.forEach((pt,i)=>{
       const isTest=nn&&i>=trainCount;
-      let [cx,cy]=coord(pt),v=list[i],id=nn?v.y:p.assignments[i],chosen=nn?(!isTest&&i===p.sampleIdx):v.id===p.selectedWordId;
-      if(p.centroids?.[id]){let c=p.centroids[id];line(cx,cy,...coord([c.x,c.y]),colors[id%5]||'#94aecd',1.2,'2 2')}
-      shape(nn?(isTest?2:(id?0:1)):(id>=0?id%4:0),cx,cy,nn?(id?colors[0]:colors[1]):colors[id%5]||'#47638a',chosen?9:nn&&v.student?7.5:5.5);
+      let [cx,cy]=coord(pt),v=list[i],id=nn?v.y:(p.assignments[i]??v.group??p.anomalyFlags?.[i]?.nearest),chosen=nn?(!isTest&&i===p.sampleIdx):v.id===p.selectedWordId;
+      if(!p.anomalyFlags&&p.centroids?.[id]){let c=p.centroids[id];line(cx,cy,...galPos(c),colors[id%5]||'#94aecd',1.2,'2 2')}
+      shape(nn?(isTest?2:(id?0:1)):(id>=0&&!p.anomalyFlags?id%4:0),cx,cy,nn?(id?colors[0]:colors[1]):colors[id%5]||'#47638a',chosen?9:nn&&v.student?7.5:5.5);
       if(nn&&p.net&&(!isTest||p.showTestErrors)){
         const pred=window.__KODERA_NN__.forward(p.net,v.x1,v.x2).prob>=.5?1:0;
         if(pred!==Number(id))els.push(h('circle',{cx,cy,r:chosen?13:9,stroke:'#d97706',strokeWidth:2.2,fill:'none'}));
       }
       if(nn&&!isTest&&hlSet&&hlSet.has(i))els.push(h('circle',{cx,cy,r:11.5,stroke:'#7c3aed',strokeWidth:2.3,strokeDasharray:'3 2',fill:'none'}));
-      if(p.anomalyFlags?.[i])els.push(h('circle',{cx,cy,r:10,stroke:'#d97706',strokeWidth:2,strokeDasharray:'3 2',fill:'none'}));
-      if(!nn&&(id>=0||p.anomalyFlags?.[i]))txt(cx,cy-8,p.anomalyFlags?.[i]?'!':String(id),'#122e52',10);
+      if(!nn){
+        const mark=galRadarMark(v,p.anomalyFlags?.[i]);
+        if(mark){
+          const color=mark==='false'?'#b45309':mark==='miss'?'#6d28d9':'#047857';
+          const kind=mark==='false'?'polygon':mark==='miss'?'rect':'circle';
+          const attrs=mark==='false'?{points:'0,-12 11,9 -11,9'}:mark==='miss'?{x:-9,y:-9,width:18,height:18}:{r:9};
+          radarMarks.push(h(kind,{...attrs,'data-gal-mark':mark,transform:'translate('+cx+' '+cy+')',stroke:color,strokeWidth:2.3,fill:'none'}));
+        }
+        if(p.mode!=='embed'&&id>=0&&!p.anomalyFlags)txt(cx,cy-8,String(id+1),'#122e52',10);
+      }
     });
+    els.push(...radarMarks);
+    p.previous?.forEach((v,i)=>arrow(v,p.centroids[i],colors[i]));
+    if(p.analogy){
+      const a=p.analogy,find=id=>list.find(v=>v.id===id);
+      arrow(find(a.b),find(a.c),'#0369a1');
+      if(a.reveal)arrow(find(a.a),find(a.answer),'#b45309');
+    }
+    if(!nn&&p.mode==='embed'){
+      const selected=list.find(v=>v.id===p.selectedWordId);
+      if(selected){const [cx,cy]=galPos(selected);txt(cx,cy-12,g(selected.label),'#122e52',12)}
+    }
+    const starts=p.compact&&p.assignments?.every(id=>id<0);
     p.centroids?.forEach((v,i)=>{
-      const [cx,cy]=coord([v.x,v.y]);
+      const [cx,cy]=galPos(v);
+      if(starts){
+        // Closely spaced starts should remain individually visible.
+        els.push(h('circle',{cx,cy,r:2.6,stroke:'#fff',strokeWidth:.8,fill:colors[i]}));
+        const dx=(i-1)*18;
+        line(cx,cy-3,cx+dx,cy-17,colors[i],1.3);
+        txt(cx+dx,cy-18,'✚',colors[i],12);
+        return;
+      }
       els.push(h('circle',{cx,cy,r:11,fill:'#fff',fillOpacity:.85,stroke:colors[i%5]||'#122e52',strokeWidth:2}));
       txt(cx,cy+4,'✚',colors[i%5]||'#122e52',12);
     });
-    label=(nn?(p.prevNet?g('Kesik çizgi: önceki · Düz çizgi: yeni|Dashed: previous · Solid: current'):g('Ayırma görünümü|Boundary view')):g('Kümeler|Clusters')+' '+p.centroids.length)+' · '+list.length+g(' örnek| samples');
+    label=(nn?(p.prevNet?g('Kesik çizgi: önceki · Düz çizgi: yeni|Dashed: previous · Solid: current'):g('Ayırma görünümü|Boundary view')):p.mode==='embed'?g('Kelime haritası|Word map'):g('Grup sayısı (K) |Group count (K) ')+ (p.groupCount??p.centroids.length))+' · '+list.length+g(' örnek| samples');
     if(nn&&p.onTerrainClick){
       svgClick=ev=>{
         const rect=ev.currentTarget.getBoundingClientRect();
@@ -41453,6 +41562,15 @@ function K6Map(p){
         const x1=Math.max(-0.95,Math.min(0.95,+((vx-180)/scale).toFixed(2)));
         const x2=Math.max(-0.95,Math.min(0.95,+((105-vy)/scale).toFixed(2)));
         p.onTerrainClick(x1,x2);
+      };
+    }
+    if(!nn&&p.onDropStar){
+      svgClick=ev=>{
+        const svg=ev.currentTarget, matrix=svg.getScreenCTM();
+        if(!matrix)return;
+        const pos=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(matrix.inverse());
+        const clamp=(v,max=2)=>Math.max(-max,Math.min(max,+v.toFixed(2)));
+        p.onDropStar(clamp((pos.x-180)/scale,3.9),xy[1],clamp((105-pos.y)/scale));
       };
     }
     if(p.onDropStar||p.onTerrainClick)actions=add(p.onDropStar||p.onTerrainClick,nn?2:3,nn?1:2);
@@ -41560,7 +41678,7 @@ function K6Map(p){
     }else{txt(180,84,p.badgeText||g('İz incelemesi|Evidence review'));txt(180,124,p.scannerOn?p.watermarkPattern:'—')}
     txt(180,198,p.clueFound?g('✓ İpucu bulundu|✓ Clue found'):label,'#122e52',11);
   }
-  return h('figure',{className:'k6map'},h('figcaption',null,'2D · '+label),
+  return h('figure',{className:'k6map'},h('figcaption',null,(p.kind==='gal'?g('2B · |2D · '):'2D · ')+label),
    h('svg',{viewBox:'0 0 360 210',role:'img','aria-label':label,onClick:svgClick||void 0,style:svgClick?{cursor:'crosshair'}:void 0},...els),actions,
    p.storyText&&h('small',null,k7MapStory(p)),p.badgeText&&h('small',null,p.badgeText));
 }

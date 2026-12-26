@@ -531,16 +531,16 @@ const k10Missions = {
     ],
     [
       'cause', 'analiz', 'L6-O2',
-      'Dirsek yöntemi ve K seçimi|Elbow method & choosing K',
-      'Küme sayısını (K) önceden bilmediğimiz bir veri setinde makul grup sayısını nasıl seçeriz?|When nobody tells you how many groups exist in a dataset, how do you pick a sensible K?',
-      'K değerini artırdıkça toplam uzaklık grafiği nasıl bir şekil çizer?|As you try larger values of K, how does the total-distance (inertia) curve behave?',
+      'Dirsek yöntemi ve grup sayısı (K)|Elbow method and group count (K)',
+      'Yıldızları kaç gruba ayırmak yararlı olur?|How many groups would help us understand these stars?',
+      'Grup sayısı (K) arttıkça uzaklık puanı nasıl değişir?|How does the distance score change as you add groups?',
       [
         'Önce hızla düşer, sonra ek kümelerin sağladığı kazanç belirgin biçimde yavaşlar|It drops sharply at first, then flattens as extra clusters add little gain',
-        'K büyüdükçe toplam uzaklık sürekli yükselir|Total distance rises higher as K increases',
-        'Her gerçek veri setinde yalnızca tek bir mutlak doğru K vardır|Every real dataset has only one absolute true K'
+        'Grup sayısı arttıkça uzaklık puanı sürekli yükselir|The distance score always rises as you add more groups',
+        'Her veri kümesi için tek bir doğru grup sayısı vardır|Every dataset has exactly one correct group count'
       ],
-      'Keşfedelim! En az 3 farklı K dene, dirsek grafiğinin kırıldığı noktayı veriyle yorumla.|Let’s explore! Try at least 3 K values and read where the curve bends and flattens.',
-      'Dirsek grafiği ek kümelerin kazancının küçüldüğü noktayı gösterir; gerçek verilerde K seçimi amaca göre yorumlanır.|The elbow curve reveals diminishing returns; in real datasets, choosing K also depends on your goal.'
+      'Önce 2, 3 ve 4 grubu dene. Ardından grafikteki düşüşleri karşılaştır.|Try 2, 3 and 4 groups first. Then compare the drops on the chart.',
+      'Yeni bir grup uzaklık puanını çok az düşürüyorsa benzer yıldızları gereksiz yere ayırıyor olabiliriz.|If a group barely lowers the score, we may be splitting similar stars unnecessarily.'
     ],
     [
       'explore', 'anla', 'L6-O3',
@@ -552,33 +552,33 @@ const k10Missions = {
         'Yakın noktalar yalnızca aynı harfle başlayan kelimelerdir|Nearby points are only words starting with the same letter',
         'Konumlar tamamen alfabetik sıraya göre dizilir|Positions are purely alphabetical'
       ],
-      'Gezelim! Bir kelime seçip komşularını oku, sonra bir vektör oku deneyi çalıştır.|Let’s explore! Pick a word to inspect its neighbors, then run a vector arrow experiment.',
-      'Gerçek modeller kelime konumlarını milyonlarca metindeki kullanım sıklığından öğrenir; bu sahne o fikri öğretici olarak canlandırır.|Real models learn word coordinates from huge text corpora; this map illustrates that geometry.'
+      'Önce kartları eşleştir. Haritada bir kelime seçip komşularına bak, sonra ok deneyini yap.|Match the cards. Choose a word on the map, look at its neighbours and try an arrow experiment.',
+      'Bu harita örnek bir anlam modelidir. Gerçek modeller, kelimelerin hangi bağlamlarda kullanıldığından öğrenir.|This map is an example model. Real models learn from the contexts in which words appear.'
     ],
     [
       'design', 'uygula', 'L6-O4',
       'Aykırı değer (Anomali) eşiği|Anomaly detection threshold',
-      'Bir sensör ağında normalden sapan arızalı ölçümleri yanlış alarm üretmeden nasıl yakalarsın?|How can a sensor monitor catch true anomalies without drowning you in false alarms?',
+      'Gruba uymayan yıldızları nasıl bulursun?|How can you find the stars that do not fit a group?',
       'Radar yarıçapını çok dar veya çok geniş tutarsan hangi iki zıt hata ortaya çıkar?|What two opposite mistakes occur if the radar radius is too small versus too large?',
       [
-        'Çok dar olursa normal yıldızlar yanlış alarm verir; çok geniş olursa aykırılar kaçar|Too tight causes false alarms; too wide lets real outliers slip past',
-        'Yarıçap küçüldükçe hem yanlış alarm hem kaçan aykırı her zaman 0 olur|A smaller radius always makes both errors zero',
+        'Dar eşik yanlış alarma yol açabilir. Geniş eşik gruba uymayan yıldızların kaçmasına neden olabilir.|A low threshold can cause false alarms. A high one can miss stars that do not fit.',
+        'Eşiği azaltınca iki hata da her zaman sıfırlanır|Lowering the threshold always eliminates both errors',
         'Yarıçap değişse de yakalanan yıldız sayısı aynı kalır|Changing radius never changes which stars are flagged'
       ],
-      'Dengeleyelim! Kaydırıcıyı adım adım ayarla, yanlış alarm ve kaçan aykırı sayaçlarını birlikte izle.|Let’s balance it! Adjust the threshold and watch false alarms and missed outliers together.',
+      'Eşiği yavaşça değiştir. Yanlış alarm ve kaçırılan yıldız sayılarına birlikte bak.|Move the threshold slowly. Watch false alarms and missed stars together.',
       'Aykırı değer tespitinde eşik ayarı bir hassasiyet dengesidir: yanlış alarmlar ile kaçırılan olaylar birlikte izlenmelidir.|Anomaly thresholds always trade off false alarms against missed outliers.'
     ],
     [
       'challenge', 'yarat', 'L6-O2',
       'Kendi veri dağılımın|Custom cluster design',
       'Yıldızları tek bir yığın yerine birkaç ayrı adaya yerleştirdiğinde kümeleme nasıl tepki verir?|How does clustering respond when you place stars in separate islands instead of one lump?',
-      'Kendi eklediğin 6+ yıldız üzerinde K sayısını değiştirirsen gruplar nasıl yeniden oluşur?|When you change K on your own 6+ stars, how do the groups reorganize?',
+      'Kendi yıldızlarını ekledikten sonra grup sayısını değiştirirsen ne olur?|What happens if you change the group count after adding your stars?',
       [
         'Mıknatıslar noktaların yoğunlaştığı bölgelere göre sınırları yeniden böler|Magnets re-partition the stars around the densest regions',
         'K-Means yalnızca hazır yıldızları gruplayabilir|K-Means only works on built-in stars',
         'Eklediğin yıldızların konumu kümeleri hiç etkilemez|Star placement never affects the clusters'
       ],
-      'Deneyelim! En az 6 yeni yıldız ekle, K değerini seç ve K-Means’i çalıştır.|Let’s try! Add at least 6 stars, pick K, and run K-Means to see the clusters form.',
+      'En az 6 yeni yıldız ekle. Grup sayısını seç ve galaksini grupla.|Add at least 6 new stars. Choose a group count and cluster your galaxy.',
       'Kümeleme verinin kendisindeki yakınlık yapısını okur; aynı algoritma farklı nokta düzenlerinde farklı gruplar önerir.|Clustering reflects the structure in your data; different point layouts yield different groupings.'
     ],
     [
@@ -587,12 +587,12 @@ const k10Missions = {
       'Aynı yıldızlara K-Means uygularken mıknatısların başlangıç yerleri sonucu değiştirebilir mi?|When running K-Means on the exact same stars, can the magnets’ starting spots change the outcome?',
       'Tüm mıknatısları tek bir köşeden başlatmakla dengeli dağıtarak başlatmak arasında ne fark beklersin?|What difference do you expect between starting all magnets in one corner vs. spreading them out?',
       [
-        'Aynı köşeden başlamak kötü yerel çözüme takılıp daha büyük uzaklık bırakabilir|Starting bunched up can trap clusters in a worse solution with higher distance',
+        'Aynı köşeden başlamak daha yüksek uzaklık puanına yol açabilir|Starting in one corner can lead to a higher distance score',
         'Başlangıç yeri ne olursa olsun K-Means her zaman aynı sonucu verir|K-Means always produces the exact same clusters regardless of start',
         'Köşeden başlamak her zaman daha düşük uzaklık verir|Bunched starts always yield lower total distance'
       ],
-      'Yarıştıralım! İki yöntemi aynı yıldızlarda çalıştır, toplam uzaklıkları karşılaştır ve soruyu yanıtla.|Let’s race! Run both methods on the same stars, compare total distances, and answer.',
-      'K-Means başlangıç merkezlerine duyarlıdır; akıllı başlatma (ör. K-Means++) daha güvenilir kümeler bulmaya yardım eder.|K-Means is sensitive to starting centers; smarter initialization (like K-Means++) improves reliability.'
+      'Önce iki başlangıca bak. Sonra sonuçları gösterip uzaklık puanlarını karşılaştır.|Compare both starts first. Then reveal the results and compare the distance scores.',
+      'İlk merkezler hangi yıldızların aynı gruba gireceğini etkileyebilir. Bazen iki farklı başlangıç eşit puan verir.|Starting positions can affect which stars end up together. Sometimes different starts give equal scores.'
     ]
   ],
 

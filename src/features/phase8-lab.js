@@ -23,7 +23,7 @@ function K8Goal({guide,mission}){
   if(!target)return null;
   if(key==='brain'&&passed)return h(K8BrainResult,{s,n,target});
   return h('section',{className:'k8goal'+(passed?' isDone':'')},
-    h('strong',null,h(passed?H:oc,{}),G(passed?'Hedefe ulaştın|Goal achieved':'Hedef|Goal')),
+    h('strong',null,h(passed?H:oc,{}),G(!passed?'Hedef|Goal':key==='galaxy'?'Görev tamamlandı|Mission completed':'Hedefe ulaştın|Goal achieved')),
     h('p',null,G(target)));
 }
 

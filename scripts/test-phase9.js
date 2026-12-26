@@ -124,10 +124,27 @@
     assert.equal(r.current.query,'Mıknatısları ortaya kaydır|Move magnets');
     assert.ok(r.steps[0].done&&!r.steps[1].done);
     r=k9ResolveGuide('galaxy',0,gs,false,{phase:'moved',round:1,assignedCount:27});
-    assert.equal(r.current.query,'Yıldızları bağla|Assign stars');
-    assert.ok(G(r.current.text).includes('Tur 2'));
+    assert.equal(r.current.query,'Otomatik grupla|Auto-cluster');
+    assert.ok(G(r.current.text).includes('Otomatik grupla'));
     r=k9ResolveGuide('galaxy',0,gs,false,{phase:'start',round:0,assignedCount:0});
     assert.equal(r.current.query,'Yıldızları bağla|Assign stars');
+  }
+  // Equal scores must stay neutral in both the scene and the saved debrief.
+  {
+    const tie=galDuelOutcome(4.2,4.2);
+    assert.match(tie,/eşit/);
+    assert.doesNotMatch(tie,/daha düşük/);
+    const summary=k9RenderSummary('galaxy',5,{duel:true,distA:4.2,distB:4.2},k9Cards.galaxy[5]);
+    assert.ok(summary.changed.includes(tie));
+    assert.match(galDuelOutcome(4.2,5),/^A /);
+    assert.match(galDuelOutcome(5,4.2),/^B /);
+    const g=window.__KODERA_GAL__;
+    for(const radius of [0.75,1.3,1.8]){
+      const radar=g.evaluateAnomalyRadar(g.ANOMALY_GALAXY,radius);
+      const marks=g.ANOMALY_GALAXY.map((pt,i)=>galRadarMark(pt,radar.flags[i]));
+      assert.equal(marks.filter(m=>m==='false').length,radar.fp);
+      assert.equal(marks.filter(m=>m==='miss').length,radar.fn);
+    }
   }
   // 2. RL M0 0/20/40/60+ and failed-route instruction transitions (TR & EN)
   {
@@ -417,7 +434,7 @@
       'brain:5':[{ran:true}],
       'galaxy:0':[{phase:'assigned',round:0},{phase:'moved',round:1}],
       'galaxy:1':[{triedCount:2,nextK:4},{triedCount:3,nextK:5}],
-      'galaxy:2':[{exploredWord:true,ranAnalogy:false}],
+      'galaxy:2':[{matched:1},{mapReady:true},{mapReady:true,exploredWord:true,arrowStep:1},{mapReady:true,exploredWord:true,arrowStep:2}],
       'galaxy:3':[{tp:4,fp:3,fn:0},{tp:2,fp:0,fn:2}],
       'galaxy:4':[{added:3},{added:6}],
       'galaxy:5':[{ran:true}],

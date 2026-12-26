@@ -463,51 +463,50 @@ function k9ResolveGuide(slug,n,s,done,live){
   }else if(slug==='galaxy'){
     if(n===0){
       const phase=L?L.phase:'start', round=L?L.round:0;
-      const assigned=phase==='assigned'||phase==='done';
       const moved=phase==='moved'||phase==='done';
       steps=[
-        mk('assign',phase==='moved'?'Tekrar “1. Yıldızları bağla”ya bas (Tur '+(round+1)+').|Press “1. Assign stars” again (Round '+(round+1)+').':'“1. Yıldızları bağla”ya bas.|Press “1. Assign stars”.',assigned,'Yıldızları bağla|Assign stars',{hint1:'Her yıldız kendine en yakın mıknatısın rengini alır.|Each star takes the colour of its nearest magnet.'}),
-        mk('move','“2. Mıknatısları ortaya kaydır”a bas.|Press “2. Move magnets”.',phase==='done','Mıknatısları ortaya kaydır|Move magnets',{hint1:'Mıknatıslar kendi renklerindeki yıldızların tam ortasına kayar.|Each magnet glides to the centre of its own coloured stars.'})
+        mk('assign','“1. Yıldızları bağla”ya bas.|Press “1. Assign stars”.',phase!=='start','Yıldızları bağla|Assign stars',{hint1:'Her yıldız en yakın mıknatısın rengini alır.|Each star takes the colour of its nearest magnet.'}),
+        mk('move','“2. Mıknatısları ortaya kaydır”a bas.|Press “2. Move magnets”.',moved,'Mıknatısları ortaya kaydır|Move magnets',{hint1:'Mıknatıslar kendi renklerindeki yıldızların ortasına kayar.|Magnets move to the middle of their own stars.'}),
+        mk('auto','“Otomatik grupla” ile devam et veya bir tur daha elle dene.|Choose “Auto-cluster” or try another manual round.',phase==='done','Otomatik grupla|Auto-cluster')
       ];
-      progress=G('Tur |Round ')+round+' · '+(phase==='assigned'?G('2. adım|Step 2'):G('1. adım|Step 1'));
+      progress=G('Tamamlanan tur |Rounds done ')+round;
     }else if(n===1){
-      const tried=L?L.triedCount:1, nextK=L?L.nextK:3, rem=Math.max(1,3-tried);
+      const tried=L?.triedCount??1, nextK=L?.nextK??3;
       steps=[
-        mk('try-k',tried>=3?tried+' farklı K değeri denedin.|You tried '+tried+' different K values.':rem+' farklı K değeri daha dene ('+tried+'/3): “K = '+nextK+'”.|Try '+rem+' more K value(s) ('+tried+'/3): “K = '+nextK+'”.',tried>=3,'K = '+nextK),
-        mk('verdict','Dirsek grafiğinin kırılıp düzleştiği en dengeli K kararını seç.|Pick the balanced K where the elbow chart bends and flattens.',done,'@[data-k9-group="gal-elbow-verdict"]')
+        mk('try-k',tried>=3?'2, 3 ve 4 grubu denedin.|You tried 2, 3 and 4 groups.':'Grup sayısı (K) olarak '+nextK+' seç ve puandaki değişime bak.|Select '+nextK+' groups and check the score change.',tried>=3,'@[data-gal-k="'+nextK+'"]'),
+        mk('verdict','Yeni grup eklemek nereden sonra az fark yarattı? Grafiğe bakıp seç.|After how many groups did adding another make little difference? Read the chart and choose.',done,'@[data-k9-group="gal-elbow-verdict"]')
       ];
-      progress=Math.min(3,tried)+'/3 K';
+      progress=Math.min(3,tried)+'/3 '+G('deneme|tests');
     }else if(n===2){
-      const expW=L?L.exploredWord:false, ranA=L?L.ranAnalogy:false;
+      const step=L?.arrowStep||0;
       steps=[
-        mk('word','Bir kelime seçip en yakın 3 komşusunu incele.|Pick a word and inspect its 3 nearest neighbours.',expW,'=Kedi|=Cat'),
-        mk('analogy','Bir kelime matematiği (vektör oku) deneyi seç.|Run a word-math vector arrow experiment.',done,'@[data-k9-group="gal-embed-analogies"]')
+        mk('pair','İki meyveyi ve iki hayvanı eşleştir.|Pair the two fruits and the two animals.',L?.mapReady,'@.galCards button:not(:disabled)'),
+        mk('word','Bir kelime seçip en yakın 3 komşusunu incele.|Pick a word and inspect its 3 nearest neighbours.',L?.exploredWord,'=Kedi|=Cat'),
+        mk('analogy','Bir başlangıç kelimesi seç.|Choose a starting word.',step>=1,'@[data-k9-group="gal-embed-analogies"]'),
+        mk('change','“Değişen özelliği göster”e bas.|Press “Show the change”.',step>=2,'Değişen özelliği göster|Show the change'),
+        mk('arrival','Varış kelimesini tahmin et, sonra göster.|Predict the destination, then reveal it.',done,'Varış kelimesini göster|Show the destination')
       ];
+      if(!L?.mapReady)progress=(L?.matched||0)+'/2 '+G('eşleşme|pairs');
     }else if(n===3){
       const fp=L?L.fp:null, fn=L?L.fn:null;
       const msg=fp>0?fp+' yanlış alarm var. Radar yarıçapını biraz artır.|'+fp+' false alarm(s). Increase radar radius slightly.'
-        :fn>0?fn+' aykırı yıldız kaçtı. Radar yarıçapını biraz azalt.|'+fn+' outlier(s) missed. Decrease radar radius slightly.'
-        :'Radar yarıçapı kaydırıcısını oynatıp tüm aykırıları yakala.|Adjust the radar radius slider to catch all outliers.';
+        :fn>0?fn+' yıldız kaçtı. Eşiği biraz azalt.|'+fn+' stars missed. Lower the threshold a little.'
+        :'Gruba uymayan 4 yıldızı bul. İki sayacı da sıfırla.|Find all 4 stars that do not fit. Bring both counts to zero.';
       steps=[mk('radar',msg,done,'@input[type=range]')];
-      if(L)progress=L.tp+'/4 · '+L.fp+' '+G('yanlış alarm|false alarms');
+      if(L)progress='△ '+L.fp+' · □ '+L.fn;
     }else if(n===4){
       const added=L?L.added:0, rem=Math.max(1,6-added);
-      const starTxt=added>=6
-        ?(k7FlatView()
-          ?added+' yeni nokta ekledin.|You added '+added+' new points.'
-          :'Sahneye '+added+' yeni yıldız ekledin.|You added '+added+' new stars.')
-        :k7FlatView()
-          ?rem+' yeni yıldız daha ekle (“Nokta ekle” · '+added+'/6).|Add '+rem+' more star(s) (“Add point” · '+added+'/6).'
-          :'Sahneye '+rem+' yeni yıldız daha ekle ('+added+'/6).|Add '+rem+' more new star(s) ('+added+'/6).';
+      const starTxt=added>=6?added+' yıldız ekledin.|You added '+added+' stars.':
+        rem+' yıldız daha ekle. Sahneye dokun veya “Nokta ekle”yi kullan.|Add '+rem+' more stars. Tap the scene or use “Add point”.';
       steps=[
-        mk('stars',starTxt,added>=6,'@.k6map input,canvas.nn3DCanvas'),
+        mk('stars',starTxt,added>=6,'@.k6map input,.galPosition input'),
         mk('cluster','“Galaksimi grupla (K-Means)” düğmesine bas.|Press “Cluster my galaxy”.',done,'Galaksimi grupla|Cluster my galaxy')
       ];
       progress=Math.min(6,added)+'/6 '+G('yıldız|stars');
     }else if(n===5){
       const ran=L?L.ran:false;
       steps=[
-        mk('race','“İki yöntemi 3B yarıştır”a bas.|Press “Race both in 3D”.',ran,'İki yöntemi|Race both'),
+        mk('race','İlk merkezlerin yerlerine bak, sonra “İki sonucu göster”e bas.|Compare the starting centres, then press “Show both results”.',ran,'İki sonucu göster|Show both results'),
         mk('quiz','Toplam uzaklıkları karşılaştırıp alttaki soruyu yanıtla.|Compare total distances and answer the question below.',done,'@[data-k9-group="gal-duel-quiz"]')
       ];
     }
@@ -1021,8 +1020,8 @@ function k9ExtractSnapshot(slug,n,s,L){
     if(n===1)return {triedCount:k9Num(L?.triedCount)||3,kVal:4};
     if(n===2)return {done:true};
     if(n===3&&L&&k9Num(L.radius)!=null)return {radius:L.radius,tp:L.tp,fp:L.fp};
-    if(n===4&&L&&L.pointsLen)return {pointsLen:L.pointsLen,kVal:L.kVal};
-    if(n===5)return {duel:true};
+    if(n===4&&L&&L.pointsLen)return {added:L.added,pointsLen:L.pointsLen,kVal:L.kVal};
+    if(n===5)return {duel:true,distA:L?.distA,distB:L?.distB};
     return null;
   }
   if(slug==='sound'){
@@ -1148,7 +1147,7 @@ function k9DescribeNewTrial(slug,n,L){
     if(n===4&&L.ran&&L.hazC!=null)return G('Temkinli '+L.hazC+' · Cesur '+L.hazB+' tuzak|Cautious '+L.hazC+' · Bold '+L.hazB+' hazards');
   }else if(slug==='galaxy'){
     if(n===0&&L.round>0&&L.inertia!=null)return G(L.round+' tur · uzaklık '+L.inertia+'|'+L.round+' rounds · distance '+L.inertia);
-    if(n===4&&L.clustered&&L.added>0)return G(L.pointsLen+' yıldız · K='+L.kVal+'|'+L.pointsLen+' stars · K='+L.kVal);
+    if(n===4&&L.clustered&&L.added>0)return G(L.pointsLen+' yıldız · Grup sayısı (K) '+L.kVal+'|'+L.pointsLen+' stars · Group count (K) '+L.kVal);
   }else if(slug==='sound'){
     if(n===1&&L.tested&&L.correct!=null)return G(L.correct+'/'+L.total+' (%'+L.testAcc+')|'+L.correct+'/'+L.total+' ('+L.testAcc+'%)');
     if(n===3&&L.composed)return G(L.noteCount+' notayla yeni melodi üretildi|New melody composed from '+L.noteCount+' notes');
@@ -1336,21 +1335,25 @@ function k9RenderSummary(slug,n,snap,card){
         :G('Etiket olmadan 3 yıldız ailesi birbirinden ayrıldı.|Three star families separated cleanly without any labels.');
       why=G('Mıknatıslar her turda kendi yıldızlarının ortasına yaklaştığı için doğal gruplar ortaya çıktı.|Moving each magnet to its stars’ centre naturally settles on the real groups.');
     }else if(n===1){
-      did=G('En az 3 farklı mıknatıs sayısı (K) deneyip grafiği oluşturduktan sonra karar verdin.|You tested at least 3 magnet counts (K) on the chart and made your choice.');
-      changed=G('Grafikte büyük düşüşün durup çizginin düzleştiği kırılma noktasını (K=4) buldun.|You spotted the bend (K=4) where adding magnets stopped giving big gains.');
-      why=G('Gerçek grup sayısına ulaşınca yeni mıknatıs eklemek yıldızları neredeyse hiç yakınlaştırmaz.|Once you match the real group count, extra magnets barely reduce distances further.');
+      did=G('Aynı yıldızları farklı grup sayılarıyla denedin.|You tried different group counts on the same stars.');
+      changed=G('Bu örnekte 4 gruptan sonra uzaklık puanındaki düşüş küçüldü.|In this example the drops in distance score became small after 4 groups.');
+      why=G('Fazladan bir grup, benzer yıldızları gereksiz yere bölebilir. En düşük puan tek başına yeterli değildir.|An extra group can split similar stars unnecessarily. The lowest score alone does not decide.');
     }else if(n===2){
       did=G('Bir kelimenin yakın komşularını inceledin ve kelime oku deneyini çalıştırdın.|You checked a word’s close neighbours and ran a direction-arrow test.');
       changed=G('Benzer anlamlı kelimelerin birbirine yakın durduğunu ve okun ilişkili kelimeye gittiğini gördün.|You saw related words sit close together and the arrow point to the matching word.');
       why=G('Kelimeler harita üzerindeki konumlarla temsil edildiğinde benzerlik mesafe, ilişki ise yön olur.|When words sit on a map, closeness reflects similarity and arrows capture relationships.');
     }else if(n===3&&snap.radius!=null){
       did=G('Radar yarıçapını '+snap.radius+' değerine ayarlayıp kümelerin dışındaki yıldızları taradın.|You tuned the radar radius to '+snap.radius+' to scan outside normal clusters.');
-      changed=G('4/4 aykırı yıldız yakalandı ve yanlış alarm 0’a indi.|All 4/4 outliers were caught with 0 false alarms.');
+      changed=G('Gruba uymayan 4 yıldızı buldun. Yanlış alarm ve kaçırılan yıldız sayısı sıfır.|All four unusual stars found, with no false alarms or misses.');
       why=G('Dengeli bir eşik, normal yıldızları içeride bırakıp sıradışı olanları dışarıda yakalar.|A balanced threshold keeps normal stars inside while catching the unusual ones.');
     }else if(n===4&&snap.pointsLen){
-      did=G('Kendi '+snap.pointsLen+' yıldızını yerleştirip '+snap.kVal+' grup oluşturttun.|You placed '+snap.pointsLen+' stars and grouped them into '+snap.kVal+' clusters.');
+      did=G('Toplam '+snap.pointsLen+' yıldızı '+snap.kVal+' gruba ayırdın.|You grouped '+snap.pointsLen+' stars into '+snap.kVal+' groups.');
       changed=G('Yıldızlar yakınlıklarına göre '+snap.kVal+' renge ayrıldı.|The stars split into '+snap.kVal+' colour groups by closeness.');
       why=G('Gruplama kuralı etiket bilmeden birbirine yakın duran yıldızları aynı takıma toplar.|Clustering gathers nearby stars into the same group without needing labels.');
+    }else if(n===5&&snap.distA!=null&&snap.distB!=null){
+      did=G('Aynı yıldızları 3 mıknatısla iki kez grupladın.|You grouped the same stars twice with three magnets.');
+      changed='A '+snap.distA+' · B '+snap.distB+' · '+galDuelOutcome(snap.distA,snap.distB);
+      why=G('İlk konumlar değişince en yakın mıknatıs değişebilir. Farklı başlangıçlar eşit puan da verebilir.|A different start may change the closest magnet. Different starts can also tie.');
     }
   }else if(slug==='sound'){
     if(n===0){

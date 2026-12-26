@@ -252,10 +252,14 @@ try {
   // =========================================================================
   const net = window.__KODERA_NN__.createNetwork([2, 4, 1], "tanh", 7);
   const nnData = [{ x1: -0.6, x2: 0.4, y: 1 }, { x1: 0.5, x2: -0.3, y: 0 }, { x1: 0.2, x2: 0.7, y: 1 }];
-  const galPoints = [{ id: "a", x: -1, y: 1, label: "Kedi|Cat" }, { id: "b", x: 1, y: -1, label: "Köpek|Dog" }, { id: "c", x: 1.6, y: 1.4, label: "Ay|Moon" }];
+  const galPoints = [
+    {x:-1,y:1,z:1}, {x:1,y:1,z:-1,anomaly:true}, {x:1.6,y:1.4,z:1.4,anomaly:true}
+  ];
   const cases = {
     nn: { kind: "nn", net, data: nnData, sampleIdx: 0, onPointClick: noop },
-    gal: { kind: "gal", mode: "anomaly", anomalyRadius: 0.8, points: galPoints, centroids: [{ x: -1, y: 1 }, { x: 1, y: -1 }], assignments: [0, 1, -1], anomalyFlags: [0, 0, 1], onPickWord: noop, selectedWordId: "a" },
+    gal: { kind: "gal", mode: "anomaly", anomalyRadius: 0.8, points: galPoints,
+      centroids: [{ x: -1, y: 1, z: -1 }, { x: 1, y: 1, z: 1 }], assignments: [],
+      anomalyFlags: [{flagged:true,nearest:0},{flagged:true,nearest:1},{flagged:false,nearest:1}] },
     snd: { kind: "snd", spectrum: [.2, .4, .6, .8, .5, .3, .7, .9, .4, .2, .1, .3], lowCut: 2, highCut: 8, showFilter: true },
     fair: { kind: "fair", rateA: 72, rateB: 41, labelA: "Grup A|Group A", labelB: "Grup B|Group B", fair: false },
     diff: { kind: "diff", orbs: [{ x: 0, y: 0, s: 0.2, c: 0xff8800 }], noiseStep: 5, conceptLabel: "Kedi", cfgVal: 7 },
@@ -281,7 +285,10 @@ try {
         if (kind === "nn") assert.ok(rects.length >= 160, "nn: 16×10 decision-boundary heatmap");
         if (kind === "gal") {
           assert.ok(circles.some(c => c.props.strokeDasharray === "4 3" && c.props.fill === "#0a7568"), "gal: anomaly radar ring");
-          assert.ok(text.includes("✚") && text.includes("!"), "gal: centroids + anomaly marker");
+          assert.ok(text.includes("✚"), "gal: centroid");
+          assert.equal(all(svg,"polygon").filter(e=>e.props["data-gal-mark"]==="false").length,1);
+          assert.equal(rects.filter(e=>e.props["data-gal-mark"]==="miss").length,1);
+          assert.equal(circles.filter(e=>e.props["data-gal-mark"]==="hit").length,1);
         }
         if (kind === "snd") {
           for (const z of ["Pes|Bass", "Orta|Mid", "Tiz|Treble"]) assert.ok(text.includes(G(z)), "snd zone " + z);

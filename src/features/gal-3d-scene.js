@@ -10,10 +10,29 @@
  *   - Full 60/40 hero layout + one-click Büyüt (Expand) + 3 camera modes + direct 3D click picking
  */
 
+function galRadarMark(point, flag) {
+  if (!flag) return "";
+  if (flag.flagged) return point.anomaly ? "hit" : "false";
+  return point.anomaly ? "miss" : "";
+}
+
+function GalStarControls({ add }) {
+  const h = x.createElement;
+  const [pos, setPos] = x.useState([0, 1.5, 0]);
+  return h("div", { className: "galPosition" },
+    h("small", null, G("Klavye ile eklemek için ok tuşlarıyla konum seç. X sağa sola, Z ileri geri, Y yukarı aşağı hareket ettirir.|Use the arrow keys to set a position. X moves sideways, Z moves in depth, Y moves up and down.")),
+    ...["X", "Y", "Z"].map((name, i) => h("label", { key: name }, name + " " + pos[i],
+      h("input", { type: "range", min: i === 1 ? 0.4 : -2, max: i === 1 ? 2.6 : 2, step: 0.1, value: pos[i],
+        onChange: e => setPos(pos.map((v, j) => i === j ? +e.target.value : v)) }))),
+    h("button", { type: "button", onClick: () => add(...pos) }, G("Nokta ekle|Add point")));
+}
+
 function gal3DStage({
   mode = "cluster", // "cluster" | "embed" | "anomaly" | "sandbox"
+  groupCount = null,
   points = [],
   centroids = [],
+  previous = null,
   assignments = [],
   showLinks = !0,
   radarRadius = 0,
@@ -57,6 +76,7 @@ function gal3DStage({
     mode: mode,
     points: points,
     centroids: centroids,
+    previous,
     assignments: assignments,
     showLinks: showLinks,
     radarRadius: radarRadius,
@@ -193,6 +213,8 @@ function gal3DStage({
     let starGeo = new Cb(0.215, 18, 14);
     let dropLineGeo = new _b(0.012, 0.012, 1, 6);
     let alertRingGeo = new wb(0.32, 0.048, 8, 24);
+    const errorShapes = { hit: alertRingGeo, false: new wb(0.48, 0.045, 6, 3), miss: new wb(0.42, 0.045, 6, 4) };
+    const markers = [];
     let selRingGeo = new wb(0.34, 0.05, 10, 28);
     let magnetConeGeo = new vb(0.3, 0.36, 6);
     let magnetHalo1Geo = new wb(0.46, 0.036, 8, 28);
@@ -218,8 +240,8 @@ function gal3DStage({
       if (len < 0.25) return;
       let dir = diff.clone().normalize();
       let headLen = 0.32;
-      let shaftLen = Math.max(0.1, len - headLen - 0.16);
-      let mat = new c8({ color: hex, emissive: hex, shininess: 95 });
+      let shaftLen = Math.max(0.1, len - headLen - 0.38);
+      let mat = new m3({ color: hex, depthTest: false });
       let shaft = new E3(arrowShaftGeo, mat);
       let startOff = p0.clone().addScaledVector(dir, 0.12);
       let shaftMid = startOff.clone().addScaledVector(dir, shaftLen * 0.5);
@@ -230,6 +252,7 @@ function gal3DStage({
       let headPos = startOff.clone().addScaledVector(dir, shaftLen + headLen * 0.45);
       head.position.copy(headPos);
       head.quaternion.setFromUnitVectors(upVec, dir);
+      shaft.renderOrder = head.renderOrder = 6;
       vectorsRoot.add(shaft, head);
     }
 
@@ -243,6 +266,7 @@ function gal3DStage({
       clearGroup(linksRoot);
       clearGroup(domesRoot);
       clearGroup(vectorsRoot);
+      markers.length = 0;
       animatedRings = [];
       labelMeta = [];
 
@@ -250,7 +274,10 @@ function gal3DStage({
       let cents = st.centroids || [];
       let assigns = st.assignments || [];
       let nearSet = new Set(st.nearestIds || []);
-
+      st.previous?.forEach((start, i) => {
+        const end = cents[i];
+        add3DArrow(new Z(start.x, start.y, start.z), new Z(end.x, end.y, end.z), palette[i].hex, 0.065);
+      });
       // 1. Render 3D Star Spheres + vertical height stem to pedestal for effortless 3D depth perception!
       for (let i = 0; i < pts.length; i++) {
         let pt = pts[i];
@@ -264,7 +291,7 @@ function gal3DStage({
           em = grpCol;
           if (pt.id === st.selectedWordId) scale = 1.38;
           else if (nearSet.has(pt.id)) scale = 1.2;
-          else if (st.analogy && (pt.id === st.analogy.a || pt.id === st.analogy.b || pt.id === st.analogy.c || pt.id === st.analogy.answer)) {
+          else if (st.analogy && (pt.id === st.analogy.a || pt.id === st.analogy.b || pt.id === st.analogy.c || st.analogy.reveal && pt.id === st.analogy.answer)) {
             scale = 1.32;
           }
         } else if (st.mode === "anomaly" && st.anomalyFlags && st.anomalyFlags[i]) {
@@ -304,17 +331,17 @@ function gal3DStage({
           starsRoot.add(stem);
         }
 
-        // Spinning alert ring for flagged anomalies
-        if (st.mode === "anomaly" && st.anomalyFlags && st.anomalyFlags[i] && st.anomalyFlags[i].flagged) {
-          let ring = new E3(alertRingGeo, new m3({ color: 0xfde047, transparent: !0, opacity: 0.96 }));
-          ring.rotation.x = Math.PI / 2;
-          ring.position.set(pt.x, pt.y, pt.z);
-          starsRoot.add(ring);
-          animatedRings.push(ring);
+        const mark = galRadarMark(pt, st.anomalyFlags?.[i]);
+        if (mark) {
+          const outline = new E3(errorShapes[mark], new m3({ color: mark === "miss" ? 0x6d28d9 : mark === "false" ? 0xff8700 : 0xfde047, depthTest: false }));
+          outline.position.copy(sp.position);
+          outline.renderOrder = 5;
+          markers.push({ outline, mark });
+          starsRoot.add(outline);
         }
 
         // Highlight halo on selected word or analogy target
-        if (st.mode === "embed" && (pt.id === st.selectedWordId || (st.analogy && pt.id === st.analogy.answer))) {
+        if (st.mode === "embed" && (pt.id === st.selectedWordId || (st.analogy && st.analogy.reveal && pt.id === st.analogy.answer))) {
           let hRing = new E3(selRingGeo, new m3({ color: 0xfbbf24, transparent: !0, opacity: 0.96 }));
           hRing.rotation.x = Math.PI / 2;
           hRing.position.set(pt.x, pt.y, pt.z);
@@ -420,7 +447,7 @@ function gal3DStage({
           // Reference relation arrow (e.g., Erkek -> Kadın) in cyan
           add3DArrow(pB, pC, 0x06b6d4, 0.055);
           // Parallel analogy arrow (e.g., Kral -> Kraliçe) in radiant gold!
-          add3DArrow(pA, pAns, 0xfbbf24, 0.068);
+          if (st.analogy.reveal) add3DArrow(pA, pAns, 0xfbbf24, 0.068);
         }
       }
 
@@ -434,7 +461,7 @@ function gal3DStage({
             let isFocus =
               w.id === st.selectedWordId ||
               nearSet.has(w.id) ||
-              (st.analogy && (w.id === st.analogy.a || w.id === st.analogy.b || w.id === st.analogy.c || w.id === st.analogy.answer));
+              (st.analogy && (w.id === st.analogy.a || w.id === st.analogy.b || w.id === st.analogy.c || st.analogy.reveal && w.id === st.analogy.answer));
             let el = document.createElement("span");
             el.className = "nn3DTag galWordTag" + (isFocus ? " focus" : "");
             el.textContent = G(w.label);
@@ -587,6 +614,11 @@ function gal3DStage({
       for (let i = 0; i < animatedRings.length; i++) {
         animatedRings[i].rotation.z = elapsed * 1.9 + i;
       }
+      for (const {outline, mark} of markers) {
+        outline.quaternion.copy(camera.quaternion);
+        if (mark === "false") outline.rotateZ(Math.PI / 2);
+        if (mark === "miss") outline.rotateZ(Math.PI / 4);
+      }
       for (let m = 0; m < magnetGroups.length; m++) {
         let mg = magnetGroups[m];
         mg.curPos.lerp(mg.targetPos, 0.12);
@@ -681,9 +713,9 @@ function gal3DStage({
 
   x.useEffect(() => {
     sceneApiRef.current && sceneApiRef.current.sync();
-  }, [mode, points, centroids, assignments, showLinks, radarRadius, anomalyFlags, selectedWordId, nearestIds, analogy]);
+  }, [mode, previous, points, centroids, assignments, showLinks, radarRadius, anomalyFlags, selectedWordId, nearestIds, analogy]);
 
-  if (webglFailed || k6Flat()) return W.jsx(K6Map,{kind:"gal",mode,anomalyRadius:mode==="anomaly"?radarRadius:0,points,centroids,assignments,anomalyFlags,onPickWord,onDropStar,nearestIds,selectedWordId,badgeText,storyText});
+  if (webglFailed || k6Flat()) return W.jsx(K6Map,{kind:"gal",mode,compact,groupCount,previous,analogy,anomalyRadius:mode==="anomaly"?radarRadius:0,points,centroids,assignments,anomalyFlags,onPickWord,onDropStar,nearestIds,selectedWordId,badgeText,storyText});
 
   return W.jsxs("div", {
     className: "nnStageWrap",
@@ -762,6 +794,7 @@ function gal3DStage({
             })
         ]
       }),
+      onDropStar && W.jsx(GalStarControls, { add: onDropStar }),
       !compact &&
         storyText &&
         W.jsxs("div", {

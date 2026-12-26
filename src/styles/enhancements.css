@@ -1783,3 +1783,15 @@
     justify-content: center;
   }
 }
+
+/* Anlam Galaksisi */
+.galPairs {max-width: 640px; margin: 0 auto}
+.galCards, .galRadarCounts, .galPosition {display:grid; gap:10px; grid-template-columns:repeat(2,minmax(0,1fr))}
+.galCards button {min-height:76px; justify-content:center; font-size:1.05rem}
+.galCards button:disabled {opacity:.8; color:var(--success); background:var(--successBg)}
+.galRadarCounts .rlStatCard:last-child, .galPosition small {grid-column:1/-1}
+.galPosition {grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:10px}
+.galPosition input {width:100%; min-width:0; display:block}
+.galPosition button {grid-column:1/-1; justify-content:center}
+.galArrowSteps {border-inline-start:4px solid var(--ac); padding-inline-start:12px}
+.galLab :is(.galRadarCounts,.galPosition,.galArrowSteps) {overflow-wrap:anywhere}

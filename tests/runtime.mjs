@@ -36,7 +36,7 @@ export function runtime(offline=false,schoolFetch=null) {
     const noop=()=>{};
     let context;
     x={...x, useState:v=>[typeof v==='function'?v():v,noop],useEffect:noop,useLayoutEffect:noop,
-      useMemo:fn=>fn(),useCallback:fn=>fn,useRef:current=>({current}),useContext:()=>context,useId:()=>'id'};
+      useSyncExternalStore:(_,read)=>read(),useMemo:fn=>fn(),useCallback:fn=>fn,useRef:current=>({current}),useContext:()=>context,useId:()=>'id'};
     function render(path) {
       location.hash='#'+path;
       const nodes=[];

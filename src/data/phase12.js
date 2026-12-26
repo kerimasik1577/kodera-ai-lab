@@ -72,12 +72,12 @@ const k12LabVisuals = {
   galaxy: {
     has3D: true,
     cue3D: 'Sürükle: 3B galaksiyi döndür · +/−: Yakınlaş · ↺ veya 0 tuşu: Açıyı sıfırla.|Drag: orbit 3D galaxy · +/−: zoom · ↺ or 0 key: reset view.',
-    cue2D: '2B dağılım grafiğinde her ✚ işareti küme merkezini, ! işareti aykırı yıldızı gösterir.|In the 2D scatter plot, ✚ marks each cluster center and ! marks outliers.',
+    cue2D: '2B harita yukarıdan görünür. ✚ merkezdir. Yükseklik görünmez ama uzaklığa katılır.|The 2D map looks down from above. ✚ marks a centre. Height is hidden but counts towards distance.',
     legend: [
       ['●', '#0a7da6', '#005a94', 'Yıldız noktası|Star point'],
       ['✚', '#7c3aed', '#663c7a', 'Küme mıknatısı|Cluster centroid'],
-      ['◎', '#059669', '#006752', 'Anomali radarı|Anomaly radar'],
-      ['!', '#d97706', '#b34900', 'Aykırı yıldız|Outlier star']
+      ['△', '#b45309', '#b34900', 'Yanlış alarm|False alarm'],
+      ['□', '#6d28d9', '#663c7a', 'Kaçırılan yıldız|Missed star']
     ]
   },
   sound: {

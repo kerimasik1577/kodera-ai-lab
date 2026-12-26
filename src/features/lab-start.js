@@ -196,30 +196,30 @@ const koderaStartGuides = {
     [
       "“Yıldızları bağla”ya bas. Renkleri izle.|Press “Assign stars”. Watch the colours.",
       "“Mıknatısları ortaya kaydır”a bas.|Press “Move magnets”.",
-      "“3 aileyi bul” işaretlenene kadar bu iki adımı tekrarla.|Repeat both steps until “Find 3 families” is checked."
+      "Bir tur elle yap, sonra otomatik grupla veya elle devam et.|Run one round by hand, then auto-cluster or continue manually."
     ],
     [
-      "K, mıknatıs sayısıdır. En az 3 farklı sayı dene.|K counts magnets. Try at least 3 values.",
+      "Grup sayısı (K) için 2, 3 ve 4 değerlerini dene.|Try 2, 3 and 4 groups (K).",
       "Grafiğin hızla düşüp sonra düzleştiği yeri bul.|Find where the graph drops steeply and then flattens.",
       "Grafiğin kıvrıldığı yere karşılık gelen grup sayısını seç.|Select the number of groups at that bend."
     ],
     [
-      "Bir kelime seç. Yakınındaki kelimeleri oku.|Choose a word and read its neighbours.",
-      "Bir ok deneyi seç. Okun hangi kelimeye gittiğini izle.|Choose an arrow experiment. See which word the arrow reaches.",
-      "Hem kelime seçimi hem ok deneyi işaretlensin.|Check that both the word and arrow tasks are marked."
+      "İki meyveyi ve iki hayvanı eşleştir. Sonra bir kelime seç.|Match the two fruits and the two animals, then select a word.",
+      "Ok deneyinde başlangıçtan varışa ilerle.|Follow the arrow from start to destination.",
+      "Bir kelimenin komşularını bul ve okun hangi kelimeye ulaştığını gör.|Find a word’s neighbours and follow the arrow to its destination."
     ],
     [
       "Radar eşiğini biraz kaydır.|Move the radar threshold slightly.",
       "Yanlış alarmları ve kaçan yıldızları say. Eşiği tekrar ayarla.|Check false alarms and missed stars. Adjust the threshold again.",
-      "Tüm aykırı yıldızları bul. Yanlış alarm kalmasın.|Find every unusual star with no false alarms."
+      "Gruba uymayan 4 yıldızı bul. Yanlış alarm kalmasın.|Find all 4 stars that do not fit, with no false alarms."
     ],
     [
-      "Sahneye tıklayarak en az 6 yeni yıldız ekle.|Click the scene to add at least 6 new stars.",
+      "Sahneye dokun veya “Nokta ekle” ile 6 yeni yıldız oluştur.|Tap the scene or use “Add point” to place 6 new stars.",
       "Mıknatıs sayısını seç. “Galaksimi grupla”ya bas.|Choose the number of magnets. Press “Cluster my galaxy”.",
       "Eklediğin yıldızların gruplara ayrıldığını gör.|See your stars grouped into clusters."
     ],
     [
-      "“İki yöntemi 3B yarıştır”a bas.|Race the two methods.",
+      "3B sahnelerde ilk merkezlere bak, sonra “İki sonucu göster”e bas.|Inspect the first centres in the 3D scenes, then press “Show both results”.",
       "Aynı yıldızlarla başlayan iki yöntemin toplam uzaklıklarını karşılaştır.|Compare the total distances for the same stars.",
       "Başlangıç konumunun etkisiyle ilgili soruyu doğru yanıtla.|Answer the question about starting positions correctly."
     ]
@@ -510,12 +510,12 @@ function koderaHint(lab, m) {
     'brain-3':'Önce büyük ağda çalışma ve test puanları arasındaki farka bak; sonra ağı sadeleştirerek veya yumuşatma açarak test puanını yükseltmeyi dene.|Compare training vs. test scores on the large network first, then simplify the network or add smoothing to improve unseen test accuracy.',
     'brain-4':'Farklı renkleri üst üste koymak yerine iki ayrı bölgeye yerleştir.|Give each colour its own area so the points do not overlap.',
     'brain-5':'İki ağın da aynı örneklerle çalıştığından emin ol. Hangi sınır desenin şeklini izliyor?|Use the same examples. Which boundary follows the shape of the pattern?',
-    'galaxy-0':'“Yıldızları bağla” ve “Mıknatısları ortaya kaydır” adımlarını sırayla tekrarla; mıknatısların yer değiştirmesi durduğunda kümeler dengelenmiş olur.|Alternate “Assign stars” and “Move magnets” until the centers stop moving—that is when clusters converge.',
-    'galaxy-1':'Denenen K değerleri arasında toplam uzaklığın önce keskin düşüp sonra neredeyse düzleştiği kırılma noktasına bak.|Look across your tested K values for the bend where total distance drops sharply and then flattens.',
+    'galaxy-0':'Her yıldız en yakın mıknatısa bağlanır. Bir turdan sonra otomatik gruplamayı dene.|Each star joins its closest magnet. Try automatic clustering after one round.',
+    'galaxy-1':'Grup sayısını artırdığında uzaklık puanının önce hızla, sonra yavaş düştüğü yeri bul.|Find where the score starts falling more slowly as you add groups.',
     'galaxy-2':'Seçtiğin kelimenin en yakın 3 komşusuna ve ok deneyinde okun hangi anlam komşusuna ulaştığına bak.|Inspect your chosen word’s 3 closest neighbours and see which related word the arrow reaches.',
-    'galaxy-3':'Yanlış alarm sayacı ile kaçan aykırı sayacını birlikte izle; yarıçapı değiştirdikçe ikisi zıt yönde hareket eder.|Watch false alarms and missed outliers together—adjusting the radius moves them in opposite directions.',
+    'galaxy-3':'Eşiği değiştirirken yanlış alarmları ve kaçırılan yıldızları birlikte izle.|Watch false alarms and missed stars together as you adjust the threshold.',
     'galaxy-4':'Yıldızlarını birkaç ayrı bölgede topla. “Galaksimi grupla” sonrası mıknatıs sayısına göre renkler nasıl ayrılıyor?|Place stars in separate areas and see how colours group after pressing “Cluster my galaxy”.',
-    'galaxy-5':'İki tarafta da aynı yıldızlar ve aynı K sayısı var; yalnızca mıknatısların başlangıç yerleri değişince toplam uzaklık nasıl değişti?|Both sides have identical stars and K; compare how starting magnet positions changed the total distance.',
+    'galaxy-5':'Yıldızlar ve grup sayısı aynı. Sadece mıknatısların ilk yerleri değişince uzaklık puanı nasıl değişti?|Both sides have identical stars and K; compare how starting magnet positions changed the total distance.',
     'sound-0':'En az üç farklı enstrüman çal; kalın (pes) ve ince (tiz) seslerde hangi tarafın yükseldiğini karşılaştırıp alttaki gözlem sorusunu yanıtla.|Play at least three instruments, compare which side rises for low vs. high pitches, and answer the observation check.',
     'sound-1':'Üç komutun da öğretildiğini kontrol et; yeni test kayıtlarında gürültü düzeyi değiştikçe doğruluk ve güven nasıl etkileniyor bak.|Make sure all three commands are taught, then watch how background noise affects accuracy and confidence on unseen clips.',
     'sound-2':'Sol ve sağ kesimleri dış gürültü bantlarını azaltırken ortadaki melodi bantlarını koruyacak biçimde karşılaştır.|Balance low and high cuts to trim outer noise bands while preserving the middle melody bands.',
