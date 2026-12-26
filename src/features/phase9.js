@@ -364,7 +364,7 @@ function k9ResolveGuide(slug,n,s,done,live){
             :rem+' tur kaldı. “+20 tur eğit”e bas.|'+rem+' episodes left. Press “+20 episodes”.';
       const needMore=eps>=40&&gStat==='miss';
       steps=[
-        mk('train-40',trainText,eps>=40,'+20',{hint1:'Her eğitimde okların yönüne ve öğrenme eğrisine bak; robot denedikçe yolu buluyor.|Watch the arrows and reward curve improve as the robot trains.'}),
+        mk('train-40',trainText,eps>=40,'+20',{hint1:'İlk 20 tur ile sonraki 20 turu karşılaştır. Kaçında bayrağa ulaştı?|Compare the first and next 20 episodes. How often did it reach the flag?'}),
         mk('rollout',L?.playing?'Robot öğrenilen yolu izliyor. Bayrağa ulaşıyor mu bak.|The agent is following its learned path. Watch if it reaches the flag.':needMore?'Robot bayrağa ulaşamadı. “+20 tur eğit” ile biraz daha eğit.|The agent missed the flag. Train more with “+20 episodes”.':'“Öğrenilen yolu oynat”a bas.|Press “Play learned path”.',done,L?.playing?'':needMore?'+20':'Öğrenilen yolu oynat|Play learned path',{running:!!L?.playing,hint1:needMore?'Daha fazla eğitim turu, robotun bayrağa giden en iyi yolu pekiştirmesine yardımcı olur.|More training episodes help the agent refine a reliable route to the flag.':eps+' tur tamamlandı; robotun kendi öğrendiği rotayı test et.|'+eps+' episodes done; test the route the robot learned.'})
       ];
       progress=Math.min(eps,40)+'/40 '+G('tur|ep');
@@ -377,19 +377,20 @@ function k9ResolveGuide(slug,n,s,done,live){
       ];
     }else if(n===2){
       const ran=L?L.ran:k9HasEvent(s,'rlHack');
-      const changedRule=L?(L.starReward<12||!L.repeatable):false;
+      const changedRule=!!L?.changed||!!L?.fixed;
       steps=[
-        mk('see-trap','“120 tur eğit ve sına”ya bas ve robotun yıldızda oyalanmasını gör.|Press “Train 120 & inspect” and watch the star loop.',ran,'120'),
-        mk('fix-rule','Yıldızı tek seferlik yap veya yıldız ödülünü azalt.|Make the star one-time or lower the star reward.',ran&&changedRule,'Yıldız tek seferlik olsun|Make star one-time only'),
-        mk('retest','Kuralı test etmek için tekrar “120 tur eğit ve sına”ya bas.|Press “Train 120 & inspect” again to test your fix.',done,'120')
+        mk('see-trap','“120 tur eğit ve sına”ya bas ve robotun yıldızda oyalanmasını gör.|Press “Train 120 & inspect” and watch the star loop.',ran,'@[data-rl=test-star]'),
+        mk('fix-rule','Yalnızca yıldız ödülünü düşür. Tekrar sayısı azalacak mı?|Lower only the star reward. Will the robot return less often?',ran&&changedRule,'@.rlStar input'),
+        mk('retest','Yeniden sına. Bayrağı buldu mu? Son 20 turda en az 12 kez ulaştı mı?|Test again. Did it find the flag and reach it at least 12 times in the last 20 episodes?',done,'@[data-rl=test-star]')
       ];
     }else if(n===3){
       const walls=L?L.walls:0, hazards=L?L.hazards:0, brush=L?L.brush:1, ran=L?L.ran:false, goalOk=L?L.goal:false;
       steps=[
-        mk('walls',walls>=3?'Haritaya '+walls+' duvar yerleştirdin.|You placed '+walls+' walls on the map.':'Haritaya '+Math.max(1,3-walls)+' duvar daha yerleştir ('+walls+'/3).|Place '+Math.max(1,3-walls)+' more wall(s) ('+walls+'/3).',walls>=3,brush===1?'@.rlCell':'=Duvar|=Wall'),
-        mk('hazards',hazards>=1?'Haritaya '+hazards+' tuzak yerleştirdin.|You placed '+hazards+(hazards===1?' hazard':' hazards')+' on the map.':'Haritaya en az 1 tuzak yerleştir ('+hazards+'/1).|Place at least 1 hazard ('+hazards+'/1).',hazards>=1,brush===2?'@.rlCell':'=Tuzak|=Hazard'),
-        mk('train',ran&&!goalOk?'Bayrağa açık bir yol bırak ve tekrar “80 tur eğit ve sına”ya bas.|Leave an open path to the flag and press “Train 80 & test”.':'“80 tur eğit ve sına”ya bas.|Press “Train 80 & test”.',done,'80 tur|Train 80')
+        mk('walls',walls>=3?'Haritaya '+walls+' duvar yerleştirdin.|You placed '+walls+' walls on the map.':'Haritaya '+Math.max(1,3-walls)+' duvar daha yerleştir ('+walls+'/3).|Place '+Math.max(1,3-walls)+' more wall(s) ('+walls+'/3).',walls>=3,brush===1?'@.rlCell.cell-0':'=Duvar|=Wall'),
+        mk('hazards',hazards>=1?'Haritaya '+hazards+' tuzak yerleştirdin.|You placed '+hazards+(hazards===1?' hazard':' hazards')+' on the map.':'Haritaya en az 1 tuzak yerleştir ('+hazards+'/1).|Place at least 1 hazard ('+hazards+'/1).',hazards>=1,brush===2?'@.rlCell.cell-0':'=Tuzak|=Hazard'),
+        mk('train',ran&&!goalOk?'Yol açık ama robot bayrağa varamadı. Haritayı değiştirip yeniden eğit.|A path exists but the robot missed the flag. Change the map and retrain.':'“80 tur eğit ve sına”ya bas.|Press “Train 80 & test”.',done,'80 tur|Train 80')
       ];
+      if(L?.open===false)steps.unshift(mk('reopen','Bir duvarı kaldırıp yol aç.|Remove a wall to open a path.',false,brush===1||brush===0?'@.rlCell.cell-1':'=Duvar|=Wall'));
       progress=Math.min(3,walls)+'/3 · '+Math.min(1,hazards)+'/1';
     }else if(n===4){
       const ran=L?L.ran:false;
@@ -400,8 +401,8 @@ function k9ResolveGuide(slug,n,s,done,live){
     }else if(n===5){
       const tileOk=L?L.tileTouched:false, gamOk=L?L.gammaTouched:false;
       steps=[
-        mk('tile','Haritada bir kareye tıklayıp 4 yönün puanlarına bak.|Click a tile to inspect its four direction scores.',tileOk,'@.rlCell'),
-        mk('gamma','“Gelecek önemi” kaydırıcısını değiştirip puan farkına bak.|Adjust the discount slider and watch scores shift.',gamOk,'@input[type=range]'),
+        mk('tile','Bir kare seçip dört yönün puanlarına bak.|Select a tile and check all four move scores.',tileOk,'@.rlCell'),
+        mk('gamma','İlerideki ödüllerin önemini değiştir. Yeni puanlara bak.|Adjust how much future rewards matter. Check the new scores.',gamOk,'@input[type=range]'),
         mk('quiz','En iyi hareket sorusunu yanıtla.|Answer the best-action question.',done,'@[data-k9-group="rl-policy-quiz"]')
       ];
     }
@@ -800,7 +801,7 @@ function k9Find(stage,query,includeHidden=false){
   try{pool=stage.querySelectorAll(css?label.slice(1):'button,input,textarea,select')}catch{return null}
   for(const el of pool){
     if(el.disabled)continue;
-    if(!includeHidden&&!el.getClientRects?.().length)continue;
+    if(!includeHidden&&(!el.getClientRects?.().length||el.closest?.('.rlKeys:not([open])')))continue;
     if(css){
       // If a container/group is matched, ensure at least one enabled focusable control exists inside (or it is itself interactive)
       if(!el.matches?.('button,input,textarea,select,canvas')&&el.querySelectorAll){
@@ -1283,7 +1284,7 @@ function k9RenderSummary(slug,n,snap,card){
     }else if(n===1&&snap.rateA!=null&&snap.rateB!=null){
       did=G('A (%'+snap.epsA+') ve B (%'+snap.epsB+') ajanlarını aynı haritada yarıştırdın.|You compared agents A ('+snap.epsA+'%) and B ('+snap.epsB+'%) on the same maze.');
       changed=G('Büyük hedef başarısı A için %'+snap.rateA+', B için %'+snap.rateB+' ölçüldü.|Big-goal success measured '+snap.rateA+'% for A vs '+snap.rateB+'% for B.');
-      why=G('Yeni yollar denemeyen ajan küçük ödülde takılır; keşif yapan ajan daha büyük hedefi bulabilir.|An agent that never explores gets stuck on a small reward; exploring helps find bigger goals.');
+      why=G('Yeni yollar denemek bayrağı bulmaya yardım edebilir. Tek deneyle hangi ayarın hep kazanacağını bilemeyiz.|Exploring may help find the flag. One trial cannot tell us which setting always wins.');
     }else if(n===2){
       did=G('Yıldız ödül kuralını değiştirip 120 tur yeniden sınadın.|You adjusted the star reward rule and retested for 120 episodes.');
       changed=snap.recentGoals!=null
@@ -1293,11 +1294,15 @@ function k9RenderSummary(slug,n,snap,card){
     }else if(n===3&&snap.rate!=null){
       did=G(snap.walls+' duvar ve '+snap.hazards+' tuzakla kendi parkurunu kurup 80 tur eğittin.|You built a custom maze with '+snap.walls+' walls and '+snap.hazards+' hazard(s) and trained 80 episodes.');
       changed=G('Robot son 20 turda %'+snap.rate+' başarıyla bayrağa giden yolu buldu.|The robot reached the flag in '+snap.rate+'% of the last 20 episodes.');
-      why=G('Duvarlar ve tuzaklar bazı yolları kapatınca robot açık kalan güvenli rotayı öğrendi.|Because walls and traps blocked shortcuts, the robot learned the safe open path.');
+      why=G('Duvar geçişi engeller. Tuzaktan geçilebilir ama robot puan kaybeder.|Walls block movement. Crossing a hazard costs points.');
     }else if(n===4&&snap.hazC!=null){
       did=G('Temkinli ve Cesur iki ajanı aynı tuzaklı haritada 100 tur yarıştırdın.|You raced Cautious and Bold agents for 100 episodes on the same map.');
       changed=G('Temkinli ajan '+snap.hazC+' kez, Cesur ajan '+snap.hazB+' kez tuzağa düştü.|Cautious hit '+snap.hazC+' hazards while Bold hit '+snap.hazB+'.');
-      why=G('Tuzak cezası büyüdükçe robot birkaç adım uzasa da daha güvenli yolu tercih eder.|A larger hazard penalty makes the robot pick a longer but safer route.');
+      why=G('Son yollar aynı uzunlukta olsa bile eğitimdeki risk farklı olabilir.|Even with equally long final routes, training risks can differ.');
+    }else if(n===5&&snap.duel){
+      did=G('Seçtiğin kareden dört yönü karşılaştırdın.|You compared four moves from one tile.');
+      changed=G('En yüksek puanlı bir hareketi buldun.|You found a top-scoring move.');
+      why=G('Aynı en yüksek puanı alan birden çok yön olabilir.|Several moves can share the top score.');
     }
   }else if(slug==='brain'){
     if(n===0&&snap.acc!=null){

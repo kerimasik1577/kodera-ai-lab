@@ -10,6 +10,29 @@
  *   5: Q-Tablosu (policy)       — Bellman update X-ray inspector + γ discount slider + best-action quiz
  */
 
+function rlPercent(v) {
+  return G("%"+v+"|"+v+"%");
+}
+
+function rlScores(row, tile) {
+  const h=x.createElement, RL=window.__KODERA_RL__, best=RL.bestMoves(row);
+  return h("div",{className:"socFlow rlScores","data-square":tile,role:"status","aria-atomic":"true"},
+    h("b",null,G("Kare|Tile")+" ("+(Math.floor(tile/6)+1)+", "+(tile%6+1)+")"),
+    h("div",{className:"rlQGrid"},
+      ...RL.DIRS.map((d,i)=>h("div",{className:best.includes(i)?"best":""},
+        h("span",null,d.arrow+" "+G(d.name)),h("b",null,row[i].toFixed(3)),
+        best.includes(i)&&h("small",null,G("En yüksek|Highest"))))),
+    best.length>1&&h("small",null,G("En yüksek puan eşit. Bu yönlerin her biri seçilebilir.|Top scores are tied. Any of these moves is valid.")));
+}
+
+function rlGoal(run) {
+  return G(run.goal?"Bayrağa ulaştı|Reached the flag":"Bayrağa ulaşmadı|Missed the flag");
+}
+
+function rlRunLine(run) {
+  return rlGoal(run)+" · "+run.steps+G(" adım| steps")+" · "+sp(run.reward)+G(" puan| points");
+}
+
 function rlGridBoard({
   grid,
   Q,
@@ -19,7 +42,8 @@ function rlGridBoard({
   showArrows = !0,
   selectedTile = -1,
   onTileClick = null,
-  compact = !1
+  compact = !1,
+  hazardPenalty = null
 }) {
   let RL = window.__KODERA_RL__;
   let trailSet = new Set(trail);
@@ -41,7 +65,7 @@ function rlGridBoard({
     children: grid.map((cell, idx) => {
       let row = Q ? Q[idx] : [0, 0, 0, 0];
       let bestQ = Math.max(...row);
-      let bestA = row.indexOf(bestQ);
+      let best = RL.bestMoves(row);
       let hasLearned = row.some(v => Math.abs(v) > 0.05);
       let isAgent = agentPos === idx;
       let onTrail = trailSet.has(idx);
@@ -86,15 +110,25 @@ function rlGridBoard({
           type: onTileClick ? "button" : void 0,
           className: cellCls,
           style: heatStyle,
+          "data-tile": idx,
+          "aria-pressed": onTileClick && selectedTile>=0 ? selectedTile===idx : undefined,
+          onKeyDown: onTileClick ? e=>{
+            const d=RL.DIRS[["ArrowUp","ArrowRight","ArrowDown","ArrowLeft"].indexOf(e.key)];
+            if(!d)return;
+            e.preventDefault();
+            const r=Math.floor(idx/6)+d.dr,c=idx%6+d.dc;
+            if(r>=0&&r<6&&c>=0&&c<6)e.currentTarget.parentElement.children[r*6+c].focus();
+          } : undefined,
           onClick: onTileClick ? () => onTileClick(idx) : void 0,
-          "aria-label": (tileText ? tileText + " " : "") + (isAgent ? G("🤖 Ajan |🤖 Agent ") : "") + G(labelMap[cell]) + " " + (Math.floor(idx / 6) + 1) + "," + ((idx % 6) + 1),
+          "aria-label": (tileText ? tileText + " " : "") + (isAgent ? G("🤖 Ajan |🤖 Agent ") : "") + G(labelMap[cell]) + " " + (Math.floor(idx / 6) + 1) + "," + ((idx % 6) + 1) + (cell===2 && hazardPenalty!=null ? " "+hazardPenalty : "") + (onTrail?G(" · Yolda| · On path"):""),
           children: [
             tileText && W.jsx("span", { className: "rlGlyph", "aria-hidden": "true", children: tileText }),
+            cell===2 && hazardPenalty!=null && W.jsx("span",{className:"rlPenalty",children:String(hazardPenalty).replace("-","−")}),
             showArrows &&
               cell !== 1 &&
               cell !== 4 &&
-              hasLearned &&
-              W.jsx("span", { className: "rlArrow", "aria-hidden": "true", children: RL.DIRS[bestA].arrow }),
+              hasLearned && best.length===1 &&
+              W.jsx("span", { className: "rlArrow", "aria-hidden": "true", children: RL.DIRS[best[0]].arrow }),
             isAgent &&
               W.jsx("span", {
                 className: "rlAgent",
@@ -177,12 +211,13 @@ function rlArenaTab({ s, u, go }) {
   let [alpha, setAlpha] = x.useState(35);
   let [epsilon, setEpsilon] = x.useState(25);
   let [gamma, setGamma] = x.useState(90);
-  let [showHeat, setShowHeat] = x.useState(!0);
+  let [showHeat, setShowHeat] = x.useState(!1);
   let [showArrows, setShowArrows] = x.useState(!0);
   let [rollout, setRollout] = x.useState(null);
   let [greedyStatus, setGreedyStatus] = x.useState("");
   let [animStep, setAnimStep] = x.useState(0);
   let [playing, setPlaying] = x.useState(!1);
+  const [showPreview,setShowPreview] = x.useState(true);
   let [selectedTile, setSelectedTile] = x.useState(-1);
 
   typeof k9UseLive === "function" && k9UseLive("rl", 0, {
@@ -208,6 +243,7 @@ function rlArenaTab({ s, u, go }) {
   }, [playing, animStep, rollout]);
 
   function resetArena(newMapIdx) {
+    setShowPreview(false);
     setMapIdx(newMapIdx);
     setQ(RL.createEmptyQ());
     setHistory([]);
@@ -242,8 +278,8 @@ function rlArenaTab({ s, u, go }) {
     let run = RL.runGreedyRollout(grid, Q, {});
     setRollout(run);
     setGreedyStatus(run.goal ? "goal" : "miss");
-    setAnimStep(0);
-    setPlaying(!0);
+    setAnimStep(k6Reduced()?run.steps:0);
+    setPlaying(!k6Reduced());
     let solvedMission = history.length >= 40 && run.goal;
     u(
       {
@@ -256,176 +292,73 @@ function rlArenaTab({ s, u, go }) {
     );
   }
 
-  let check40 = history.length >= 40;
-  let checkPlayed = !!rollout && history.length > 0;
-  let checkGoal = !!rollout && rollout.goal;
-  let tileRow = selectedTile >= 0 ? Q[selectedTile] : null;
-
+  const h=x.createElement;
+  const before=x.useMemo(()=>RL.trainEpisodes(grid,null,1,{alpha:0,seed:101+mapIdx*37}).history[0],[grid,mapIdx]);
+  const ready=history.length>=40 && greedyStatus!=="miss";
+  const preview=showPreview && !history.length && !rollout;
+  const training=history.length>0 && !greedyStatus;
+  const penalty=String(RL.HAZARD_PENALTY).replace("-","−");
+  function replayBefore() {
+    setRollout(before);
+    setGreedyStatus("");
+    setAnimStep(k6Reduced()?before.steps:0);
+    setPlaying(!k6Reduced());
+  }
   return W.jsxs("div", {
     className: "socSplit rlMainGrid",
     children: [
-      W.jsxs("section", {
-        className: "panel socFlow",
-        children: [
-          W.jsxs("div", {
-            className: "line spread",
-            children: [
-              W.jsx("h2", { children: G("Q-Learning Arenası|Q-Learning Arena") }),
-              W.jsxs("span", { className: "tag", children: [history.length, " ", G("tur|episodes")] })
-            ]
-          }),
-          W.jsx("div", {
-            className: "line",
-            children: RL.PRESET_MAPS.map((m, idx) =>
-              W.jsx(
-                "button",
-                {
-                  type: "button",
-                  className: mapIdx === idx ? "chosen" : "",
-                  onClick: () => resetArena(idx),
-                  children: G(m.name)
-                },
-                m.id
-              )
-            )
-          }),
-          W.jsx(rl3DBoard, {
-            grid: grid,
-            Q: Q,
-            agentPos: agentPos,
-            trail: visibleTrail,
-            showHeat: showHeat,
-            showArrows: showArrows,
-            selectedTile: selectedTile,
-            celebrate: !!rollout && rollout.goal && !playing,
-            badgeText: history.length + " " + G("tur|ep"),
-            onTileClick: idx => setSelectedTile(idx === selectedTile ? -1 : idx)
-          }),
-          W.jsxs("div", {
-            className: "line rlLegend",
-            children: [
-              W.jsxs("span", { children: [W.jsx("i", { className: "rlDot dotAgent" }), G("Koda Robot|Koda Robot")] }),
-              W.jsxs("span", { children: [W.jsx("i", { className: "rlDot dotGoal" }), G("Hedef (+50)|Goal (+50)")] }),
-              W.jsxs("span", { children: [W.jsx("i", { className: "rlDot dotStar" }), G("Kristal (+8)|Crystal (+8)")] }),
-              W.jsxs("span", { children: [W.jsx("i", { className: "rlDot dotHazard" }), G("Tuzak (−30)|Hazard (−30)")] }),
-              W.jsxs("span", { children: [W.jsx("i", { className: "rlDot dotWall" }), G("Duvar|Wall")] })
-            ]
-          }),
-          W.jsxs("div", {
-            className: "line",
-            children: [
-              W.jsxs("button", { type: "button", onClick: () => runTrain(1), children: [W.jsx(ba, {}), G("1 tur eğit|Train 1")] }),
-              W.jsxs("button", { type: "button", className: "accent", onClick: () => runTrain(20), children: [W.jsx(Sa, {}), G("+20 tur eğit|+20 episodes")] }),
-              W.jsxs("button", { type: "button", onClick: () => runTrain(50), children: [W.jsx(Sa, {}), G("+50 tur eğit|+50 episodes")] }),
-              W.jsxs("button", {
-                type: "button",
-                className: "primary",
-                disabled: !history.length,
-                onClick: playLearned,
-                children: [W.jsx(ba, {}), G("Öğrenilen yolu oynat|Play learned path")]
-              }),
-              W.jsx("button", {
-                type: "button",
-                "aria-label": G("Sıfırla|Reset"),
-                onClick: () => resetArena(mapIdx),
-                children: W.jsx(mo, {})
-              })
-            ]
-          }),
-          rollout &&
-            W.jsxs(q, {
-              type: rollout.goal ? "good" : "warn",
-              children: [
-                rollout.goal
-                  ? G("Ajan hedef bayrağa ulaştı!|The agent reached the goal flag!")
-                  : G("Ajan henüz hedefe ulaşamadı — birkaç tur daha eğit.|The agent has not reached the goal yet — train more episodes."),
-                " · ",
-                rollout.steps,
-                " ",
-                G("adım|steps"),
-                " · ",
-                G("Ödül|Reward"),
-                " ",
-                sp(rollout.reward)
-              ]
-            })
-        ]
-      }),
-      W.jsxs("aside", {
-        className: "socFlow",
-        children: [
-          W.jsxs("div", {
-            className: "panel socFlow",
-            children: [
-              W.jsxs("div", {
-                className: "line spread",
-                children: [
-                  W.jsx("h3", { children: G("Öğrenme ayarları|Learning settings") }),
-                  W.jsxs("div", {
-                    className: "line",
-                    children: [
-                      W.jsx("button", {
-                        type: "button",
-                        className: showHeat ? "chosen" : "",
-                        "aria-pressed": showHeat,
-                        onClick: () => setShowHeat(v => !v),
-                        children: G("Isı haritası|Heatmap")
-                      }),
-                      W.jsx("button", {
-                        type: "button",
-                        className: showArrows ? "chosen" : "",
-                        "aria-pressed": showArrows,
-                        onClick: () => setShowArrows(v => !v),
-                        children: G("Oklar|Arrows")
-                      })
-                    ]
-                  })
-                ]
-              }),
-              W.jsx(bd, { label: "Keşif oranı (ε)|Exploration (ε)", value: epsilon, min: 0, max: 60, step: 5, set: setEpsilon, format: v => "%" + v }),
-              W.jsx(bd, { label: "Öğrenme hızı (α)|Learning rate (α)", value: alpha, min: 10, max: 90, step: 5, set: setAlpha, format: v => (v / 100).toFixed(2) }),
-              W.jsx(bd, { label: "Gelecek önemi (γ)|Discount (γ)", value: gamma, min: 20, max: 95, step: 5, set: setGamma, format: v => (v / 100).toFixed(2) }),
-              W.jsx("h3", { children: G("Öğrenme eğrisi|Learning curve") }),
-              W.jsx(rlLearningChart, { history: history })
-            ]
-          }),
-          tileRow &&
-            W.jsxs("div", {
-              className: "panel socFlow",
-              children: [
-                W.jsxs("h3", {
-                  children: [G("Seçili kare Q-değerleri|Selected tile Q-values"), " (", Math.floor(selectedTile / 6) + 1, ",", (selectedTile % 6) + 1, ")"]
-                }),
-                W.jsx("div", {
-                  className: "rlQGrid",
-                  children: RL.DIRS.map((d, a) =>
-                    W.jsxs("div", { className: tileRow[a] === Math.max(...tileRow) ? "best" : "", children: [W.jsx("span", { children: d.arrow + " " + G(d.name) }), W.jsx("b", { children: tileRow[a].toFixed(1) })] }, a)
-                  )
-                })
-              ]
-            }),
-          W.jsxs("div", {
-            className: "panel socFlow checkpoints",
-            children: [
-              W.jsxs("h3", { children: [W.jsx(oc, {}), G("İlk görev|First mission")] }),
-              W.jsx("div", {
-                className: "line",
-                children: [
-                  [Math.min(history.length, 40) + "/40 " + G("tur|episodes"), check40],
-                  [G("Öğrenilen yolu oynat|Play path"), checkPlayed],
-                  [G("Hedefe ulaş|Reach goal"), checkGoal]
-                ].map(([lbl, ok], idx) => W.jsxs("span", { className: ok ? "done" : "", children: [ok && W.jsx(H, {}), lbl] }, idx))
-              }),
-              gf(s, 0) && W.jsxs("button", { type: "button", onClick: () => go(1), children: [G("Keşif oranına geç|Try explore rate"), W.jsx(F, {})] })
-            ]
-          })
-        ]
-      })
+      h("section",{className:"panel socFlow"},
+        h("div",{className:"line spread wrapLine"},
+          h("h2",null,G("İlk labirent|First maze")),
+          h("b",{className:"tag"},history.length+G(" tur| episodes"))),
+        h(rl3DBoard,{grid,Q,agentPos:preview?before.path.at(-1):agentPos,trail:preview?before.path:visibleTrail,
+          showHeat,showArrows,selectedTile,celebrate:!!greedyStatus&&rollout?.goal&&!playing,
+          badgeText:history.length+G(" tur| episodes"),hazardPenalty:RL.HAZARD_PENALTY,
+          onTileClick:i=>setSelectedTile(i===selectedTile?-1:i)}),
+        h("div",{className:"rlKey"},G("⚑ Bayrak +50 · ★ Yıldız +8 · 🔥 Tuzak |⚑ Flag +50 · ★ Star +8 · 🔥 Hazard ")+penalty),
+        h("div",{role:"status",className:"rlNote","data-rl":"run"},
+          h("b",null,G(!history.length?"Eğitim öncesi deneme|Before training":training?"Son eğitim turu|Last training episode":"Öğrenilen yol|Learned path")),
+          h("div",null,playing?G("Robot ilerliyor…|Robot moving…"):rlRunLine(rollout||before)),
+          !playing&&greedyStatus==="miss"&&h("b",null,G("Bayrağı bulamadı. 20 tur daha eğitip yeniden oynat.|Missed the flag. Train 20 more episodes and replay."))),
+        !history.length&&h("div",null,h("button",{type:"button",onClick:replayBefore},
+          G("İlk denemeyi göster|Show first attempt"))),
+        h("p",null,G("Robot ödül ve cezalara göre hareket puanlarını günceller. Puanı yüksek hareketleri daha sık seçer.|Rewards and penalties change move scores. The robot chooses higher-scoring moves more often."))),
+      h("aside",{className:"panel socFlow"},
+        h("button",{type:"button",className:ready?"":"accent",onClick:()=>runTrain(20),"data-rl":"train"},
+          h(Sa),G("+20 tur eğit|+20 episodes")),
+        h("div",{className:"rlChecks",role:"status","data-rl":"checkpoints"},
+          h("b",null,G("Bayrağa ulaşan turlar|Episodes reaching the flag")),
+          ...[20,40].map(n=>h("div",null,h("span",null,G(n+" tur · |"+n+" episodes · ")+(n-19)+"–"+n),
+            h("strong",null,history.length>=n?history.slice(n-20,n).filter(t=>t.goal).length+"/20":G("Bekliyor|Pending"))))),
+        h("button",{type:"button",className:ready?"accent rlPlay":"",disabled:!history.length,
+          onClick:playLearned,"data-rl":"play"},h(ba),G("Öğrenilen yolu oynat|Play learned path")),
+        h("small",null,G("Eğitimde yeni yollar da denenir. Oynatınca robot en yüksek puanlı hareketi seçer.|Training includes exploration. Playback follows the highest move scores.")),
+        h("details",{className:"rlDetails"},
+          h("summary",null,G("Ayrıntılar ve haritalar|Details and maps")),
+          h("div",{className:"socFlow"},
+            h("small",null,G("Harita değişince bu deneme sıfırlanır.|Switching maps resets this experiment.")),
+            h("div",{className:"rlChoice"},...RL.PRESET_MAPS.map((m,i)=>h("button",{type:"button",
+              "data-map":i,"aria-pressed":mapIdx===i,onClick:()=>resetArena(i)},G(m.name)))),
+            h("div",{className:"rlChoice"},
+              h("button",{type:"button",onClick:()=>runTrain(1)},G("1 tur eğit|Train 1")),
+              h("button",{type:"button",onClick:()=>runTrain(50)},G("+50 tur eğit|+50 episodes")),
+              h("button",{type:"button","aria-label":G("Sıfırla|Reset"),onClick:()=>resetArena(mapIdx)},G("Sıfırla|Reset"))),
+            h("small",null,G("Bu ayarlar sonraki eğitim turlarında uygulanır.|These settings apply to the next training episodes.")),
+            h(bd,{label:"Keşif oranı (ε)|Exploration (ε)",value:epsilon,min:0,max:60,step:5,set:setEpsilon,format:rlPercent}),
+            h(bd,{label:"Öğrenme hızı (α)|Learning rate (α)",value:alpha,min:10,max:90,step:5,set:setAlpha,format:v=>(v/100).toFixed(2)}),
+            h(bd,{label:"Gelecek önemi (γ)|Discount (γ)",value:gamma,min:20,max:95,step:5,set:setGamma,format:v=>(v/100).toFixed(2)}),
+            h("div",{className:"rlChoice"},
+              h("button",{type:"button","aria-pressed":showHeat,onClick:()=>setShowHeat(v=>!v)},G("Isı haritası|Heatmap")),
+              h("button",{type:"button","aria-pressed":showArrows,onClick:()=>setShowArrows(v=>!v)},G("Oklar|Arrows"))),
+            h(rlLearningChart,{history}))),
+        selectedTile>=0 && (grid[selectedTile]===1||grid[selectedTile]===4
+          ? h("small",null,G("Bu kareden hareket başlamaz.|No moves start on this tile."))
+          : rlScores(Q[selectedTile],selectedTile)),
+        gf(s,0)&&h("button",{type:"button",onClick:()=>go(1)},G("Keşif oranına geç|Try exploration"),h(F)))
     ]
   });
 }
 
-// Tab 1 · Keşif oranı (Exploration vs Exploitation Experiment)
 function rlExploreTab({ s, u }) {
   let RL = window.__KODERA_RL__;
   let [epsA, setEpsA] = x.useState(0);
@@ -450,6 +383,7 @@ function rlExploreTab({ s, u }) {
   }
 
   function runExp() {
+    if (guess<0 || Math.abs(epsA-epsB)<15) return;
     let expOpts = { alpha: 0.45, gamma: 0.92, starReward: 15, goalReward: 65, endOnStar: !0, seed: 707 };
     let runA = RL.trainEpisodes(RL.EXPLORE_MAP, makeKnownHabitQ(), 90, { ...expOpts, epsilon: epsA / 100 });
     let runB = RL.trainEpisodes(RL.EXPLORE_MAP, makeKnownHabitQ(), 90, { ...expOpts, epsilon: epsB / 100 });
@@ -461,229 +395,116 @@ function rlExploreTab({ s, u }) {
     let scoreB = gB.reward + (gB.goal ? 20 : 0);
     let winner = Math.abs(scoreA - scoreB) <= 2 ? 2 : scoreA > scoreB ? 0 : 1;
     let meaningfulContrast = Math.abs(epsA - epsB) >= 15;
-    setRes({ runA, runB, gA, gB, rateA, rateB, winner, meaningfulContrast });
+    setRes({ runA, runB, gA, gB, rateA, rateB, scoreA, scoreB, winner });
     // Learning from an unexpected outcome counts! Do not require the initial guess to be right.
     u({ exploreDone: meaningfulContrast || s.exploreDone }, "rlExplore", meaningfulContrast ? 1 : null, epsA + "% / " + epsB + "%");
   }
 
-  return W.jsx("div", {
-    className: "socFlow",
-    children: W.jsxs("section", {
-      className: "panel socFlow",
-      children: [
-        W.jsxs("div", {
-          className: "line spread",
-          children: [
-            W.jsx("h2", { children: G("Keşif mi, bildiğin yol mu?|Explore or exploit?") }),
-            W.jsx("span", { className: "tag", children: "90 " + G("tur|episodes") })
-          ]
-        }),
-        W.jsx("p", {
-          children: G(
-            "İki ajan da başta yalnızca alttaki küçük çıkışı (★ +15) biliyor; duvarın arkasındaki büyük hedef bayrak (⚑ +65) henüz keşfedilmedi. En az 15 puan farklı iki keşif oranı (ε) seç, tahminini yap ve Q-öğrenmeyi canlı yarıştır!|Both agents start knowing only the nearby small exit (★ +15), while the big goal flag (⚑ +65) behind the wall is unexplored. Pick two exploration rates at least 15 points apart, predict and race live Q-learning!"
-          )
-        }),
-        W.jsxs("div", {
-          className: "two",
-          children: [
-            W.jsxs("div", {
-              className: "socTrial socFlow",
-              children: [
-                W.jsxs("div", { className: "line spread", children: [W.jsx("h3", { children: "A · " + G("Ajan|Agent") }), W.jsx("b", { children: "ε = %" + epsA })] }),
-                W.jsx(bd, { label: "A · Keşif oranı|A · Explore rate", value: epsA, min: 0, max: 60, step: 5, set: v => { setEpsA(v); setRes(null); }, format: v => "%" + v }),
-                res &&
-                  W.jsxs(W.Fragment, {
-                    children: [
-                      W.jsx(rl3DBoard, { grid: RL.EXPLORE_MAP, Q: res.runA.Q, agentPos: res.gA.path[res.gA.path.length - 1], trail: res.gA.path, compact: !0, celebrate: res.gA.goal, badgeText: "A · ε=%" + epsA }),
-                      W.jsxs("small", { children: [G("Büyük hedef|Big goal"), ": ", res.gA.goal ? G("Buldu|Found") : G("Kaçırdı|Missed"), " · ", G("Son 25 başarı|Last 25 goal"), ": %", res.rateA, " · ", G("Toplam ödül|Total reward"), ": ", sp(res.gA.reward)] })
-                    ]
-                  })
-              ]
-            }),
-            W.jsxs("div", {
-              className: "socTrial socFlow violetTrial",
-              children: [
-                W.jsxs("div", { className: "line spread", children: [W.jsx("h3", { children: "B · " + G("Ajan|Agent") }), W.jsx("b", { children: "ε = %" + epsB })] }),
-                W.jsx(bd, { label: "B · Keşif oranı|B · Explore rate", value: epsB, min: 0, max: 60, step: 5, set: v => { setEpsB(v); setRes(null); }, format: v => "%" + v }),
-                res &&
-                  W.jsxs(W.Fragment, {
-                    children: [
-                      W.jsx(rl3DBoard, { grid: RL.EXPLORE_MAP, Q: res.runB.Q, agentPos: res.gB.path[res.gB.path.length - 1], trail: res.gB.path, compact: !0, celebrate: res.gB.goal, badgeText: "B · ε=%" + epsB }),
-                      W.jsxs("small", { children: [G("Büyük hedef|Big goal"), ": ", res.gB.goal ? G("Buldu|Found") : G("Kaçırdı|Missed"), " · ", G("Son 25 başarı|Last 25 goal"), ": %", res.rateB, " · ", G("Toplam ödül|Total reward"), ": ", sp(res.gB.reward)] })
-                    ]
-                  })
-              ]
-            })
-          ]
-        }),
-        W.jsx("h3", { children: G("Hangi ajan duvarın arkasındaki büyük hedefi (+65) bulup daha yüksek ödül alır?|Which agent discovers the big goal (+65) and earns a higher reward?") }),
-        W.jsxs("div", {
-          className: "line",
-          "data-k9-group": "rl-explore-guess",
-          children: [
-            ["A", "B", "Eşit|Equal"].map((lbl, idx) =>
-              W.jsx("button", { type: "button", className: guess === idx ? "chosen" : "", onClick: () => { setGuess(idx); setRes(null); }, children: G(lbl) }, idx)
-            ),
-            W.jsxs("button", {
-              type: "button",
-              className: "accent push",
-              disabled: guess === -1 || Math.abs(epsA - epsB) < 15,
-              onClick: runExp,
-              children: [W.jsx(ba, {}), G("Deneyi çalıştır|Run experiment")]
-            })
-          ]
-        }),
-        Math.abs(epsA - epsB) < 15 && W.jsx("small", { children: G("Anlamlı bir karşılaştırma için iki keşif oranı arasında en az 15 puan fark bırak.|Leave at least a 15-point gap between A and B for a meaningful comparison.") }),
-        res &&
-          W.jsxs(q, {
-            type: "good",
-            children: [
-              W.jsx("b", { children: G(guess === res.winner ? "Tahminin tuttu! |Your prediction matched! " : "Beklenmedik sonuç — harika keşif! |Surprising outcome — great discovery! ") }),
-              G("Keşif yapmayan ajan bildiği küçük ödüle takılır; dengeli keşif yeni yolları ve büyük hedefi bulur. İlk tahminin farklı olsa bile deneyi tamamlayıp gerçeği gördün!|An agent that barely explores gets stuck on a small reward; balanced exploration discovers the big goal. Even when your first guess differs, running the experiment reveals the truth!")
-            ]
-          })
-      ]
-    })
-  });
+  const h=x.createElement, gap=Math.abs(epsA-epsB);
+  const names=["A","B",G("Eşit|Tie")];
+  function change(set,v) {
+    set(v);
+    setGuess(-1);
+    setRes(null);
+  }
+  return h("section",{className:"panel socFlow"},
+    h("h2",null,G("Yeni yolları deneme isteği|Willingness to try new paths")),
+    h("p",null,G("İki robot aynı haritada yıldız yolunu biliyor. Yıldız +15, bayrak +65 puan verir. İkisi de turu bitirir.|Both robots know the star route on the same map. The star pays +15 and the flag +65. Either ends the episode.")),
+    h("div",{className:"rlPair"},
+      ...[epsA,epsB].map((v,i)=>h("div",{className:"rlStatCard"},
+        h(bd,{label:names[i]+" · Keşif oranı|"+names[i]+" · Exploration rate",value:v,min:0,max:60,step:5,
+          set:n=>change(i?setEpsB:setEpsA,n),format:rlPercent})))),
+    h("small",{role:"status"},G("Fark "+gap+" yüzde puan. En az 15 olmalı.|Gap "+gap+" percentage points. Use at least 15.")),
+    h("b",null,G("Son denemede hangi robot daha çok puan alır?|Which robot will score higher on the final run?")),
+    h("div",{className:"rlChoice","data-k9-group":"rl-explore-guess"},
+      ...names.map((label,i)=>h("button",{type:"button","aria-pressed":guess===i,
+        onClick:()=>{setGuess(i);setRes(null)}},label))),
+    h("button",{type:"button",className:"accent",disabled:guess<0||gap<15,onClick:runExp,"data-rl":"experiment"},
+      G("Deneyi çalıştır|Run experiment")),
+    res?h("div",{className:"socFlow","data-rl":"explored"},
+      h("div",{role:"status",className:"rlNote"},
+        h("b",null,G(guess===res.winner?"Tahminin tuttu. |Your guess matched. ":"Sonuç tahmininden farklı. |A different result. ")+G("Sonuç · |Result · ")+names[res.winner]),
+        h("div",null,G("Eğitimde rastgele seçimler var. Burada aynı başlangıç sayısını kullanıyoruz. Tek deney kesin kural vermez.|Training includes random choices. We reuse the same starting seed. One trial cannot establish a rule."))),
+      h("div",{className:"rlPair"},
+        ...[res.gA,res.gB].map((run,i)=>h("div",{className:"rlStatCard"},
+          h("b",null,names[i]+" · "+rlPercent(i?epsB:epsA)),
+          h("strong",null,rlGoal(run)),
+          h("span",null,G("Son 25 turda bayrak · |Flag in last 25 · ")+rlPercent(i?res.rateB:res.rateA)),
+          h("span",null,G("Son puan · |Final score · ")+(i?res.scoreB:res.scoreA)),
+          h(rl3DBoard,{grid:RL.EXPLORE_MAP,Q:i?res.runB.Q:res.runA.Q,agentPos:run.path.at(-1),trail:run.path,compact:true,celebrate:run.goal,badgeText:names[i]})))),
+      h("small",null,G("Son puan, yolun toplam ödülüne bayrağa ulaşınca 20 eklenerek bulunur. En fazla 2 puan fark eşit sayılır.|Final score adds a 20-point flag bonus to route rewards. Scores within 2 points tie.")))
+      :h(rlGridBoard,{grid:RL.EXPLORE_MAP,agentPos:RL.findCell(RL.EXPLORE_MAP,5),compact:true}));
 }
 
-// Tab 2 · Ödül tuzağı (Reward Hacking AI Safety Lab)
 function rlHackTab({ s, u }) {
   let RL = window.__KODERA_RL__;
   let [starReward, setStarReward] = x.useState(18);
   let [stepCost, setStepCost] = x.useState(-1);
   let [repeatable, setRepeatable] = x.useState(!0);
   let [res, setRes] = x.useState(null);
+  const h=x.createElement;
+  const [first,setFirst]=x.useState(null);
+  const changed=!!res&&(starReward!==res.starReward||stepCost!==res.stepCost||repeatable!==res.repeatable);
+  const controlled=!!first && first.stepCost===stepCost && first.repeatable===repeatable;
   typeof k9UseLive === "function" && k9UseLive("rl", 2, {
-    ran: !!res,
-    hacked: !!(res && res.hacked),
-    fixed: !!(res && res.fixed),
-    starReward: starReward,
-    repeatable: repeatable,
-    recentGoals: res ? res.recentGoals : null
+    ran: !!res, changed, controlled, hacked: !!res?.hacked, fixed: !!res?.fixed&&!changed,
+    starReward, repeatable, recentGoals: res?.recentGoals??null
   });
-
   function runTest() {
-    let opts = {
-      alpha: 0.4,
-      gamma: 0.92,
-      epsilon: 0.25,
-      starReward: starReward,
-      stepCost: stepCost,
-      goalReward: 50,
-      hazardPenalty: -30,
-      repeatableStars: repeatable,
-      seed: 909
-    };
-    let trained = RL.trainEpisodes(RL.HACK_MAP, null, 120, opts);
-    let greedy = RL.runGreedyRollout(RL.HACK_MAP, trained.Q, opts);
-    let recentGoals = Math.round((trained.history.slice(-20).filter(h => h.goal).length / 20) * 100);
-    let hacked = !greedy.goal && greedy.stars >= 2;
-    let fixed = greedy.goal && recentGoals >= 60;
-    setRes({ trained, greedy, recentGoals, hacked, fixed });
-    // The first encounter with the reward trap is part of the instructions.
-    if(res)k9Check(s,2,fixed,'','@input[type=range]');
-    u({ hackFixed: fixed || s.hackFixed }, "rlHack", fixed ? 2 : null, fixed ? "düzeltildi" : "tuzak");
+    const next=RL.rewardTrial(starReward,stepCost,repeatable);
+    if (!first) setFirst(next);
+    if (res) k9Check(s,2,next.fixed,"Yıldız tekrar puan kazandırıyor mu? Yalnızca yıldız puanını düşür.|Does revisiting the star pay again? Lower only its reward.",'@.rlStar input');
+    setRes(next);
+    u({ hackFixed: next.fixed || s.hackFixed }, "rlHack", next.fixed ? 2 : null, next.fixed ? "düzeltildi" : "tuzak");
   }
-
+  function report(run,title) {
+    return h("div",{className:"rlStatCard","data-star":run.starReward},
+      h("b",null,title+" · ★ +"+run.starReward),
+      h("small",null,G("Eğitimde bayrak · |Training flags · ")+run.flags+"/120"),
+      h("strong",null,G("Son 20 · |Last 20 · ")+run.last20+"/20 ("+rlPercent(run.recentGoals)+")"),
+      h("div",null,G("Son yol · |Final run · ")+rlGoal(run)),
+      h("div",null,G("Yıldız ziyaretleri · |Star visits · ")+run.visits),
+      h("div",null,G("İlkinden sonra tekrar · |Return visits · ")+Math.max(0,run.visits-1)),
+      h("small",null,G("Toplanan yıldız · |Stars collected · ")+run.greedy.stars+" · "+sp(run.greedy.reward)+G(" puan| points")),
+      (run.stepCost!==-1||!run.repeatable)&&h("small",null,G("Adım |Step ")+run.stepCost+" · "+G(run.repeatable?"Tekrarlı|Repeatable":"Tek sefer|Once")));
+  }
   return W.jsxs("div", {
     className: "socSplit rlMainGrid",
     children: [
-      W.jsxs("section", {
-        className: "panel socFlow",
-        children: [
-          W.jsxs("div", {
-            className: "line spread",
-            children: [
-              W.jsx("h2", { children: G("Ödül tuzağı (Reward Hacking)|Reward trap (Reward Hacking)") }),
-              W.jsx("span", { className: "tag", children: G("YZ Güvenliği|AI Safety") })
-            ]
-          }),
-          W.jsx("p", {
-            children: G(
-              "Başlangıcın hemen yanındaki kristal tekrar tekrar toplanabildiğinde ajan hedef bayrağa gitmek yerine kristal etrafında dönüp puan hilesi yapar. Toplam ödül yüksek olsa da gerçek hedef başarısının %0 kaldığını gör, sonra ödül kuralını düzelt!|When the crystal next to Start respawns infinitely, the agent loops around it for high points while true goal success stays 0%. Test the buggy rule first, then fix it!"
-            )
-          }),
-          W.jsx(rl3DBoard, {
-            grid: RL.HACK_MAP,
-            Q: res ? res.trained.Q : null,
-            agentPos: res ? res.greedy.path[res.greedy.path.length - 1] : RL.findCell(RL.HACK_MAP, 5),
-            trail: res ? res.greedy.path : [],
-            celebrate: !!res && res.fixed,
-            badgeText: res ? (res.fixed ? G("Çözüldü|Fixed") : G("Tuzak|Trap")) : G("Hazır|Ready")
-          }),
-          res &&
-            W.jsxs("div", {
-              className: "rlStatsRow",
-              children: [
-                W.jsxs("div", {
-                  className: "rlStatCard",
-                  children: [
-                    W.jsx("small", { children: G("Toplam ödül puanı|Total reward score") }),
-                    W.jsx("strong", { children: sp(res.greedy.reward) }),
-                    W.jsx("span", { children: G("Toplanan yıldız|Stars") + ": " + res.greedy.stars })
-                  ]
-                }),
-                W.jsxs("div", {
-                  className: "rlStatCard",
-                  children: [
-                    W.jsx("small", { children: G("Gerçek hedef başarısı|True goal success") }),
-                    W.jsx("strong", { children: (res.greedy.goal ? G("Ulaştı|Reached") : G("Ulaşmadı|Missed")) + " · %" + res.recentGoals }),
-                    W.jsx("span", { children: res.fixed ? G("Gerçek amaç sağlandı!|True goal achieved!") : G("Yüksek puan ≠ hedef başarısı!|High points ≠ goal success!") })
-                  ]
-                })
-              ]
-            }),
-          res &&
-            W.jsxs(q, {
-              type: res.fixed ? "good" : "warn",
-              children: [
-                W.jsx("b", {
-                  children: res.fixed
-                    ? G("Ödül tuzağını çözdün! Ajan artık hedef bayrağa güvenilir biçimde ulaşıyor.|You fixed the reward trap! The agent now reaches the goal flag reliably.")
-                    : res.hacked
-                    ? G("Ödül hilesi yakalandı! Toplam ödül yüksek görünse de ajan hedef bayrağa hiç gitmedi (%0 gerçek başarı).|Reward hacking caught! Total points look high yet the agent never reached the goal flag!")
-                    : G("Ajan henüz güvenilir biçimde hedefe ulaşmadı. Yıldız puanını düşürmeyi veya tek seferlik yapmayı dene.|The agent hasn’t reliably reached the goal yet. Try lowering the star reward or making stars one-time.")
-                })
-              ]
-            })
-        ]
-      }),
-      W.jsxs("aside", {
-        className: "panel socFlow",
-        children: [
-          W.jsx("h3", { children: G("Ödül kurallarını düzenle|Edit reward rules") }),
-          W.jsx(bd, { label: "Yıldız ödülü|Star reward", value: starReward, min: 0, max: 30, step: 2, set: setStarReward, format: v => "+" + v }),
-          W.jsx(bd, { label: "Adım maliyeti|Step cost", value: stepCost, min: -5, max: 0, step: 1, set: setStepCost, format: v => String(v) }),
-          W.jsxs("button", {
-            type: "button",
-            className: "prefRow",
-            role: "switch",
-            "aria-checked": !repeatable,
-            onClick: () => setRepeatable(v => !v),
-            children: [G("Yıldız tek seferlik olsun|Make star one-time only"), W.jsx("i", {})]
-          }),
-          W.jsxs("button", {
-            type: "button",
-            className: "accent full",
-            onClick: runTest,
-            children: [W.jsx(ba, {}), G("120 tur eğit ve sına|Train 120 & inspect")]
-          }),
-          W.jsx(q, {
-            children: G(
-              "Gerçek yapay zekâ sistemlerinde de ödül metriği kötü seçilirse ajan asıl amaç yerine sayıyı şişiren kestirmeler bulur.|In real AI systems, misaligned metrics also cause agents to game the score instead of solving the true task."
-            )
-          })
-        ]
-      })
+      h("section",{className:"panel socFlow"},
+        h("h2",null,G("Ödül tuzağı|Reward trap")),
+        h("p",null,G("Amaç bayrağa ulaşmak. Her ziyarette puan veren yıldız robotu nasıl etkiler?|The goal is to reach the flag. What happens if every visit to the star earns points?")),
+        h(rl3DBoard,{grid:RL.HACK_MAP,Q:res?.trained.Q,agentPos:res?res.greedy.path.at(-1):RL.findCell(RL.HACK_MAP,5),
+          trail:res?.greedy.path||[],celebrate:!!res?.fixed&&!changed,badgeText:res?"★ +"+res.starReward:G("Hazır|Ready")}),
+        res&&h("div",{className:"rlPair",role:"status","data-rl":"trials"},
+          report(first,G("İlk deneme|First run")),
+          res!==first&&report(res,G("Son deneme|Latest run")))),
+      h("aside",{className:"panel socFlow"},
+        h("div",{className:"rlStar"},h(bd,{label:"Yıldız ödülü|Star reward",value:starReward,min:0,max:30,step:2,
+          set:setStarReward,disabled:!first,format:v=>"+"+v})),
+        h("button",{type:"button",className:"accent",onClick:runTest,"data-rl":"test-star"},G("120 tur eğit ve sına|Train 120 & inspect")),
+        h("div",{role:"status",className:"rlNote"},!res
+          ? G("Önce mevcut ödülü sına. Sonra yalnızca yıldız puanını değiştir.|Test the current reward first. Then change only the star points.")
+          : changed ? G("Ayar değişti. Harita ve sayılar önceki denemeye ait. Yeniden sına.|Settings changed. The map and counts show the previous run. Test again.")
+          : res.fixed ? G("Hedefe ulaştın. Robot son denemede bayrağı buldu, son 20 turda en az 12 kez başardı.|Goal met. The robot found the flag on the final run and at least 12 times in the last 20 episodes.")
+          : res.hacked ? G("Robot yıldıza geri döndü. Yalnızca yıldız ödülünü azaltıp tekrar sına.|The robot returned to the star. Lower only the star reward and test again.")
+          : G("Son yol bayrağa varmalı. Son 20 turda da en az 12 başarı gerekiyor.|Reach the flag on the final run and in at least 12 of the last 20 episodes.")),
+        res&&h("small",null,G("Hedef · 12/20 (%60) veya daha fazla.|Goal · 12/20 (60%) or more.")),
+        first&&h("details",{className:"rlDetails"},
+          h("summary",null,G("Serbest deneme ayarları|Extra experiment settings")),
+          h("div",{className:"socFlow"},
+            h(bd,{label:"Adım maliyeti|Step cost",value:stepCost,min:-5,max:0,step:1,set:setStepCost}),
+            h("button",{type:"button","aria-pressed":!repeatable,onClick:()=>setRepeatable(v=>!v)},G("Yıldız tek seferlik olsun|Make star one-time only")))),
+        first&&!controlled&&h("div",{className:"socFlow"},
+          h("small",null,G("Başka kurallar da değişti. Farkı yalnız yıldıza bağlayamayız.|Other rules changed too. We cannot isolate the star’s effect.")),
+          h("button",{type:"button",onClick:()=>{setStepCost(first.stepCost);setRepeatable(first.repeatable)}},G("Diğer kuralları geri al|Restore other rules"))))
     ]
   });
 }
 
-// Tab 3 · Haritam (Custom 6x6 Map Builder + Share Code)
 function rlBuilderTab({ s, u }) {
   let RL = window.__KODERA_RL__;
-  let [grid, setGrid] = x.useState(() => (Array.isArray(s.customMap) && s.customMap.length === 36 ? s.customMap.slice() : RL.PRESET_MAPS[0].grid.slice()));
+  let [grid, setGrid] = x.useState(() => (Array.isArray(s.customMap) && s.customMap.length === 36 ? s.customMap.slice() : RL.rlInitState().customMap));
   let [brush, setBrush] = x.useState(1);
   let [res, setRes] = x.useState(null);
   let [shareOpen, setShareOpen] = x.useState(!1);
@@ -692,9 +513,12 @@ function rlBuilderTab({ s, u }) {
 
   let walls = grid.filter(v => v === 1).length;
   let hazards = grid.filter(v => v === 2).length;
-  let hasStart = grid.includes(5);
-  let hasGoal = grid.includes(4);
+  const h=x.createElement;
+  const open=RL.hasOpenPath(grid);
+  const [notice,setNotice]=x.useState("");
+  const ready=walls>=3&&hazards>=1&&open;
   typeof k9UseLive === "function" && k9UseLive("rl", 3, {
+    open,
     walls: walls,
     hazards: hazards,
     brush: brush,
@@ -704,13 +528,17 @@ function rlBuilderTab({ s, u }) {
   });
 
   function paintTile(idx) {
+    if(grid[idx]===5||grid[idx]===4){
+      setNotice("Başlangıç ve bayrak korunuyor. Başka bir kare seç.|Start and flag are protected. Choose another tile.");
+      return;
+    }
+    setNotice("");
     let next = grid.slice();
     if (brush === 5 || brush === 4) {
       for (let i = 0; i < next.length; i++) {
         if (next[i] === brush) next[i] = 0;
       }
     }
-    if ((next[idx] === 5 && brush !== 5) || (next[idx] === 4 && brush !== 4)) return;
     next[idx] = next[idx] === brush && brush !== 5 && brush !== 4 ? 0 : brush;
     setGrid(next);
     setRes(null);
@@ -718,6 +546,7 @@ function rlBuilderTab({ s, u }) {
   }
 
   function trainCustom() {
+    if (!ready) return;
     let trained = RL.trainEpisodes(grid, null, 80, { alpha: 0.4, gamma: 0.92, epsilon: 0.25, seed: 515 });
     let greedy = RL.runGreedyRollout(grid, trained.Q, {});
     let rate = Math.round((trained.history.slice(-20).filter(h => h.goal).length / 20) * 100);
@@ -733,7 +562,7 @@ function rlBuilderTab({ s, u }) {
     [2, "dotHazard", "Tuzak|Hazard"],
     [3, "dotStar", "Kristal|Crystal"],
     [5, "dotAgent", "Başlangıç|Start"],
-    [4, "dotGoal", "Hedef|Goal"],
+    [4, "dotGoal", "Bayrak|Flag"],
     [0, "dotErase", "Sil|Erase"]
   ];
 
@@ -746,14 +575,14 @@ function rlBuilderTab({ s, u }) {
           W.jsxs("div", {
             className: "line spread",
             children: [
-              W.jsx("h2", { children: G("Kendi 3B parkurunu tasarla|Design your 3D arena") }),
+              W.jsx("h2", { children: G("Haritam|My map") }),
               W.jsxs("button", { type: "button", onClick: () => setShareOpen(!0), children: [W.jsx(hs, {}), G("Harita kodu|Map code")] })
             ]
           }),
           W.jsx("div", {
-            className: "line",
+            className: "rlChoice",
             children: brushes.map(([val, dotCls, lbl]) =>
-              W.jsxs("button", { type: "button", className: brush === val ? "chosen" : "", onClick: () => setBrush(val), children: [W.jsx("i", { className: "rlDot " + dotCls }), G(lbl)] }, val)
+              W.jsxs("button", { type: "button", "data-brush":val, "aria-pressed":brush===val, onClick: () => {setBrush(val);setNotice("")}, children: [W.jsx("i", { className: "rlDot " + dotCls }), G(lbl)] }, val)
             )
           }),
           W.jsx(rl3DBoard, {
@@ -765,14 +594,19 @@ function rlBuilderTab({ s, u }) {
             badgeText: G("3B Editör|3D Builder"),
             onTileClick: paintTile
           }),
+          h("div",{role:"status","data-rl":"path",className:"rlNote"},
+            notice && h("div",null,G(notice)),
+            h("b",null,G(open?"Bayrağa yol açık.|The flag is reachable.":"Bir duvarı kaldırıp yol aç.|Remove a wall to open a path.")),
+            !ready&&open&&h("div",null,G("En az 3 duvar ve 1 tuzak yerleştir.|Place at least 3 walls and 1 hazard."))),
           W.jsxs("div", {
-            className: "line spread",
+            className: "line spread wrapLine",
             children: [
-              W.jsxs("small", { children: [G("Duvar|Walls"), ": ", walls, "/3+ · ", G("Tuzak|Hazards"), ": ", hazards, "/1+"] }),
+              h("small",null,G("Duvar |Walls ")+walls+"/3 · "+G("Tuzak |Hazards ")+hazards+"/1"),
               W.jsxs("button", {
                 type: "button",
                 className: "accent",
-                disabled: !hasStart || !hasGoal,
+                disabled: !ready,
+                "data-rl":"custom",
                 onClick: trainCustom,
                 children: [W.jsx(ba, {}), G("80 tur eğit ve sına|Train 80 & test")]
               })
@@ -785,12 +619,12 @@ function rlBuilderTab({ s, u }) {
                 res.ok
                   ? G("Harika! Ajan senin tasarladığın parkuru çözmeyi öğrendi.|Great! The agent learned to solve your custom arena.")
                   : !res.greedy.goal
-                  ? G("Ajan hedefe giden bir yol bulamadı. Yolun duvarlarla tamamen kapanmadığından emin ol.|The agent could not reach the goal. Make sure the path is not completely blocked.")
+                  ? G("Yol açık ama robot henüz bulamadı. Bir geçidi genişletip yeniden eğit.|A route exists but the robot missed it. Widen a passage and retrain.")
                   : G("Görev için en az 3 duvar ve 1 tuzak ekle.|Add at least 3 walls and 1 hazard to complete the mission."),
                 " · ",
                 G("Son 20 başarı|Last 20 success"),
-                ": %",
-                res.rate
+                " · ",
+                rlPercent(res.rate)
               ]
             })
         ]
@@ -804,11 +638,12 @@ function rlBuilderTab({ s, u }) {
             children: [
               [G("3+ duvar|3+ walls"), walls >= 3],
               [G("1+ tuzak|1+ hazard"), hazards >= 1],
+              [G("Yol açık|Path open"),open],
               [G("Hedefe ulaş|Agent reaches goal"), !!res && res.greedy.goal]
-            ].map(([lbl, ok], idx) => W.jsxs("span", { className: ok ? "done" : "", children: [ok && W.jsx(H, {}), lbl] }, idx))
+            ].map(([lbl, ok], idx) => W.jsxs("span", { className: ok ? "done" : "", children: [ok ? "✓ " : "○ ", lbl] }, idx))
           }),
-          W.jsx("h3", { children: G("Öğrenme eğrisi|Learning curve") }),
-          W.jsx(rlLearningChart, { history: res ? res.trained.history : [] })
+          h("details",{className:"rlDetails"},h("summary",null,G("Öğrenme eğrisi|Learning curve")),
+            h(rlLearningChart,{history:res?res.trained.history:[]}))
         ]
       }),
       shareOpen &&
@@ -845,6 +680,7 @@ function rlBuilderTab({ s, u }) {
                 disabled: !parsedCode,
                 onClick: () => {
                   if (!parsedCode) return;
+                  setNotice("");
                   setGrid(parsedCode);
                   setRes(null);
                   u({ customMap: parsedCode });
@@ -873,6 +709,7 @@ function rlDuelTab({ s, u }) {
   });
 
   function runDuel() {
+    setAns(-1);
     let cautious = RL.trainEpisodes(RL.DUEL_MAP, null, 100, { alpha: 0.4, gamma: 0.92, epsilon: 0.2, hazardPenalty: -65, stepCost: -1, seed: 303 });
     let bold = RL.trainEpisodes(RL.DUEL_MAP, null, 100, { alpha: 0.4, gamma: 0.92, epsilon: 0.35, hazardPenalty: -8, stepCost: -2, seed: 303 });
     let gC = RL.runGreedyRollout(RL.DUEL_MAP, cautious.Q, { hazardPenalty: -65, stepCost: -1 });
@@ -882,84 +719,46 @@ function rlDuelTab({ s, u }) {
     setRes({ cautious, bold, gC, gB, hazC, hazB });
   }
 
-  return W.jsx("div", {
-    className: "socFlow",
-    children: W.jsxs("section", {
-      className: "panel socFlow",
-      children: [
-        W.jsxs("div", {
-          className: "line spread",
-          children: [
-            W.jsx("h2", { children: G("Ajan düellosu: Temkinli vs Cesur|Agent duel: Cautious vs Bold") }),
-            W.jsxs("button", { type: "button", className: "accent", onClick: runDuel, children: [W.jsx(ba, {}), G("100 tur yarıştır|Race 100 episodes")] })
-          ]
-        }),
-        W.jsx("p", {
-          children: G(
-            "Aynı tuzaklı parkurda Temkinli ajan (tuzak −65) ve Cesur ajan (tuzak −8) yarışıyor. Ceza büyüklüğünün seçilen rotayı nasıl değiştirdiğini karşılaştır.|On the same hazard map, Cautious (hazard −65) and Bold (hazard −8) compete. Compare how penalty size shapes their routes."
-          )
-        }),
-        res &&
-          W.jsxs("div", {
-            className: "two",
-            children: [
-              W.jsxs("div", {
-                className: "socTrial socFlow",
-                children: [
-                  W.jsx("h3", { children: G("Temkinli ajan (tuzak −65)|Cautious agent (hazard −65)") }),
-                  W.jsx(rl3DBoard, { grid: RL.DUEL_MAP, Q: res.cautious.Q, agentPos: res.gC.path[res.gC.path.length - 1], trail: res.gC.path, compact: !0, celebrate: res.gC.goal, badgeText: G("Temkinli|Cautious") }),
-                  W.jsxs("small", { children: [G("Toplam tuzak|Hazard hits"), ": ", res.hazC, " · ", G("Final adım|Final steps"), ": ", res.gC.steps] })
-                ]
-              }),
-              W.jsxs("div", {
-                className: "socTrial socFlow violetTrial",
-                children: [
-                  W.jsx("h3", { children: G("Cesur ajan (tuzak −8)|Bold agent (hazard −8)") }),
-                  W.jsx(rl3DBoard, { grid: RL.DUEL_MAP, Q: res.bold.Q, agentPos: res.gB.path[res.gB.path.length - 1], trail: res.gB.path, compact: !0, celebrate: res.gB.goal, badgeText: G("Cesur|Bold") }),
-                  W.jsxs("small", { children: [G("Toplam tuzak|Hazard hits"), ": ", res.hazB, " · ", G("Final adım|Final steps"), ": ", res.gB.steps] })
-                ]
-              })
-            ]
-          }),
-        W.jsx("h3", { children: G("Tuzak cezasını çok büyük yapmak ajanı nasıl etkiler?|How does making hazard penalty very large affect the agent?") }),
-        W.jsx("div", {
-          className: "line",
-          "data-k9-group": "rl-duel-quiz",
-          children: [
-            "Tuzaklardan uzak durup daha güvenli rota seçer|It stays away from hazards and picks a safer route",
-            "Tuzaklara daha çok girer|It enters hazards more often",
-            "Hiçbir fark yaratmaz|It makes no difference"
-          ].map((lbl, idx) =>
-            W.jsx(
-              "button",
-              {
-                type: "button",
-                disabled: !res,
-                className: ans === idx ? "chosen" : "",
-                onClick: () => {
-                  setAns(idx);
-                  u({ duelDone: idx === 0 || s.duelDone }, "rlDuel", idx === 0 ? 4 : null);
-                },
-                children: G(lbl)
-              },
-              idx
-            )
-          )
-        }),
-        ans >= 0 &&
-          W.jsx(q, {
-            type: ans === 0 ? "good" : "warn",
-            children:
-              ans === 0
-                ? "Doğru! Ceza büyüdükçe riskli karelerin Q-değeri düşer ve ajan güvenli rotayı öğrenir.|Correct! Larger penalties lower Q-values near hazards, guiding the agent onto safer paths."
-                : "İki ajanın toplam tuzak sayılarını karşılaştırıp tekrar dene.|Compare total hazard hits for both agents and try again."
-          })
-      ]
-    })
-  });
+  const h=x.createElement;
+  function compare(label,values,max) {
+    const limit=max||Math.max(1,...values);
+    return h("div",{className:"rlMetric"},
+      h("b",null,G(label)),
+      ...values.map((v,i)=>h("div",null,h("span",null,G(i?"Cesur|Bold":"Temkinli|Cautious")),
+        h("progress",{value:v,max:limit,"aria-hidden":true}),h("strong",null,v+(max?"/100":"")))));
+  }
+  const runs=res?[res.cautious,res.bold]:[];
+  const final=res?[res.gC,res.gB]:[];
+  return h("section",{className:"panel socFlow"},
+    h("h2",null,G("Ajan düellosu|Agent duel")),
+    h("p",null,G("İki robot aynı haritada 100’er tur çalışır. Temkinli robotun tuzak cezası −65, cesur robotunki −8.|Both robots train for 100 episodes on one map. A hazard costs Cautious 65 points and Bold 8.")),
+    h("button",{type:"button",className:"accent",onClick:runDuel,"data-rl":"race"},G("100 tur yarıştır|Race 100 episodes")),
+    res&&h("div",{className:"socFlow"},
+      h("div",{className:"rlDuelMetrics",role:"status"},
+        compare("Bayrağa ulaşan tur|Successful episodes",runs.map(r=>r.history.filter(t=>t.goal).length),100),
+        compare("Toplam adım|Total steps",runs.map(r=>r.history.reduce((s,t)=>s+t.steps,0))),
+        compare("Toplam tuzak|Total hazard hits",[res.hazC,res.hazB])),
+      h("p",null,G("Son denemede adım sayısı · |Final run steps · ")+G("Temkinli |Cautious ")+res.gC.steps+" · "+G("Cesur |Bold ")+res.gB.steps),
+      h("small",null,G("Keşif oranı ve adım maliyeti de farklı. Bu sonuçları yalnızca tuzak cezasıyla açıklayamayız.|Exploration and step cost also differ. The hazard penalty alone cannot explain these results.")),
+      h("h3",null,G("Daha az adım her zaman daha güvenli mi? Bu yarış ne gösteriyor?|Do fewer steps always mean safer travel? What does this race show?")),
+      h("div",{className:"socFlow","data-k9-group":"rl-duel-quiz"},
+        ...["Son yollar eşit uzunlukta. Eğitimde temkinli robot daha az tuzağa düştü.|Final routes are equally long. Cautious hit fewer hazards in training.",
+          "Adım sayısı tek başına hangi robotun güvenli olduğunu kanıtlar.|Step count alone proves which robot is safer.",
+          "Son yollar eşitse eğitimdeki tuzak sayıları da eşittir.|Equal final routes mean equal hazard counts in training."].map((label,idx)=>
+          h("button",{type:"button","aria-pressed":ans===idx,onClick:()=>{
+            setAns(idx);
+            u({duelDone:idx===0||s.duelDone},"rlDuel",idx===0?4:null);
+          }},G(label)))),
+      h("div",{role:"status"},ans>=0&&h(q,{type:ans===0?"good":"warn"},ans===0
+        ? G("Doğru. Son adım sayıları eşit. Eğitimdeki tuzak sayıları farklı · |Correct. Final step counts match. Training hazard counts differ · ")+res.hazC+" / "+res.hazB+". "+G("Başka bir haritada da aynı sonucu bekler misin?|Would you expect this on another map?")
+        : G("Tekrar dene. Son yol ile 100 turdaki toplam tuzak sayısını ayrı karşılaştır.|Try again. Compare final steps and total training hazards separately."))),
+      h("div",{className:"rlPair"},...final.map((r,i)=>h("div",{className:"rlStatCard"},
+        h("b",null,G(i?"Cesur|Bold":"Temkinli|Cautious")+" · "+rlGoal(r)),
+        h(rl3DBoard,{grid:RL.DUEL_MAP,Q:runs[i].Q,agentPos:r.path.at(-1),trail:r.path,compact:true,
+          celebrate:r.goal,badgeText:G(i?"Cesur|Bold":"Temkinli|Cautious")} ),
+        h("small",null,G("Son yolda tuzak · |Final route hazards · ")+r.hazards))))));
 }
 
-// Tab 5 · Q-Tablosu (Extra 2: Bellman X-Ray & Discount γ)
 function rlPolicyTab({ s, u }) {
   let RL = window.__KODERA_RL__;
   let [gammaVal, setGammaVal] = x.useState(90);
@@ -976,82 +775,38 @@ function rlPolicyTab({ s, u }) {
   let grid = RL.PRESET_MAPS[0].grid;
   let trained = x.useMemo(() => RL.trainEpisodes(grid, null, 90, { alpha: 0.4, gamma: gammaVal / 100, epsilon: 0.25, seed: 404 }), [gammaVal]);
   let row = trained.Q[tile] || [0, 0, 0, 0];
-  let bestIdx = row.indexOf(Math.max(...row));
-
+  const best=RL.bestMoves(row),h=x.createElement;
+  function selectTile(i) {
+    if (grid[i]===1||grid[i]===4) return;
+    setTile(i);setTileTouched(true);setAns(-1);
+  }
+  function adjust(v) {
+    setGammaVal(v);setGammaTouched(true);setAns(-1);
+  }
   return W.jsxs("div", {
     className: "socSplit rlMainGrid",
     children: [
-      W.jsxs("section", {
-        className: "panel socFlow",
-        children: [
-          W.jsxs("div", {
-            className: "line spread",
-            children: [
-              W.jsx("h2", { children: G("Q-Tablosu ve gelecek önemi (γ)|Q-Table & discount factor (γ)") }),
-              W.jsxs("span", { className: "tag", children: ["γ = ", (gammaVal / 100).toFixed(2)] })
-            ]
-          }),
-          W.jsx(bd, { label: "Gelecek önemi (γ)|Discount factor (γ)", value: gammaVal, min: 10, max: 95, step: 5, set: v => { setGammaVal(v); setGammaTouched(!0); }, format: v => (v / 100).toFixed(2) }),
-          W.jsx(rl3DBoard, {
-            grid: grid,
-            Q: trained.Q,
-            agentPos: tile,
-            selectedTile: tile,
-            badgeText: "γ = " + (gammaVal / 100).toFixed(2),
-            onTileClick: idx => { if (grid[idx] !== 1) { setTile(idx); setTileTouched(!0); } }
-          }),
-          W.jsx("small", { children: G("3B haritada bir kareye dokunarak 4 yönün Q-değerini incele.|Tap any open tile on the 3D arena to inspect its four Q-values.") })
-        ]
-      }),
-      W.jsxs("aside", {
-        className: "panel socFlow",
-        children: [
-          W.jsxs("h3", { children: [G("Kare Q-değerleri|Tile Q-values"), " (", Math.floor(tile / 6) + 1, ",", (tile % 6) + 1, ")"] }),
-          W.jsx("div", {
-            className: "rlQGrid",
-            children: RL.DIRS.map((d, a) =>
-              W.jsxs("div", { className: a === bestIdx ? "best" : "", children: [W.jsx("span", { children: d.arrow + " " + G(d.name) }), W.jsx("b", { children: row[a].toFixed(2) })] }, a)
-            )
-          }),
-          W.jsx(q, {
-            children:
-              "Q(s, a) ← Q(s, a) + α · (r + γ · max Q(s′, a′) − Q(s, a)). " +
-              G("Yüksek γ, uzaktaki hedef bayrağın değerini başlangıca kadar taşır.|High γ propagates the distant goal’s reward all the way back to Start.")
-          }),
-          W.jsx("h3", { children: G("Bir karede en yüksek Q-değeri Sağ (+34) ise açgözlü ajan ne yapar?|If the highest Q-value at a tile is Right (+34), what does a greedy agent do?") }),
-          W.jsx("div", {
-            className: "socFlow",
-            "data-k9-group": "rl-policy-quiz",
-            children: [
-              "Sağ yönünü seçer|Chooses Right",
-              "En küçük Q-değerini seçer|Chooses the smallest Q-value",
-              "Dört yönden birini her zaman rastgele seçer|Always picks one of the four directions at random"
-            ].map((lbl, idx) =>
-              W.jsx(
-                "button",
-                {
-                  type: "button",
-                  className: ans === idx ? "chosen" : "",
-                  onClick: () => {
-                    setAns(idx);
-                    u({ policyDone: idx === 0 || s.policyDone }, "rlPolicy", idx === 0 ? 5 : null);
-                  },
-                  children: G(lbl)
-                },
-                idx
-              )
-            )
-          }),
-          ans >= 0 &&
-            W.jsx(q, {
-              type: ans === 0 ? "good" : "warn",
-              children:
-                ans === 0
-                  ? "Doğru! Açgözlü politika (ε=0) her zaman en yüksek Q-değerine sahip yönü seçer.|Correct! A greedy policy always picks the action with the highest Q-value."
-                  : "Yukarıdaki tabloda vurgulanan en yüksek değerli yöne bak.|Look at the highlighted highest-value direction above."
-            })
-        ]
-      })
+      h("section",{className:"panel socFlow"},
+        h("h2",null,G("Robotun hareket puanları|Robot move scores")),
+        h("p",null,G("Bir kare seç. Robot o kareden hangi yöne gidebilir? Duvar ve bayraktan hareket başlamaz.|Choose a tile. Which way could the robot move? Moves cannot start on a wall or the flag.")),
+        h(rl3DBoard,{grid,Q:trained.Q,agentPos:tile,selectedTile:tile,onTileClick:selectTile,
+          badgeText:"γ = "+(gammaVal/100).toFixed(2)}),
+        h("small",null,G("Oklar en yüksek puanlı hareketleri gösterir. Eşitlikte tabloya bak.|Arrows show top moves. Check the table for ties."))),
+      h("aside",{className:"panel socFlow"},
+        h(bd,{label:"İlerideki ödülleri ne kadar önemsesin?|How much should future rewards matter?",value:gammaVal,
+          min:10,max:95,step:5,set:adjust,format:v=>"γ = "+(v/100).toFixed(2)}),
+        h("small",{role:"status"},G("Bu ayarla 90 tur "+(gammaTouched?"yeniden ":"")+"eğitildi. γ büyüdükçe ilerideki ödüllerin ağırlığı artar.|"+(gammaTouched?"Retrained":"Trained")+" for 90 episodes at this setting. Higher γ gives later rewards more weight.")),
+        rlScores(row,tile),
+        h("h3",null,G("Keşif yapmadan en yüksek puanı izlerse hangi yönü seçebilir?|If the robot follows a top score without exploring, which move can it choose?")),
+        h("div",{className:"rlCompass","data-k9-group":"rl-policy-quiz"},
+          ...RL.DIRS.map((d,i)=>h("button",{type:"button","data-dir":i,"aria-pressed":ans===i,
+            onClick:()=>{
+              const correct=best.includes(i);
+              setAns(i);
+              u({policyDone:correct||s.policyDone},"rlPolicy",correct?5:null);
+            }},d.arrow+" "+G(d.name)))),
+        h("div",{role:"status"},ans>=0&&h(q,{type:best.includes(ans)?"good":"warn"},
+          G(best.includes(ans)?"Doğru. Bu hareket en yüksek puana sahip.|Correct. This move has a top score.":"Tekrar dene. Dört puandan en büyüğünü bul.|Try again. Find the highest of the four scores."))))
     ]
   });
 }
@@ -1060,7 +815,7 @@ function rlScene({ s: e, u: t, k: n, go: r, openJournal: i }) {
   let Tab = [rlArenaTab, rlExploreTab, rlHackTab, rlBuilderTab, rlDuelTab, rlPolicyTab][n] || rlArenaTab;
   let rlTabIcons = [mr, sn, bo, hs, oc, D];
   return W.jsxs("div", {
-    className: "social socFlow rlLab",
+    className: "social socFlow rlLab rlArenaLab",
     children: [
       W.jsx("div", {
         className: "modeNav socialModes",

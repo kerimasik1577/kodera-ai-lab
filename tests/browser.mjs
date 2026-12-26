@@ -547,6 +547,7 @@ try {
     await loadState(withRl, '/index.html#rl/arena');
     await p.locator('.page-rl .k8head > small').waitFor();
     assert.equal((await p.locator('.k8head > small').innerText()).trim(), '50 XP');
+    await p.locator('.rlArenaLab .rlDetails:not(.rlKeys) summary').press('Enter');
     await p.locator('.k8stage button[aria-label="Sıfırla"]').click();
     assert.equal((await p.locator('.k8head > small').innerText()).trim(), '50 XP');
 

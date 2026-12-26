@@ -1919,3 +1919,40 @@
   .fairLab .nn3DTag{position:static;transform:none!important;white-space:normal;text-align:center;padding:3px 6px}
   .fairLab .nn3DTag:last-child{grid-area:1/1/2/3}
 }
+
+/* Game AI Arena */
+.rlArenaLab .rlPair,.rlArenaLab .rlDuelMetrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.rlArenaLab .rlDuelMetrics{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+.rlArenaLab :is(.rlStatCard,.rlBoardWrap,.rlNote,.rlDetails,.rlMetric,.rlScores,.rlChoice){min-width:0;overflow-wrap:anywhere}
+.rlArenaLab .rlStatCard{gap:7px}
+.rlArenaLab .rlStatCard :is(span,small){font-size:.87rem}
+.rlArenaLab .rlKey,.rlArenaLab .rlDetails summary{color:var(--ac);font-weight:700;font-size:.93rem}
+.rlArenaLab .rlNote,.rlArenaLab .rlChecks,.rlArenaLab .rlMetric{border:1px solid var(--bord);border-radius:12px;padding:11px;background:var(--sub);display:grid;gap:7px;font-variant-numeric:tabular-nums}
+.rlArenaLab .rlChecks>div,.rlArenaLab .rlBoardTools,.rlArenaLab .rlChoice,.rlArenaLab .slider>span{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:7px}
+.rlArenaLab .rlDetails summary{cursor:pointer;padding:10px 0;min-height:42px}
+.rlArenaLab .rlChoice{justify-content:flex-start}
+.rlArenaLab .rlChoice button{min-width:44px}
+.rlArenaLab .rlMetric>div{display:grid;grid-template-columns:5em minmax(0,1fr) auto;gap:6px;align-items:center;font-size:.88rem}
+.rlArenaLab .rlMetric progress{min-width:0;width:100%;accent-color:var(--ac)}
+.rlArenaLab .rlMetric>div+div progress{accent-color:#b85815}
+.rlArenaLab .rlChecks>div,.rlArenaLab .rlScores .rlQGrid>div{flex-wrap:wrap;gap:4px}
+.rlArenaLab .rlScores .rlQGrid>div{font-variant-numeric:tabular-nums}
+.rlArenaLab .rlScores small{font-size:.84rem}
+.rlArenaLab .rlCompass{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.rlArenaLab :is(.rlChoice,.rlCompass,.rlDetails,[data-k9-group]) button[aria-pressed=true]{background:var(--pale);border:2px solid var(--ac);color:var(--ac)}
+.rlArenaLab :is(.rlChoice,.rlCompass,.rlDetails,[data-k9-group]) button[aria-pressed=true]:not(.rlCell)::before{content:"✓";font-weight:800}
+.rlArenaLab .rlPlay{outline:2px solid var(--ac);outline-offset:2px}
+.rlArenaLab .rlPenalty{position:absolute;white-space:nowrap;width:max-content;text-align:center;z-index:4;line-height:1.25;background:#931e24;color:#fff;padding:1px 4px;border-radius:6px;font-weight:800;font-size:.82rem;pointer-events:none}
+.rlArenaLab .rlCell .rlPenalty{bottom:0;left:50%;transform:translateX(-50%)}
+.rlArenaLab .rl3DStage .rlPenalty{transform:translate(-50%,-50%)}
+.rlArenaLab :is(button,input,summary):focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.rlArenaLab .rlBoardWrap canvas:focus-visible{outline:3px solid var(--ac);outline-offset:-4px}
+.rlArenaLab .rlBoardTools button{min-height:34px}
+.rlArenaLab .rlBoardWrap .rl3DStage.compact{min-height:180px;aspect-ratio:1.2}
+.rlArenaLab .rlBoard .rlCell{min-height:0;min-width:0;justify-content:center}
+.rlArenaLab .rlBoard .rlCell.onTrail::after{content:"";position:absolute;left:3px;top:3px;border-radius:50%;width:6px;height:6px;background:var(--ac)}
+@media(max-width:650px){
+  .rlArenaLab .rlPair{grid-template-columns:minmax(0,1fr)}
+  .rlArenaLab .rlBoardWrap .rl3DStage:not(.compact){min-height:280px;aspect-ratio:1.08}
+  .rlArenaLab .rl3DCamGroup{flex-wrap:wrap}
+}

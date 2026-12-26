@@ -356,9 +356,9 @@ const k10Missions = {
       'explore', 'anla', 'L4-O1',
       'Pekiştirmeli öğrenme döngüsü|RL trial-and-error loop',
       'Hiç hazır yol haritası verilmeden bir oyun robotu labirentteki bayrağı tek başına nasıl bulur?|How does a game robot learn to reach the flag in a maze when nobody gives it a map?',
-      'Robotu hiç eğitmeden değil, 40+ tur deneme-yanılma yaptırdıktan sonra oynatırsan ne olur?|What happens when you replay the robot’s path after 40+ trial-and-error episodes?',
+      'Robot ödül ve cezalardan nasıl bir yol öğrenebilir?|How can a robot learn a route from rewards and penalties?',
       [
-        'Ödül getiren hamleleri güçlendirip bayrağa giden yolu bulur|It reinforces rewarding moves and finds a route to the flag',
+        'Aldığı puanlara göre hareketlerini değiştirip bayrağı bulabilir|It can adjust moves using points and find the flag',
         'Her turda tamamen rastgele yürümeye devam eder|It keeps walking randomly forever',
         'İlk denemede bile tek bir hata yapmadan bayrağa gider|It walks straight to the flag on episode 1 without trial'
       ],
@@ -367,7 +367,7 @@ const k10Missions = {
     ],
     [
       'cause', 'analiz', 'L4-O2',
-      'Keşif ve sömürü (ε)|Exploration vs exploitation',
+      'Yeni yolları deneme isteği|Willingness to try new paths',
       'Bir oyun ajanı hep ilk bulduğu uzun yoldan giderse kestirme yolu hiç keşfedebilir mi?|If an agent only repeats the first working path it finds, will it ever discover a shortcut?',
       'Çok düşük keşif oranlı (az deneyen) bir ajanla daha meraklı bir ajanı karşılaştırdığında ne beklenir?|Comparing a very low-exploration agent against a more exploratory one, what do you expect?',
       [
@@ -376,19 +376,19 @@ const k10Missions = {
         'Keşif oranı sonucu hiç değiştirmez|Exploration rate has no effect on learned routes'
       ],
       'Harika! İki ajan arasında en az 15 yüzde puan fark bırak, tahminini seç ve yarışı başlat.|Awesome! Set the two rates at least 15 points apart, pick your prediction, and run the test.',
-      'Keşif yeni fırsatları arar, sömürü bilinen en iyi hamleyi kullanır; başarılı öğrenme ikisi arasında denge kurar.|Exploration discovers better paths while exploitation uses known value; strong agents balance both.'
+      'Robot yeni yollar deneyebilir veya bildiği yolu izleyebilir. Tek deneyle kesin bir kural bulamayız.|The robot can try new paths or follow one it knows. One trial cannot establish a rule.'
     ],
     [
       'diagnose', 'analiz', 'L4-O3',
       'Ödül hilesi (Reward hacking)|Reward hacking',
       'Robot çok yüksek puan topladığı hâlde neden bir türlü bitiş bayrağına gitmiyor olabilir?|Why might a robot rack up a huge score yet never actually reach the finish flag?',
-      'Bir bonus yıldız her ziyaret edildiğinde tekrar puan veriyorsa robot ne yapmaya başlar?|If a bonus star pays out every single time the robot steps on it, what will the robot learn?',
+      'Bu haritada aynı yıldız her seferinde +18 verirse robot ne yapabilir?|On this map, what might the robot do if the same star pays +18 each time?',
       [
         'Bayrağa gitmek yerine yıldızın etrafında dönüp puan biriktirir|It loops around the star farming points instead of reaching the flag',
         'Yıldızı tamamen görmezden gelip doğrudan bayrağa koşar|It ignores the star completely and sprints to the flag',
         'Tuzaklara basarak daha çok puan kazanır|It steps into hazards to earn points'
       ],
-      'İnceleyelim! Önce mevcut kuralla eğitip tuzağı gözlemle, sonra yıldız kuralını düzeltip yeniden sına.|Let’s observe! Train with the current rule to see the loop, then fix the star rule and retest.',
+      'Önce yıldız ziyaretlerini say. Yalnızca yıldız ödülünü düşürüp yeniden sına.|Count star visits. Lower only the star reward and retest.',
       'Toplam ödül puanı ile gerçek hedef başarısı aynı şey değildir; kusurlu ödül kuralı ajanı istenmeyen kestirmelere iter.|Total score is not true task success—flawed reward rules cause agents to exploit unintended shortcuts.'
     ],
     [
@@ -407,27 +407,27 @@ const k10Missions = {
     [
       'evaluate', 'degerlendir', 'L4-O2',
       'Risk ve hız ödünleşimi|Risk vs speed trade-off',
-      'Tuzak cezasını ağırlaştırmak ajanı daha hızlı mı yapar, yoksa daha temkinli uzun yola mı yöneltir?|Does a heavier hazard penalty make an agent faster, or push it toward a safer detour?',
-      'Hafif cezalı ve ağır cezalı iki robot 100 tur yarıştığında hangi farkı görmeyi beklersin?|In a 100-episode race between low-penalty and high-penalty agents, what difference is likely?',
+      'Daha az adım atan robot her zaman daha mı güvende?|Is a robot that takes fewer steps always safer?',
+      'İki robotun 100 turdaki riskini nasıl karşılaştırırsın?|How would you compare risks for two robots over 100 episodes?',
       [
-        'Ağır cezalı ajan tuzaklardan daha çok kaçınır, gerekirse daha uzun yol seçer|The high-penalty agent avoids traps more, even via longer paths',
-        'Ağır cezalı ajan tuzaklara daha sık girer|Higher trap penalties make the agent visit traps more',
+        'Adım ve başarı sayılarıyla birlikte tuzak sayılarına bakarım|I check hazard hits alongside steps and successes',
+        'Yalnızca son yoldaki adımları sayarım|I count only the steps on the last route',
         'Ceza miktarı ajanın seçtiği yolu hiç etkilemez|Penalty size never changes route choice'
       ],
       'Yarıştıralım! İki robotun adım ve tuzak sayılarını karşılaştırıp sonuca göre soruyu yanıtla.|Let’s race! Compare step counts and trap hits for both agents, then answer from the evidence.',
-      'Ödül ve ceza ağırlıkları ajanın risk toleransını şekillendirir; güvenlik gereken görevlerde ceza dengesi kritiktir.|Reward and penalty weights shape risk preference; tuning them is crucial for safe behavior.'
+      'Eşit uzunluktaki son yollar, eğitimde eşit risk anlamına gelmez.|Equal final route lengths can hide different risks during training.'
     ],
     [
       'challenge', 'analiz', 'L4-O4',
-      'Q-Tablosu ve gelecek önemi (γ)|Q-Table & discount factor',
+      'Robotun hareket puanları|Robot move scores',
       'Bir ajan sadece bir sonraki adımdaki ödüle mi bakmalı, yoksa birkaç adım ilerideki büyük hedefi de hesaba katmalı mı?|Should an agent care only about the very next step, or also value a bigger goal several steps away?',
-      'Gelecek önemi (γ) kaydırıcısını düşürdüğünde uzak bayrağın karelerdeki Q puanları nasıl değişir?|When you lower the discount factor (γ), what happens to Q-values far from the flag?',
+      'Robot ilerideki ödülleri daha az önemserse ne olur?|What if the robot gives less weight to later rewards?',
       [
         'Uzak hedeflerin değeri hızla küçülür, ajan kısa vadeli davranır|Distant rewards shrink rapidly, making the agent short-sighted',
         'Tüm karelerdeki Q puanları sonsuza kadar büyür|Q-values grow larger on every square',
         'Sadece duvarların puanı değişir|Only wall values change'
       ],
-      'Keşfedelim! Bir kare seç, γ kaydırıcısını değiştirip dört yönün Q puanlarını karşılaştır.|Let’s explore! Pick a square, adjust γ, compare all four direction values, and answer.',
+      'Bir kare seç. İlerideki ödüllerin önemini değiştir ve dört puanı karşılaştır.|Select a tile. Adjust the weight of later rewards and compare all four scores.',
       'Q-Tablosu her durumdaki eylemlerin beklenen toplam getirisini tutar; γ ajanın ne kadar ileri görüşlü olacağını belirler.|Q-values estimate long-term return per action; the discount factor γ controls how far ahead the agent plans.'
     ]
   ],

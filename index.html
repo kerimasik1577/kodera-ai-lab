@@ -1931,6 +1931,43 @@
   .fairLab .nn3DTag:last-child{grid-area:1/1/2/3}
 }
 
+/* Game AI Arena */
+.rlArenaLab .rlPair,.rlArenaLab .rlDuelMetrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.rlArenaLab .rlDuelMetrics{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+.rlArenaLab :is(.rlStatCard,.rlBoardWrap,.rlNote,.rlDetails,.rlMetric,.rlScores,.rlChoice){min-width:0;overflow-wrap:anywhere}
+.rlArenaLab .rlStatCard{gap:7px}
+.rlArenaLab .rlStatCard :is(span,small){font-size:.87rem}
+.rlArenaLab .rlKey,.rlArenaLab .rlDetails summary{color:var(--ac);font-weight:700;font-size:.93rem}
+.rlArenaLab .rlNote,.rlArenaLab .rlChecks,.rlArenaLab .rlMetric{border:1px solid var(--bord);border-radius:12px;padding:11px;background:var(--sub);display:grid;gap:7px;font-variant-numeric:tabular-nums}
+.rlArenaLab .rlChecks>div,.rlArenaLab .rlBoardTools,.rlArenaLab .rlChoice,.rlArenaLab .slider>span{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:7px}
+.rlArenaLab .rlDetails summary{cursor:pointer;padding:10px 0;min-height:42px}
+.rlArenaLab .rlChoice{justify-content:flex-start}
+.rlArenaLab .rlChoice button{min-width:44px}
+.rlArenaLab .rlMetric>div{display:grid;grid-template-columns:5em minmax(0,1fr) auto;gap:6px;align-items:center;font-size:.88rem}
+.rlArenaLab .rlMetric progress{min-width:0;width:100%;accent-color:var(--ac)}
+.rlArenaLab .rlMetric>div+div progress{accent-color:#b85815}
+.rlArenaLab .rlChecks>div,.rlArenaLab .rlScores .rlQGrid>div{flex-wrap:wrap;gap:4px}
+.rlArenaLab .rlScores .rlQGrid>div{font-variant-numeric:tabular-nums}
+.rlArenaLab .rlScores small{font-size:.84rem}
+.rlArenaLab .rlCompass{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.rlArenaLab :is(.rlChoice,.rlCompass,.rlDetails,[data-k9-group]) button[aria-pressed=true]{background:var(--pale);border:2px solid var(--ac);color:var(--ac)}
+.rlArenaLab :is(.rlChoice,.rlCompass,.rlDetails,[data-k9-group]) button[aria-pressed=true]:not(.rlCell)::before{content:"✓";font-weight:800}
+.rlArenaLab .rlPlay{outline:2px solid var(--ac);outline-offset:2px}
+.rlArenaLab .rlPenalty{position:absolute;white-space:nowrap;width:max-content;text-align:center;z-index:4;line-height:1.25;background:#931e24;color:#fff;padding:1px 4px;border-radius:6px;font-weight:800;font-size:.82rem;pointer-events:none}
+.rlArenaLab .rlCell .rlPenalty{bottom:0;left:50%;transform:translateX(-50%)}
+.rlArenaLab .rl3DStage .rlPenalty{transform:translate(-50%,-50%)}
+.rlArenaLab :is(button,input,summary):focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.rlArenaLab .rlBoardWrap canvas:focus-visible{outline:3px solid var(--ac);outline-offset:-4px}
+.rlArenaLab .rlBoardTools button{min-height:34px}
+.rlArenaLab .rlBoardWrap .rl3DStage.compact{min-height:180px;aspect-ratio:1.2}
+.rlArenaLab .rlBoard .rlCell{min-height:0;min-width:0;justify-content:center}
+.rlArenaLab .rlBoard .rlCell.onTrail::after{content:"";position:absolute;left:3px;top:3px;border-radius:50%;width:6px;height:6px;background:var(--ac)}
+@media(max-width:650px){
+  .rlArenaLab .rlPair{grid-template-columns:minmax(0,1fr)}
+  .rlArenaLab .rlBoardWrap .rl3DStage:not(.compact){min-height:280px;aspect-ratio:1.08}
+  .rlArenaLab .rl3DCamGroup{flex-wrap:wrap}
+}
+
 /* Only the optional hands-on area owns these colours and sizing rules. */
 .kp {
   --ink4:#17345d; --teal4:#046256; --border4:#c8daee; --muted4:#48617f;
@@ -3792,6 +3829,7 @@ dialog.pop.k13slide{width:min(1000px,94vw)}
   // Cell types on 6x6 grid:
   // 0: empty, 1: wall, 2: hazard (trap), 3: bonus star, 4: goal flag, 5: start
   var GRID_N = 6;
+  var HAZARD_PENALTY = -30;
   var DIRS = [
     { dr: -1, dc: 0, arrow: "↑", name: "Yukarı|Up" },
     { dr: 0, dc: 1, arrow: "→", name: "Sağ|Right" },
@@ -3948,7 +3986,7 @@ dialog.pop.k13slide{width:min(1000px,94vw)}
         epsilon: 0.25,
         stepCost: -1,
         goalReward: 50,
-        hazardPenalty: -30,
+        hazardPenalty: HAZARD_PENALTY,
         starReward: 8,
         repeatableStars: false,
         endOnHazard: false,
@@ -4011,7 +4049,7 @@ dialog.pop.k13slide{width:min(1000px,94vw)}
       {
         stepCost: -1,
         goalReward: 50,
-        hazardPenalty: -30,
+        hazardPenalty: HAZARD_PENALTY,
         starReward: 8,
         repeatableStars: false,
         endOnHazard: false,
@@ -4062,6 +4100,48 @@ dialog.pop.k13slide{width:min(1000px,94vw)}
     };
   }
 
+  // A hazard costs points but does not end a builder episode. Only walls block movement.
+  function hasOpenPath(grid) {
+    if (!Array.isArray(grid) || grid.length !== GRID_N * GRID_N ||
+        grid.filter(c => c === 5).length !== 1 || grid.filter(c => c === 4).length !== 1) return false;
+    const start = grid.indexOf(5), seen = new Set([start]), queue = [start];
+    for (const pos of queue) {
+      if (grid[pos] === 4) return true;
+      for (const {dr, dc} of DIRS) {
+        const r = Math.floor(pos / GRID_N) + dr, c = pos % GRID_N + dc;
+        if (r < 0 || c < 0 || r >= GRID_N || c >= GRID_N) continue;
+        const next = r * GRID_N + c;
+        if (grid[next] !== 1 && !seen.has(next)) {
+          seen.add(next);
+          queue.push(next);
+        }
+      }
+    }
+    return false;
+  }
+
+  function bestMoves(row) {
+    const top = Math.max(...row);
+    return row.flatMap((score, i) => Math.abs(score - top) <= 1e-6 ? [i] : []);
+  }
+
+  function rewardMet(goal, last20) {
+    return goal && last20 >= 12;
+  }
+
+  function rewardTrial(starReward, stepCost, repeatable) {
+    const opts = { alpha: 0.4, gamma: 0.92, epsilon: 0.25, starReward, stepCost,
+      goalReward: 50, hazardPenalty: HAZARD_PENALTY, repeatableStars: repeatable, seed: 909 };
+    const trained = trainEpisodes(HACK_MAP, null, 120, opts);
+    const greedy = runGreedyRollout(HACK_MAP, trained.Q, opts);
+    const flags = trained.history.filter(e => e.goal).length;
+    const last20 = trained.history.slice(-20).filter(e => e.goal).length;
+    const recentGoals = Math.round(100 * last20 / 20);
+    const visits = greedy.path.filter(i => HACK_MAP[i] === 3).length;
+    return { trained, greedy, flags, last20, recentGoals, visits, starReward, stepCost, repeatable,
+      hacked: !greedy.goal && greedy.stars >= 2, fixed: rewardMet(greedy.goal, last20) };
+  }
+
   function encodeMapCode(grid) {
     return "R-" + grid.map(function (v) { return String(Math.max(0, Math.min(5, v | 0))); }).join("");
   }
@@ -4070,7 +4150,7 @@ dialog.pop.k13slide{width:min(1000px,94vw)}
     var clean = String(code || "").trim().toUpperCase();
     if (!/^R-[0-5]{36}$/.test(clean)) return null;
     var arr = clean.slice(2).split("").map(Number);
-    if (arr.indexOf(5) === -1 || arr.indexOf(4) === -1) return null;
+    if (arr.filter(v => v === 5).length !== 1 || arr.filter(v => v === 4).length !== 1) return null;
     return arr;
   }
 
@@ -4082,39 +4162,39 @@ dialog.pop.k13slide{width:min(1000px,94vw)}
   var RL_MISSIONS = [
     [
       "İlk labirent|First maze",
-      "Ajanı en az 40 tur eğit. Sonra öğrenilen yolu oynatıp hedef bayrağa ulaştığını gözlemle.|Train the agent for at least 40 episodes. Then play the learned policy to reach the goal flag.",
-      "Hiç kural yazmadan robot doğru yolu nasıl buldu?|How did the robot find the right path without hand-written rules?",
-      "Önce '+20 tur eğit' düğmesine iki kez bas, ardından 'Öğrenilen yolu oynat' ile sonucu izle.|Tap '+20 episodes' twice, then press 'Play learned path' to watch the result."
+      "Aynı labirentte eğitim öncesi denemeyi, 20 ve 40 turu karşılaştır. Öğrenilen yolu oynat.|Compare the untrained attempt with 20 and 40 episodes on the same maze. Play the learned path.",
+      "Robot ödüllerden ve cezalardan ne öğreniyor?|What does the robot learn from rewards and penalties?",
+      "“+20 tur eğit”e iki kez bas. Bayrağı bulamazsa 20 tur daha eğitip yeniden oynat.|Press “+20 episodes” twice. If the robot misses the flag, add 20 and replay."
     ],
     [
       "Keşif oranı|Explore rate",
-      "Keşif deneyi sekmesinde düşük (%5) ve dengeli (%35) keşif oranlarını tahmin edip 80 tur yarıştır.|In the Explore rate tab, predict and race low (5%) vs balanced (35%) exploration for 80 episodes.",
-      "Hiç yeni yol denemeyen bir ajan neden en iyi rotayı kaçırabilir?|Why can an agent that never explores miss the best route?",
-      "A (%5) ve B (%35) ajanlarından hangisinin kestirme hedefe ulaşacağını tahmin et ve 'Deneyi çalıştır'a bas.|Predict whether A (5%) or B (35%) finds the goal, then click 'Run experiment'."
+      "Aynı haritada iki robot için farklı keşif oranları seç. Önce tahmin et, sonra 90 turu karşılaştır.|Set two exploration rates on one map. Predict first, then compare 90 episodes.",
+      "Yeni yollar denemek ne zaman işe yarayabilir?|When might trying new paths help?",
+      "Oranlar en az 15 yüzde puan farklı olsun. Tahminin tutmasa da deneyi tamamlayabilirsin.|Use a gap of at least 15 percentage points. Your guess can be wrong."
     ],
     [
       "Ödül tuzağı|Reward trap",
-      "Ödül tuzağında ajanın neden yıldız etrafında sıkıştığını gör. Ödül kuralını düzeltip hedefe ulaşmasını sağla.|Watch why the agent loops on the star in Reward trap. Fix the reward rule so it reaches the goal.",
-      "Yüksek puan almak her zaman gerçek hedefe ulaştığımız anlamına gelir mi?|Does getting a high score always mean reaching the real goal?",
-      "Önce mevcut hatalı ödülle eğitip tuzağı gör; sonra yıldızı tek seferlik yap veya puanını düşürüp yeniden eğit.|First train with the buggy reward to see the loop, then make stars one-time or lower their reward and retrain."
+      "120 tur eğit. Yıldız ziyaretlerini ve bayrağa ulaşan turları karşılaştır.|Train for 120 episodes. Compare star visits and episodes reaching the flag.",
+      "Yıldız puanı artınca robot bayrağı unutabilir mi?|Could star points distract the robot from the flag?",
+      "Yalnız yıldız ödülünü azaltıp yeniden sına. Son 20 turda en az 12 başarı ve son denemede bayrağa ulaşmak gerekiyor.|Lower only the star reward. Aim for at least 12 of the last 20 and reach the flag on the final run."
     ],
     [
       "Haritam|My map",
-      "Kendi 6×6 parkurunu tasarla (en az 3 duvar ve 1 tuzak ekle), ajanı eğit ve hedefe ulaşmasını doğrula.|Design your own 6×6 arena (at least 3 walls and 1 hazard), train the agent and verify it reaches the goal.",
-      "Haritayı zorlaştırdığında ajanın kaç tur daha fazla eğitime ihtiyacı oldu?|How many more episodes did the agent need on a harder map?",
-      "Haritam sekmesinde duvar ve tuzak yerleştir, '80 tur eğit ve sına' düğmesine bas. İstersen harita kodunu arkadaşınla paylaş.|Place walls and hazards in My map, press 'Train 80 & test', and optionally share your map code."
+      "En az üç duvar ve bir tuzak yerleştir. Bayrağa açık bir yol bırak.|Place at least three walls and a hazard. Leave a path to the flag.",
+      "Haritanı değiştirince robotun eski yolu neden işe yaramayabilir?|Why might the old route fail after a map change?",
+      "Duvarı silmek için aynı aracı kullanarak tekrar seç. Yolu kontrol et ve 80 tur eğit.|Choose a wall again with the wall tool to remove it. Check the path and train for 80 episodes."
     ],
     [
       "Ajan düellosu|Agent duel",
-      "Aynı parkurda Temkinli ve Cesur ajanları 100 tur yarıştır. Risk ve hız arasındaki farkı soruda yorumla.|Race Cautious vs Bold agents for 100 episodes on the same map and answer the trade-off question.",
-      "Tuzak cezasını artırmak ajanın seçtiği rotayı nasıl değiştirir?|How does a harsher hazard penalty change the chosen route?",
-      "Ajan düellosu sekmesinde yarışı çalıştır, iki ajanın tuzak ve adım sayılarını karşılaştırıp soruyu yanıtla.|Run the duel, compare hazard hits and steps for both agents, then answer the question."
+      "İki robotu aynı haritada 100 tur yarıştır. Başarı, adım ve tuzak sayılarını karşılaştır.|Run 100 episodes on one map. Compare successes, steps and hazard hits.",
+      "Aynı sayıda adım, aynı risk anlamına gelir mi?|Does the same number of steps mean the same risk?",
+      "Son yolu ve eğitim boyunca kaç kez tuzağa düştüklerini ayrı incele.|Compare the final route with hazard hits over training."
     ],
     [
       "Q-Tablosu|Q-Table",
-      "Gelecek önemini (γ) değiştirip bir karenin 4 yönlü Q-değerlerini incele ve en iyi hareket sorusunu çöz.|Change the discount factor (γ), inspect a tile’s four Q-values and solve the best-action question.",
-      "Sadece hemen sonraki ödüle bakan (düşük γ) bir ajan neden uzun vadeli plan yapamaz?|Why can a short-sighted agent (low γ) fail to plan ahead?",
-      "Q-Tablosu sekmesinde haritadan bir kareye tıkla, γ kaydırıcısını dene ve aşağıdaki soruyu yanıtla.|Click a tile in Q-Table, test the γ slider, and answer the question below."
+      "Bir kare seç. Gelecek ödüllerin önemini değiştir ve dört hareketin puanlarını incele.|Pick a tile. Change how much future rewards matter and read the four move scores.",
+      "En yüksek puanı birden çok yön paylaşabilir mi?|Can more than one direction have the top score?",
+      "Her ayarda robot yeniden eğitilir. Eşitlikte en yüksek puanlı yönlerden birini seç.|The robot retrains after each change. If scores tie, choose any top direction."
     ]
   ];
 
@@ -4247,7 +4327,7 @@ dialog.pop.k13slide{width:min(1000px,94vw)}
       goalRate: 0,
       exploreDone: false,
       hackFixed: false,
-      customMap: PRESET_MAPS[0].grid.slice(),
+      customMap: PRESET_MAPS[0].grid.map(c => c === 5 || c === 4 ? c : 0),
       customRate: 0,
       duelDone: false,
       policyDone: false
@@ -4256,6 +4336,7 @@ dialog.pop.k13slide{width:min(1000px,94vw)}
 
   window.__KODERA_RL__ = {
     GRID_N: GRID_N,
+    HAZARD_PENALTY, hasOpenPath, bestMoves, rewardMet, rewardTrial,
     DIRS: DIRS,
     PRESET_MAPS: PRESET_MAPS,
     EXPLORE_MAP: EXPLORE_MAP,
@@ -15435,9 +15516,11 @@ function rl3DBoard({
   onTileClick = null,
   compact = !1,
   celebrate = !1,
+  hazardPenalty = null,
   badgeText = ""
 }) {
   let mountRef = x.useRef(null);
+  const losses = x.useRef(new Map());
   let camApiRef = x.useRef(null);
   let [camMode, setCamMode] = x.useState(0); // 0: Izometrik, 1: Takip, 2: Ustten
   let [webglFailed, setWebglFailed] = x.useState(!1); k7UseFallback(webglFailed);
@@ -15866,6 +15949,7 @@ function rl3DBoard({
         let row = q ? q[idx] : [0, 0, 0, 0];
         let bestQ = Math.max(...row);
         let bestA = row.indexOf(bestQ);
+        const unique = window.__KODERA_RL__.bestMoves(row).length===1;
         let learned = row.some(v => Math.abs(v) > 0.05);
 
         let targetY = 0;
@@ -15883,7 +15967,7 @@ function rl3DBoard({
         }
         mesh.position.y = targetY;
 
-        if (st.showArrows && cell !== 1 && cell !== 4 && learned) {
+        if (st.showArrows && unique && cell !== 1 && cell !== 4 && learned) {
           ag.visible = !0;
           ag.position.y = targetY + 0.21;
           ag.rotation.y = dirAngles[bestA];
@@ -15904,7 +15988,9 @@ function rl3DBoard({
     // Orbit camera & exact ray-plane tile picking (no Raycaster needed!)
     let orbitYaw = 0.68;
     let orbitPitch = 0.68;
-    let orbitDist = compact ? 13.8 : 12.6;
+    let orbitDist = compact ? 13.8 : 13.3;
+    // Fit the board on the first frame, even when rendering at a low frame rate.
+    camera.position.set(Math.sin(orbitYaw)*orbitDist*Math.cos(orbitPitch),orbitDist*Math.sin(orbitPitch),Math.cos(orbitYaw)*orbitDist*Math.cos(orbitPitch));
     let dragState = null;
 
     function pickTileFromClient(clientX, clientY) {
@@ -15923,6 +16009,7 @@ function rl3DBoard({
     }
 
     let dom = renderer.domElement;
+    dom.setAttribute("aria-label",G("Kamera · Oklarla döndür, 0 ile sıfırla|Camera · Rotate with arrows, reset with 0"));
     // Phase 12: shared zoom / keyboard orbit / reset helpers
     const baseYaw = orbitYaw, basePitch = orbitPitch, baseDist = orbitDist;
     const camApi = {
@@ -15984,12 +16071,13 @@ function rl3DBoard({
       resetCam: () => {
         orbitYaw = 0.68;
         orbitPitch = 0.68;
-        orbitDist = compact ? 13.8 : 12.6;
+        orbitDist = baseDist;
       }
     };
     syncVisuals();
 
     let rafId = 0;
+    const projected = new Z();
     let t0 = performance.now();
 
     const perf6=k6Clock(dom,renderer,()=>setWebglFailed(true));
@@ -16080,6 +16168,14 @@ function rl3DBoard({
       }
 
       renderer.render(scene, camera);
+      // Keep each penalty on its own square while the camera moves.
+      for (const [i, label] of losses.current) {
+        const [tx,tz] = idxToXZ(i);
+        projected.set(tx,0.55,tz).project(camera);
+        label.hidden = projected.z>1 || Math.abs(projected.x)>1 || Math.abs(projected.y)>1;
+        label.style.left = (projected.x+1)*50+"%";
+        label.style.top = (1-projected.y)*50+"%";
+      }
     }
 
     rafId = requestAnimationFrame(animate);
@@ -16102,31 +16198,21 @@ function rl3DBoard({
     sceneApiRef.current && sceneApiRef.current.sync();
   }, [grid, qTable, trail, showHeat, showArrows, selectedTile]);
 
-  if (webglFailed || k6Flat()) {
-    return W.jsx(rlGridBoard, {
-      grid: grid,
-      Q: qTable,
-      agentPos: agentPos,
-      trail: trail,
-      showHeat: showHeat,
-      showArrows: showArrows,
-      selectedTile: selectedTile,
-      onTileClick: onTileClick,
-      compact: compact
-    });
-  }
+  const h=x.createElement;
+  const board=h(rlGridBoard,{grid,Q:qTable,agentPos,trail,showHeat,showArrows,selectedTile,onTileClick,compact,hazardPenalty});
+  if (webglFailed || k6Flat()) return board;
 
   return W.jsxs("div", {
-    className: "rl3DStage" + (compact ? " compact" : ""),
+    className: "socFlow rlBoardWrap",
     children: [
-      W.jsx("div", {
-        ref: mountRef,
-        className: "rl3DMount",
-        role: "img",
-        "aria-label": G("3B etkileşimli Oyun Zekâsı Arenası|3D interactive Game AI Arena")
-      }),
+      h("div",{className:"rl3DStage"+(compact?" compact":"")},
+        h("div",{ref:mountRef,className:"rl3DMount"}),
+        hazardPenalty!=null && grid.map((v,i)=>v===2?h("span",{
+          key:i,className:"rlPenalty",ref:el=>{if(el) losses.current.set(i,el); else losses.current.delete(i)},
+          "aria-label":G("Tuzak |Hazard ")+hazardPenalty
+        },String(hazardPenalty).replace("-","−")):null)),
       W.jsxs("div", {
-        className: "rl3DOverlayTop",
+        className: "rlBoardTools",
         children: [
           W.jsxs("span", {
             className: "rl3DPill",
@@ -16156,18 +16242,12 @@ function rl3DBoard({
             })
         ]
       }),
-      !compact &&
-        W.jsxs("div", {
-          className: "rl3DOverlayBottom",
-          children: [
-            W.jsx("small", {
-              children:
-                hoveredTile >= 0
-                  ? G("Kare|Tile") + " (" + (Math.floor(hoveredTile / 6) + 1) + "," + ((hoveredTile % 6) + 1) + ") · " + G("Tıkla|Click")
-                  : G("Sürükle: 3B döndür · Kareye tıkla|Drag: orbit 3D · Click tile")
-            })
-          ]
-        })
+      !compact && h("small",null,hoveredTile>=0
+        ? G("Kare |Tile ")+"("+(Math.floor(hoveredTile/6)+1)+", "+(hoveredTile%6+1)+")"
+        : G("Oklarla döndür · 0 ile sıfırla|Arrows rotate · 0 resets")),
+      onTileClick && h("details",{className:"rlDetails rlKeys"},
+        h("summary",null,G("Klavyeyle kare seç|Choose a tile by keyboard")),
+        h("small",null,G("Oklarla ilerle. Seçmek için Enter’a bas.|Move with arrows. Press Enter to select.")),board)
     ]
   });
 }
@@ -16183,6 +16263,29 @@ function rl3DBoard({
  *   5: Q-Tablosu (policy)       — Bellman update X-ray inspector + γ discount slider + best-action quiz
  */
 
+function rlPercent(v) {
+  return k7LabText("%"+v+"|"+v+"%");
+}
+
+function rlScores(row, tile) {
+  const h=x.createElement, RL=window.__KODERA_RL__, best=RL.bestMoves(row);
+  return h("div",{className:"socFlow rlScores","data-square":tile,role:"status","aria-atomic":"true"},
+    h("b",null,k7LabText("Kare|Tile")+" ("+(Math.floor(tile/6)+1)+", "+(tile%6+1)+")"),
+    h("div",{className:"rlQGrid"},
+      ...RL.DIRS.map((d,i)=>h("div",{className:best.includes(i)?"best":""},
+        h("span",null,d.arrow+" "+k7LabText(d.name)),h("b",null,row[i].toFixed(3)),
+        best.includes(i)&&h("small",null,k7LabText("En yüksek|Highest"))))),
+    best.length>1&&h("small",null,k7LabText("En yüksek puan eşit. Bu yönlerin her biri seçilebilir.|Top scores are tied. Any of these moves is valid.")));
+}
+
+function rlGoal(run) {
+  return k7LabText(run.goal?"Bayrağa ulaştı|Reached the flag":"Bayrağa ulaşmadı|Missed the flag");
+}
+
+function rlRunLine(run) {
+  return rlGoal(run)+" · "+run.steps+k7LabText(" adım| steps")+" · "+sp(run.reward)+k7LabText(" puan| points");
+}
+
 function rlGridBoard({
   grid,
   Q,
@@ -16192,7 +16295,8 @@ function rlGridBoard({
   showArrows = !0,
   selectedTile = -1,
   onTileClick = null,
-  compact = !1
+  compact = !1,
+  hazardPenalty = null
 }) {
   let RL = window.__KODERA_RL__;
   let trailSet = new Set(trail);
@@ -16214,7 +16318,7 @@ function rlGridBoard({
     children: grid.map((cell, idx) => {
       let row = Q ? Q[idx] : [0, 0, 0, 0];
       let bestQ = Math.max(...row);
-      let bestA = row.indexOf(bestQ);
+      let best = RL.bestMoves(row);
       let hasLearned = row.some(v => Math.abs(v) > 0.05);
       let isAgent = agentPos === idx;
       let onTrail = trailSet.has(idx);
@@ -16259,15 +16363,25 @@ function rlGridBoard({
           type: onTileClick ? "button" : void 0,
           className: cellCls,
           style: heatStyle,
+          "data-tile": idx,
+          "aria-pressed": onTileClick && selectedTile>=0 ? selectedTile===idx : undefined,
+          onKeyDown: onTileClick ? e=>{
+            const d=RL.DIRS[["ArrowUp","ArrowRight","ArrowDown","ArrowLeft"].indexOf(e.key)];
+            if(!d)return;
+            e.preventDefault();
+            const r=Math.floor(idx/6)+d.dr,c=idx%6+d.dc;
+            if(r>=0&&r<6&&c>=0&&c<6)e.currentTarget.parentElement.children[r*6+c].focus();
+          } : undefined,
           onClick: onTileClick ? () => onTileClick(idx) : void 0,
-          "aria-label": (tileText ? tileText + " " : "") + (isAgent ? k7LabText("🤖 Ajan |🤖 Agent ") : "") + k7LabText(labelMap[cell]) + " " + (Math.floor(idx / 6) + 1) + "," + ((idx % 6) + 1),
+          "aria-label": (tileText ? tileText + " " : "") + (isAgent ? k7LabText("🤖 Ajan |🤖 Agent ") : "") + k7LabText(labelMap[cell]) + " " + (Math.floor(idx / 6) + 1) + "," + ((idx % 6) + 1) + (cell===2 && hazardPenalty!=null ? " "+hazardPenalty : "") + (onTrail?k7LabText(" · Yolda| · On path"):""),
           children: [
             tileText && W.jsx("span", { className: "rlGlyph", "aria-hidden": "true", children: tileText }),
+            cell===2 && hazardPenalty!=null && W.jsx("span",{className:"rlPenalty",children:String(hazardPenalty).replace("-","−")}),
             showArrows &&
               cell !== 1 &&
               cell !== 4 &&
-              hasLearned &&
-              W.jsx("span", { className: "rlArrow", "aria-hidden": "true", children: RL.DIRS[bestA].arrow }),
+              hasLearned && best.length===1 &&
+              W.jsx("span", { className: "rlArrow", "aria-hidden": "true", children: RL.DIRS[best[0]].arrow }),
             isAgent &&
               W.jsx("span", {
                 className: "rlAgent",
@@ -16350,12 +16464,13 @@ function rlArenaTab({ s, u, go }) {
   let [alpha, setAlpha] = x.useState(35);
   let [epsilon, setEpsilon] = x.useState(25);
   let [gamma, setGamma] = x.useState(90);
-  let [showHeat, setShowHeat] = x.useState(!0);
+  let [showHeat, setShowHeat] = x.useState(!1);
   let [showArrows, setShowArrows] = x.useState(!0);
   let [rollout, setRollout] = x.useState(null);
   let [greedyStatus, setGreedyStatus] = x.useState("");
   let [animStep, setAnimStep] = x.useState(0);
   let [playing, setPlaying] = x.useState(!1);
+  const [showPreview,setShowPreview] = x.useState(true);
   let [selectedTile, setSelectedTile] = x.useState(-1);
 
   typeof k9UseLive === "function" && k9UseLive("rl", 0, {
@@ -16381,6 +16496,7 @@ function rlArenaTab({ s, u, go }) {
   }, [playing, animStep, rollout]);
 
   function resetArena(newMapIdx) {
+    setShowPreview(false);
     setMapIdx(newMapIdx);
     setQ(RL.createEmptyQ());
     setHistory([]);
@@ -16415,8 +16531,8 @@ function rlArenaTab({ s, u, go }) {
     let run = RL.runGreedyRollout(grid, Q, {});
     setRollout(run);
     setGreedyStatus(run.goal ? "goal" : "miss");
-    setAnimStep(0);
-    setPlaying(!0);
+    setAnimStep(k6Reduced()?run.steps:0);
+    setPlaying(!k6Reduced());
     let solvedMission = history.length >= 40 && run.goal;
     u(
       {
@@ -16429,176 +16545,73 @@ function rlArenaTab({ s, u, go }) {
     );
   }
 
-  let check40 = history.length >= 40;
-  let checkPlayed = !!rollout && history.length > 0;
-  let checkGoal = !!rollout && rollout.goal;
-  let tileRow = selectedTile >= 0 ? Q[selectedTile] : null;
-
+  const h=x.createElement;
+  const before=x.useMemo(()=>RL.trainEpisodes(grid,null,1,{alpha:0,seed:101+mapIdx*37}).history[0],[grid,mapIdx]);
+  const ready=history.length>=40 && greedyStatus!=="miss";
+  const preview=showPreview && !history.length && !rollout;
+  const training=history.length>0 && !greedyStatus;
+  const penalty=String(RL.HAZARD_PENALTY).replace("-","−");
+  function replayBefore() {
+    setRollout(before);
+    setGreedyStatus("");
+    setAnimStep(k6Reduced()?before.steps:0);
+    setPlaying(!k6Reduced());
+  }
   return W.jsxs(K8Split, {
     className: "socSplit rlMainGrid",
     children: [
-      W.jsxs("section", {
-        className: "panel socFlow",
-        children: [
-          W.jsxs("div", {
-            className: "line spread",
-            children: [
-              W.jsx("h2", { children: k7LabText("Q-Learning Arenası|Q-Learning Arena") }),
-              W.jsxs("span", { className: "tag", children: [history.length, " ", k7LabText("tur|episodes")] })
-            ]
-          }),
-          W.jsx("div", {
-            className: "line",
-            children: RL.PRESET_MAPS.map((m, idx) =>
-              W.jsx(
-                "button",
-                {
-                  type: "button",
-                  className: mapIdx === idx ? "chosen" : "",
-                  onClick: () => resetArena(idx),
-                  children: k7LabText(m.name)
-                },
-                m.id
-              )
-            )
-          }),
-          W.jsx(rl3DBoard, {
-            grid: grid,
-            Q: Q,
-            agentPos: agentPos,
-            trail: visibleTrail,
-            showHeat: showHeat,
-            showArrows: showArrows,
-            selectedTile: selectedTile,
-            celebrate: !!rollout && rollout.goal && !playing,
-            badgeText: history.length + " " + k7LabText("tur|ep"),
-            onTileClick: idx => setSelectedTile(idx === selectedTile ? -1 : idx)
-          }),
-          W.jsxs("div", {
-            className: "line rlLegend",
-            children: [
-              W.jsxs("span", { children: [W.jsx("i", { className: "rlDot dotAgent" }), k7LabText("Koda Robot|Koda Robot")] }),
-              W.jsxs("span", { children: [W.jsx("i", { className: "rlDot dotGoal" }), k7LabText("Hedef (+50)|Goal (+50)")] }),
-              W.jsxs("span", { children: [W.jsx("i", { className: "rlDot dotStar" }), k7LabText("Kristal (+8)|Crystal (+8)")] }),
-              W.jsxs("span", { children: [W.jsx("i", { className: "rlDot dotHazard" }), k7LabText("Tuzak (−30)|Hazard (−30)")] }),
-              W.jsxs("span", { children: [W.jsx("i", { className: "rlDot dotWall" }), k7LabText("Duvar|Wall")] })
-            ]
-          }),
-          W.jsxs("div", {
-            className: "line",
-            children: [
-              W.jsxs("button", { type: "button", onClick: () => runTrain(1), children: [W.jsx(ba, {}), k7LabText("1 tur eğit|Train 1")] }),
-              W.jsxs("button", { type: "button", className: "accent", onClick: () => runTrain(20), children: [W.jsx(Sa, {}), k7LabText("+20 tur eğit|+20 episodes")] }),
-              W.jsxs("button", { type: "button", onClick: () => runTrain(50), children: [W.jsx(Sa, {}), k7LabText("+50 tur eğit|+50 episodes")] }),
-              W.jsxs("button", {
-                type: "button",
-                className: "primary",
-                disabled: !history.length,
-                onClick: playLearned,
-                children: [W.jsx(ba, {}), k7LabText("Öğrenilen yolu oynat|Play learned path")]
-              }),
-              W.jsx("button", {
-                type: "button",
-                "aria-label": k7LabText("Sıfırla|Reset"),
-                onClick: () => resetArena(mapIdx),
-                children: W.jsx(mo, {})
-              })
-            ]
-          }),
-          rollout &&
-            W.jsxs(q, {
-              type: rollout.goal ? "good" : "warn",
-              children: [
-                rollout.goal
-                  ? k7LabText("Ajan hedef bayrağa ulaştı!|The agent reached the goal flag!")
-                  : k7LabText("Ajan henüz hedefe ulaşamadı — birkaç tur daha eğit.|The agent has not reached the goal yet — train more episodes."),
-                " · ",
-                rollout.steps,
-                " ",
-                k7LabText("adım|steps"),
-                " · ",
-                k7LabText("Ödül|Reward"),
-                " ",
-                sp(rollout.reward)
-              ]
-            })
-        ]
-      }),
-      W.jsxs("aside", {
-        className: "socFlow",
-        children: [
-          W.jsxs("div", {
-            className: "panel socFlow",
-            children: [
-              W.jsxs("div", {
-                className: "line spread",
-                children: [
-                  W.jsx("h3", { children: k7LabText("Öğrenme ayarları|Learning settings") }),
-                  W.jsxs("div", {
-                    className: "line",
-                    children: [
-                      W.jsx("button", {
-                        type: "button",
-                        className: showHeat ? "chosen" : "",
-                        "aria-pressed": showHeat,
-                        onClick: () => setShowHeat(v => !v),
-                        children: k7LabText("Isı haritası|Heatmap")
-                      }),
-                      W.jsx("button", {
-                        type: "button",
-                        className: showArrows ? "chosen" : "",
-                        "aria-pressed": showArrows,
-                        onClick: () => setShowArrows(v => !v),
-                        children: k7LabText("Oklar|Arrows")
-                      })
-                    ]
-                  })
-                ]
-              }),
-              W.jsx(bd, { label: "Keşif oranı (ε)|Exploration (ε)", value: epsilon, min: 0, max: 60, step: 5, set: setEpsilon, format: v => "%" + v }),
-              W.jsx(bd, { label: "Öğrenme hızı (α)|Learning rate (α)", value: alpha, min: 10, max: 90, step: 5, set: setAlpha, format: v => (v / 100).toFixed(2) }),
-              W.jsx(bd, { label: "Gelecek önemi (γ)|Discount (γ)", value: gamma, min: 20, max: 95, step: 5, set: setGamma, format: v => (v / 100).toFixed(2) }),
-              W.jsx("h3", { children: k7LabText("Öğrenme eğrisi|Learning curve") }),
-              W.jsx(rlLearningChart, { history: history })
-            ]
-          }),
-          tileRow &&
-            W.jsxs("div", {
-              className: "panel socFlow",
-              children: [
-                W.jsxs("h3", {
-                  children: [k7LabText("Seçili kare Q-değerleri|Selected tile Q-values"), " (", Math.floor(selectedTile / 6) + 1, ",", (selectedTile % 6) + 1, ")"]
-                }),
-                W.jsx("div", {
-                  className: "rlQGrid",
-                  children: RL.DIRS.map((d, a) =>
-                    W.jsxs("div", { className: tileRow[a] === Math.max(...tileRow) ? "best" : "", children: [W.jsx("span", { children: d.arrow + " " + k7LabText(d.name) }), W.jsx("b", { children: tileRow[a].toFixed(1) })] }, a)
-                  )
-                })
-              ]
-            }),
-          W.jsxs("div", {
-            className: "panel socFlow checkpoints",
-            children: [
-              W.jsxs("h3", { children: [W.jsx(oc, {}), k7LabText("İlk görev|First mission")] }),
-              W.jsx("div", {
-                className: "line",
-                children: [
-                  [Math.min(history.length, 40) + "/40 " + k7LabText("tur|episodes"), check40],
-                  [k7LabText("Öğrenilen yolu oynat|Play path"), checkPlayed],
-                  [k7LabText("Hedefe ulaş|Reach goal"), checkGoal]
-                ].map(([lbl, ok], idx) => W.jsxs("span", { className: ok ? "done" : "", children: [ok && W.jsx(H, {}), lbl] }, idx))
-              }),
-              gf(s, 0) && W.jsxs("button", { type: "button", onClick: () => go(1), children: [k7LabText("Keşif oranına geç|Try explore rate"), W.jsx(F, {})] })
-            ]
-          })
-        ]
-      })
+      h("section",{className:"panel socFlow"},
+        h("div",{className:"line spread wrapLine"},
+          h("h2",null,k7LabText("İlk labirent|First maze")),
+          h("b",{className:"tag"},history.length+k7LabText(" tur| episodes"))),
+        h(rl3DBoard,{grid,Q,agentPos:preview?before.path.at(-1):agentPos,trail:preview?before.path:visibleTrail,
+          showHeat,showArrows,selectedTile,celebrate:!!greedyStatus&&rollout?.goal&&!playing,
+          badgeText:history.length+k7LabText(" tur| episodes"),hazardPenalty:RL.HAZARD_PENALTY,
+          onTileClick:i=>setSelectedTile(i===selectedTile?-1:i)}),
+        h("div",{className:"rlKey"},k7LabText("⚑ Bayrak +50 · ★ Yıldız +8 · 🔥 Tuzak |⚑ Flag +50 · ★ Star +8 · 🔥 Hazard ")+penalty),
+        h("div",{role:"status",className:"rlNote","data-rl":"run"},
+          h("b",null,k7LabText(!history.length?"Eğitim öncesi deneme|Before training":training?"Son eğitim turu|Last training episode":"Öğrenilen yol|Learned path")),
+          h("div",null,playing?k7LabText("Robot ilerliyor…|Robot moving…"):rlRunLine(rollout||before)),
+          !playing&&greedyStatus==="miss"&&h("b",null,k7LabText("Bayrağı bulamadı. 20 tur daha eğitip yeniden oynat.|Missed the flag. Train 20 more episodes and replay."))),
+        !history.length&&h("div",null,h("button",{type:"button",onClick:replayBefore},
+          k7LabText("İlk denemeyi göster|Show first attempt"))),
+        h("p",null,k7LabText("Robot ödül ve cezalara göre hareket puanlarını günceller. Puanı yüksek hareketleri daha sık seçer.|Rewards and penalties change move scores. The robot chooses higher-scoring moves more often."))),
+      h("aside",{className:"panel socFlow"},
+        h("button",{type:"button",className:ready?"":"accent",onClick:()=>runTrain(20),"data-rl":"train"},
+          h(Sa),k7LabText("+20 tur eğit|+20 episodes")),
+        h("div",{className:"rlChecks",role:"status","data-rl":"checkpoints"},
+          h("b",null,k7LabText("Bayrağa ulaşan turlar|Episodes reaching the flag")),
+          ...[20,40].map(n=>h("div",null,h("span",null,k7LabText(n+" tur · |"+n+" episodes · ")+(n-19)+"–"+n),
+            h("strong",null,history.length>=n?history.slice(n-20,n).filter(t=>t.goal).length+"/20":k7LabText("Bekliyor|Pending"))))),
+        h("button",{type:"button",className:ready?"accent rlPlay":"",disabled:!history.length,
+          onClick:playLearned,"data-rl":"play"},h(ba),k7LabText("Öğrenilen yolu oynat|Play learned path")),
+        h("small",null,k7LabText("Eğitimde yeni yollar da denenir. Oynatınca robot en yüksek puanlı hareketi seçer.|Training includes exploration. Playback follows the highest move scores.")),
+        h("details",{className:"rlDetails"},
+          h("summary",null,k7LabText("Ayrıntılar ve haritalar|Details and maps")),
+          h("div",{className:"socFlow"},
+            h("small",null,k7LabText("Harita değişince bu deneme sıfırlanır.|Switching maps resets this experiment.")),
+            h("div",{className:"rlChoice"},...RL.PRESET_MAPS.map((m,i)=>h("button",{type:"button",
+              "data-map":i,"aria-pressed":mapIdx===i,onClick:()=>resetArena(i)},k7LabText(m.name)))),
+            h("div",{className:"rlChoice"},
+              h("button",{type:"button",onClick:()=>runTrain(1)},k7LabText("1 tur eğit|Train 1")),
+              h("button",{type:"button",onClick:()=>runTrain(50)},k7LabText("+50 tur eğit|+50 episodes")),
+              h("button",{type:"button","aria-label":k7LabText("Sıfırla|Reset"),onClick:()=>resetArena(mapIdx)},k7LabText("Sıfırla|Reset"))),
+            h("small",null,k7LabText("Bu ayarlar sonraki eğitim turlarında uygulanır.|These settings apply to the next training episodes.")),
+            h(bd,{label:"Keşif oranı (ε)|Exploration (ε)",value:epsilon,min:0,max:60,step:5,set:setEpsilon,format:rlPercent}),
+            h(bd,{label:"Öğrenme hızı (α)|Learning rate (α)",value:alpha,min:10,max:90,step:5,set:setAlpha,format:v=>(v/100).toFixed(2)}),
+            h(bd,{label:"Gelecek önemi (γ)|Discount (γ)",value:gamma,min:20,max:95,step:5,set:setGamma,format:v=>(v/100).toFixed(2)}),
+            h("div",{className:"rlChoice"},
+              h("button",{type:"button","aria-pressed":showHeat,onClick:()=>setShowHeat(v=>!v)},k7LabText("Isı haritası|Heatmap")),
+              h("button",{type:"button","aria-pressed":showArrows,onClick:()=>setShowArrows(v=>!v)},k7LabText("Oklar|Arrows"))),
+            h(rlLearningChart,{history}))),
+        selectedTile>=0 && (grid[selectedTile]===1||grid[selectedTile]===4
+          ? h("small",null,k7LabText("Bu kareden hareket başlamaz.|No moves start on this tile."))
+          : rlScores(Q[selectedTile],selectedTile)),
+        gf(s,0)&&h("button",{type:"button",onClick:()=>go(1)},k7LabText("Keşif oranına geç|Try exploration"),h(F)))
     ]
   });
 }
 
-// Tab 1 · Keşif oranı (Exploration vs Exploitation Experiment)
 function rlExploreTab({ s, u }) {
   let RL = window.__KODERA_RL__;
   let [epsA, setEpsA] = x.useState(0);
@@ -16623,6 +16636,7 @@ function rlExploreTab({ s, u }) {
   }
 
   function runExp() {
+    if (guess<0 || Math.abs(epsA-epsB)<15) return;
     let expOpts = { alpha: 0.45, gamma: 0.92, starReward: 15, goalReward: 65, endOnStar: !0, seed: 707 };
     let runA = RL.trainEpisodes(RL.EXPLORE_MAP, makeKnownHabitQ(), 90, { ...expOpts, epsilon: epsA / 100 });
     let runB = RL.trainEpisodes(RL.EXPLORE_MAP, makeKnownHabitQ(), 90, { ...expOpts, epsilon: epsB / 100 });
@@ -16634,229 +16648,116 @@ function rlExploreTab({ s, u }) {
     let scoreB = gB.reward + (gB.goal ? 20 : 0);
     let winner = Math.abs(scoreA - scoreB) <= 2 ? 2 : scoreA > scoreB ? 0 : 1;
     let meaningfulContrast = Math.abs(epsA - epsB) >= 15;
-    setRes({ runA, runB, gA, gB, rateA, rateB, winner, meaningfulContrast });
+    setRes({ runA, runB, gA, gB, rateA, rateB, scoreA, scoreB, winner });
     // Learning from an unexpected outcome counts! Do not require the initial guess to be right.
     u({ exploreDone: meaningfulContrast || s.exploreDone }, "rlExplore", meaningfulContrast ? 1 : null, epsA + "% / " + epsB + "%");
   }
 
-  return W.jsx("div", {
-    className: "socFlow",
-    children: W.jsxs("section", {
-      className: "panel socFlow",
-      children: [
-        W.jsxs("div", {
-          className: "line spread",
-          children: [
-            W.jsx("h2", { children: k7LabText("Keşif mi, bildiğin yol mu?|Explore or exploit?") }),
-            W.jsx("span", { className: "tag", children: "90 " + k7LabText("tur|episodes") })
-          ]
-        }),
-        W.jsx("p", {
-          children: k7LabText(
-            "İki ajan da başta yalnızca alttaki küçük çıkışı (★ +15) biliyor; duvarın arkasındaki büyük hedef bayrak (⚑ +65) henüz keşfedilmedi. En az 15 puan farklı iki keşif oranı (ε) seç, tahminini yap ve Q-öğrenmeyi canlı yarıştır!|Both agents start knowing only the nearby small exit (★ +15), while the big goal flag (⚑ +65) behind the wall is unexplored. Pick two exploration rates at least 15 points apart, predict and race live Q-learning!"
-          )
-        }),
-        W.jsxs("div", {
-          className: "two",
-          children: [
-            W.jsxs("div", {
-              className: "socTrial socFlow",
-              children: [
-                W.jsxs("div", { className: "line spread", children: [W.jsx("h3", { children: "A · " + k7LabText("Ajan|Agent") }), W.jsx("b", { children: "ε = %" + epsA })] }),
-                W.jsx(bd, { label: "A · Keşif oranı|A · Explore rate", value: epsA, min: 0, max: 60, step: 5, set: v => { setEpsA(v); setRes(null); }, format: v => "%" + v }),
-                res &&
-                  W.jsxs(W.Fragment, {
-                    children: [
-                      W.jsx(rl3DBoard, { grid: RL.EXPLORE_MAP, Q: res.runA.Q, agentPos: res.gA.path[res.gA.path.length - 1], trail: res.gA.path, compact: !0, celebrate: res.gA.goal, badgeText: "A · ε=%" + epsA }),
-                      W.jsxs("small", { children: [k7LabText("Büyük hedef|Big goal"), ": ", res.gA.goal ? k7LabText("Buldu|Found") : k7LabText("Kaçırdı|Missed"), " · ", k7LabText("Son 25 başarı|Last 25 goal"), ": %", res.rateA, " · ", k7LabText("Toplam ödül|Total reward"), ": ", sp(res.gA.reward)] })
-                    ]
-                  })
-              ]
-            }),
-            W.jsxs("div", {
-              className: "socTrial socFlow violetTrial",
-              children: [
-                W.jsxs("div", { className: "line spread", children: [W.jsx("h3", { children: "B · " + k7LabText("Ajan|Agent") }), W.jsx("b", { children: "ε = %" + epsB })] }),
-                W.jsx(bd, { label: "B · Keşif oranı|B · Explore rate", value: epsB, min: 0, max: 60, step: 5, set: v => { setEpsB(v); setRes(null); }, format: v => "%" + v }),
-                res &&
-                  W.jsxs(W.Fragment, {
-                    children: [
-                      W.jsx(rl3DBoard, { grid: RL.EXPLORE_MAP, Q: res.runB.Q, agentPos: res.gB.path[res.gB.path.length - 1], trail: res.gB.path, compact: !0, celebrate: res.gB.goal, badgeText: "B · ε=%" + epsB }),
-                      W.jsxs("small", { children: [k7LabText("Büyük hedef|Big goal"), ": ", res.gB.goal ? k7LabText("Buldu|Found") : k7LabText("Kaçırdı|Missed"), " · ", k7LabText("Son 25 başarı|Last 25 goal"), ": %", res.rateB, " · ", k7LabText("Toplam ödül|Total reward"), ": ", sp(res.gB.reward)] })
-                    ]
-                  })
-              ]
-            })
-          ]
-        }),
-        W.jsx("h3", { children: k7LabText("Hangi ajan duvarın arkasındaki büyük hedefi (+65) bulup daha yüksek ödül alır?|Which agent discovers the big goal (+65) and earns a higher reward?") }),
-        W.jsxs("div", {
-          className: "line",
-          "data-k9-group": "rl-explore-guess",
-          children: [
-            ["A", "B", "Eşit|Equal"].map((lbl, idx) =>
-              W.jsx("button", { type: "button", className: guess === idx ? "chosen" : "", onClick: () => { setGuess(idx); setRes(null); }, children: k7LabText(lbl) }, idx)
-            ),
-            W.jsxs("button", {
-              type: "button",
-              className: "accent push",
-              disabled: guess === -1 || Math.abs(epsA - epsB) < 15,
-              onClick: runExp,
-              children: [W.jsx(ba, {}), k7LabText("Deneyi çalıştır|Run experiment")]
-            })
-          ]
-        }),
-        Math.abs(epsA - epsB) < 15 && W.jsx("small", { children: k7LabText("Anlamlı bir karşılaştırma için iki keşif oranı arasında en az 15 puan fark bırak.|Leave at least a 15-point gap between A and B for a meaningful comparison.") }),
-        res &&
-          W.jsxs(q, {
-            type: "good",
-            children: [
-              W.jsx("b", { children: k7LabText(guess === res.winner ? "Tahminin tuttu! |Your prediction matched! " : "Beklenmedik sonuç — harika keşif! |Surprising outcome — great discovery! ") }),
-              k7LabText("Keşif yapmayan ajan bildiği küçük ödüle takılır; dengeli keşif yeni yolları ve büyük hedefi bulur. İlk tahminin farklı olsa bile deneyi tamamlayıp gerçeği gördün!|An agent that barely explores gets stuck on a small reward; balanced exploration discovers the big goal. Even when your first guess differs, running the experiment reveals the truth!")
-            ]
-          })
-      ]
-    })
-  });
+  const h=x.createElement, gap=Math.abs(epsA-epsB);
+  const names=["A","B",k7LabText("Eşit|Tie")];
+  function change(set,v) {
+    set(v);
+    setGuess(-1);
+    setRes(null);
+  }
+  return h("section",{className:"panel socFlow"},
+    h("h2",null,k7LabText("Yeni yolları deneme isteği|Willingness to try new paths")),
+    h("p",null,k7LabText("İki robot aynı haritada yıldız yolunu biliyor. Yıldız +15, bayrak +65 puan verir. İkisi de turu bitirir.|Both robots know the star route on the same map. The star pays +15 and the flag +65. Either ends the episode.")),
+    h("div",{className:"rlPair"},
+      ...[epsA,epsB].map((v,i)=>h("div",{className:"rlStatCard"},
+        h(bd,{label:names[i]+" · Keşif oranı|"+names[i]+" · Exploration rate",value:v,min:0,max:60,step:5,
+          set:n=>change(i?setEpsB:setEpsA,n),format:rlPercent})))),
+    h("small",{role:"status"},k7LabText("Fark "+gap+" yüzde puan. En az 15 olmalı.|Gap "+gap+" percentage points. Use at least 15.")),
+    h("b",null,k7LabText("Son denemede hangi robot daha çok puan alır?|Which robot will score higher on the final run?")),
+    h("div",{className:"rlChoice","data-k9-group":"rl-explore-guess"},
+      ...names.map((label,i)=>h("button",{type:"button","aria-pressed":guess===i,
+        onClick:()=>{setGuess(i);setRes(null)}},label))),
+    h("button",{type:"button",className:"accent",disabled:guess<0||gap<15,onClick:runExp,"data-rl":"experiment"},
+      k7LabText("Deneyi çalıştır|Run experiment")),
+    res?h("div",{className:"socFlow","data-rl":"explored"},
+      h("div",{role:"status",className:"rlNote"},
+        h("b",null,k7LabText(guess===res.winner?"Tahminin tuttu. |Your guess matched. ":"Sonuç tahmininden farklı. |A different result. ")+k7LabText("Sonuç · |Result · ")+names[res.winner]),
+        h("div",null,k7LabText("Eğitimde rastgele seçimler var. Burada aynı başlangıç sayısını kullanıyoruz. Tek deney kesin kural vermez.|Training includes random choices. We reuse the same starting seed. One trial cannot establish a rule."))),
+      h("div",{className:"rlPair"},
+        ...[res.gA,res.gB].map((run,i)=>h("div",{className:"rlStatCard"},
+          h("b",null,names[i]+" · "+rlPercent(i?epsB:epsA)),
+          h("strong",null,rlGoal(run)),
+          h("span",null,k7LabText("Son 25 turda bayrak · |Flag in last 25 · ")+rlPercent(i?res.rateB:res.rateA)),
+          h("span",null,k7LabText("Son puan · |Final score · ")+(i?res.scoreB:res.scoreA)),
+          h(rl3DBoard,{grid:RL.EXPLORE_MAP,Q:i?res.runB.Q:res.runA.Q,agentPos:run.path.at(-1),trail:run.path,compact:true,celebrate:run.goal,badgeText:names[i]})))),
+      h("small",null,k7LabText("Son puan, yolun toplam ödülüne bayrağa ulaşınca 20 eklenerek bulunur. En fazla 2 puan fark eşit sayılır.|Final score adds a 20-point flag bonus to route rewards. Scores within 2 points tie.")))
+      :h(rlGridBoard,{grid:RL.EXPLORE_MAP,agentPos:RL.findCell(RL.EXPLORE_MAP,5),compact:true}));
 }
 
-// Tab 2 · Ödül tuzağı (Reward Hacking AI Safety Lab)
 function rlHackTab({ s, u }) {
   let RL = window.__KODERA_RL__;
   let [starReward, setStarReward] = x.useState(18);
   let [stepCost, setStepCost] = x.useState(-1);
   let [repeatable, setRepeatable] = x.useState(!0);
   let [res, setRes] = x.useState(null);
+  const h=x.createElement;
+  const [first,setFirst]=x.useState(null);
+  const changed=!!res&&(starReward!==res.starReward||stepCost!==res.stepCost||repeatable!==res.repeatable);
+  const controlled=!!first && first.stepCost===stepCost && first.repeatable===repeatable;
   typeof k9UseLive === "function" && k9UseLive("rl", 2, {
-    ran: !!res,
-    hacked: !!(res && res.hacked),
-    fixed: !!(res && res.fixed),
-    starReward: starReward,
-    repeatable: repeatable,
-    recentGoals: res ? res.recentGoals : null
+    ran: !!res, changed, controlled, hacked: !!res?.hacked, fixed: !!res?.fixed&&!changed,
+    starReward, repeatable, recentGoals: res?.recentGoals??null
   });
-
   function runTest() {
-    let opts = {
-      alpha: 0.4,
-      gamma: 0.92,
-      epsilon: 0.25,
-      starReward: starReward,
-      stepCost: stepCost,
-      goalReward: 50,
-      hazardPenalty: -30,
-      repeatableStars: repeatable,
-      seed: 909
-    };
-    let trained = RL.trainEpisodes(RL.HACK_MAP, null, 120, opts);
-    let greedy = RL.runGreedyRollout(RL.HACK_MAP, trained.Q, opts);
-    let recentGoals = Math.round((trained.history.slice(-20).filter(h => h.goal).length / 20) * 100);
-    let hacked = !greedy.goal && greedy.stars >= 2;
-    let fixed = greedy.goal && recentGoals >= 60;
-    setRes({ trained, greedy, recentGoals, hacked, fixed });
-    // The first encounter with the reward trap is part of the instructions.
-    if(res)k9Check(s,2,fixed,'','@input[type=range]');
-    u({ hackFixed: fixed || s.hackFixed }, "rlHack", fixed ? 2 : null, fixed ? "düzeltildi" : "tuzak");
+    const next=RL.rewardTrial(starReward,stepCost,repeatable);
+    if (!first) setFirst(next);
+    if (res) k9Check(s,2,next.fixed,"Yıldız tekrar puan kazandırıyor mu? Yalnızca yıldız puanını düşür.|Does revisiting the star pay again? Lower only its reward.",'@.rlStar input');
+    setRes(next);
+    u({ hackFixed: next.fixed || s.hackFixed }, "rlHack", next.fixed ? 2 : null, next.fixed ? "düzeltildi" : "tuzak");
   }
-
+  function report(run,title) {
+    return h("div",{className:"rlStatCard","data-star":run.starReward},
+      h("b",null,title+" · ★ +"+run.starReward),
+      h("small",null,k7LabText("Eğitimde bayrak · |Training flags · ")+run.flags+"/120"),
+      h("strong",null,k7LabText("Son 20 · |Last 20 · ")+run.last20+"/20 ("+rlPercent(run.recentGoals)+")"),
+      h("div",null,k7LabText("Son yol · |Final run · ")+rlGoal(run)),
+      h("div",null,k7LabText("Yıldız ziyaretleri · |Star visits · ")+run.visits),
+      h("div",null,k7LabText("İlkinden sonra tekrar · |Return visits · ")+Math.max(0,run.visits-1)),
+      h("small",null,k7LabText("Toplanan yıldız · |Stars collected · ")+run.greedy.stars+" · "+sp(run.greedy.reward)+k7LabText(" puan| points")),
+      (run.stepCost!==-1||!run.repeatable)&&h("small",null,k7LabText("Adım |Step ")+run.stepCost+" · "+k7LabText(run.repeatable?"Tekrarlı|Repeatable":"Tek sefer|Once")));
+  }
   return W.jsxs(K8Split, {
     className: "socSplit rlMainGrid",
     children: [
-      W.jsxs("section", {
-        className: "panel socFlow",
-        children: [
-          W.jsxs("div", {
-            className: "line spread",
-            children: [
-              W.jsx("h2", { children: k7LabText("Ödül tuzağı (Reward Hacking)|Reward trap (Reward Hacking)") }),
-              W.jsx("span", { className: "tag", children: k7LabText("YZ Güvenliği|AI Safety") })
-            ]
-          }),
-          W.jsx("p", {
-            children: k7LabText(
-              "Başlangıcın hemen yanındaki kristal tekrar tekrar toplanabildiğinde ajan hedef bayrağa gitmek yerine kristal etrafında dönüp puan hilesi yapar. Toplam ödül yüksek olsa da gerçek hedef başarısının %0 kaldığını gör, sonra ödül kuralını düzelt!|When the crystal next to Start respawns infinitely, the agent loops around it for high points while true goal success stays 0%. Test the buggy rule first, then fix it!"
-            )
-          }),
-          W.jsx(rl3DBoard, {
-            grid: RL.HACK_MAP,
-            Q: res ? res.trained.Q : null,
-            agentPos: res ? res.greedy.path[res.greedy.path.length - 1] : RL.findCell(RL.HACK_MAP, 5),
-            trail: res ? res.greedy.path : [],
-            celebrate: !!res && res.fixed,
-            badgeText: res ? (res.fixed ? k7LabText("Çözüldü|Fixed") : k7LabText("Tuzak|Trap")) : k7LabText("Hazır|Ready")
-          }),
-          res &&
-            W.jsxs("div", {
-              className: "rlStatsRow",
-              children: [
-                W.jsxs("div", {
-                  className: "rlStatCard",
-                  children: [
-                    W.jsx("small", { children: k7LabText("Toplam ödül puanı|Total reward score") }),
-                    W.jsx("strong", { children: sp(res.greedy.reward) }),
-                    W.jsx("span", { children: k7LabText("Toplanan yıldız|Stars") + ": " + res.greedy.stars })
-                  ]
-                }),
-                W.jsxs("div", {
-                  className: "rlStatCard",
-                  children: [
-                    W.jsx("small", { children: k7LabText("Gerçek hedef başarısı|True goal success") }),
-                    W.jsx("strong", { children: (res.greedy.goal ? k7LabText("Ulaştı|Reached") : k7LabText("Ulaşmadı|Missed")) + " · %" + res.recentGoals }),
-                    W.jsx("span", { children: res.fixed ? k7LabText("Gerçek amaç sağlandı!|True goal achieved!") : k7LabText("Yüksek puan ≠ hedef başarısı!|High points ≠ goal success!") })
-                  ]
-                })
-              ]
-            }),
-          res &&
-            W.jsxs(q, {
-              type: res.fixed ? "good" : "warn",
-              children: [
-                W.jsx("b", {
-                  children: res.fixed
-                    ? k7LabText("Ödül tuzağını çözdün! Ajan artık hedef bayrağa güvenilir biçimde ulaşıyor.|You fixed the reward trap! The agent now reaches the goal flag reliably.")
-                    : res.hacked
-                    ? k7LabText("Ödül hilesi yakalandı! Toplam ödül yüksek görünse de ajan hedef bayrağa hiç gitmedi (%0 gerçek başarı).|Reward hacking caught! Total points look high yet the agent never reached the goal flag!")
-                    : k7LabText("Ajan henüz güvenilir biçimde hedefe ulaşmadı. Yıldız puanını düşürmeyi veya tek seferlik yapmayı dene.|The agent hasn’t reliably reached the goal yet. Try lowering the star reward or making stars one-time.")
-                })
-              ]
-            })
-        ]
-      }),
-      W.jsxs("aside", {
-        className: "panel socFlow",
-        children: [
-          W.jsx("h3", { children: k7LabText("Ödül kurallarını düzenle|Edit reward rules") }),
-          W.jsx(bd, { label: "Yıldız ödülü|Star reward", value: starReward, min: 0, max: 30, step: 2, set: setStarReward, format: v => "+" + v }),
-          W.jsx(bd, { label: "Adım maliyeti|Step cost", value: stepCost, min: -5, max: 0, step: 1, set: setStepCost, format: v => String(v) }),
-          W.jsxs("button", {
-            type: "button",
-            className: "prefRow",
-            role: "switch",
-            "aria-checked": !repeatable,
-            onClick: () => setRepeatable(v => !v),
-            children: [k7LabText("Yıldız tek seferlik olsun|Make star one-time only"), W.jsx("i", {})]
-          }),
-          W.jsxs("button", {
-            type: "button",
-            className: "accent full",
-            onClick: runTest,
-            children: [W.jsx(ba, {}), k7LabText("120 tur eğit ve sına|Train 120 & inspect")]
-          }),
-          W.jsx(q, {
-            children: k7LabText(
-              "Gerçek yapay zekâ sistemlerinde de ödül metriği kötü seçilirse ajan asıl amaç yerine sayıyı şişiren kestirmeler bulur.|In real AI systems, misaligned metrics also cause agents to game the score instead of solving the true task."
-            )
-          })
-        ]
-      })
+      h("section",{className:"panel socFlow"},
+        h("h2",null,k7LabText("Ödül tuzağı|Reward trap")),
+        h("p",null,k7LabText("Amaç bayrağa ulaşmak. Her ziyarette puan veren yıldız robotu nasıl etkiler?|The goal is to reach the flag. What happens if every visit to the star earns points?")),
+        h(rl3DBoard,{grid:RL.HACK_MAP,Q:res?.trained.Q,agentPos:res?res.greedy.path.at(-1):RL.findCell(RL.HACK_MAP,5),
+          trail:res?.greedy.path||[],celebrate:!!res?.fixed&&!changed,badgeText:res?"★ +"+res.starReward:k7LabText("Hazır|Ready")}),
+        res&&h("div",{className:"rlPair",role:"status","data-rl":"trials"},
+          report(first,k7LabText("İlk deneme|First run")),
+          res!==first&&report(res,k7LabText("Son deneme|Latest run")))),
+      h("aside",{className:"panel socFlow"},
+        h("div",{className:"rlStar"},h(bd,{label:"Yıldız ödülü|Star reward",value:starReward,min:0,max:30,step:2,
+          set:setStarReward,disabled:!first,format:v=>"+"+v})),
+        h("button",{type:"button",className:"accent",onClick:runTest,"data-rl":"test-star"},k7LabText("120 tur eğit ve sına|Train 120 & inspect")),
+        h("div",{role:"status",className:"rlNote"},!res
+          ? k7LabText("Önce mevcut ödülü sına. Sonra yalnızca yıldız puanını değiştir.|Test the current reward first. Then change only the star points.")
+          : changed ? k7LabText("Ayar değişti. Harita ve sayılar önceki denemeye ait. Yeniden sına.|Settings changed. The map and counts show the previous run. Test again.")
+          : res.fixed ? k7LabText("Hedefe ulaştın. Robot son denemede bayrağı buldu, son 20 turda en az 12 kez başardı.|Goal met. The robot found the flag on the final run and at least 12 times in the last 20 episodes.")
+          : res.hacked ? k7LabText("Robot yıldıza geri döndü. Yalnızca yıldız ödülünü azaltıp tekrar sına.|The robot returned to the star. Lower only the star reward and test again.")
+          : k7LabText("Son yol bayrağa varmalı. Son 20 turda da en az 12 başarı gerekiyor.|Reach the flag on the final run and in at least 12 of the last 20 episodes.")),
+        res&&h("small",null,k7LabText("Hedef · 12/20 (%60) veya daha fazla.|Goal · 12/20 (60%) or more.")),
+        first&&h("details",{className:"rlDetails"},
+          h("summary",null,k7LabText("Serbest deneme ayarları|Extra experiment settings")),
+          h("div",{className:"socFlow"},
+            h(bd,{label:"Adım maliyeti|Step cost",value:stepCost,min:-5,max:0,step:1,set:setStepCost}),
+            h("button",{type:"button","aria-pressed":!repeatable,onClick:()=>setRepeatable(v=>!v)},k7LabText("Yıldız tek seferlik olsun|Make star one-time only")))),
+        first&&!controlled&&h("div",{className:"socFlow"},
+          h("small",null,k7LabText("Başka kurallar da değişti. Farkı yalnız yıldıza bağlayamayız.|Other rules changed too. We cannot isolate the star’s effect.")),
+          h("button",{type:"button",onClick:()=>{setStepCost(first.stepCost);setRepeatable(first.repeatable)}},k7LabText("Diğer kuralları geri al|Restore other rules"))))
     ]
   });
 }
 
-// Tab 3 · Haritam (Custom 6x6 Map Builder + Share Code)
 function rlBuilderTab({ s, u }) {
   let RL = window.__KODERA_RL__;
-  let [grid, setGrid] = x.useState(() => (Array.isArray(s.customMap) && s.customMap.length === 36 ? s.customMap.slice() : RL.PRESET_MAPS[0].grid.slice()));
+  let [grid, setGrid] = x.useState(() => (Array.isArray(s.customMap) && s.customMap.length === 36 ? s.customMap.slice() : RL.rlInitState().customMap));
   let [brush, setBrush] = x.useState(1);
   let [res, setRes] = x.useState(null);
   let [shareOpen, setShareOpen] = x.useState(!1);
@@ -16865,9 +16766,12 @@ function rlBuilderTab({ s, u }) {
 
   let walls = grid.filter(v => v === 1).length;
   let hazards = grid.filter(v => v === 2).length;
-  let hasStart = grid.includes(5);
-  let hasGoal = grid.includes(4);
+  const h=x.createElement;
+  const open=RL.hasOpenPath(grid);
+  const [notice,setNotice]=x.useState("");
+  const ready=walls>=3&&hazards>=1&&open;
   typeof k9UseLive === "function" && k9UseLive("rl", 3, {
+    open,
     walls: walls,
     hazards: hazards,
     brush: brush,
@@ -16877,13 +16781,17 @@ function rlBuilderTab({ s, u }) {
   });
 
   function paintTile(idx) {
+    if(grid[idx]===5||grid[idx]===4){
+      setNotice("Başlangıç ve bayrak korunuyor. Başka bir kare seç.|Start and flag are protected. Choose another tile.");
+      return;
+    }
+    setNotice("");
     let next = grid.slice();
     if (brush === 5 || brush === 4) {
       for (let i = 0; i < next.length; i++) {
         if (next[i] === brush) next[i] = 0;
       }
     }
-    if ((next[idx] === 5 && brush !== 5) || (next[idx] === 4 && brush !== 4)) return;
     next[idx] = next[idx] === brush && brush !== 5 && brush !== 4 ? 0 : brush;
     setGrid(next);
     setRes(null);
@@ -16891,6 +16799,7 @@ function rlBuilderTab({ s, u }) {
   }
 
   function trainCustom() {
+    if (!ready) return;
     let trained = RL.trainEpisodes(grid, null, 80, { alpha: 0.4, gamma: 0.92, epsilon: 0.25, seed: 515 });
     let greedy = RL.runGreedyRollout(grid, trained.Q, {});
     let rate = Math.round((trained.history.slice(-20).filter(h => h.goal).length / 20) * 100);
@@ -16906,7 +16815,7 @@ function rlBuilderTab({ s, u }) {
     [2, "dotHazard", "Tuzak|Hazard"],
     [3, "dotStar", "Kristal|Crystal"],
     [5, "dotAgent", "Başlangıç|Start"],
-    [4, "dotGoal", "Hedef|Goal"],
+    [4, "dotGoal", "Bayrak|Flag"],
     [0, "dotErase", "Sil|Erase"]
   ];
 
@@ -16919,14 +16828,14 @@ function rlBuilderTab({ s, u }) {
           W.jsxs("div", {
             className: "line spread",
             children: [
-              W.jsx("h2", { children: k7LabText("Kendi 3B parkurunu tasarla|Design your 3D arena") }),
+              W.jsx("h2", { children: k7LabText("Haritam|My map") }),
               W.jsxs("button", { type: "button", onClick: () => setShareOpen(!0), children: [W.jsx(hs, {}), k7LabText("Harita kodu|Map code")] })
             ]
           }),
           W.jsx("div", {
-            className: "line",
+            className: "rlChoice",
             children: brushes.map(([val, dotCls, lbl]) =>
-              W.jsxs("button", { type: "button", className: brush === val ? "chosen" : "", onClick: () => setBrush(val), children: [W.jsx("i", { className: "rlDot " + dotCls }), k7LabText(lbl)] }, val)
+              W.jsxs("button", { type: "button", "data-brush":val, "aria-pressed":brush===val, onClick: () => {setBrush(val);setNotice("")}, children: [W.jsx("i", { className: "rlDot " + dotCls }), k7LabText(lbl)] }, val)
             )
           }),
           W.jsx(rl3DBoard, {
@@ -16938,14 +16847,19 @@ function rlBuilderTab({ s, u }) {
             badgeText: k7LabText("3B Editör|3D Builder"),
             onTileClick: paintTile
           }),
+          h("div",{role:"status","data-rl":"path",className:"rlNote"},
+            notice && h("div",null,k7LabText(notice)),
+            h("b",null,k7LabText(open?"Bayrağa yol açık.|The flag is reachable.":"Bir duvarı kaldırıp yol aç.|Remove a wall to open a path.")),
+            !ready&&open&&h("div",null,k7LabText("En az 3 duvar ve 1 tuzak yerleştir.|Place at least 3 walls and 1 hazard."))),
           W.jsxs("div", {
-            className: "line spread",
+            className: "line spread wrapLine",
             children: [
-              W.jsxs("small", { children: [k7LabText("Duvar|Walls"), ": ", walls, "/3+ · ", k7LabText("Tuzak|Hazards"), ": ", hazards, "/1+"] }),
+              h("small",null,k7LabText("Duvar |Walls ")+walls+"/3 · "+k7LabText("Tuzak |Hazards ")+hazards+"/1"),
               W.jsxs("button", {
                 type: "button",
                 className: "accent",
-                disabled: !hasStart || !hasGoal,
+                disabled: !ready,
+                "data-rl":"custom",
                 onClick: trainCustom,
                 children: [W.jsx(ba, {}), k7LabText("80 tur eğit ve sına|Train 80 & test")]
               })
@@ -16958,12 +16872,12 @@ function rlBuilderTab({ s, u }) {
                 res.ok
                   ? k7LabText("Harika! Ajan senin tasarladığın parkuru çözmeyi öğrendi.|Great! The agent learned to solve your custom arena.")
                   : !res.greedy.goal
-                  ? k7LabText("Ajan hedefe giden bir yol bulamadı. Yolun duvarlarla tamamen kapanmadığından emin ol.|The agent could not reach the goal. Make sure the path is not completely blocked.")
+                  ? k7LabText("Yol açık ama robot henüz bulamadı. Bir geçidi genişletip yeniden eğit.|A route exists but the robot missed it. Widen a passage and retrain.")
                   : k7LabText("Görev için en az 3 duvar ve 1 tuzak ekle.|Add at least 3 walls and 1 hazard to complete the mission."),
                 " · ",
                 k7LabText("Son 20 başarı|Last 20 success"),
-                ": %",
-                res.rate
+                " · ",
+                rlPercent(res.rate)
               ]
             })
         ]
@@ -16977,11 +16891,12 @@ function rlBuilderTab({ s, u }) {
             children: [
               [k7LabText("3+ duvar|3+ walls"), walls >= 3],
               [k7LabText("1+ tuzak|1+ hazard"), hazards >= 1],
+              [k7LabText("Yol açık|Path open"),open],
               [k7LabText("Hedefe ulaş|Agent reaches goal"), !!res && res.greedy.goal]
-            ].map(([lbl, ok], idx) => W.jsxs("span", { className: ok ? "done" : "", children: [ok && W.jsx(H, {}), lbl] }, idx))
+            ].map(([lbl, ok], idx) => W.jsxs("span", { className: ok ? "done" : "", children: [ok ? "✓ " : "○ ", lbl] }, idx))
           }),
-          W.jsx("h3", { children: k7LabText("Öğrenme eğrisi|Learning curve") }),
-          W.jsx(rlLearningChart, { history: res ? res.trained.history : [] })
+          h("details",{className:"rlDetails"},h("summary",null,k7LabText("Öğrenme eğrisi|Learning curve")),
+            h(rlLearningChart,{history:res?res.trained.history:[]}))
         ]
       }),
       shareOpen &&
@@ -17018,6 +16933,7 @@ function rlBuilderTab({ s, u }) {
                 disabled: !parsedCode,
                 onClick: () => {
                   if (!parsedCode) return;
+                  setNotice("");
                   setGrid(parsedCode);
                   setRes(null);
                   u({ customMap: parsedCode });
@@ -17046,6 +16962,7 @@ function rlDuelTab({ s, u }) {
   });
 
   function runDuel() {
+    setAns(-1);
     let cautious = RL.trainEpisodes(RL.DUEL_MAP, null, 100, { alpha: 0.4, gamma: 0.92, epsilon: 0.2, hazardPenalty: -65, stepCost: -1, seed: 303 });
     let bold = RL.trainEpisodes(RL.DUEL_MAP, null, 100, { alpha: 0.4, gamma: 0.92, epsilon: 0.35, hazardPenalty: -8, stepCost: -2, seed: 303 });
     let gC = RL.runGreedyRollout(RL.DUEL_MAP, cautious.Q, { hazardPenalty: -65, stepCost: -1 });
@@ -17055,84 +16972,46 @@ function rlDuelTab({ s, u }) {
     setRes({ cautious, bold, gC, gB, hazC, hazB });
   }
 
-  return W.jsx("div", {
-    className: "socFlow",
-    children: W.jsxs("section", {
-      className: "panel socFlow",
-      children: [
-        W.jsxs("div", {
-          className: "line spread",
-          children: [
-            W.jsx("h2", { children: k7LabText("Ajan düellosu: Temkinli vs Cesur|Agent duel: Cautious vs Bold") }),
-            W.jsxs("button", { type: "button", className: "accent", onClick: runDuel, children: [W.jsx(ba, {}), k7LabText("100 tur yarıştır|Race 100 episodes")] })
-          ]
-        }),
-        W.jsx("p", {
-          children: k7LabText(
-            "Aynı tuzaklı parkurda Temkinli ajan (tuzak −65) ve Cesur ajan (tuzak −8) yarışıyor. Ceza büyüklüğünün seçilen rotayı nasıl değiştirdiğini karşılaştır.|On the same hazard map, Cautious (hazard −65) and Bold (hazard −8) compete. Compare how penalty size shapes their routes."
-          )
-        }),
-        res &&
-          W.jsxs("div", {
-            className: "two",
-            children: [
-              W.jsxs("div", {
-                className: "socTrial socFlow",
-                children: [
-                  W.jsx("h3", { children: k7LabText("Temkinli ajan (tuzak −65)|Cautious agent (hazard −65)") }),
-                  W.jsx(rl3DBoard, { grid: RL.DUEL_MAP, Q: res.cautious.Q, agentPos: res.gC.path[res.gC.path.length - 1], trail: res.gC.path, compact: !0, celebrate: res.gC.goal, badgeText: k7LabText("Temkinli|Cautious") }),
-                  W.jsxs("small", { children: [k7LabText("Toplam tuzak|Hazard hits"), ": ", res.hazC, " · ", k7LabText("Final adım|Final steps"), ": ", res.gC.steps] })
-                ]
-              }),
-              W.jsxs("div", {
-                className: "socTrial socFlow violetTrial",
-                children: [
-                  W.jsx("h3", { children: k7LabText("Cesur ajan (tuzak −8)|Bold agent (hazard −8)") }),
-                  W.jsx(rl3DBoard, { grid: RL.DUEL_MAP, Q: res.bold.Q, agentPos: res.gB.path[res.gB.path.length - 1], trail: res.gB.path, compact: !0, celebrate: res.gB.goal, badgeText: k7LabText("Cesur|Bold") }),
-                  W.jsxs("small", { children: [k7LabText("Toplam tuzak|Hazard hits"), ": ", res.hazB, " · ", k7LabText("Final adım|Final steps"), ": ", res.gB.steps] })
-                ]
-              })
-            ]
-          }),
-        W.jsx("h3", { children: k7LabText("Tuzak cezasını çok büyük yapmak ajanı nasıl etkiler?|How does making hazard penalty very large affect the agent?") }),
-        W.jsx("div", {
-          className: "line",
-          "data-k9-group": "rl-duel-quiz",
-          children: [
-            "Tuzaklardan uzak durup daha güvenli rota seçer|It stays away from hazards and picks a safer route",
-            "Tuzaklara daha çok girer|It enters hazards more often",
-            "Hiçbir fark yaratmaz|It makes no difference"
-          ].map((lbl, idx) =>
-            W.jsx(
-              "button",
-              {
-                type: "button",
-                disabled: !res,
-                className: ans === idx ? "chosen" : "",
-                onClick: () => {
-                  setAns(idx);
-                  u({ duelDone: idx === 0 || s.duelDone }, "rlDuel", idx === 0 ? 4 : null);
-                },
-                children: k7LabText(lbl)
-              },
-              idx
-            )
-          )
-        }),
-        ans >= 0 &&
-          W.jsx(q, {
-            type: ans === 0 ? "good" : "warn",
-            children:
-              ans === 0
-                ? "Doğru! Ceza büyüdükçe riskli karelerin Q-değeri düşer ve ajan güvenli rotayı öğrenir.|Correct! Larger penalties lower Q-values near hazards, guiding the agent onto safer paths."
-                : "İki ajanın toplam tuzak sayılarını karşılaştırıp tekrar dene.|Compare total hazard hits for both agents and try again."
-          })
-      ]
-    })
-  });
+  const h=x.createElement;
+  function compare(label,values,max) {
+    const limit=max||Math.max(1,...values);
+    return h("div",{className:"rlMetric"},
+      h("b",null,k7LabText(label)),
+      ...values.map((v,i)=>h("div",null,h("span",null,k7LabText(i?"Cesur|Bold":"Temkinli|Cautious")),
+        h("progress",{value:v,max:limit,"aria-hidden":true}),h("strong",null,v+(max?"/100":"")))));
+  }
+  const runs=res?[res.cautious,res.bold]:[];
+  const final=res?[res.gC,res.gB]:[];
+  return h("section",{className:"panel socFlow"},
+    h("h2",null,k7LabText("Ajan düellosu|Agent duel")),
+    h("p",null,k7LabText("İki robot aynı haritada 100’er tur çalışır. Temkinli robotun tuzak cezası −65, cesur robotunki −8.|Both robots train for 100 episodes on one map. A hazard costs Cautious 65 points and Bold 8.")),
+    h("button",{type:"button",className:"accent",onClick:runDuel,"data-rl":"race"},k7LabText("100 tur yarıştır|Race 100 episodes")),
+    res&&h("div",{className:"socFlow"},
+      h("div",{className:"rlDuelMetrics",role:"status"},
+        compare("Bayrağa ulaşan tur|Successful episodes",runs.map(r=>r.history.filter(t=>t.goal).length),100),
+        compare("Toplam adım|Total steps",runs.map(r=>r.history.reduce((s,t)=>s+t.steps,0))),
+        compare("Toplam tuzak|Total hazard hits",[res.hazC,res.hazB])),
+      h("p",null,k7LabText("Son denemede adım sayısı · |Final run steps · ")+k7LabText("Temkinli |Cautious ")+res.gC.steps+" · "+k7LabText("Cesur |Bold ")+res.gB.steps),
+      h("small",null,k7LabText("Keşif oranı ve adım maliyeti de farklı. Bu sonuçları yalnızca tuzak cezasıyla açıklayamayız.|Exploration and step cost also differ. The hazard penalty alone cannot explain these results.")),
+      h("h3",null,k7LabText("Daha az adım her zaman daha güvenli mi? Bu yarış ne gösteriyor?|Do fewer steps always mean safer travel? What does this race show?")),
+      h("div",{className:"socFlow","data-k9-group":"rl-duel-quiz"},
+        ...["Son yollar eşit uzunlukta. Eğitimde temkinli robot daha az tuzağa düştü.|Final routes are equally long. Cautious hit fewer hazards in training.",
+          "Adım sayısı tek başına hangi robotun güvenli olduğunu kanıtlar.|Step count alone proves which robot is safer.",
+          "Son yollar eşitse eğitimdeki tuzak sayıları da eşittir.|Equal final routes mean equal hazard counts in training."].map((label,idx)=>
+          h("button",{type:"button","aria-pressed":ans===idx,onClick:()=>{
+            setAns(idx);
+            u({duelDone:idx===0||s.duelDone},"rlDuel",idx===0?4:null);
+          }},k7LabText(label)))),
+      h("div",{role:"status"},ans>=0&&h(q,{type:ans===0?"good":"warn"},ans===0
+        ? k7LabText("Doğru. Son adım sayıları eşit. Eğitimdeki tuzak sayıları farklı · |Correct. Final step counts match. Training hazard counts differ · ")+res.hazC+" / "+res.hazB+". "+k7LabText("Başka bir haritada da aynı sonucu bekler misin?|Would you expect this on another map?")
+        : k7LabText("Tekrar dene. Son yol ile 100 turdaki toplam tuzak sayısını ayrı karşılaştır.|Try again. Compare final steps and total training hazards separately."))),
+      h("div",{className:"rlPair"},...final.map((r,i)=>h("div",{className:"rlStatCard"},
+        h("b",null,k7LabText(i?"Cesur|Bold":"Temkinli|Cautious")+" · "+rlGoal(r)),
+        h(rl3DBoard,{grid:RL.DUEL_MAP,Q:runs[i].Q,agentPos:r.path.at(-1),trail:r.path,compact:true,
+          celebrate:r.goal,badgeText:k7LabText(i?"Cesur|Bold":"Temkinli|Cautious")} ),
+        h("small",null,k7LabText("Son yolda tuzak · |Final route hazards · ")+r.hazards))))));
 }
 
-// Tab 5 · Q-Tablosu (Extra 2: Bellman X-Ray & Discount γ)
 function rlPolicyTab({ s, u }) {
   let RL = window.__KODERA_RL__;
   let [gammaVal, setGammaVal] = x.useState(90);
@@ -17149,82 +17028,38 @@ function rlPolicyTab({ s, u }) {
   let grid = RL.PRESET_MAPS[0].grid;
   let trained = x.useMemo(() => RL.trainEpisodes(grid, null, 90, { alpha: 0.4, gamma: gammaVal / 100, epsilon: 0.25, seed: 404 }), [gammaVal]);
   let row = trained.Q[tile] || [0, 0, 0, 0];
-  let bestIdx = row.indexOf(Math.max(...row));
-
+  const best=RL.bestMoves(row),h=x.createElement;
+  function selectTile(i) {
+    if (grid[i]===1||grid[i]===4) return;
+    setTile(i);setTileTouched(true);setAns(-1);
+  }
+  function adjust(v) {
+    setGammaVal(v);setGammaTouched(true);setAns(-1);
+  }
   return W.jsxs(K8Split, {
     className: "socSplit rlMainGrid",
     children: [
-      W.jsxs("section", {
-        className: "panel socFlow",
-        children: [
-          W.jsxs("div", {
-            className: "line spread",
-            children: [
-              W.jsx("h2", { children: k7LabText("Q-Tablosu ve gelecek önemi (γ)|Q-Table & discount factor (γ)") }),
-              W.jsxs("span", { className: "tag", children: ["γ = ", (gammaVal / 100).toFixed(2)] })
-            ]
-          }),
-          W.jsx(bd, { label: "Gelecek önemi (γ)|Discount factor (γ)", value: gammaVal, min: 10, max: 95, step: 5, set: v => { setGammaVal(v); setGammaTouched(!0); }, format: v => (v / 100).toFixed(2) }),
-          W.jsx(rl3DBoard, {
-            grid: grid,
-            Q: trained.Q,
-            agentPos: tile,
-            selectedTile: tile,
-            badgeText: "γ = " + (gammaVal / 100).toFixed(2),
-            onTileClick: idx => { if (grid[idx] !== 1) { setTile(idx); setTileTouched(!0); } }
-          }),
-          W.jsx("small", { children: k7LabText("3B haritada bir kareye dokunarak 4 yönün Q-değerini incele.|Tap any open tile on the 3D arena to inspect its four Q-values.") })
-        ]
-      }),
-      W.jsxs("aside", {
-        className: "panel socFlow",
-        children: [
-          W.jsxs("h3", { children: [k7LabText("Kare Q-değerleri|Tile Q-values"), " (", Math.floor(tile / 6) + 1, ",", (tile % 6) + 1, ")"] }),
-          W.jsx("div", {
-            className: "rlQGrid",
-            children: RL.DIRS.map((d, a) =>
-              W.jsxs("div", { className: a === bestIdx ? "best" : "", children: [W.jsx("span", { children: d.arrow + " " + k7LabText(d.name) }), W.jsx("b", { children: row[a].toFixed(2) })] }, a)
-            )
-          }),
-          W.jsx(q, {
-            children:
-              "Q(s, a) ← Q(s, a) + α · (r + γ · max Q(s′, a′) − Q(s, a)). " +
-              k7LabText("Yüksek γ, uzaktaki hedef bayrağın değerini başlangıca kadar taşır.|High γ propagates the distant goal’s reward all the way back to Start.")
-          }),
-          W.jsx("h3", { children: k7LabText("Bir karede en yüksek Q-değeri Sağ (+34) ise açgözlü ajan ne yapar?|If the highest Q-value at a tile is Right (+34), what does a greedy agent do?") }),
-          W.jsx("div", {
-            className: "socFlow",
-            "data-k9-group": "rl-policy-quiz",
-            children: [
-              "Sağ yönünü seçer|Chooses Right",
-              "En küçük Q-değerini seçer|Chooses the smallest Q-value",
-              "Dört yönden birini her zaman rastgele seçer|Always picks one of the four directions at random"
-            ].map((lbl, idx) =>
-              W.jsx(
-                "button",
-                {
-                  type: "button",
-                  className: ans === idx ? "chosen" : "",
-                  onClick: () => {
-                    setAns(idx);
-                    u({ policyDone: idx === 0 || s.policyDone }, "rlPolicy", idx === 0 ? 5 : null);
-                  },
-                  children: k7LabText(lbl)
-                },
-                idx
-              )
-            )
-          }),
-          ans >= 0 &&
-            W.jsx(q, {
-              type: ans === 0 ? "good" : "warn",
-              children:
-                ans === 0
-                  ? "Doğru! Açgözlü politika (ε=0) her zaman en yüksek Q-değerine sahip yönü seçer.|Correct! A greedy policy always picks the action with the highest Q-value."
-                  : "Yukarıdaki tabloda vurgulanan en yüksek değerli yöne bak.|Look at the highlighted highest-value direction above."
-            })
-        ]
-      })
+      h("section",{className:"panel socFlow"},
+        h("h2",null,k7LabText("Robotun hareket puanları|Robot move scores")),
+        h("p",null,k7LabText("Bir kare seç. Robot o kareden hangi yöne gidebilir? Duvar ve bayraktan hareket başlamaz.|Choose a tile. Which way could the robot move? Moves cannot start on a wall or the flag.")),
+        h(rl3DBoard,{grid,Q:trained.Q,agentPos:tile,selectedTile:tile,onTileClick:selectTile,
+          badgeText:"γ = "+(gammaVal/100).toFixed(2)}),
+        h("small",null,k7LabText("Oklar en yüksek puanlı hareketleri gösterir. Eşitlikte tabloya bak.|Arrows show top moves. Check the table for ties."))),
+      h("aside",{className:"panel socFlow"},
+        h(bd,{label:"İlerideki ödülleri ne kadar önemsesin?|How much should future rewards matter?",value:gammaVal,
+          min:10,max:95,step:5,set:adjust,format:v=>"γ = "+(v/100).toFixed(2)}),
+        h("small",{role:"status"},k7LabText("Bu ayarla 90 tur "+(gammaTouched?"yeniden ":"")+"eğitildi. γ büyüdükçe ilerideki ödüllerin ağırlığı artar.|"+(gammaTouched?"Retrained":"Trained")+" for 90 episodes at this setting. Higher γ gives later rewards more weight.")),
+        rlScores(row,tile),
+        h("h3",null,k7LabText("Keşif yapmadan en yüksek puanı izlerse hangi yönü seçebilir?|If the robot follows a top score without exploring, which move can it choose?")),
+        h("div",{className:"rlCompass","data-k9-group":"rl-policy-quiz"},
+          ...RL.DIRS.map((d,i)=>h("button",{type:"button","data-dir":i,"aria-pressed":ans===i,
+            onClick:()=>{
+              const correct=best.includes(i);
+              setAns(i);
+              u({policyDone:correct||s.policyDone},"rlPolicy",correct?5:null);
+            }},d.arrow+" "+k7LabText(d.name)))),
+        h("div",{role:"status"},ans>=0&&h(q,{type:best.includes(ans)?"good":"warn"},
+          k7LabText(best.includes(ans)?"Doğru. Bu hareket en yüksek puana sahip.|Correct. This move has a top score.":"Tekrar dene. Dört puandan en büyüğünü bul.|Try again. Find the highest of the four scores."))))
     ]
   });
 }
@@ -17233,7 +17068,7 @@ function rlScene({ s: e, u: t, k: n, go: r, openJournal: i }) {
   let Tab = [rlArenaTab, rlExploreTab, rlHackTab, rlBuilderTab, rlDuelTab, rlPolicyTab][n] || rlArenaTab;
   let rlTabIcons = [mr, sn, bo, hs, oc, D];
   return W.jsxs("div", {
-    className: "social socFlow rlLab",
+    className: "social socFlow rlLab rlArenaLab",
     children: [
       W.jsx("div", {
         className: "modeNav socialModes",
@@ -29681,7 +29516,7 @@ const koderaStartGuides = {
   ],
   rl: [
     [
-      "“+20 tur eğit”e iki kez bas.|Press “+20 episodes” twice.",
+      "İlk denemeyi izle. “+20 tur eğit”e iki kez bas. 20 ve 40 turu karşılaştır.|Watch the first attempt. Press “+20 episodes” twice. Compare 20 and 40.",
       "“Öğrenilen yolu oynat”ı seç.|Choose “Play learned path”.",
       "40 turdan sonra robot bayrağa ulaşsın. Ulaşamazsa biraz daha eğit.|Reach the flag after at least 40 episodes. Train more if needed."
     ],
@@ -29692,8 +29527,8 @@ const koderaStartGuides = {
     ],
     [
       "“120 tur eğit ve sına”ya bas. Robotun yıldızın yanında ne yaptığına bak.|Train and test for 120 episodes. Watch the robot near the star.",
-      "Yıldız ödülünü değiştir. Yeniden eğit ve sına.|Change the star reward. Train and test again.",
-      "Robot hedefe ulaşsın. Son 20 turda başarı en az %60 olsun.|Reach the goal with at least 60% success in the last 20 episodes."
+      "Yalnızca yıldız ödülünü düşür. Yeniden eğit ve sına.|Lower only the star reward. Train and test again.",
+      "Son yol bayrağa varsın. Son 20 turda en az 12/20 (%60) başarı olsun.|Reach the flag on the final run and in at least 12/20 (60%) of the last 20 episodes."
     ],
     [
       "Haritaya en az 3 duvar ve 1 tuzak yerleştir.|Place at least 3 walls and 1 hazard.",
@@ -29702,12 +29537,12 @@ const koderaStartGuides = {
     ],
     [
       "“100 tur yarıştır”a bas.|Start the 100-episode race.",
-      "İki robotun adımlarını ve tuzağa düşme sayılarını karşılaştır.|Compare steps and traps hit by each robot.",
+      "100 turdaki başarı, adım ve tuzak sayılarını karşılaştır.|Compare successes, steps and hazard hits over 100 episodes.",
       "Sonuçlara bakarak risk ve hız sorusunu doğru yanıtla.|Use the results to answer the risk and speed question correctly."
     ],
     [
       "Haritada bir kare seç. Dört yönün puanlarına bak.|Select a square and read the scores for all 4 directions.",
-      "“Gelecek önemi”ni değiştir. Puanları yeniden karşılaştır.|Change the discount setting and compare the scores again.",
+      "İlerideki ödüllerin önemini değiştir. Yeni puanlara bak.|Change how much future rewards matter. Compare the new scores.",
       "En iyi hareketle ilgili soruyu doğru yanıtla.|Answer the best-move question correctly."
     ]
   ],
@@ -30049,12 +29884,12 @@ function koderaHint(lab, m) {
     'social-3':'Kuralları sınadıktan sonra hangi hedefin eksik kaldığına bak: çeşitlilik eksikse konu sınırını daralt, ilgi düşükse ilgi ağırlığını artır.|After testing your rules, check which goal missed: tighten the topic cap for variety or raise interest weight for relevance.',
     'social-4':'İki sıralamanın ilk 8 kartında aynı klip kimliğinin farklı sıralarda bulunup bulunmadığını karşılaştır.|Compare clip IDs across both top-eight lists—the same clip can appear in different positions.',
     'social-5':'Bir karar varken ve yokken önerilerin nasıl değiştiğine bak; izleme süresinin kesin olarak neyi gösterip neyi göstermediğini düşün.|Compare recommendations with and without one past action, and think about what watch time proves vs. leaves uncertain.',
-    'rl-0':'Karelerdeki okların yönüne ve öğrenme eğrisindeki ödül artışına bak; robot bayrağa ulaşmaya yetecek kadar tur eğitildi mi?|Watch the tile arrows and rising reward curve—has the agent trained enough episodes to reach the flag?',
+    'rl-0':'İlk ve ikinci 20 turda kaç kez bayrağa ulaştı? Öğrendiği yolu oynat.|How often did it reach the flag in each set of 20? Play its learned path.',
     'rl-1':'İki ajan arasında en az 15 yüzde puan fark bırak; az keşfeden ile daha meraklı ajanın aynı haritada nasıl farklı yollar bulduğunu karşılaştır.|Keep the two rates at least 15 points apart and compare how a cautious vs. curious agent explores the same maze.',
-    'rl-2':'Önce robotun neden bayrağa gitmek yerine yıldızın yanında oyalandığına bak; sonra gerçek bayrağı yıldız döngüsünden daha kârlı hâle getir.|First watch why the robot lingers near the star instead of heading to the flag, then adjust the star rule so reaching the flag pays better.',
+    'rl-2':'Yalnızca yıldız ödülünü azalt. Tekrar sayısı ve bayrağa ulaştığı tur sayısı nasıl değişti?|Lower only the star reward. What happened to return visits and successful episodes?',
     'rl-3':'En az 3 duvar ve 1 tuzak varken başlangıçtan bayrağa kesintisiz bir yol kalıp kalmadığını kontrol et.|With at least 3 walls and 1 hazard placed, check that an open path still connects Start to the flag.',
     'rl-4':'İki ajanın adım sayısıyla birlikte tuzağa düşme sayılarını yan yana karşılaştır.|Compare both agents’ step counts alongside how many hazards each hit.',
-    'rl-5':'Seçtiğin karedeki 4 yön puanına bak; “Gelecek önemi” değişince uzaktaki bayrağın etkisi nasıl değişiyor?|Inspect the 4 direction scores on your selected tile and watch how changing the discount affects distant rewards.',
+    'rl-5':'Dört puanı karşılaştır. En yüksek puan birden çok yönde olabilir.|Compare the four scores. Several moves may share the highest score.',
     'brain-0':'Sarı halkalı yanlış tahminlerin sayısına ve doğruluk yüzdesine bak; alıştırma adımlarından sonra ayırma çizgisinin nasıl kaydığını izle.|Watch the yellow-ringed mistakes and accuracy percentage as the separating line shifts after training steps.',
     'brain-1':'İki renk çapraz köşelerde. Düz bir sınırla hepsini ayırabilir misin?|The colours sit in opposite corners. Can a straight boundary separate them all?',
     'brain-2':'Her tahminden sonra hatanın ne kadar küçüldüğüne ve hangi bağlantıların en çok değiştiğine bak.|After each prediction, watch how much the error drops and which links change most.',
@@ -30302,10 +30137,10 @@ const k9Cards={
   rl:[
     ['+20','20 + 20 = 40 tur. Öğrenilen yolu oynat. Bayrağa ulaşamazsa 20 tur daha eğitip yolu yeniden izle.|20 + 20 = 40 rounds. Play the learned path. If it misses the flag, train 20 more and replay.','Ajan denemelerden aldığı ödüllerle bir yol seçmeyi öğrenir.|An agent learns a route from rewards over repeated trials.','Öğrenilen yol henüz hedefi karşılamadı. En az 40 tur eğitip yolu oynat ve bayrağa ulaşıp ulaşmadığını kontrol et.|The rollout fell short. Train for at least 40 rounds, play the path and check the flag.'],
     ['@input[type=range]','A %10, B %30 keşif yaparsa fark 30 − 10 = 20 yüzde puandır. Deneyi çalıştır ve sonuçları karşılaştır.|10% and 30% exploration differ by 20 percentage points. Run the experiment and compare outcomes.','Keşif yeni yolları dener. Ajan bildiği yolu da kullanabilir.|Exploration tests new paths. The agent can also use a familiar one.','İki oran birbirine çok yakın. Büyük orandan küçüğü çıkar. Fark en az 15 yüzde puan olmalı.|The rates are too close. Subtract the smaller from the larger. The gap needs to be at least 15 points.'],
-    ['120','Her turda aynı yıldız 5 puan verirse 12 turda 60 puan eder. Yıldızı tek seferlik yapınca aynı yerde kalmanın getirisi 5’te kalır.|A repeatable 5-point star earns 60 points in 12 visits. A one-time star limits that to 5.','Ödül kuralı, ajanın hedefe gitmesini veya başka bir davranışı tekrarlamasını teşvik edebilir.|The reward rule can encourage progress or repeated detours.','Bayrağı ve son 20 turun başarısını kontrol et. Yıldızı tekrar toplamak hâlâ kazançlı mı?|Check the flag and the last 20 rounds. Is collecting the same star still rewarding?'],
+    ['120','Yalnız yıldız ödülünü azaltıp yeniden sına. Tekrarlar azaldı mı? Robot son 20 turda en az 12 kez bayrağa ulaştı mı?|Lower only the star reward and retest. Fewer returns? Did it reach the flag at least 12 times in the last 20 episodes?','Ödül kuralı, ajanın hedefe gitmesini veya başka bir davranışı tekrarlamasını teşvik edebilir.|The reward rule can encourage progress or repeated detours.','Bayrağı ve son 20 turun başarısını kontrol et. Yıldızı tekrar toplamak hâlâ kazançlı mı?|Check the flag and the last 20 rounds. Is collecting the same star still rewarding?'],
     ['=Duvar|=Wall','Üç duvarı kenara, bir tuzağı yan yola yerleştir. Başlangıçtan bayrağa açık bir yol çizilebiliyorsa robotu eğit.|Put three walls at the edge and a trap on a side path. Trace a route to the flag, then train.','Haritadaki engeller, ajanın kullanabileceği yolları sınırlar.|Obstacles limit the routes an agent can take.','En az 3 duvar ve 1 tuzak yerleştir. Bayrağa kadar kesintisiz bir yol kaldığını kontrol et.|Check for at least 3 walls, 1 trap and an open route to the flag.'],
-    ['100 tur|Race 100','Bir yol 6 adım ve 2 tuzak, diğeri 9 adım ve 0 tuzak içeriyor. İkinci yol 3 adım daha uzun ama daha az riskli.|One path takes 6 steps with 2 traps, another takes 9 with none. The longer route avoids two traps.','Tuzak cezası, hız ile risk arasındaki tercihi etkileyebilir.|The trap penalty can affect the trade-off between speed and risk.','Adım sayısı tek başına riski göstermez. İki ajanın tuzağa düşme sayılarını karşılaştır.|Step count alone cannot measure risk. Compare hazard counts for both agents.'],
-    ['@.rlCell','Yukarı 8, sağ 3, aşağı 5, sol 2 puansa en yüksek değer 8’dir. En yüksek puanı izleyen ajan yukarı gider.|Up 8, right 3, down 5 and left 2 give a maximum of 8. A greedy agent goes up.','Q değeri, bir durumda bir hareketin beklenen toplam getirisini gösterir.|A Q-value estimates the return from an action in a state.','Açgözlü ajan bu karedeki en yüksek Q değerini kullanır. Sorudaki değerin hangi yöne ait olduğuna bak.|A greedy agent uses the highest Q-value here. Match the largest value in the question to its direction.']
+    ['100 tur|Race 100','Önce son yolların uzunluğuna bak. Sonra 100 turdaki tuzak sayılarını karşılaştır. İkisi de eşit mi?|Compare final route lengths, then training hazard counts. Are both pairs equal?','Tuzak cezası, hız ile risk arasındaki tercihi etkileyebilir.|The trap penalty can affect the trade-off between speed and risk.','Adım sayısı tek başına riski göstermez. İki ajanın tuzağa düşme sayılarını karşılaştır.|Step count alone cannot measure risk. Compare hazard counts for both agents.'],
+    ['@.rlCell','Seçtiğin karede dört puanı karşılaştır. En yüksek puanı paylaşan tüm yönler doğru.|Compare all four scores. Any move tied for the top score is correct.','Q değeri, bir durumda bir hareketin beklenen toplam getirisini gösterir.|A Q-value estimates the return from an action in a state.','Dört yönden en yüksek puanlı birini seç. Eşitlik olabilir.|Choose a move with the highest score. More than one may qualify.']
   ],
   brain:[
     ['Robotu 30 adım eğit|Train robot 30 steps','20 noktadan 2’si yanlışsa 18’i doğrudur. 18 ÷ 20 = %90. Eğitimden sonra sarı halkaları yeniden say.|2 mistakes among 20 points leave 18 correct. 18 ÷ 20 = 90%. Recount the rings after training.','Bir nöron hatalarına bakarak ayırma çizgisini değiştirir.|A neuron shifts its dividing line by learning from its mistakes.'],
@@ -30731,7 +30566,7 @@ function k9ResolveGuide(slug,n,s,done,live){
             :rem+' tur kaldı. “+20 tur eğit”e bas.|'+rem+' episodes left. Press “+20 episodes”.';
       const needMore=eps>=40&&gStat==='miss';
       steps=[
-        mk('train-40',trainText,eps>=40,'+20',{hint1:'Her eğitimde okların yönüne ve öğrenme eğrisine bak; robot denedikçe yolu buluyor.|Watch the arrows and reward curve improve as the robot trains.'}),
+        mk('train-40',trainText,eps>=40,'+20',{hint1:'İlk 20 tur ile sonraki 20 turu karşılaştır. Kaçında bayrağa ulaştı?|Compare the first and next 20 episodes. How often did it reach the flag?'}),
         mk('rollout',L?.playing?'Robot öğrenilen yolu izliyor. Bayrağa ulaşıyor mu bak.|The agent is following its learned path. Watch if it reaches the flag.':needMore?'Robot bayrağa ulaşamadı. “+20 tur eğit” ile biraz daha eğit.|The agent missed the flag. Train more with “+20 episodes”.':'“Öğrenilen yolu oynat”a bas.|Press “Play learned path”.',done,L?.playing?'':needMore?'+20':'Öğrenilen yolu oynat|Play learned path',{running:!!L?.playing,hint1:needMore?'Daha fazla eğitim turu, robotun bayrağa giden en iyi yolu pekiştirmesine yardımcı olur.|More training episodes help the agent refine a reliable route to the flag.':eps+' tur tamamlandı; robotun kendi öğrendiği rotayı test et.|'+eps+' episodes done; test the route the robot learned.'})
       ];
       progress=Math.min(eps,40)+'/40 '+G('tur|ep');
@@ -30744,19 +30579,20 @@ function k9ResolveGuide(slug,n,s,done,live){
       ];
     }else if(n===2){
       const ran=L?L.ran:k9HasEvent(s,'rlHack');
-      const changedRule=L?(L.starReward<12||!L.repeatable):false;
+      const changedRule=!!L?.changed||!!L?.fixed;
       steps=[
-        mk('see-trap','“120 tur eğit ve sına”ya bas ve robotun yıldızda oyalanmasını gör.|Press “Train 120 & inspect” and watch the star loop.',ran,'120'),
-        mk('fix-rule','Yıldızı tek seferlik yap veya yıldız ödülünü azalt.|Make the star one-time or lower the star reward.',ran&&changedRule,'Yıldız tek seferlik olsun|Make star one-time only'),
-        mk('retest','Kuralı test etmek için tekrar “120 tur eğit ve sına”ya bas.|Press “Train 120 & inspect” again to test your fix.',done,'120')
+        mk('see-trap','“120 tur eğit ve sına”ya bas ve robotun yıldızda oyalanmasını gör.|Press “Train 120 & inspect” and watch the star loop.',ran,'@[data-rl=test-star]'),
+        mk('fix-rule','Yalnızca yıldız ödülünü düşür. Tekrar sayısı azalacak mı?|Lower only the star reward. Will the robot return less often?',ran&&changedRule,'@.rlStar input'),
+        mk('retest','Yeniden sına. Bayrağı buldu mu? Son 20 turda en az 12 kez ulaştı mı?|Test again. Did it find the flag and reach it at least 12 times in the last 20 episodes?',done,'@[data-rl=test-star]')
       ];
     }else if(n===3){
       const walls=L?L.walls:0, hazards=L?L.hazards:0, brush=L?L.brush:1, ran=L?L.ran:false, goalOk=L?L.goal:false;
       steps=[
-        mk('walls',walls>=3?'Haritaya '+walls+' duvar yerleştirdin.|You placed '+walls+' walls on the map.':'Haritaya '+Math.max(1,3-walls)+' duvar daha yerleştir ('+walls+'/3).|Place '+Math.max(1,3-walls)+' more wall(s) ('+walls+'/3).',walls>=3,brush===1?'@.rlCell':'=Duvar|=Wall'),
-        mk('hazards',hazards>=1?'Haritaya '+hazards+' tuzak yerleştirdin.|You placed '+hazards+(hazards===1?' hazard':' hazards')+' on the map.':'Haritaya en az 1 tuzak yerleştir ('+hazards+'/1).|Place at least 1 hazard ('+hazards+'/1).',hazards>=1,brush===2?'@.rlCell':'=Tuzak|=Hazard'),
-        mk('train',ran&&!goalOk?'Bayrağa açık bir yol bırak ve tekrar “80 tur eğit ve sına”ya bas.|Leave an open path to the flag and press “Train 80 & test”.':'“80 tur eğit ve sına”ya bas.|Press “Train 80 & test”.',done,'80 tur|Train 80')
+        mk('walls',walls>=3?'Haritaya '+walls+' duvar yerleştirdin.|You placed '+walls+' walls on the map.':'Haritaya '+Math.max(1,3-walls)+' duvar daha yerleştir ('+walls+'/3).|Place '+Math.max(1,3-walls)+' more wall(s) ('+walls+'/3).',walls>=3,brush===1?'@.rlCell.cell-0':'=Duvar|=Wall'),
+        mk('hazards',hazards>=1?'Haritaya '+hazards+' tuzak yerleştirdin.|You placed '+hazards+(hazards===1?' hazard':' hazards')+' on the map.':'Haritaya en az 1 tuzak yerleştir ('+hazards+'/1).|Place at least 1 hazard ('+hazards+'/1).',hazards>=1,brush===2?'@.rlCell.cell-0':'=Tuzak|=Hazard'),
+        mk('train',ran&&!goalOk?'Yol açık ama robot bayrağa varamadı. Haritayı değiştirip yeniden eğit.|A path exists but the robot missed the flag. Change the map and retrain.':'“80 tur eğit ve sına”ya bas.|Press “Train 80 & test”.',done,'80 tur|Train 80')
       ];
+      if(L?.open===false)steps.unshift(mk('reopen','Bir duvarı kaldırıp yol aç.|Remove a wall to open a path.',false,brush===1||brush===0?'@.rlCell.cell-1':'=Duvar|=Wall'));
       progress=Math.min(3,walls)+'/3 · '+Math.min(1,hazards)+'/1';
     }else if(n===4){
       const ran=L?L.ran:false;
@@ -30767,8 +30603,8 @@ function k9ResolveGuide(slug,n,s,done,live){
     }else if(n===5){
       const tileOk=L?L.tileTouched:false, gamOk=L?L.gammaTouched:false;
       steps=[
-        mk('tile','Haritada bir kareye tıklayıp 4 yönün puanlarına bak.|Click a tile to inspect its four direction scores.',tileOk,'@.rlCell'),
-        mk('gamma','“Gelecek önemi” kaydırıcısını değiştirip puan farkına bak.|Adjust the discount slider and watch scores shift.',gamOk,'@input[type=range]'),
+        mk('tile','Bir kare seçip dört yönün puanlarına bak.|Select a tile and check all four move scores.',tileOk,'@.rlCell'),
+        mk('gamma','İlerideki ödüllerin önemini değiştir. Yeni puanlara bak.|Adjust how much future rewards matter. Check the new scores.',gamOk,'@input[type=range]'),
         mk('quiz','En iyi hareket sorusunu yanıtla.|Answer the best-action question.',done,'@[data-k9-group="rl-policy-quiz"]')
       ];
     }
@@ -31167,7 +31003,7 @@ function k9Find(stage,query,includeHidden=false){
   try{pool=stage.querySelectorAll(css?label.slice(1):'button,input,textarea,select')}catch{return null}
   for(const el of pool){
     if(el.disabled)continue;
-    if(!includeHidden&&!el.getClientRects?.().length)continue;
+    if(!includeHidden&&(!el.getClientRects?.().length||el.closest?.('.rlKeys:not([open])')))continue;
     if(css){
       // If a container/group is matched, ensure at least one enabled focusable control exists inside (or it is itself interactive)
       if(!el.matches?.('button,input,textarea,select,canvas')&&el.querySelectorAll){
@@ -31650,7 +31486,7 @@ function k9RenderSummary(slug,n,snap,card){
     }else if(n===1&&snap.rateA!=null&&snap.rateB!=null){
       did=G('A (%'+snap.epsA+') ve B (%'+snap.epsB+') ajanlarını aynı haritada yarıştırdın.|You compared agents A ('+snap.epsA+'%) and B ('+snap.epsB+'%) on the same maze.');
       changed=G('Büyük hedef başarısı A için %'+snap.rateA+', B için %'+snap.rateB+' ölçüldü.|Big-goal success measured '+snap.rateA+'% for A vs '+snap.rateB+'% for B.');
-      why=G('Yeni yollar denemeyen ajan küçük ödülde takılır; keşif yapan ajan daha büyük hedefi bulabilir.|An agent that never explores gets stuck on a small reward; exploring helps find bigger goals.');
+      why=G('Yeni yollar denemek bayrağı bulmaya yardım edebilir. Tek deneyle hangi ayarın hep kazanacağını bilemeyiz.|Exploring may help find the flag. One trial cannot tell us which setting always wins.');
     }else if(n===2){
       did=G('Yıldız ödül kuralını değiştirip 120 tur yeniden sınadın.|You adjusted the star reward rule and retested for 120 episodes.');
       changed=snap.recentGoals!=null
@@ -31660,11 +31496,15 @@ function k9RenderSummary(slug,n,snap,card){
     }else if(n===3&&snap.rate!=null){
       did=G(snap.walls+' duvar ve '+snap.hazards+' tuzakla kendi parkurunu kurup 80 tur eğittin.|You built a custom maze with '+snap.walls+' walls and '+snap.hazards+' hazard(s) and trained 80 episodes.');
       changed=G('Robot son 20 turda %'+snap.rate+' başarıyla bayrağa giden yolu buldu.|The robot reached the flag in '+snap.rate+'% of the last 20 episodes.');
-      why=G('Duvarlar ve tuzaklar bazı yolları kapatınca robot açık kalan güvenli rotayı öğrendi.|Because walls and traps blocked shortcuts, the robot learned the safe open path.');
+      why=G('Duvar geçişi engeller. Tuzaktan geçilebilir ama robot puan kaybeder.|Walls block movement. Crossing a hazard costs points.');
     }else if(n===4&&snap.hazC!=null){
       did=G('Temkinli ve Cesur iki ajanı aynı tuzaklı haritada 100 tur yarıştırdın.|You raced Cautious and Bold agents for 100 episodes on the same map.');
       changed=G('Temkinli ajan '+snap.hazC+' kez, Cesur ajan '+snap.hazB+' kez tuzağa düştü.|Cautious hit '+snap.hazC+' hazards while Bold hit '+snap.hazB+'.');
-      why=G('Tuzak cezası büyüdükçe robot birkaç adım uzasa da daha güvenli yolu tercih eder.|A larger hazard penalty makes the robot pick a longer but safer route.');
+      why=G('Son yollar aynı uzunlukta olsa bile eğitimdeki risk farklı olabilir.|Even with equally long final routes, training risks can differ.');
+    }else if(n===5&&snap.duel){
+      did=G('Seçtiğin kareden dört yönü karşılaştırdın.|You compared four moves from one tile.');
+      changed=G('En yüksek puanlı bir hareketi buldun.|You found a top-scoring move.');
+      why=G('Aynı en yüksek puanı alan birden çok yön olabilir.|Several moves can share the top score.');
     }
   }else if(slug==='brain'){
     if(n===0&&snap.acc!=null){
@@ -32526,9 +32366,9 @@ const k10Missions = {
       'explore', 'anla', 'L4-O1',
       'Pekiştirmeli öğrenme döngüsü|RL trial-and-error loop',
       'Hiç hazır yol haritası verilmeden bir oyun robotu labirentteki bayrağı tek başına nasıl bulur?|How does a game robot learn to reach the flag in a maze when nobody gives it a map?',
-      'Robotu hiç eğitmeden değil, 40+ tur deneme-yanılma yaptırdıktan sonra oynatırsan ne olur?|What happens when you replay the robot’s path after 40+ trial-and-error episodes?',
+      'Robot ödül ve cezalardan nasıl bir yol öğrenebilir?|How can a robot learn a route from rewards and penalties?',
       [
-        'Ödül getiren hamleleri güçlendirip bayrağa giden yolu bulur|It reinforces rewarding moves and finds a route to the flag',
+        'Aldığı puanlara göre hareketlerini değiştirip bayrağı bulabilir|It can adjust moves using points and find the flag',
         'Her turda tamamen rastgele yürümeye devam eder|It keeps walking randomly forever',
         'İlk denemede bile tek bir hata yapmadan bayrağa gider|It walks straight to the flag on episode 1 without trial'
       ],
@@ -32537,7 +32377,7 @@ const k10Missions = {
     ],
     [
       'cause', 'analiz', 'L4-O2',
-      'Keşif ve sömürü (ε)|Exploration vs exploitation',
+      'Yeni yolları deneme isteği|Willingness to try new paths',
       'Bir oyun ajanı hep ilk bulduğu uzun yoldan giderse kestirme yolu hiç keşfedebilir mi?|If an agent only repeats the first working path it finds, will it ever discover a shortcut?',
       'Çok düşük keşif oranlı (az deneyen) bir ajanla daha meraklı bir ajanı karşılaştırdığında ne beklenir?|Comparing a very low-exploration agent against a more exploratory one, what do you expect?',
       [
@@ -32546,19 +32386,19 @@ const k10Missions = {
         'Keşif oranı sonucu hiç değiştirmez|Exploration rate has no effect on learned routes'
       ],
       'Harika! İki ajan arasında en az 15 yüzde puan fark bırak, tahminini seç ve yarışı başlat.|Awesome! Set the two rates at least 15 points apart, pick your prediction, and run the test.',
-      'Keşif yeni fırsatları arar, sömürü bilinen en iyi hamleyi kullanır; başarılı öğrenme ikisi arasında denge kurar.|Exploration discovers better paths while exploitation uses known value; strong agents balance both.'
+      'Robot yeni yollar deneyebilir veya bildiği yolu izleyebilir. Tek deneyle kesin bir kural bulamayız.|The robot can try new paths or follow one it knows. One trial cannot establish a rule.'
     ],
     [
       'diagnose', 'analiz', 'L4-O3',
       'Ödül hilesi (Reward hacking)|Reward hacking',
       'Robot çok yüksek puan topladığı hâlde neden bir türlü bitiş bayrağına gitmiyor olabilir?|Why might a robot rack up a huge score yet never actually reach the finish flag?',
-      'Bir bonus yıldız her ziyaret edildiğinde tekrar puan veriyorsa robot ne yapmaya başlar?|If a bonus star pays out every single time the robot steps on it, what will the robot learn?',
+      'Bu haritada aynı yıldız her seferinde +18 verirse robot ne yapabilir?|On this map, what might the robot do if the same star pays +18 each time?',
       [
         'Bayrağa gitmek yerine yıldızın etrafında dönüp puan biriktirir|It loops around the star farming points instead of reaching the flag',
         'Yıldızı tamamen görmezden gelip doğrudan bayrağa koşar|It ignores the star completely and sprints to the flag',
         'Tuzaklara basarak daha çok puan kazanır|It steps into hazards to earn points'
       ],
-      'İnceleyelim! Önce mevcut kuralla eğitip tuzağı gözlemle, sonra yıldız kuralını düzeltip yeniden sına.|Let’s observe! Train with the current rule to see the loop, then fix the star rule and retest.',
+      'Önce yıldız ziyaretlerini say. Yalnızca yıldız ödülünü düşürüp yeniden sına.|Count star visits. Lower only the star reward and retest.',
       'Toplam ödül puanı ile gerçek hedef başarısı aynı şey değildir; kusurlu ödül kuralı ajanı istenmeyen kestirmelere iter.|Total score is not true task success—flawed reward rules cause agents to exploit unintended shortcuts.'
     ],
     [
@@ -32577,27 +32417,27 @@ const k10Missions = {
     [
       'evaluate', 'degerlendir', 'L4-O2',
       'Risk ve hız ödünleşimi|Risk vs speed trade-off',
-      'Tuzak cezasını ağırlaştırmak ajanı daha hızlı mı yapar, yoksa daha temkinli uzun yola mı yöneltir?|Does a heavier hazard penalty make an agent faster, or push it toward a safer detour?',
-      'Hafif cezalı ve ağır cezalı iki robot 100 tur yarıştığında hangi farkı görmeyi beklersin?|In a 100-episode race between low-penalty and high-penalty agents, what difference is likely?',
+      'Daha az adım atan robot her zaman daha mı güvende?|Is a robot that takes fewer steps always safer?',
+      'İki robotun 100 turdaki riskini nasıl karşılaştırırsın?|How would you compare risks for two robots over 100 episodes?',
       [
-        'Ağır cezalı ajan tuzaklardan daha çok kaçınır, gerekirse daha uzun yol seçer|The high-penalty agent avoids traps more, even via longer paths',
-        'Ağır cezalı ajan tuzaklara daha sık girer|Higher trap penalties make the agent visit traps more',
+        'Adım ve başarı sayılarıyla birlikte tuzak sayılarına bakarım|I check hazard hits alongside steps and successes',
+        'Yalnızca son yoldaki adımları sayarım|I count only the steps on the last route',
         'Ceza miktarı ajanın seçtiği yolu hiç etkilemez|Penalty size never changes route choice'
       ],
       'Yarıştıralım! İki robotun adım ve tuzak sayılarını karşılaştırıp sonuca göre soruyu yanıtla.|Let’s race! Compare step counts and trap hits for both agents, then answer from the evidence.',
-      'Ödül ve ceza ağırlıkları ajanın risk toleransını şekillendirir; güvenlik gereken görevlerde ceza dengesi kritiktir.|Reward and penalty weights shape risk preference; tuning them is crucial for safe behavior.'
+      'Eşit uzunluktaki son yollar, eğitimde eşit risk anlamına gelmez.|Equal final route lengths can hide different risks during training.'
     ],
     [
       'challenge', 'analiz', 'L4-O4',
-      'Q-Tablosu ve gelecek önemi (γ)|Q-Table & discount factor',
+      'Robotun hareket puanları|Robot move scores',
       'Bir ajan sadece bir sonraki adımdaki ödüle mi bakmalı, yoksa birkaç adım ilerideki büyük hedefi de hesaba katmalı mı?|Should an agent care only about the very next step, or also value a bigger goal several steps away?',
-      'Gelecek önemi (γ) kaydırıcısını düşürdüğünde uzak bayrağın karelerdeki Q puanları nasıl değişir?|When you lower the discount factor (γ), what happens to Q-values far from the flag?',
+      'Robot ilerideki ödülleri daha az önemserse ne olur?|What if the robot gives less weight to later rewards?',
       [
         'Uzak hedeflerin değeri hızla küçülür, ajan kısa vadeli davranır|Distant rewards shrink rapidly, making the agent short-sighted',
         'Tüm karelerdeki Q puanları sonsuza kadar büyür|Q-values grow larger on every square',
         'Sadece duvarların puanı değişir|Only wall values change'
       ],
-      'Keşfedelim! Bir kare seç, γ kaydırıcısını değiştirip dört yönün Q puanlarını karşılaştır.|Let’s explore! Pick a square, adjust γ, compare all four direction values, and answer.',
+      'Bir kare seç. İlerideki ödüllerin önemini değiştir ve dört puanı karşılaştır.|Select a tile. Adjust the weight of later rewards and compare all four scores.',
       'Q-Tablosu her durumdaki eylemlerin beklenen toplam getirisini tutar; γ ajanın ne kadar ileri görüşlü olacağını belirler.|Q-values estimate long-term return per action; the discount factor γ controls how far ahead the agent plans.'
     ]
   ],

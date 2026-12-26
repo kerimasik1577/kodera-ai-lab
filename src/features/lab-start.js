@@ -130,7 +130,7 @@ const koderaStartGuides = {
   ],
   rl: [
     [
-      "“+20 tur eğit”e iki kez bas.|Press “+20 episodes” twice.",
+      "İlk denemeyi izle. “+20 tur eğit”e iki kez bas. 20 ve 40 turu karşılaştır.|Watch the first attempt. Press “+20 episodes” twice. Compare 20 and 40.",
       "“Öğrenilen yolu oynat”ı seç.|Choose “Play learned path”.",
       "40 turdan sonra robot bayrağa ulaşsın. Ulaşamazsa biraz daha eğit.|Reach the flag after at least 40 episodes. Train more if needed."
     ],
@@ -141,8 +141,8 @@ const koderaStartGuides = {
     ],
     [
       "“120 tur eğit ve sına”ya bas. Robotun yıldızın yanında ne yaptığına bak.|Train and test for 120 episodes. Watch the robot near the star.",
-      "Yıldız ödülünü değiştir. Yeniden eğit ve sına.|Change the star reward. Train and test again.",
-      "Robot hedefe ulaşsın. Son 20 turda başarı en az %60 olsun.|Reach the goal with at least 60% success in the last 20 episodes."
+      "Yalnızca yıldız ödülünü düşür. Yeniden eğit ve sına.|Lower only the star reward. Train and test again.",
+      "Son yol bayrağa varsın. Son 20 turda en az 12/20 (%60) başarı olsun.|Reach the flag on the final run and in at least 12/20 (60%) of the last 20 episodes."
     ],
     [
       "Haritaya en az 3 duvar ve 1 tuzak yerleştir.|Place at least 3 walls and 1 hazard.",
@@ -151,12 +151,12 @@ const koderaStartGuides = {
     ],
     [
       "“100 tur yarıştır”a bas.|Start the 100-episode race.",
-      "İki robotun adımlarını ve tuzağa düşme sayılarını karşılaştır.|Compare steps and traps hit by each robot.",
+      "100 turdaki başarı, adım ve tuzak sayılarını karşılaştır.|Compare successes, steps and hazard hits over 100 episodes.",
       "Sonuçlara bakarak risk ve hız sorusunu doğru yanıtla.|Use the results to answer the risk and speed question correctly."
     ],
     [
       "Haritada bir kare seç. Dört yönün puanlarına bak.|Select a square and read the scores for all 4 directions.",
-      "“Gelecek önemi”ni değiştir. Puanları yeniden karşılaştır.|Change the discount setting and compare the scores again.",
+      "İlerideki ödüllerin önemini değiştir. Yeni puanlara bak.|Change how much future rewards matter. Compare the new scores.",
       "En iyi hareketle ilgili soruyu doğru yanıtla.|Answer the best-move question correctly."
     ]
   ],
@@ -498,12 +498,12 @@ function koderaHint(lab, m) {
     'social-3':'Kuralları sınadıktan sonra hangi hedefin eksik kaldığına bak: çeşitlilik eksikse konu sınırını daralt, ilgi düşükse ilgi ağırlığını artır.|After testing your rules, check which goal missed: tighten the topic cap for variety or raise interest weight for relevance.',
     'social-4':'İki sıralamanın ilk 8 kartında aynı klip kimliğinin farklı sıralarda bulunup bulunmadığını karşılaştır.|Compare clip IDs across both top-eight lists—the same clip can appear in different positions.',
     'social-5':'Bir karar varken ve yokken önerilerin nasıl değiştiğine bak; izleme süresinin kesin olarak neyi gösterip neyi göstermediğini düşün.|Compare recommendations with and without one past action, and think about what watch time proves vs. leaves uncertain.',
-    'rl-0':'Karelerdeki okların yönüne ve öğrenme eğrisindeki ödül artışına bak; robot bayrağa ulaşmaya yetecek kadar tur eğitildi mi?|Watch the tile arrows and rising reward curve—has the agent trained enough episodes to reach the flag?',
+    'rl-0':'İlk ve ikinci 20 turda kaç kez bayrağa ulaştı? Öğrendiği yolu oynat.|How often did it reach the flag in each set of 20? Play its learned path.',
     'rl-1':'İki ajan arasında en az 15 yüzde puan fark bırak; az keşfeden ile daha meraklı ajanın aynı haritada nasıl farklı yollar bulduğunu karşılaştır.|Keep the two rates at least 15 points apart and compare how a cautious vs. curious agent explores the same maze.',
-    'rl-2':'Önce robotun neden bayrağa gitmek yerine yıldızın yanında oyalandığına bak; sonra gerçek bayrağı yıldız döngüsünden daha kârlı hâle getir.|First watch why the robot lingers near the star instead of heading to the flag, then adjust the star rule so reaching the flag pays better.',
+    'rl-2':'Yalnızca yıldız ödülünü azalt. Tekrar sayısı ve bayrağa ulaştığı tur sayısı nasıl değişti?|Lower only the star reward. What happened to return visits and successful episodes?',
     'rl-3':'En az 3 duvar ve 1 tuzak varken başlangıçtan bayrağa kesintisiz bir yol kalıp kalmadığını kontrol et.|With at least 3 walls and 1 hazard placed, check that an open path still connects Start to the flag.',
     'rl-4':'İki ajanın adım sayısıyla birlikte tuzağa düşme sayılarını yan yana karşılaştır.|Compare both agents’ step counts alongside how many hazards each hit.',
-    'rl-5':'Seçtiğin karedeki 4 yön puanına bak; “Gelecek önemi” değişince uzaktaki bayrağın etkisi nasıl değişiyor?|Inspect the 4 direction scores on your selected tile and watch how changing the discount affects distant rewards.',
+    'rl-5':'Dört puanı karşılaştır. En yüksek puan birden çok yönde olabilir.|Compare the four scores. Several moves may share the highest score.',
     'brain-0':'Sarı halkalı yanlış tahminlerin sayısına ve doğruluk yüzdesine bak; alıştırma adımlarından sonra ayırma çizgisinin nasıl kaydığını izle.|Watch the yellow-ringed mistakes and accuracy percentage as the separating line shifts after training steps.',
     'brain-1':'İki renk çapraz köşelerde. Düz bir sınırla hepsini ayırabilir misin?|The colours sit in opposite corners. Can a straight boundary separate them all?',
     'brain-2':'Her tahminden sonra hatanın ne kadar küçüldüğüne ve hangi bağlantıların en çok değiştiğine bak.|After each prediction, watch how much the error drops and which links change most.',

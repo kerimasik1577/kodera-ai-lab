@@ -22,9 +22,11 @@ function rl3DBoard({
   onTileClick = null,
   compact = !1,
   celebrate = !1,
+  hazardPenalty = null,
   badgeText = ""
 }) {
   let mountRef = x.useRef(null);
+  const losses = x.useRef(new Map());
   let camApiRef = x.useRef(null);
   let [camMode, setCamMode] = x.useState(0); // 0: Izometrik, 1: Takip, 2: Ustten
   let [webglFailed, setWebglFailed] = x.useState(!1);
@@ -453,6 +455,7 @@ function rl3DBoard({
         let row = q ? q[idx] : [0, 0, 0, 0];
         let bestQ = Math.max(...row);
         let bestA = row.indexOf(bestQ);
+        const unique = window.__KODERA_RL__.bestMoves(row).length===1;
         let learned = row.some(v => Math.abs(v) > 0.05);
 
         let targetY = 0;
@@ -470,7 +473,7 @@ function rl3DBoard({
         }
         mesh.position.y = targetY;
 
-        if (st.showArrows && cell !== 1 && cell !== 4 && learned) {
+        if (st.showArrows && unique && cell !== 1 && cell !== 4 && learned) {
           ag.visible = !0;
           ag.position.y = targetY + 0.21;
           ag.rotation.y = dirAngles[bestA];
@@ -491,7 +494,9 @@ function rl3DBoard({
     // Orbit camera & exact ray-plane tile picking (no Raycaster needed!)
     let orbitYaw = 0.68;
     let orbitPitch = 0.68;
-    let orbitDist = compact ? 13.8 : 12.6;
+    let orbitDist = compact ? 13.8 : 13.3;
+    // Fit the board on the first frame, even when rendering at a low frame rate.
+    camera.position.set(Math.sin(orbitYaw)*orbitDist*Math.cos(orbitPitch),orbitDist*Math.sin(orbitPitch),Math.cos(orbitYaw)*orbitDist*Math.cos(orbitPitch));
     let dragState = null;
 
     function pickTileFromClient(clientX, clientY) {
@@ -510,6 +515,7 @@ function rl3DBoard({
     }
 
     let dom = renderer.domElement;
+    dom.setAttribute("aria-label",G("Kamera · Oklarla döndür, 0 ile sıfırla|Camera · Rotate with arrows, reset with 0"));
     // Phase 12: shared zoom / keyboard orbit / reset helpers
     const baseYaw = orbitYaw, basePitch = orbitPitch, baseDist = orbitDist;
     const camApi = {
@@ -571,12 +577,13 @@ function rl3DBoard({
       resetCam: () => {
         orbitYaw = 0.68;
         orbitPitch = 0.68;
-        orbitDist = compact ? 13.8 : 12.6;
+        orbitDist = baseDist;
       }
     };
     syncVisuals();
 
     let rafId = 0;
+    const projected = new Z();
     let t0 = performance.now();
 
     const perf6=k6Clock(dom,renderer,()=>setWebglFailed(true));
@@ -667,6 +674,14 @@ function rl3DBoard({
       }
 
       renderer.render(scene, camera);
+      // Keep each penalty on its own square while the camera moves.
+      for (const [i, label] of losses.current) {
+        const [tx,tz] = idxToXZ(i);
+        projected.set(tx,0.55,tz).project(camera);
+        label.hidden = projected.z>1 || Math.abs(projected.x)>1 || Math.abs(projected.y)>1;
+        label.style.left = (projected.x+1)*50+"%";
+        label.style.top = (1-projected.y)*50+"%";
+      }
     }
 
     rafId = requestAnimationFrame(animate);
@@ -689,31 +704,21 @@ function rl3DBoard({
     sceneApiRef.current && sceneApiRef.current.sync();
   }, [grid, qTable, trail, showHeat, showArrows, selectedTile]);
 
-  if (webglFailed || k6Flat()) {
-    return W.jsx(rlGridBoard, {
-      grid: grid,
-      Q: qTable,
-      agentPos: agentPos,
-      trail: trail,
-      showHeat: showHeat,
-      showArrows: showArrows,
-      selectedTile: selectedTile,
-      onTileClick: onTileClick,
-      compact: compact
-    });
-  }
+  const h=x.createElement;
+  const board=h(rlGridBoard,{grid,Q:qTable,agentPos,trail,showHeat,showArrows,selectedTile,onTileClick,compact,hazardPenalty});
+  if (webglFailed || k6Flat()) return board;
 
   return W.jsxs("div", {
-    className: "rl3DStage" + (compact ? " compact" : ""),
+    className: "socFlow rlBoardWrap",
     children: [
-      W.jsx("div", {
-        ref: mountRef,
-        className: "rl3DMount",
-        role: "img",
-        "aria-label": G("3B etkileşimli Oyun Zekâsı Arenası|3D interactive Game AI Arena")
-      }),
+      h("div",{className:"rl3DStage"+(compact?" compact":"")},
+        h("div",{ref:mountRef,className:"rl3DMount"}),
+        hazardPenalty!=null && grid.map((v,i)=>v===2?h("span",{
+          key:i,className:"rlPenalty",ref:el=>{if(el) losses.current.set(i,el); else losses.current.delete(i)},
+          "aria-label":G("Tuzak |Hazard ")+hazardPenalty
+        },String(hazardPenalty).replace("-","−")):null)),
       W.jsxs("div", {
-        className: "rl3DOverlayTop",
+        className: "rlBoardTools",
         children: [
           W.jsxs("span", {
             className: "rl3DPill",
@@ -743,18 +748,12 @@ function rl3DBoard({
             })
         ]
       }),
-      !compact &&
-        W.jsxs("div", {
-          className: "rl3DOverlayBottom",
-          children: [
-            W.jsx("small", {
-              children:
-                hoveredTile >= 0
-                  ? G("Kare|Tile") + " (" + (Math.floor(hoveredTile / 6) + 1) + "," + ((hoveredTile % 6) + 1) + ") · " + G("Tıkla|Click")
-                  : G("Sürükle: 3B döndür · Kareye tıkla|Drag: orbit 3D · Click tile")
-            })
-          ]
-        })
+      !compact && h("small",null,hoveredTile>=0
+        ? G("Kare |Tile ")+"("+(Math.floor(hoveredTile/6)+1)+", "+(hoveredTile%6+1)+")"
+        : G("Oklarla döndür · 0 ile sıfırla|Arrows rotate · 0 resets")),
+      onTileClick && h("details",{className:"rlDetails rlKeys"},
+        h("summary",null,G("Klavyeyle kare seç|Choose a tile by keyboard")),
+        h("small",null,G("Oklarla ilerle. Seçmek için Enter’a bas.|Move with arrows. Press Enter to select.")),board)
     ]
   });
 }

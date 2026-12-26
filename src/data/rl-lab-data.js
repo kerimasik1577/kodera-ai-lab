@@ -9,6 +9,7 @@
   // Cell types on 6x6 grid:
   // 0: empty, 1: wall, 2: hazard (trap), 3: bonus star, 4: goal flag, 5: start
   var GRID_N = 6;
+  var HAZARD_PENALTY = -30;
   var DIRS = [
     { dr: -1, dc: 0, arrow: "↑", name: "Yukarı|Up" },
     { dr: 0, dc: 1, arrow: "→", name: "Sağ|Right" },
@@ -165,7 +166,7 @@
         epsilon: 0.25,
         stepCost: -1,
         goalReward: 50,
-        hazardPenalty: -30,
+        hazardPenalty: HAZARD_PENALTY,
         starReward: 8,
         repeatableStars: false,
         endOnHazard: false,
@@ -228,7 +229,7 @@
       {
         stepCost: -1,
         goalReward: 50,
-        hazardPenalty: -30,
+        hazardPenalty: HAZARD_PENALTY,
         starReward: 8,
         repeatableStars: false,
         endOnHazard: false,
@@ -279,6 +280,48 @@
     };
   }
 
+  // A hazard costs points but does not end a builder episode. Only walls block movement.
+  function hasOpenPath(grid) {
+    if (!Array.isArray(grid) || grid.length !== GRID_N * GRID_N ||
+        grid.filter(c => c === 5).length !== 1 || grid.filter(c => c === 4).length !== 1) return false;
+    const start = grid.indexOf(5), seen = new Set([start]), queue = [start];
+    for (const pos of queue) {
+      if (grid[pos] === 4) return true;
+      for (const {dr, dc} of DIRS) {
+        const r = Math.floor(pos / GRID_N) + dr, c = pos % GRID_N + dc;
+        if (r < 0 || c < 0 || r >= GRID_N || c >= GRID_N) continue;
+        const next = r * GRID_N + c;
+        if (grid[next] !== 1 && !seen.has(next)) {
+          seen.add(next);
+          queue.push(next);
+        }
+      }
+    }
+    return false;
+  }
+
+  function bestMoves(row) {
+    const top = Math.max(...row);
+    return row.flatMap((score, i) => Math.abs(score - top) <= 1e-6 ? [i] : []);
+  }
+
+  function rewardMet(goal, last20) {
+    return goal && last20 >= 12;
+  }
+
+  function rewardTrial(starReward, stepCost, repeatable) {
+    const opts = { alpha: 0.4, gamma: 0.92, epsilon: 0.25, starReward, stepCost,
+      goalReward: 50, hazardPenalty: HAZARD_PENALTY, repeatableStars: repeatable, seed: 909 };
+    const trained = trainEpisodes(HACK_MAP, null, 120, opts);
+    const greedy = runGreedyRollout(HACK_MAP, trained.Q, opts);
+    const flags = trained.history.filter(e => e.goal).length;
+    const last20 = trained.history.slice(-20).filter(e => e.goal).length;
+    const recentGoals = Math.round(100 * last20 / 20);
+    const visits = greedy.path.filter(i => HACK_MAP[i] === 3).length;
+    return { trained, greedy, flags, last20, recentGoals, visits, starReward, stepCost, repeatable,
+      hacked: !greedy.goal && greedy.stars >= 2, fixed: rewardMet(greedy.goal, last20) };
+  }
+
   function encodeMapCode(grid) {
     return "R-" + grid.map(function (v) { return String(Math.max(0, Math.min(5, v | 0))); }).join("");
   }
@@ -287,7 +330,7 @@
     var clean = String(code || "").trim().toUpperCase();
     if (!/^R-[0-5]{36}$/.test(clean)) return null;
     var arr = clean.slice(2).split("").map(Number);
-    if (arr.indexOf(5) === -1 || arr.indexOf(4) === -1) return null;
+    if (arr.filter(v => v === 5).length !== 1 || arr.filter(v => v === 4).length !== 1) return null;
     return arr;
   }
 
@@ -299,39 +342,39 @@
   var RL_MISSIONS = [
     [
       "İlk labirent|First maze",
-      "Ajanı en az 40 tur eğit. Sonra öğrenilen yolu oynatıp hedef bayrağa ulaştığını gözlemle.|Train the agent for at least 40 episodes. Then play the learned policy to reach the goal flag.",
-      "Hiç kural yazmadan robot doğru yolu nasıl buldu?|How did the robot find the right path without hand-written rules?",
-      "Önce '+20 tur eğit' düğmesine iki kez bas, ardından 'Öğrenilen yolu oynat' ile sonucu izle.|Tap '+20 episodes' twice, then press 'Play learned path' to watch the result."
+      "Aynı labirentte eğitim öncesi denemeyi, 20 ve 40 turu karşılaştır. Öğrenilen yolu oynat.|Compare the untrained attempt with 20 and 40 episodes on the same maze. Play the learned path.",
+      "Robot ödüllerden ve cezalardan ne öğreniyor?|What does the robot learn from rewards and penalties?",
+      "“+20 tur eğit”e iki kez bas. Bayrağı bulamazsa 20 tur daha eğitip yeniden oynat.|Press “+20 episodes” twice. If the robot misses the flag, add 20 and replay."
     ],
     [
       "Keşif oranı|Explore rate",
-      "Keşif deneyi sekmesinde düşük (%5) ve dengeli (%35) keşif oranlarını tahmin edip 80 tur yarıştır.|In the Explore rate tab, predict and race low (5%) vs balanced (35%) exploration for 80 episodes.",
-      "Hiç yeni yol denemeyen bir ajan neden en iyi rotayı kaçırabilir?|Why can an agent that never explores miss the best route?",
-      "A (%5) ve B (%35) ajanlarından hangisinin kestirme hedefe ulaşacağını tahmin et ve 'Deneyi çalıştır'a bas.|Predict whether A (5%) or B (35%) finds the goal, then click 'Run experiment'."
+      "Aynı haritada iki robot için farklı keşif oranları seç. Önce tahmin et, sonra 90 turu karşılaştır.|Set two exploration rates on one map. Predict first, then compare 90 episodes.",
+      "Yeni yollar denemek ne zaman işe yarayabilir?|When might trying new paths help?",
+      "Oranlar en az 15 yüzde puan farklı olsun. Tahminin tutmasa da deneyi tamamlayabilirsin.|Use a gap of at least 15 percentage points. Your guess can be wrong."
     ],
     [
       "Ödül tuzağı|Reward trap",
-      "Ödül tuzağında ajanın neden yıldız etrafında sıkıştığını gör. Ödül kuralını düzeltip hedefe ulaşmasını sağla.|Watch why the agent loops on the star in Reward trap. Fix the reward rule so it reaches the goal.",
-      "Yüksek puan almak her zaman gerçek hedefe ulaştığımız anlamına gelir mi?|Does getting a high score always mean reaching the real goal?",
-      "Önce mevcut hatalı ödülle eğitip tuzağı gör; sonra yıldızı tek seferlik yap veya puanını düşürüp yeniden eğit.|First train with the buggy reward to see the loop, then make stars one-time or lower their reward and retrain."
+      "120 tur eğit. Yıldız ziyaretlerini ve bayrağa ulaşan turları karşılaştır.|Train for 120 episodes. Compare star visits and episodes reaching the flag.",
+      "Yıldız puanı artınca robot bayrağı unutabilir mi?|Could star points distract the robot from the flag?",
+      "Yalnız yıldız ödülünü azaltıp yeniden sına. Son 20 turda en az 12 başarı ve son denemede bayrağa ulaşmak gerekiyor.|Lower only the star reward. Aim for at least 12 of the last 20 and reach the flag on the final run."
     ],
     [
       "Haritam|My map",
-      "Kendi 6×6 parkurunu tasarla (en az 3 duvar ve 1 tuzak ekle), ajanı eğit ve hedefe ulaşmasını doğrula.|Design your own 6×6 arena (at least 3 walls and 1 hazard), train the agent and verify it reaches the goal.",
-      "Haritayı zorlaştırdığında ajanın kaç tur daha fazla eğitime ihtiyacı oldu?|How many more episodes did the agent need on a harder map?",
-      "Haritam sekmesinde duvar ve tuzak yerleştir, '80 tur eğit ve sına' düğmesine bas. İstersen harita kodunu arkadaşınla paylaş.|Place walls and hazards in My map, press 'Train 80 & test', and optionally share your map code."
+      "En az üç duvar ve bir tuzak yerleştir. Bayrağa açık bir yol bırak.|Place at least three walls and a hazard. Leave a path to the flag.",
+      "Haritanı değiştirince robotun eski yolu neden işe yaramayabilir?|Why might the old route fail after a map change?",
+      "Duvarı silmek için aynı aracı kullanarak tekrar seç. Yolu kontrol et ve 80 tur eğit.|Choose a wall again with the wall tool to remove it. Check the path and train for 80 episodes."
     ],
     [
       "Ajan düellosu|Agent duel",
-      "Aynı parkurda Temkinli ve Cesur ajanları 100 tur yarıştır. Risk ve hız arasındaki farkı soruda yorumla.|Race Cautious vs Bold agents for 100 episodes on the same map and answer the trade-off question.",
-      "Tuzak cezasını artırmak ajanın seçtiği rotayı nasıl değiştirir?|How does a harsher hazard penalty change the chosen route?",
-      "Ajan düellosu sekmesinde yarışı çalıştır, iki ajanın tuzak ve adım sayılarını karşılaştırıp soruyu yanıtla.|Run the duel, compare hazard hits and steps for both agents, then answer the question."
+      "İki robotu aynı haritada 100 tur yarıştır. Başarı, adım ve tuzak sayılarını karşılaştır.|Run 100 episodes on one map. Compare successes, steps and hazard hits.",
+      "Aynı sayıda adım, aynı risk anlamına gelir mi?|Does the same number of steps mean the same risk?",
+      "Son yolu ve eğitim boyunca kaç kez tuzağa düştüklerini ayrı incele.|Compare the final route with hazard hits over training."
     ],
     [
       "Q-Tablosu|Q-Table",
-      "Gelecek önemini (γ) değiştirip bir karenin 4 yönlü Q-değerlerini incele ve en iyi hareket sorusunu çöz.|Change the discount factor (γ), inspect a tile’s four Q-values and solve the best-action question.",
-      "Sadece hemen sonraki ödüle bakan (düşük γ) bir ajan neden uzun vadeli plan yapamaz?|Why can a short-sighted agent (low γ) fail to plan ahead?",
-      "Q-Tablosu sekmesinde haritadan bir kareye tıkla, γ kaydırıcısını dene ve aşağıdaki soruyu yanıtla.|Click a tile in Q-Table, test the γ slider, and answer the question below."
+      "Bir kare seç. Gelecek ödüllerin önemini değiştir ve dört hareketin puanlarını incele.|Pick a tile. Change how much future rewards matter and read the four move scores.",
+      "En yüksek puanı birden çok yön paylaşabilir mi?|Can more than one direction have the top score?",
+      "Her ayarda robot yeniden eğitilir. Eşitlikte en yüksek puanlı yönlerden birini seç.|The robot retrains after each change. If scores tie, choose any top direction."
     ]
   ];
 
@@ -464,7 +507,7 @@
       goalRate: 0,
       exploreDone: false,
       hackFixed: false,
-      customMap: PRESET_MAPS[0].grid.slice(),
+      customMap: PRESET_MAPS[0].grid.map(c => c === 5 || c === 4 ? c : 0),
       customRate: 0,
       duelDone: false,
       policyDone: false
@@ -473,6 +516,7 @@
 
   window.__KODERA_RL__ = {
     GRID_N: GRID_N,
+    HAZARD_PENALTY, hasOpenPath, bestMoves, rewardMet, rewardTrial,
     DIRS: DIRS,
     PRESET_MAPS: PRESET_MAPS,
     EXPLORE_MAP: EXPLORE_MAP,
