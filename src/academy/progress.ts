@@ -8,6 +8,7 @@ type State = Lesson | null | undefined;
 type Change = Record<string,unknown> & Lesson;
 export type Student = { labs: readonly Lesson[] };
 
+export const extraLimit = missions.length - coreCount;
 export const points = (n: Mission) => n < coreCount ? 50 : 25;
 export function done(state: State, n: number): boolean {
   return isMission(n) && mark(state?.marks?.[n]) !== undefined;
@@ -20,6 +21,22 @@ export function extraCount(state: State): number {
 }
 export function xp(state: State): number {
   return missions.reduce<number>((sum,n) => sum + (done(state,n) ? points(n) : 0),0);
+}
+export function totals(user: Student) {
+  let core = 0, extra = 0, score = 0;
+  for (const slot of weeks) {
+    const state = user.labs[slot];
+    core += count(state);
+    extra += extraCount(state);
+    score += xp(state);
+  }
+  return {
+    core,
+    coreTotal: weeks.length * coreCount,
+    extra,
+    extraTotal: weeks.length * extraLimit,
+    xp: score
+  };
 }
 export function completion(core:number, extra:number, trails:number, practices:number, answers:number, labs=1): number {
   if (labs<=0 || ![core,extra,trails,practices,answers,labs].every(Number.isFinite)) return 0;

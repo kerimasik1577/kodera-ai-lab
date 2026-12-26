@@ -142,6 +142,13 @@ function K11Quiz({ close, select }) {
 
   const LabIcon = wf[r];
   const oMap = k11OutcomeList(r);
+  const outcomeLabel = (oid, fallbackIdx = 0) => {
+    const idx = oMap.findIndex(o => o.id === oid);
+    const hit = idx >= 0 ? oMap[idx] : null;
+    const mIdx = hit?.marks?.[0];
+    const title = mIdx != null ? hf[r]?.[mIdx]?.[0] : '';
+    return title ? G(title) : G('Konu |Topic ') + ((idx >= 0 ? idx : fallbackIdx) + 1);
+  };
   const selfDoneCount = [selfState.explain, selfState.evidence, selfState.limits].filter(v => v >= 1).length;
   const curMeta = curQi != null ? k11QuestionMeta(r, curQi) : null;
   const curCalib = curPick != null ? k11CalibClassify(curConf, curPick === 0) : null;
@@ -173,7 +180,7 @@ function K11Quiz({ close, select }) {
       oMap.length > 0 && hEl('div', { className: 'k11OutcomeBar', role: 'group', 'aria-label': G('Kazanım durumu|Outcome progress') },
         hEl('small', { className: 'k11BarCap' }, G('Kazanım odağı (çalışmak için tıkla)|Outcome focus (click to practise)')),
         hEl('div', { className: 'k11OutcomeGrid' },
-          oMap.map(o => {
+          oMap.map((o, oIdx) => {
             const ans = o.qIdx.filter(qi => t.attempts?.[qi]?.last != null);
             const cor = ans.filter(qi => t.attempts[qi].last === 0).length;
             const tone = !ans.length ? 'muted' : cor === o.qIdx.length ? 'good' : cor >= Math.ceil(ans.length * 0.7) ? 'ok' : 'warn';
@@ -181,10 +188,11 @@ function K11Quiz({ close, select }) {
               key: o.id,
               type: 'button',
               className: 'k11OCard is-' + tone,
+              'data-outcome': o.id,
               title: G(o.text),
               onClick: () => startMode(5, k11BuildOutcomeItems(r, o.id), { outcomeId: o.id })
             },
-            hEl('b', null, o.id),
+            hEl('b', null, outcomeLabel(o.id, oIdx)),
             hEl('span', null, ans.length ? (cor + '/' + o.qIdx.length + ' ' + G('doğru|right')) : G('Ölçülmedi|Unassessed')));
           }))),
 
@@ -247,7 +255,7 @@ function K11Quiz({ close, select }) {
         rounds.slice(0, 6).map((rd, idx) =>
           hEl('button', { key: idx, type: 'button', className: 'oldRound', onClick: () => { setReview(rd); bump(); } },
             hEl('small', null, md(rd.end)),
-            hEl('span', null, G(modeLabel(rd.k)), rd.outcomeId ? ' · ' + rd.outcomeId : ''),
+            hEl('span', null, G(modeLabel(rd.k)), rd.outcomeId ? ' · ' + outcomeLabel(rd.outcomeId) : ''),
             hEl('b', null, rd.correct, '/', rd.items.length),
             hEl(dt, {}))))),
 
@@ -263,7 +271,7 @@ function K11Quiz({ close, select }) {
       curMeta && hEl('div', { className: 'k11QMeta' },
         hEl('span', { className: 'k11Chip k11Skill' }, G(curMeta.skillLabel)),
         hEl('span', { className: 'k11Chip k11Bloom' }, G(curMeta.bloom)),
-        hEl('span', { className: 'k11Chip k11Out', title: G(curMeta.outcomeText) }, curMeta.outcomeId)),
+        hEl('span', { className: 'k11Chip k11Out', 'data-outcome': curMeta.outcomeId, title: G(curMeta.outcomeText) }, outcomeLabel(curMeta.outcomeId))),
 
       hEl('div', { className: 'qText' },
         hEl('h3', null, G(curItem[0])),
@@ -329,16 +337,16 @@ function K11Quiz({ close, select }) {
           hEl(Ed, { count: review.correct, max: review.items.length, width: 78, colour: 'var(--success)' }),
           hEl('div', null,
             hEl('h3', null, G(review.correct === review.items.length ? 'Tüm yanıtlar doğru!|All correct!' : 'Tanılayıcı değerlendirme özeti|Diagnostic review')),
-            hEl('small', null, G(modeLabel(review.k)), review.outcomeId ? ' · ' + review.outcomeId : '', ' · ', md(review.end)))),
+            hEl('small', null, G(modeLabel(review.k)), review.outcomeId ? ' · ' + outcomeLabel(review.outcomeId) : '', ' · ', md(review.end)))),
 
         // Per-Outcome Diagnostic Breakdown
         diag.outcomes.length > 0 && hEl('div', { className: 'k11SumOutcomes' },
           hEl('strong', null, G('Bu turdaki kazanım sonuçların|Outcome breakdown for this round')),
           hEl('div', { className: 'k11SumGrid' },
-            diag.outcomes.map(o =>
-              hEl('div', { key: o.id, className: 'k11SumCard ' + (o.correct === o.total ? 'isGood' : 'isWarn') },
+            diag.outcomes.map((o, oIdx) =>
+              hEl('div', { key: o.id, className: 'k11SumCard ' + (o.correct === o.total ? 'isGood' : 'isWarn'), 'data-outcome': o.id },
                 hEl('div', { className: 'k11SumTop' },
-                  hEl('b', null, o.id),
+                  hEl('b', null, outcomeLabel(o.id, oIdx)),
                   hEl('span', null, o.correct + '/' + o.total)),
                 hEl('small', null, G(o.text)),
                 o.correct < o.total && o.missionTitle && typeof select === 'function' &&
@@ -378,7 +386,7 @@ function K11Quiz({ close, select }) {
               hEl('span', null, G(item[0]))),
             hEl('div', { className: 'k11RevTags' },
               hEl('span', { className: 'k11Chip k11Skill' }, G(meta.skillLabel)),
-              hEl('span', { className: 'k11Chip k11Out' }, meta.outcomeId)),
+              hEl('span', { className: 'k11Chip k11Out', 'data-outcome': meta.outcomeId }, outcomeLabel(meta.outcomeId))),
             pk !== 0 && hEl('p', { className: 'negative' }, G('Yanıtın|Your answer'), ' · ', G(item[pk + 1])),
             pk !== 0 && specificFb && specificFb !== item[4] &&
               hEl('p', { className: 'k11WhyWrong' }, hEl('b', null, G('Neden yanılttı?|Why this misled:'), ' '), G(specificFb)),

@@ -194,7 +194,7 @@ function KoderaJourney({lab,pilot,onClose}){
         h('textarea',{rows:2,maxLength:260,value:d.note,placeholder:tr('A’da … B’de … Çünkü …|In A … In B … Because …'),onChange:e=>edit({note:e.target.value})})),
         d.note.trim().length<3?msg('Önce kısa bir gözlem yaz. Kişisel bilgi ekleme.|First write a short observation. Leave out personal details.'):choose(why,mis,d.flip,()=>next({}))),
       s===4&&h(x.Fragment,null,msg(why),h('h3',null,tr(challenge)),choose(yes,no,!d.flip,finish)),
-      s===5&&h(x.Fragment,null,h('h3',null,tr('Deney rotasını tamamladın!|Trail completed!')),msg(why),msg(challenge),h('b',null,tr(yes)),h('p',null,d.note),!pilot&&row(button('Yeni deney|New experiment',()=>save(fresh()),true),button('Laba dön|Back to lab',()=>show(false)))),
+      s===5&&h(x.Fragment,null,h('h3',null,tr('Deney rotasını tamamladın!|Trail completed!')),msg(why),msg(challenge),h('b',null,tr(yes)),h('p',null,d.note),!pilot&&row(button('Yeni deney|New experiment',()=>save(fresh()),true),button('Görevime dön|Return to my mission',()=>onClose?onClose():show(false)))),
       s<5&&h(x.Fragment,null,d.error&&h('p',{role:'alert'},tr('Bu seçim kanıtla uyuşmuyor. İpucuna bakıp tekrar dene.|That choice does not fit the evidence. Review the hint and retry.')),
         row(d.hints<3&&button('İpucu|Hint',()=>edit({hints:d.hints+1})),s>0&&button('Baştan başla|Start over',()=>save(fresh()))),
         d.hints>0&&h('div',{className:'kj-plot',role:'status'},tr(hints[d.hints-1]))))));

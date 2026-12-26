@@ -31,6 +31,8 @@ test('Old flags, recorded timestamps, merge order and invalid indices',()=>{
   assert.equal(A.applyUpdate({},0,{},null,0).length,0);
   assert.throws(()=>A.workspace(12,{},0),/Unknown lab/);
   assert.throws(()=>A.workspace(0,{},6),/Invalid mission/);
+  const student={labs:Array.from({length:12},(_,i)=>i===0?{marks:{0:1,1:1,2:1,3:1,4:1}}:{marks:{}})};
+  assert.deepEqual({...A.totals(student)},{core:4,coreTotal:48,extra:1,extraTotal:24,xp:225});
 });
 test('All mission actions declared in the catalog have award sites in the compiled scenes',()=>{
   const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');

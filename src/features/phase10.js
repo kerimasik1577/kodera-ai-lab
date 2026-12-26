@@ -43,11 +43,11 @@ function K10MissionMeta({ slug, labIdx, n }) {
   const info = k10Info(slug, n);
   if (!info) return null;
   const outcomeTitle = k10OutcomeText(labIdx, info.outcome);
-  return h('div', { className: 'k10meta' },
+  return h('div', { className: 'k10meta', 'data-outcome': info.outcome },
     h('div', { className: 'k10tags' },
       h('span', { className: 'k10chip k10st-' + info.stage }, G(info.stageLabel)),
-      h('span', { className: 'k10chip k10bloom', title: outcomeTitle || info.outcome },
-        G(info.bloomLabel) + ' · ' + info.outcome)),
+      h('span', { className: 'k10chip k10bloom', title: outcomeTitle || undefined, 'data-outcome': info.outcome },
+        G(info.bloomLabel))),
     h('p', { className: 'k10hook' }, k10Text(info.hook)));
 }
 
@@ -57,11 +57,19 @@ function K10Predict({ slug, n, done, show }) {
   const info = k10Info(slug, n);
   if (!info) return null;
   const key = k10PredKey(slug, n);
-  const [pick, setPick] = x.useState(() => (k10PredStore.has(key) ? k10PredStore.get(key) : null));
+  const [saved, setSaved] = x.useState(() => (k10PredStore.has(key) ? k10PredStore.get(key) : null));
+  const [open, setOpen] = x.useState(false);
+  const pick = typeof saved === 'number' ? saved : null;
+  const skipped = saved === 'skip';
 
   function choose(idx) {
     k10PredStore.set(key, idx);
-    setPick(idx);
+    setSaved(idx);
+  }
+  function skip() {
+    k10PredStore.set(key, 'skip');
+    setSaved('skip');
+    setOpen(false);
   }
 
   if (done) {
@@ -72,12 +80,18 @@ function K10Predict({ slug, n, done, show }) {
         : null,
       h('p', null, k10Text(info.reflect)),
       h('button', { type: 'button', className: 'k10logBtn', onClick: () => show('journal') },
-        G('Deftere yansıt|Add to notebook')));
+        G('İsteğe bağlı gözlem yaz|Add optional observation')));
   }
 
-  return h('details', { className: 'k10predict' },
+  return h('details', {
+    className: 'k10predict',
+    open,
+    onToggle: e => setOpen(!!e.currentTarget.open)
+  },
     h('summary', null,
-      G(pick !== null ? '✓ Tahminin kaydedildi|✓ Prediction saved' : 'Önce tahmin et (isteğe bağlı)|Predict first (optional)')),
+      G(pick !== null ? '✓ Tahminin kaydedildi|✓ Prediction saved'
+        : skipped ? 'Tahmin atlandı (isteğe bağlı)|Prediction skipped (optional)'
+        : 'Önce tahmin et (isteğe bağlı)|Predict first (optional)')),
     h('div', { className: 'k10pbody' },
       h('p', { className: 'k10pq' }, k10Text(info.predictQ)),
       h('div', { className: 'k10opts', role: 'group', 'aria-label': G('Tahmin seçenekleri|Prediction choices') },
@@ -90,8 +104,13 @@ function K10Predict({ slug, n, done, show }) {
             onClick: () => choose(idx)
           }, G(opt)))),
       pick !== null
-        ? h('p', { className: 'k10pnote', role: 'status' }, k10Text(info.predictNote))
-        : null));
+        ? h('p', { className: 'k10pnote', role: 'status' },
+            k10Text(info.predictNote), ' ',
+            G('Yanlış tahmin puan düşürmez.|Wrong guesses never cost points.'))
+        : h('div', { className: 'k10pfoot' },
+            h('small', null, G('İstersen tahmin yapmadan doğrudan deneye geçebilirsin.|You can jump straight into the experiment without predicting.')),
+            h('button', { type: 'button', className: 'k10skipBtn', onClick: skip },
+              G('Tahmini atla|Skip prediction')))));
 }
 
 function K10PickerRow({ index, title, desc, done, active, onSelect }) {

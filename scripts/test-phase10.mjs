@@ -337,12 +337,14 @@ run(code.slice(0, code.lastIndexOf("var cB=pm.createRoot")) + `
           const snap = JSON.stringify(s);
           ctxVal = { idx: i, s, group: { level: 1 } };
 
-          // K10MissionMeta
+          // K10MissionMeta (outcome code stored in data-outcome, never shown raw in student view)
           const metaApp = mountStateful(K10MissionMeta, () => ({ slug, labIdx: i, n: m }));
-          const metaText = plain(metaApp.draw());
+          const metaNode = metaApp.draw();
+          const metaText = plain(metaNode);
           const info = k10Info(slug, m);
           assert.ok(metaText.includes(G(info.stageLabel)), "Meta stage missing: " + slug + m);
-          assert.ok(metaText.includes(info.outcome), "Meta outcome missing: " + slug + m);
+          assert.equal(metaNode.props["data-outcome"], info.outcome, "Meta data-outcome missing: " + slug + m);
+          assert.ok(!metaText.includes(info.outcome), "Raw outcome code leaked in student view: " + slug + m);
           assert.ok(metaText.includes(G(info.hook)), "Meta hook missing: " + slug + m);
           metaApp.unmount();
 

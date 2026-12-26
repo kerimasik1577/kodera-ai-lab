@@ -8,10 +8,10 @@ export function wire10(app, read) {
   once(start, ['src/data/phase10.js', 'src/features/phase10.js'].map(read).join('\n') + '\n' + start);
 
   // Mount K10MissionMeta right above K9Coach inside K8Rail (hidden in free discovery & Smart Board)
-  const railCoach = '!mode?h(K9Coach,{n,steps,mission:missions[n],show,paused,initialHint:hint}):h(x.Fragment,null,';
+  const railCoach = '!mode?h(K9Coach,{n,steps,mission:missions[n],show,paused,initialHint:hint,select,key:ff[lab]+\'-\'+n}):h(x.Fragment,null,';
   once(
     railCoach,
-    '!mode?h(x.Fragment,null,h(K10MissionMeta,{slug:ff[lab],labIdx:lab,n}),h(K9Coach,{n,steps,mission:missions[n],show,paused,initialHint:hint}),h(K10Predict,{slug:ff[lab],n,done:complete,show})):h(x.Fragment,null,'
+    '!mode?h(x.Fragment,null,h(K10MissionMeta,{slug:ff[lab],labIdx:lab,n}),h(K9Coach,{n,steps,mission:missions[n],show,paused,initialHint:hint,select,key:ff[lab]+\'-\'+n}),h(K10Predict,{slug:ff[lab],n,done:complete,show,key:\'p-\'+ff[lab]+\'-\'+n})):h(x.Fragment,null,'
   );
 
   // Enrich the Mission Picker dialog rows with stage, Bloom level, outcome badge and curiosity hook

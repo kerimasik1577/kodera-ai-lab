@@ -30,6 +30,419 @@ try {
     assert.equal(failures,'');
     assert.ok(summary.endsWith('72 / 72 geçti · Ana sayfa uygun · Koda yanıt testi geçti · Final projesi ve sunum geçti · Galaksi geçti'));
   }
+
+  // Task A isolated-profile E2E checks at 1366x768 & 390x844 (including real reloads, keyboard/focus, non-color cues)
+  async function checkHomeFlows(width, height) {
+    const ctx = await browser.newContext({viewport:{width,height}});
+    const p = await ctx.newPage();
+    const errs = [];
+    p.on('pageerror', e => errs.push(e.message));
+    await p.route('**/*', async route => {
+      const url = new URL(route.request().url());
+      if (url.origin !== 'http://localhost' ||
+          !/^\/(index\.html|samples\/[\w.-]+)$/.test(url.pathname))
+        return route.abort();
+      const ext = url.pathname.split('.').at(-1);
+      const contentType = {html:'text/html',js:'application/javascript',webp:'image/webp'}[ext];
+      const body = await readFile(new URL('..'+url.pathname, import.meta.url));
+      return route.fulfill({body, contentType});
+    });
+
+    const loadState = async (fixture, hash = '#home') => {
+      await p.goto('http://localhost/index.html#home');
+      await p.evaluate(raw => {
+        localStorage.clear();
+        localStorage.setItem('kodera-studio-3', raw);
+      }, JSON.stringify(fixture));
+      await p.goto('http://localhost/index.html' + hash);
+      await p.reload();
+      await p.locator('.k8home, .p5Shell, .k8lab').first().waitFor({timeout: 15000});
+    };
+
+    const assertNoOverflow = async label => {
+      const w = await p.evaluate(() => document.documentElement.scrollWidth);
+      assert.ok(w <= width + 1, `${width}x${height} overflow on ${label}: ${w}px`);
+    };
+
+    // 1. Fresh profile: single start path, visible All labs + Free exploration + Final project, skippable How to Play, keyboard focus
+    const fresh = {
+      version:3, who:'Ada',
+      users:{Ada:{group:'7A', labs:Array.from({length:12},()=>({}))}},
+      groups:{'7A':{lab:0, level:1, mission:0, desc:'', date:'', archived:false}},
+      settings:{lang:0, graphics6:'flat', reduce6:true}
+    };
+    await loadState(fresh);
+    await assertNoOverflow('fresh-home');
+    assert.equal(await p.locator('.k8singleTop').count(), 1);
+    assert.equal(await p.locator('.k8shortcuts').count(), 0);
+    assert.equal((await p.locator('.k8start').textContent()).trim(), 'Derse başla');
+    assert.ok(await p.locator('.k8all summary small').isVisible(), 'Free exploration label visible at '+width);
+    assert.ok(await p.locator('.k13home').isVisible(), 'Final project path visible');
+    assert.ok(await p.locator('.k8who .k8storageNote').isVisible(), 'Device storage info visible');
+    assert.equal(await p.locator('.k8all .labCard').count(), 12);
+    const homeText = await p.locator('.k8home').innerText();
+    assert.ok(!homeText.includes('Sınıf görevim'), 'No fabricated class task');
+    assert.ok(!homeText.includes('fotoğrafla') && !homeText.includes('yarıştır') && !/\b3B\b/.test(homeText), 'No contradictory card promises in 2D');
+    assert.ok(homeText.includes('0/4 ana görev') && homeText.includes('0/2 ek deney (isteğe bağlı)'));
+
+    // Keyboard open & skip How to Play modal
+    await p.locator('.k8how').focus();
+    const focusedClass = await p.evaluate(() => document.activeElement?.className || '');
+    assert.ok(focusedClass.includes('k8how'), 'Keyboard focus lands on How to play');
+    await p.keyboard.press('Enter');
+    await p.locator('dialog[open] .k8introFlow').waitFor();
+    const introText = await p.locator('dialog[open]').innerText();
+    assert.ok(introText.includes('Görevi aç → Vurgulanan aracı dene → Sonucu karşılaştır'));
+    await p.locator('dialog[open] .k8skip').click();
+    assert.equal(await p.locator('dialog[open]').count(), 0, 'Intro dialog skipped cleanly');
+
+    // 2. Half-finished task + Reload restores exact mission (non-tabbed Lab 0 M2 AND tabbed Lab 6 M2)
+    await p.locator('.k8start').click();
+    await p.locator('.page-training .k8picker').waitFor();
+    await p.locator('.k8picker').click();
+    await p.locator('dialog[open] .listMission').nth(1).click();
+    await p.locator('.page-training .k8picker[data-mission="1"]').waitFor();
+    await p.reload();
+    await p.locator('.page-training .k8picker[data-mission="1"]').waitFor();
+
+    // Return home: same target (Lab 0 M1 is today, Lab 0 M2 is half-finished) -> Continue learning + Resume card
+    await p.locator('.k8head a.back').click();
+    await p.locator('.k8home').waitFor();
+    await assertNoOverflow('half-finished-home');
+    assert.equal((await p.locator('.k8start').textContent()).trim(), 'Öğrenmeye devam et');
+    assert.equal(await p.locator('.k8resumeCard').count(), 1);
+    await p.locator('.k8resumeCard .k8action').click();
+    await p.locator('.page-training .k8picker[data-mission="1"]').waitFor();
+
+    // Tabbed lab reload (#galaxy/elbow)
+    await p.goto('http://localhost/index.html#galaxy/elbow');
+    await p.locator('.page-galaxy .k8picker[data-mission="1"]').waitFor();
+    await p.reload();
+    await p.locator('.page-galaxy .k8picker[data-mission="1"]').waitFor();
+
+    // 3. Same three targets merge into one card
+    const merged = structuredClone(fresh);
+    merged.users.Ada.labs[0] = {marks:{0:10}, mission:1};
+    merged.users.Ada.resume8 = {path:'training', mission:1};
+    merged.groups['7A'] = {lab:0, level:1, mission:1, assigned:true, desc:'Etiketleri düzelt', date:'2026-05-01', archived:false};
+    await loadState(merged);
+    await assertNoOverflow('merged-three-targets');
+    assert.equal(await p.locator('.k8singleTop').count(), 1);
+    assert.equal(await p.locator('.k8shortcuts').count(), 0);
+    assert.equal((await p.locator('.k8start').textContent()).trim(), 'Öğrenmeye devam et');
+    assert.ok((await p.locator('.k8today').innerText()).includes('Sınıf görevim'));
+
+    // 4. Different class assignment renders clearly labeled separate card
+    const diffClass = structuredClone(fresh);
+    diffClass.groups['7A'] = {lab:1, level:1, mission:2, assigned:true, desc:'Fren eşiğini dene', date:'2026-05-02', archived:false};
+    await loadState(diffClass);
+    await assertNoOverflow('different-class-task');
+    assert.equal(await p.locator('.k8classCard').count(), 1);
+    assert.ok((await p.locator('.k8classCard').innerText()).includes('Otonom Şehir'));
+
+    // 5. 4/4 core in Lab 0 -> card complete, extras optional, hero advances to Week 2
+    const fourCore = structuredClone(fresh);
+    fourCore.users.Ada.labs[0] = {marks:{0:1,1:2,2:3,3:4}, mission:3};
+    fourCore.users.Ada.resume8 = {path:'training', mission:3};
+    await loadState(fourCore);
+    await assertNoOverflow('four-core');
+    assert.equal(await p.locator('.k8singleTop').count(), 1);
+    assert.ok((await p.locator('.k8today h1').textContent()).includes('Anlam Galaksisi'));
+    const firstCard = await p.locator('.k8all .labCard').first().innerText();
+    assert.ok(firstCard.includes('✓ 4/4 ana görev') && firstCard.includes('0/2 ek deney (isteğe bağlı)'));
+
+    // 6. 48/48 core -> extras optional on home, progress separates 48/48 (100%) from weighted 40% with formula
+    const allCore = structuredClone(fresh);
+    allCore.users.Ada.labs = Array.from({length:12}, () => ({marks:{0:1,1:2,2:3,3:4}}));
+    await loadState(allCore);
+    await assertNoOverflow('all-48-core-home');
+    assert.ok((await p.locator('.k8today h1').textContent()).includes('48 ana görevi tamamladın!'));
+    assert.equal(await p.locator('.k8optBtn').count(), 1);
+    await p.locator('.k8start').click();
+    await p.locator('.p5Shell').waitFor();
+    await assertNoOverflow('all-48-core-progress');
+    const progText = await p.locator('.p5Shell').innerText();
+    assert.ok(progText.includes('48/48') && progText.includes('%100') && progText.includes('%40') && progText.includes('Ağırlıklı genel yüzde'));
+
+    // 7. Profile switching + reload persists chosen profile cleanly
+    await p.goto('http://localhost/index.html#home');
+    await p.locator('.k8who button').click();
+    await p.locator('dialog[open] input').fill('Ece');
+    await p.locator('dialog[open] button.primary').click();
+    await p.locator('.k8home').waitFor();
+    assert.equal((await p.locator('.k8start').textContent()).trim(), 'Derse başla');
+    assert.ok((await p.locator('.k8who').innerText()).includes('Ece'));
+    await p.reload();
+    await p.locator('.k8home').waitFor();
+    assert.equal((await p.locator('.k8start').textContent()).trim(), 'Derse başla');
+    assert.ok((await p.locator('.k8who').innerText()).includes('Ece'));
+    // Switch back to Ada -> restores 48/48 profile cleanly
+    await p.locator('.k8who button').click();
+    await p.locator('dialog[open] .picks button', {hasText: 'Ada'}).click();
+    await p.locator('.k8home').waitFor();
+    assert.ok((await p.locator('.k8today h1').textContent()).includes('48 ana görevi tamamladın!'));
+    assert.ok((await p.locator('.k8who').innerText()).includes('Ada'));
+    await assertNoOverflow('switched-back-ada');
+
+    assert.deepEqual(errs, [], `Zero pageerrors at ${width}x${height}`);
+    await ctx.close();
+  }
+  await checkHomeFlows(1366, 768);
+  await checkHomeFlows(390, 844);
+  console.log('OK · Task A home/progress E2E passed at 1366x768 & 390x844');
+
+  // Task B E2E checks across all 12 labs at 1366x768 & 390x844:
+  // picker labels, no student outcome codes (preserved in teacher report), 3-level hints,
+  // hidden-tab Show me, missing-target no wrong focus, modal focus return, scenario context + Return to my mission,
+  // skippable non-penalized predictions, live debrief, and reset/reload/re-complete XP invariance.
+  async function checkTaskBFlows(width, height) {
+    const ctx = await browser.newContext({viewport:{width, height}});
+    const p = await ctx.newPage();
+    const errs = [];
+    p.on('pageerror', e => errs.push(e.message));
+    await p.route('**/*', async route => {
+      const url = new URL(route.request().url());
+      if (url.origin !== 'http://localhost' ||
+          !/^\/(index\.html|samples\/[\w.-]+)$/.test(url.pathname))
+        return route.abort();
+      const ext = url.pathname.split('.').at(-1);
+      const contentType = {html:'text/html',js:'application/javascript',webp:'image/webp'}[ext];
+      const body = await readFile(new URL('..'+url.pathname, import.meta.url));
+      return route.fulfill({body, contentType});
+    });
+
+    const fresh = {
+      version:3, who:'Ada',
+      users:{Ada:{group:'7A', labs:Array.from({length:12},()=>({}))}},
+      groups:{'7A':{lab:0, level:1, mission:0, desc:'', date:'', archived:false}},
+      settings:{lang:0, graphics6:'flat', reduce6:true}
+    };
+    const loadState = async (fixture, urlPath = '/index.html#home') => {
+      await p.goto('http://localhost/index.html#home');
+      await p.evaluate(raw => {
+        localStorage.clear();
+        localStorage.setItem('kodera-studio-3', raw);
+      }, JSON.stringify(fixture));
+      await p.goto('http://localhost' + urlPath);
+      await p.reload();
+      await p.locator('.k8home, .k8lab, .p5Shell').first().waitFor({timeout: 15000});
+    };
+    const assertNoOverflow = async label => {
+      const w = await p.evaluate(() => document.documentElement.scrollWidth);
+      assert.ok(w <= width + 1, `${width}x${height} overflow on ${label}: ${w}px`);
+    };
+
+    await loadState(fresh);
+    const slugs = ['training','city','llm','social','rl','brain','galaxy','sound','diff','detective','fair','swarm'];
+    const discoverySample = {training:'photo', city:'town', llm:'mini'};
+
+    // 1. All 12 labs: start, picker labels (Ana 1/4 & Ek deney 1/2), zero raw Lx-Oy codes,
+    //    3-level hints, Show me, Trail & Practice purpose/duration/shared concept + Return to my mission,
+    //    plus discovery return for Labs 0-2, and Notebook/Quiz unlocked.
+    for (const slug of slugs) {
+      await p.goto('http://localhost/index.html#' + slug);
+      await p.locator('.page-' + slug + ' .k8picker').waitFor({timeout: 15000});
+      if (slug === 'training') await p.locator('.dataRows').waitFor({timeout: 15000});
+      await assertNoOverflow('taskB-' + slug);
+
+      // Picker label & reduced motion flag
+      const pickerText = (await p.locator('.k8picker').innerText()).trim();
+      assert.ok(pickerText.includes('Görev seç · Ana 1/4'), `${slug} picker label: ${pickerText}`);
+      assert.equal(await p.evaluate(() => document.body.dataset.reduce), 'true');
+
+      // Single active step highlighted & no raw Lx-Oy codes in student rail
+      assert.equal(await p.locator('.k9steps li.isNow[aria-current="step"]').count(), 1, `${slug} single active step`);
+      const railText = await p.locator('.k8rail').innerText();
+      assert.ok(!/\bL\d+-O\d+\b/.test(railText), `${slug} leaked outcome code in rail`);
+
+      // 3-level progressive hints (What to look at -> Tool location -> Similar example)
+      await p.locator('.k9coach .k9buttons button', {hasText: 'İpucu al'}).click();
+      await p.locator('.k9coach[data-level="1"]').waitFor();
+      assert.ok((await p.locator('.k9coach').innerText()).includes('İpucu 1/3'));
+      await p.locator('.k9coach .k9buttons button', {hasText: 'Vurgula'}).click();
+      await p.locator('.k9coach[data-level="2"]').waitFor();
+      assert.ok((await p.locator('.k9coach').innerText()).includes('İpucu 2/3'));
+      await p.locator('.k9coach .k9buttons button', {hasText: 'Örnek gör'}).click();
+      await p.locator('.k9coach[data-level="3"]').waitFor();
+      assert.ok((await p.locator('.k9coach').innerText()).includes('İpucu 3/3'));
+      assert.equal(await p.locator('.k8success').count(), 0, `${slug} hints never auto-complete`);
+      await p.locator('.k9coach .k9buttons button', {hasText: 'Adımlar'}).click();
+      await p.locator('.k9coach[data-level="0"]').waitFor();
+
+      // Show me highlights & focuses a valid target control inside .k8stage
+      await p.locator('.k9coach .k9buttons button', {hasText: 'Yerini göster'}).click();
+      await p.locator('.k8stage [data-k9-focus="true"]').first().waitFor({timeout: 5000});
+      const focusInsideStage = await p.evaluate(() => !!document.querySelector('.k8stage')?.contains(document.activeElement));
+      assert.ok(focusInsideStage, `${slug} Show me moved focus inside stage`);
+
+      // Notebook & Quiz always unlocked
+      assert.equal(await p.locator('.k8head [data-modal="journal"]').isEnabled(), true);
+      assert.equal(await p.locator('.k8head [data-modal="quiz"]').isEnabled(), true);
+
+      // Deney rotası: purpose, duration, separate note, shared concept & Görevime dön
+      await p.locator('.k8head [data-action="trail"]').click();
+      await p.locator('.k8scenario').waitFor();
+      const trailTxt = await p.locator('.k8scenario').innerText();
+      assert.ok(trailTxt.includes('Ana görevden ayrı') && trailTxt.includes('dk') && trailTxt.includes('Ortak kavram:') && trailTxt.includes('Amaç:'), `${slug} trail meta`);
+      await assertNoOverflow('taskB-trail-' + slug);
+      await p.locator('.k8returnBtn').click();
+      await p.locator('.k8scenario').waitFor({state: 'detached'});
+      assert.equal(await p.locator('.k8picker').getAttribute('data-mission'), '0');
+
+      // Uygulama: purpose, duration, separate note, shared concept & Görevime dön
+      await p.locator('.k8head [data-action="practice"]').click();
+      await p.locator('.k8scenario').waitFor();
+      const pracTxt = await p.locator('.k8scenario').innerText();
+      assert.ok(pracTxt.includes('Ana görevden ayrı') && pracTxt.includes('dk') && pracTxt.includes('Ortak kavram:') && pracTxt.includes('Amaç:'), `${slug} practice meta`);
+      await p.locator('.k8returnBtn').click();
+      await p.locator('.k8scenario').waitFor({state: 'detached'});
+
+      // Discovery scenario & Görevime dön for Labs 0-2
+      if (discoverySample[slug]) {
+        await p.goto(`http://localhost/index.html#${slug}/${discoverySample[slug]}`);
+        await p.locator('.k8scenario').waitFor();
+        const discTxt = await p.locator('.k8scenario').innerText();
+        assert.ok(discTxt.includes('Ana görevden ayrı') && discTxt.includes('Ortak kavram:'), `${slug} discovery banner`);
+        await p.locator('.k8returnBtn').click();
+        await p.locator('.k8picker[data-mission="0"]').waitFor();
+      }
+    }
+
+    // 2. Live step progression (never re-asking done step) + Hidden-tab "Yerini göster":
+    //    On Training M0: opening 'Modeli eğit' completes step 0 -> advances to step 1 ('Eğitimi başlat').
+    //    Switching to 'Test bandı' hides 'Eğitimi başlat'; clicking 'Yerini göster' opens 'Modeli eğit' and focuses it!
+    await p.goto('http://localhost/index.html#training');
+    await p.locator('.dataRows').waitFor();
+    assert.equal(await p.locator('.k9coach').getAttribute('data-step'), '0');
+    await p.locator('.k8stage .workflow button', {hasText: 'Modeli eğit'}).click();
+    await p.locator('.trainingGrid').waitFor();
+    assert.equal(await p.locator('.k9coach').getAttribute('data-step'), '1', 'Completed step 0 advances to step 1');
+    await p.locator('.k8stage .workflow button', {hasText: 'Test bandı'}).click();
+    await p.locator('.k9coach .k9buttons button', {hasText: 'Yerini göster'}).click();
+    await p.locator('.trainingGrid').waitFor({timeout: 5000});
+    await p.locator('.k8stage [data-k9-focus="true"]').first().waitFor({timeout: 5000});
+    const activeAfterTabOpen = await p.evaluate(() => document.activeElement?.textContent?.trim() || '');
+    assert.ok(activeAfterTabOpen.includes('Eğitimi başlat'), `Hidden-tab Show me focused wrong control: ${activeAfterTabOpen}`);
+
+    // Also test hidden-tab Show me on City M5: real deploy advances step 0 -> step 1 while on Drive tab;
+    // clicking 'Yerini göster' opens hidden 'Hava testi' tab & focuses 'Dört havayı test et'!
+    await p.goto('http://localhost/index.html#city');
+    await p.locator('.page-city .k8picker').waitFor();
+    await p.locator('.k8picker').click();
+    await p.locator('dialog[open] .listMission').nth(4).click();
+    await p.locator('.page-city .k8picker[data-mission="4"]').waitFor();
+    await p.locator('.k8stage button', {hasText: 'Eğit ve araca yükle'}).click();
+    await p.locator('.k9coach[data-step="1"]').waitFor({timeout: 5000});
+    await p.locator('.k9coach .k9buttons button', {hasText: 'Yerini göster'}).click();
+    await p.locator('.k8stage [data-k9-focus="true"]').first().waitFor({timeout: 5000});
+    const cityFocused = await p.evaluate(() => document.activeElement?.textContent?.trim() || '');
+    assert.ok(cityFocused.includes('Dört havayı test et'), `City hidden-tab Show me focused: ${cityFocused}`);
+    await loadState(fresh, '/index.html#training');
+    await p.locator('.dataRows').waitFor();
+
+    // 3. Modal focus return + all 6 missions access (Ana 1/4 .. Ek deney 1/2) + no raw Lx-Oy in picker & quiz
+    await p.locator('.k8picker').focus();
+    await p.locator('.k8picker').click();
+    await p.locator('dialog[open] .listMission').first().waitFor();
+    assert.equal(await p.locator('dialog[open] .listMission').count(), 6, 'All 6 missions accessible');
+    assert.ok(!/\bL\d+-O\d+\b/.test(await p.locator('dialog[open]').innerText()), 'No raw outcome codes in picker');
+    await p.keyboard.press('Escape');
+    await p.locator('dialog[open]').waitFor({state: 'detached'});
+    assert.ok(await p.evaluate(() => document.activeElement?.classList?.contains('k8picker')), 'Escape returns focus to picker');
+
+    // Select Extra 1 (mission 4) -> closes modal, updates label to 'Ek deney 1/2', returns focus to picker!
+    await p.locator('.k8picker').click();
+    await p.locator('dialog[open] .listMission').nth(4).click();
+    await p.locator('dialog[open]').waitFor({state: 'detached'});
+    assert.ok((await p.locator('.k8picker').innerText()).includes('Görev seç · Ek deney 1/2'));
+    assert.ok(await p.evaluate(() => document.activeElement?.classList?.contains('k8picker')), 'Mission switch returns focus to picker');
+
+    // Notebook modal focus return
+    await p.locator('.k8head [data-modal="journal"]').click();
+    await p.locator('dialog[open]').waitFor();
+    await p.keyboard.press('Escape');
+    await p.locator('dialog[open]').waitFor({state: 'detached'});
+    assert.equal(await p.evaluate(() => document.activeElement?.getAttribute('data-modal')), 'journal', 'Journal modal returns focus');
+
+    // Quiz modal focus return & zero Lx-Oy codes
+    await p.locator('.k8head [data-modal="quiz"]').click();
+    await p.locator('dialog[open]').waitFor();
+    assert.ok(!/\bL\d+-O\d+\b/.test(await p.locator('dialog[open]').innerText()), 'No raw outcome codes in student quiz');
+    await p.keyboard.press('Escape');
+    await p.locator('dialog[open]').waitFor({state: 'detached'});
+    assert.equal(await p.evaluate(() => document.activeElement?.getAttribute('data-modal')), 'quiz', 'Quiz modal returns focus');
+
+    // 4. Optional prediction skip + non-penalizing choice
+    await p.locator('.k10predict summary').click();
+    await p.locator('.k10skipBtn').click();
+    assert.ok((await p.locator('.k10predict summary').innerText()).includes('atlandı'));
+    await p.locator('.k10predict summary').click();
+    await p.locator('.k10opts button').first().click();
+    assert.ok((await p.locator('.k10pnote').innerText()).includes('puan düşürmez'));
+
+    // 5. Missing target -> NO wrong focus ("Hedef yoksa yanlış kontrole odaklanma")
+    await p.goto('http://localhost/index.html#detective');
+    await p.locator('.page-detective .k9coach').waitFor();
+    await p.evaluate(() => {
+      for (const b of document.querySelectorAll('.k8stage button')) {
+        if (b.textContent?.includes('Işık Tarayıcısını Aç')) b.disabled = true;
+      }
+    });
+    const showMeBtn = p.locator('.k9coach .k9buttons button', {hasText: 'Yerini göster'});
+    await showMeBtn.focus();
+    await showMeBtn.click();
+    await p.locator('.k9missing').waitFor({timeout: 5000});
+    assert.equal(await p.locator('.k8stage [data-k9-focus="true"]').count(), 0, 'Missing target does not highlight wrong control');
+    assert.ok(await p.evaluate(() => document.activeElement?.textContent?.trim() === 'Yerini göster'), 'Missing target keeps focus on Show me button');
+
+    // 6. Live debrief ("Ne yaptın? / Ne değişti? / Neden olabilir?") + Reset/Reload/Re-complete XP invariance
+    await p.goto('http://localhost/index.html#detective/shadow');
+    await p.locator('.page-detective .k9coach').waitFor();
+    await p.locator('.k8stage button', {hasText: 'Gölge çelişkisi'}).click();
+    await p.locator('.k8stage button', {hasText: 'Vaka B'}).click();
+    await p.locator('.k8stage button', {hasText: 'Kanıt yetersiz'}).click();
+    await p.locator('.k9debrief').waitFor({timeout: 5000});
+    const debriefTxt = await p.locator('.k9debrief').innerText();
+    assert.ok(debriefTxt.includes('Ne yaptın?') && debriefTxt.includes('Ne değişti?') && debriefTxt.includes('Neden olabilir?') && debriefTxt.includes('2/2'), `Live debrief incomplete: ${debriefTxt}`);
+    assert.equal((await p.locator('.k8head > small').innerText()).trim(), '50 XP');
+    // Re-complete same mission -> XP must stay 50
+    await p.locator('.k8stage button', {hasText: 'Vaka A'}).click();
+    await p.locator('.k8stage button', {hasText: 'Gölge çelişkisi'}).click();
+    await p.locator('.k8stage button', {hasText: 'Vaka B'}).click();
+    await p.locator('.k8stage button', {hasText: 'Kanıt yetersiz'}).click();
+    assert.equal((await p.locator('.k8head > small').innerText()).trim(), '50 XP');
+    // Reload -> XP stays 50, re-completing still stays 50
+    await p.reload();
+    await p.locator('.page-detective .k9debrief').waitFor();
+    assert.equal((await p.locator('.k8head > small').innerText()).trim(), '50 XP');
+    await p.locator('.k8stage button', {hasText: 'Gölge çelişkisi'}).click();
+    await p.locator('.k8stage button', {hasText: 'Vaka B'}).click();
+    await p.locator('.k8stage button', {hasText: 'Kanıt yetersiz'}).click();
+    assert.equal((await p.locator('.k8head > small').innerText()).trim(), '50 XP');
+
+    // Reset button inside RL lab never duplicates or wipes XP
+    const withRl = structuredClone(fresh);
+    withRl.users.Ada.labs[4] = {marks:{0:1234}, episodes:40, goalRate:90};
+    await loadState(withRl, '/index.html#rl/arena');
+    await p.locator('.page-rl .k8head > small').waitFor();
+    assert.equal((await p.locator('.k8head > small').innerText()).trim(), '50 XP');
+    await p.locator('.k8stage button[aria-label="Sıfırla"]').click();
+    assert.equal((await p.locator('.k8head > small').innerText()).trim(), '50 XP');
+
+    // 7. Teacher report still preserves outcome codes (L0-O1)
+    await loadState(fresh, '/index.html?view=teacher#teacher');
+    await p.locator('.p5Shell').waitFor();
+    await p.locator('.p5Shell button', {hasText: 'Ders Planları'}).click();
+    await p.locator('.p5OutcomeId').first().waitFor({timeout: 5000});
+    const teacherTxt = await p.locator('.p5Shell').innerText();
+    assert.ok(/\bL\d+-O\d+\b/.test(teacherTxt), 'Teacher report must keep outcome codes');
+
+    assert.deepEqual(errs, [], `Zero Task B pageerrors at ${width}x${height}`);
+    await ctx.close();
+  }
+  await checkTaskBFlows(1366, 768);
+  await checkTaskBFlows(390, 844);
+  console.log('OK · Task B 12-lab guide/navigation E2E passed at 1366x768 & 390x844');
 } finally {
   await browser.close();
 }

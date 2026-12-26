@@ -394,6 +394,6 @@ function KoderaPractice({lab,onClose}){
     div('goal',h('b',null,t('Hedef|Goal')),h('span',null,t(goal))),
     div('columns',controls,div('results',view)),
     div('footer',h('div',{role:'status'},h('b',{className:solved?'kp-done':''},t(solved?'✓ Hedefe ulaştın|✓ Goal reached':'İpucu|Hint')),' · ',t(tip)),
-      btn('Baştan dene|Start over',()=>edit(initial))),
+      row(btn('Baştan dene|Start over',()=>edit(initial)),onClose&&btn('Görevime dön|Return to my mission',()=>{stop();onClose()}))),
     warning&&p('Tarayıcı kayıt yapamadı. Bu deneme yalnız bu ekranda kalır.|Browser storage is unavailable. This trial will only last on this screen.')));
 }

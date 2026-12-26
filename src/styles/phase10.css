@@ -24,6 +24,10 @@
 .k10opts button:hover{border-color:var(--ac)}
 .k10opts button.isPicked{background:var(--pale);color:var(--ac);border-color:var(--ac);font-weight:750}
 .k10pnote{margin:0;padding:7px 9px;border-radius:9px;background:var(--paper);border-left:3px solid var(--ac);font-size:.82rem;line-height:1.4;color:var(--ink)}
+.k10pfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:4px;border-top:1px dashed var(--bord)}
+.k10pfoot small{font-size:.77rem;color:var(--muted);line-height:1.35;flex:1 1 140px}
+.k10skipBtn{min-height:34px;padding:5px 10px;font-size:.79rem;background:transparent;color:var(--muted);border:1px solid var(--bord)}
+.k10skipBtn:hover{color:var(--ink);border-color:var(--ac)}
 
 .k10reflect{margin:8px 0 4px;padding:10px 12px;border-radius:12px;background:var(--successBg);border:1px solid color-mix(in srgb,var(--success) 30%,var(--paper));display:grid;gap:6px}
 .k10reflect strong{font-size:.83rem;color:var(--success)}

@@ -10,6 +10,82 @@ function K8Goal({guide,mission}){
     h('p',null,G(target)));
 }
 
+// Remember the learner's exact mission workspace before opening an alternate
+// scenario (trail, practice, or discovery workspace) so "Return to my mission"
+// restores both the mission and its active sub-view without touching XP.
+const k8SavedReturn=new Map();
+
+function k8ActivityDuration(lab,kind){
+  const plan=window.__KODERA_P5_TEACHER__?.[lab]?.lesson?.session2;
+  if(Array.isArray(plan)){
+    const re=kind==='trail'?/Rotas|Trail/i:/Uygulama|Practice/i;
+    const hit=plan.find(st=>re.test(st?.phase||''));
+    if(hit&&Number.isFinite(hit.min)&&hit.min>0)return hit.min;
+  }
+  return kind==='trail'?10:kind==='practice'?12:null;
+}
+
+function k8ScenarioMeta(lab,kind,mode,mission){
+  const slug=ff[lab];
+  const info=typeof k10Info==='function'?k10Info(slug,mission):null;
+  const concept=info?.concept||'';
+  if(kind==='trail'){
+    const inv=typeof koderaInvestigations==='function'?koderaInvestigations()[slug]:null;
+    return {
+      title:'Deney rotası|Experiment trail',
+      purpose:inv?.[0]||'',
+      minutes:k8ActivityDuration(lab,'trail'),
+      concept,
+      separate:'Ana görevden ayrı · İsteğe bağlı kontrollü deney (ana görev durumun korunur)|Separate from core mission · Optional controlled trial (your mission state stays saved)'
+    };
+  }
+  if(kind==='practice'){
+    const spec=typeof koderaPracticeSpecs==='function'?koderaPracticeSpecs()[slug]:null;
+    return {
+      title:'Uygulama|Hands-on',
+      subtitle:spec?.[0]||'',
+      purpose:spec?.[1]||'',
+      minutes:k8ActivityDuration(lab,'practice'),
+      concept,
+      separate:'Ana görevden ayrı · İsteğe bağlı uygulama (ana görev durumun korunur)|Separate from core mission · Optional practice (your mission state stays saved)'
+    };
+  }
+  if(mode>0){
+    const key=rf[lab]?.[mode];
+    const step0=key?k7GuideSteps(key,0)?.[0]:'';
+    return {
+      title:af[lab]?.[mode]||'Serbest keşif|Free exploration',
+      purpose:step0||'',
+      minutes:null,
+      concept,
+      separate:'Ana görevden ayrı · Ek keşif senaryosu (ana görev durumun korunur)|Separate from core mission · Extra discovery scenario (your mission state stays saved)'
+    };
+  }
+  return null;
+}
+
+function K8ScenarioBar({lab,kind,mode,mission,missions,onReturn}){
+  const h=x.createElement;
+  const meta=k8ScenarioMeta(lab,kind,mode,mission);
+  if(!meta)return null;
+  const isExtra=mission>=Academy.coreCount;
+  const missionTag=isExtra
+    ?G('Ek deney |Extra ')+(mission-Academy.coreCount+1)+'/2'
+    :G('Ana |Core ')+(mission+1)+'/'+Academy.coreCount;
+  const missionTitle=missions?.[mission]?.[0]?G(missions[mission][0]):'';
+  return h('section',{className:'k8scenario',role:'region','aria-label':G('Senaryo bağlantısı|Scenario context')},
+    h('div',{className:'k8scMain'},
+      h('div',{className:'k8scChips'},
+        h('span',{className:'k8scBadge'},G('Ana görevden ayrı · İsteğe bağlı|Separate from core mission · Optional')),
+        meta.minutes!=null&&h('span',{className:'k8scTime'},'~'+meta.minutes+' '+G('dk|min')),
+        meta.concept&&h('span',{className:'k8scConcept'},G('Ortak kavram:|Shared concept:'),' ',G(meta.concept))),
+      meta.purpose&&h('p',{className:'k8scPurpose'},h('b',null,G('Amaç:|Purpose:'),' '),G(meta.purpose)),
+      h('small',{className:'k8scNote'},G(meta.separate))),
+    h('button',{type:'button',className:'k8returnBtn',onClick:onReturn},
+      '← ',G('Görevime dön|Return to my mission'),
+      missionTitle?' · '+missionTag:''));
+}
+
 // Leave the board, graph and results at centre. Move only standalone control rows,
 // never the children of a canvas, a form, or another component with local state.
 function k8Control(child){
@@ -50,77 +126,137 @@ function K8Bubble({className,children}){
     h('section',{className},heading,explanation,charts,...results),
     h('section',{className},h('h3',null,G('Tur ayarları|Round settings')),topics,playback));
 }
-function K8Rail({mode,mission,missions,select,show,hint,paused}){
+function K8Rail({mode,mission,missions,select,show,hint,paused,onReturn}){
   const h=x.createElement,{idx:lab,s}=pd();
   const key=mode?rf[lab][mode]:ff[lab],n=mode?0:mission;
   const steps=k7GuideSteps(key,n);
   const complete=mode?!!s.extras?.[key]:gf(s,n);
   const title=mode?af[lab][mode]:missions[n][0];
-  const next=Academy.nextMission(s,n);
   const [fold,collapse]=x.useState(false);
   const read=mode?[0,1].map(lang=>steps.map(v=>G(v,lang)).join(' ')).join('|'):missions[n][1];
+  const concept=mode&&typeof k10Info==='function'?k10Info(ff[lab],mission)?.concept:'';
   return h('aside',{className:'k8rail','aria-label':G('Görev rehberi|Task guide')},
     h('div',{className:'k8task'},
       h(Academy.MissionHeader,{mission:n,title,lesson:s,exploration:!!mode,complete,translate:G,
         openPicker:()=>show('steps'),menu:h(oc,{}),arrow:h(st,{}),voice:h(ef,{text:read})}),
-      !mode?h(K9Coach,{n,steps,mission:missions[n],show,paused,initialHint:hint}):h(x.Fragment,null,
+      !mode?h(K9Coach,{n,steps,mission:missions[n],show,paused,initialHint:hint,select,key:ff[lab]+'-'+n}):h(x.Fragment,null,
+      concept&&h('p',{className:'k8railConcept'},h('b',null,G('Ortak kavram:|Shared concept:'),' '),G(concept)),
       h('button',{className:'k8foldGuide','aria-expanded':!fold,onClick:()=>collapse(!fold)},
         G(fold?'Rehberi aç|Show guide':'Rehberi gizle|Hide guide'),fold?' +':' −'),
       !fold&&h('ol',null,...steps.slice(0,2).map((step,i)=>h('li',{key:i},
         h('span',{'aria-hidden':true},i+1),
         h('div',null,h('strong',null,G(i?'Sonra|Then':'İlk adım|First step')),h('p',null,G(step))))))),
       !mode&&h(K7Return,{lab,state:s,mission:n,select}),
-      !mode&&h('div',{className:'k8tools'},
-        s.note&&h('button',{onClick:()=>show('journal')},G('Öğretmen notu|Feedback')),
-        complete&&h('button',{className:'accent',onClick:()=>next==null?show('steps'):select(next)},
-          G(next==null?'Görevler|Missions':'Sonraki|Next'),h(F,{})))),
+      !mode&&s.note&&h('div',{className:'k8tools'},
+        h('button',{onClick:()=>show('journal')},G('Öğretmen notu|Feedback')))),
     lab<3&&h('details',{className:'k8discovery',key:mode},
       h('summary',null,G(mode?'Çalışma alanını değiştir|Switch workspace':'Diğer deneyler|More experiments')),h(iF,{mode})),
-    mode>0&&h('a',{className:'btn',href:'#'+ff[lab]},'← ',G('Ana göreve dön|Back to mission')));
+    mode>0&&h('button',{type:'button',className:'btn k8returnRail',onClick:onReturn},'← ',G('Görevime dön|Return to my mission')));
 }
 function K8Lab({Scene,mode,mission,missions,select,show,hint}){
   const {idx:lab,s,u,group,activity,move,tab,user}=pd(),h=x.createElement,slug=ff[lab];
   const [panel,setPanel]=x.useState(activity||'');
   const ref=x.useRef(null);
+  const trailMeta=k8ScenarioMeta(lab,'trail',0,mission);
+  const practiceMeta=k8ScenarioMeta(lab,'practice',0,mission);
+
+  x.useEffect(()=>{setPanel(activity||'')},[lab,activity]);
+
+  // Snapshot the active mission workspace whenever the learner is in their core/extra mission
+  // so switching to trail, practice, or discovery and clicking "Return to my mission" restores it.
+  x.useLayoutEffect(()=>{
+    if(mode===0&&!panel&&!activity){
+      k8SavedReturn.set(lab,{
+        mission,
+        stage:s.stage,
+        panel:s.panel,
+        page:s.page,
+        mode:s.mode
+      });
+    }
+  },[lab,mode,panel,activity,mission,s.stage,s.panel,s.page,s.mode]);
+
   function changePanel(kind){
     if(activity){
-      // A link to a practice or trail can be copied. Closing it returns to the base lab.
-      move(slug+(kind?'/'+kind:''));
+      // A link to a practice or trail can be copied. Closing it returns to the learner's saved mission.
+      if(kind){
+        move(slug+'/'+kind);
+      }else{
+        returnToMission();
+      }
     }else{
       setPanel(kind);
-      user.resume8={path:slug+(kind||tab?'/'+(kind||tab):'')};
+      const path=kind?slug+'/'+kind:Academy.missionPath(lab,mission);
+      user.resume8=kind?{path}:{path,mission};
       rd();
     }
   }
-  function tool(kind,title,Icon){
+  function returnToMission(){
+    const snap=k8SavedReturn.get(lab);
+    const targetMission=snap?.mission??mission;
+    const patch={mission:targetMission};
+    if(snap){
+      if(snap.stage!==undefined)patch.stage=snap.stage;
+      if(snap.panel!==undefined)patch.panel=snap.panel;
+      if(snap.page!==undefined)patch.page=snap.page;
+      if(snap.mode!==undefined)patch.mode=snap.mode;
+    }
+    if(panel&&!activity){
+      ref.current='mission';
+      setPanel('');
+      const path=Academy.missionPath(lab,targetMission);
+      user.resume8={path,mission:targetMission};
+      rd();
+      return;
+    }
+    setPanel('');
+    if(typeof k8ResumeRecord!=='undefined')k8ResumeRecord=s;
+    u(patch);
+    const path=Academy.missionPath(lab,targetMission);
+    user.resume8={path,mission:targetMission};
+    rd();
+    ref.current='mission';
+    move(path);
+  }
+  function tool(kind,title,Icon,meta){
     const active=panel===kind;
+    const tipParts=[G('Ana görevden ayrı · İsteğe bağlı|Separate from core mission · Optional')];
+    if(meta?.minutes!=null)tipParts.push('~'+meta.minutes+' '+G('dk|min'));
+    if(meta?.purpose)tipParts.push(G(meta.purpose));
     return h('button',{type:'button','data-action':kind,'aria-expanded':active,className:active?'activeTab':'',
+      title:tipParts.join(' · '),
       onClick:()=>{ref.current=kind;changePanel(active?'':kind)}},
-      h(Icon,{}),G(title),active?' −':' +');
+      h(Icon,{}),
+      G(title),
+      meta?.minutes!=null&&h('span',{className:'k8dur'},' · ~'+meta.minutes+G(' dk|m')),
+      active?' −':' +');
   }
   function close(){ref.current=panel;changePanel('')}
   x.useLayoutEffect(()=>{
     if(!ref.current)return;
     if(panel)document.querySelector(panel==='practice'?'.kp-header':'.kj-head')?.focus({preventScroll:true});
+    else if(ref.current==='mission')document.querySelector('.k8picker')?.focus({preventScroll:true});
     else document.querySelector('.k8head [data-action="'+ref.current+'"]')?.focus({preventScroll:true});
     ref.current=null;
-  },[panel]);
+  },[panel,mode]);
   const openJournal=()=>show('journal');
+  const scenarioKind=panel||(mode>0?'discovery':'');
   return h('div',{className:'k8lab'},
     h('div',{className:'k8head'},
       h('a',{href:'#home',className:'back','aria-label':G('Laboratuvarlar|Labs')},h(lt,{})),
       h('h1',null,G(pf[lab][0])),
       h('small',null,vf(s),' XP'),
       h('div',{className:'k8tools'},
-        tool('trail','Deney rotası|Experiment trail',oc),
-        tool('practice','Uygulama|Hands-on',_e),
-        h('button',{onClick:openJournal},h(oa,{}),G('Defterim|Notebook'),s.journal.length?' · '+s.journal.length:''),
-        h('button',{onClick:()=>show('quiz')},h(yt,{}),G('Kısa test|Quiz'))),
+        tool('trail','Deney rotası|Experiment trail',oc,trailMeta),
+        tool('practice','Uygulama|Hands-on',_e,practiceMeta),
+        h('button',{type:'button','data-modal':'journal',onClick:openJournal},h(oa,{}),G('Defterim|Notebook'),s.journal.length?' · '+s.journal.length:''),
+        h('button',{type:'button','data-modal':'quiz',onClick:()=>show('quiz')},h(yt,{}),G('Kısa test|Quiz'))),
       h(K6Bar,null)),
+    scenarioKind&&h(K8ScenarioBar,{lab,kind:panel,mode,mission:k8SavedReturn.get(lab)?.mission??mission,missions,onReturn:returnToMission}),
     panel==='trail'&&h(KoderaJourney,{lab:slug,onClose:close}),
     panel==='practice'&&h(KoderaPractice,{lab:slug,onClose:close}),
     h('div',{className:'k8work'},
-      h(K8Rail,{mode,mission,missions,select,show,hint,paused:!!panel,key:slug+'-'+mode+'-'+mission}),
+      h(K8Rail,{mode,mission,missions,select,show,hint,paused:!!panel,onReturn:returnToMission,key:slug+'-'+mode}),
       h('div',{className:'k8bench'},
         h('div',{className:'k8stage'},mode?h(aF,{mode}):
           h(Scene,{s,u,level:group.level,go:select,k:mission,openJournal})),

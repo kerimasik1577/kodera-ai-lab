@@ -25,7 +25,7 @@ function k7UseActivity(kind) {
     if(!active)return;
     const target=document.querySelector(kind==='trail'?'.kj-head':'.kp-header');
     target?.focus({preventScroll:true});
-    target?.scrollIntoView({block:'center'});
+    target?.scrollIntoView({block:'center',behavior:typeof k6Reduced==='function'&&k6Reduced()?'instant':'smooth'});
   },[active]);
   return active;
 }

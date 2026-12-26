@@ -285,7 +285,10 @@ run(code.slice(0, code.lastIndexOf("var cB=pm.createRoot")) + `
     const app = mountStateful(K11Quiz, () => ({ close: () => { closed = true; }, select: m => { jumpedMission = m; } }));
     let tree = app.draw();
     assert.ok(plain(tree).includes(G(k11Modes[3])), "Launcher shows Outcome Scan");
-    assert.ok(plain(tree).includes("L0-O1") && plain(tree).includes("L0-O4"), "Launcher shows 4 outcome cards");
+    const oCards = parts(tree, el => el.type === "button" && el.props?.["data-outcome"]);
+    assert.equal(oCards.length, 4, "Launcher shows 4 outcome cards");
+    assert.deepEqual(oCards.map(el => el.props["data-outcome"]), ["L0-O1", "L0-O2", "L0-O3", "L0-O4"]);
+    assert.ok(!/L\d+-O\d+/.test(plain(tree)), "Student quiz launcher hides raw outcome codes");
 
     // Start 4-question Diagnostic Scan
     const diagBtn = parts(tree, el => el.type === "button" && plain(el).includes(G(k11Modes[3])))[0];

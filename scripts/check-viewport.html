@@ -216,7 +216,7 @@ async function run(w,h){
           doc().querySelector('.k8picker').click();
           const btn=await ready(()=>doc().querySelectorAll('dialog[open] .listMission')[i]);
           btn.click();
-          await ready(()=>!doc().querySelector('dialog[open]')&&doc().querySelector('.k8picker')?.innerText.includes(String(i+1)));
+          await ready(()=>!doc().querySelector('dialog[open]')&&doc().querySelector('.k8picker')?.dataset.mission===String(i));
         }
         await tick();await tick();
         const el=findControl(target),r=el?.getBoundingClientRect(),wide=doc().documentElement.scrollWidth;

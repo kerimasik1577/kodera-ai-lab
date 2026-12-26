@@ -193,8 +193,9 @@ function P5TrendsView({ user }) {
                   W.jsx("tbody", {
                     children: fl.perOutcome.map(o =>
                       W.jsxs("tr", {
+                        "data-outcome": o.id,
                         children: [
-                          W.jsxs("td", { children: [W.jsx("span", { className: "p5OutcomeId", style: { marginRight: "6px" }, children: o.id }), G(o.text)] }),
+                          W.jsx("td", { children: G(o.text) }),
                           W.jsx("td", { children: o.comparableCount }),
                           W.jsx("td", { children: p5FmtPct(o.firstPct) }),
                           W.jsx("td", { children: p5FmtPct(o.latestPct) }),
@@ -403,7 +404,7 @@ function p5BuildPortfolioPrintPages(user, who, mode, store, analytics, notebookE
         W.jsxs("div", {
           className: "p5PaperBox",
           children: [
-            W.jsxs("p", { children: [W.jsx("b", { children: G("Öğrenci|Student") + ": " }), who, " · ", W.jsx("b", { children: G("Sınıf|Class") + ": " }), user.group, " · ", W.jsx("b", { children: "XP: " }), analytics.totalXp, " · ", W.jsx("b", { children: G("İlerleme|Progress") + ": " }), p5FmtPct(analytics.completionPct), " · ", W.jsx("b", { children: G("Ölçülen Başarı|Mastery") + ": " }), analytics.masteryPct == null ? "—" : p5FmtPct(analytics.masteryPct)] })
+            W.jsxs("p", { children: [W.jsx("b", { children: G("Öğrenci|Student") + ": " }), who, " · ", W.jsx("b", { children: G("Sınıf|Class") + ": " }), user.group, " · ", W.jsx("b", { children: "XP: " }), analytics.totalXp, " · ", W.jsx("b", { children: G("Ana görev|Core") + ": " }), analytics.totalCore, "/48 · ", W.jsx("b", { children: G("Ek|Extra") + ": " }), analytics.totalExtra, "/24 · ", W.jsx("b", { children: G("Ağırlıklı ilerleme|Weighted progress") + ": " }), p5FmtPct(analytics.completionPct), " · ", W.jsx("b", { children: G("Ölçülen Başarı|Mastery") + ": " }), analytics.masteryPct == null ? "—" : p5FmtPct(analytics.masteryPct)] })
           ]
         }),
         W.jsx("h2", { children: G("2. Tamamlanan Laboratuvarlar|2. Completed Laboratories") }),
@@ -587,7 +588,7 @@ function P5PortfolioView({ user, who, mode, store, updateStore, analytics, noteb
             className: "p5Grid4",
             children: [
               W.jsxs("div", { className: "p5Stat", children: [W.jsx("small", { children: G("Öğrenci & Sınıf|Student & Class") }), W.jsx("b", { style: { fontSize: "1.1rem" }, children: who }), W.jsx("span", { children: user.group })] }),
-              W.jsxs("div", { className: "p5Stat", children: [W.jsx("small", { children: G("İlerleme & XP|Progress & XP") }), W.jsx("b", { children: p5FmtPct(analytics.completionPct) }), W.jsxs("span", { children: [analytics.totalXp, " XP · ", sR(oR(user))] })] }),
+              W.jsxs("div", { className: "p5Stat", children: [W.jsx("small", { children: G("Ağırlıklı İlerleme & XP|Weighted Progress & XP") }), W.jsx("b", { children: p5FmtPct(analytics.completionPct) }), W.jsxs("span", { children: [analytics.totalCore, "/48 ", G("ana|core"), " · ", analytics.totalExtra, "/24 ", G("ek|extra"), " · ", analytics.totalXp, " XP"] })] }),
               W.jsxs("div", { className: "p5Stat", children: [W.jsx("small", { children: G("Ölçülen Başarı|Assessed Mastery") }), W.jsx("b", { children: analytics.masteryPct == null ? "—" : p5FmtPct(analytics.masteryPct) }), W.jsxs("span", { children: [analytics.strongOutcomes.length, "/48 ", G("güçlü kazanım|strong outcomes")] })] }),
               W.jsxs("div", { className: "p5Stat", children: [W.jsx("small", { children: G("Seçili Çalışmalar|Curated Works") }), W.jsx("b", { children: selectedSet.size }), W.jsxs("span", { children: [notebookEntries.length, " ", G("toplam kayıt içinden|of total records")] })] })
             ]

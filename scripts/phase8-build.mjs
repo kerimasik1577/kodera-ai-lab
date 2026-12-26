@@ -10,14 +10,15 @@ export function wire8(app,read) {
     return app.slice(a,b);
   };
   const old=slice('function ep(){let{user:e,group:t','function tp(e,t,n){let{sin:');
-  const cards=slice('W.jsx(`div`,{className:`unitStack`',',W.jsxs(`div`,{className:`taskBanner`');
-  const intro=old.slice(old.indexOf('o&&W.jsxs(Sd,{title:`Koda ile ilk deney'),-4);
-  if(!intro.endsWith('})'))throw Error('Missing onboarding dialog');
-  once(old,read('src/features/phase8-home.js')+'\nfunction K8Catalogue({user:e}){return '+cards+'}\n'+
-    'function K8Intro({open:o,show:s,lab:l}){return '+intro+'}\n');
+  once(old,read('src/features/phase8-home.js')+'\n');
+  once('Object.assign(i,a),n(),t(),r(G(`Sınıf görevi günce','Object.assign(i,a,{assigned:!0}),n(),!xu&&td(),t(),r(G(`Sınıf görevi günce');
+  once('U.who!==e&&(U.who=e,w(),E(`home`)','U.who!==e&&(U.who=e,w(),!xu&&td(),E(`home`)');
+  once('r(a,`selectMission`,null,e+``)','r(a,`selectMission`,null,e+``),!xu&&td()');
   once('k7UseWorkspace(t,n,r,c,p,o);','k7UseWorkspace(t,n,r,c,p,o);k8Remember(t,o,p);');
   once('if(discovery || mission<0 || mission>5) return;', 'if(k8Resuming(state) || discovery || mission<0 || mission>5) return;');
   once('function vF({Scene:e})',read('src/features/phase8-lab.js')+'\nfunction vF({Scene:e})');
+  once('e?.isConnected&&e.focus?.({preventScroll:!0})',
+    '(e?.isConnected?e:document.querySelector(`.k8picker,.k8head [data-modal],.k8head button,.k8how,.k8start,main button,main a`))?.focus?.({preventScroll:!0})');
   once('W.jsx(K6Notice,{}),W.jsx(K6Bar,{})','W.jsx(K6Notice,{}),(_<0||k6Projection)&&W.jsx(K6Bar,{})');
   once('let v=_f(n)===4;return W.jsxs(W.Fragment,{children:[',
     'let v=_f(n)===4;return W.jsxs(W.Fragment,{children:[!k6Projection?W.jsx(K8Lab,{Scene:e,mode:c,mission:m,missions:h,select:_,show:u,hint:d,toggle:f}):W.jsxs(W.Fragment,{children:[');

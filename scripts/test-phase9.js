@@ -112,4 +112,29 @@
   assert.equal(verdicts.filter(v=>!v).length,2);
   k9Listeners.delete(state);context=original;
 }
-console.log('OK · Phase 9 idle time, 72 bilingual guides, checked answers, three hint levels, manual help, summaries and isolation');
+{
+  // Task B checks: live step advancement (never re-asking done step), missing-target returns null
+  // instead of wrong fallback, live debrief from real state without fake numbers, and reduced motion.
+  const trainState=vu('7A').labs[0];
+  assert.equal(k9ActiveStep('training',0,trainState,false),0);
+  trainState.runs=[{id:1,pack:0,source:0,data:trainState.data,test:{acc:0.88}}];
+  trainState.tests=[{v:1,i:0},{v:1,i:1},{v:1,i:2}];
+  assert.equal(k9ActiveStep('training',0,trainState,false),2);
+  assert.equal(k9StepSpec('training',0,2,'Dengeli|Balanced',trainState).tab,'Test bandı|Test belt');
+  const debrief=k9LiveDebrief('training',0,trainState,k9Cards.training[0],0);
+  assert.ok(debrief.changed.includes('%88'));
+  U.settings.lang=1;
+  assert.ok(k9LiveDebrief('training',0,trainState,k9Cards.training[0],0).changed.includes('88%'));
+  U.settings.lang=0;
+  // Saved mark without live run data must not fabricate numbers
+  const emptyTrain=vu('7A').labs[0];
+  const honest=k9LiveDebrief('training',0,emptyTrain,k9Cards.training[0],0);
+  assert.ok(!/%/.test(honest.changed));
+  // Explicit missing target returns null instead of falling back to an unrelated control
+  const fakeStage={querySelectorAll:()=>[],contains:()=>false};
+  assert.equal(k9Target(fakeStage,{query:'Dengeli|Balanced'},{control:'@nonexistent',misses:1},null),null);
+  U.settings.reduce6=true;
+  assert.equal(k9Reduced(),true);
+  U.settings.reduce6=false;
+}
+console.log('OK · Phase 9 idle time, 72 bilingual guides, checked answers, three hint levels, manual help, live debrief, step tracking and isolation');

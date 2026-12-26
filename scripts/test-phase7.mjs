@@ -197,15 +197,114 @@ assert.equal(destination,'llm');assert.equal(testUser.labs[2].mode,1);
 const saved=U.users[U.who];
 // Hooks are stubbed. Set the same ready flag as the 768-sample loader to render the training controls.
 xm.length=768;
+// Task A: verify new profile, merged targets, distinct class task, half-finished task, 4/4 core, 48/48 core, profile switch & 12 cards (TR/EN + 2D)
+{
+  const prevWho=U.who, prevUsers=U.users, prevGroups=U.groups, prevGfx=U.settings.graphics6;
+  for(const lang of [0,1]){
+    U.settings.lang=lang;
+    // 1. Fresh self-guided profile: single start path, no fabricated class assignment, 6-8 grades, no photo/race contradictions
+    U.groups={'7A':yu()};
+    U.users={Yeni:vu('7A')};
+    U.who='Yeni';
+    U.settings.graphics6='auto';
+    const freshText=render('home');
+    const freshTree=sB();
+    assert.equal(parts(freshTree,byClass('k8singleTop')).length,1,'new profile uses single hero card');
+    assert.equal(parts(freshTree,byClass('k8shortcuts')).length,0,'new profile has no duplicate shortcut cards');
+    assert.ok(freshText.includes(G('Derse başla|Start lesson')));
+    assert.ok(!freshText.includes(G('Öğrenmeye devam et|Continue learning')));
+    assert.ok(!freshText.includes(G('Sınıf görevim|My class assignment')),'no fabricated class task for self-guided learner');
+    assert.ok(!freshText.includes(G('Kaldığım yerden devam et|Continue where I left off')));
+    assert.ok(freshText.includes(G('Tüm laboratuvarlar|All labs'))&&freshText.includes(G('12 laboratuvar · Serbest keşif|12 labs · Explore freely')));
+    assert.ok(freshText.includes(G('12. hafta · Final projem|Week 12 · My final project')));
+    assert.ok(freshText.includes(G('Bu cihazda otomatik kaydedilir|Saved automatically on this device')));
+    assert.ok(freshText.includes('0/48')&&freshText.includes('0/24'));
+    assert.ok(freshText.includes(G('6–8. sınıf|Grades 6–8'))&&!freshText.includes('5–7')&&!freshText.includes('5–8'));
+    assert.ok(!/fotoğrafla|yarıştır|Photograph objects|compete with a friend/i.test(freshText));
+    const freshOrder=(lang?['Today’s lesson','My weekly learning journey','Week 12 · My final project','All labs','My earned badges']:
+      ['Bugünkü dersim','Haftalık öğrenme yolculuğum','12. hafta · Final projem','Tüm laboratuvarlar','Kazandığım rozetler']).map(t=>freshText.indexOf(t));
+    assert.ok(freshOrder.every((n,i)=>n>=0&&(!i||n>freshOrder[i-1])),'home section order');
+    assert.equal(parts(freshTree,byClass('quickModes')).length,0);
+    assert.deepEqual(parts(freshTree,byClass('labCard')).map(n=>n.props.href),k7Weeks.map(i=>'#'+ff[i]));
+    assert.ok(parts(freshTree,byClass('k13home')).some(n=>n.props.href==='#swarm/architect'));
+    // 2D flat mode strips 3B/3D on all 12 cards
+    U.settings.graphics6='flat';
+    const flatHome=render('home');
+    assert.ok(!/\b3[BD]\b/.test(flatHome),'no 3D/3B claims on cards in 2D mode');
+    U.settings.graphics6='auto';
+    // Short & skippable How to Play modal
+    const introText=plain(K8Intro({open:true,show:noop,lab:0,onStart:noop,startLabel:'Derse başla|Start lesson'}));
+    assert.ok(introText.includes(G('Görevi aç → Vurgulanan aracı dene → Sonucu karşılaştır|Open mission → Try highlighted tool → Compare result')));
+    assert.ok(introText.includes(G('Atla|Skip')));
+
+    // 2. Same three targets (today = resume = class assignment): merged into one card with Continue learning
+    const mergedUser=vu('7A');
+    mergedUser.labs[0].marks={0:10};
+    mergedUser.labs[0].mission=1;
+    mergedUser.resume8={path:'training',mission:1};
+    U.groups={'7A':{...yu(),lab:0,mission:1,assigned:true,desc:'Etiket kontrolü yap|Check labels',date:'2026-05-01'}};
+    U.users={Ada:mergedUser};U.who='Ada';
+    const mergedText=render('home'), mergedTree=sB();
+    assert.equal(parts(mergedTree,byClass('k8singleTop')).length,1,'same three targets merge into one card');
+    assert.equal(parts(mergedTree,byClass('k8shortcuts')).length,0);
+    assert.ok(mergedText.includes(G('Öğrenmeye devam et|Continue learning')));
+    assert.ok(mergedText.includes(G('Kaldığım yer|Where I left off')));
+    assert.ok(mergedText.includes(G('Sınıf görevim|My class assignment')));
+
+    // 3. Different class assignment + different half-finished task
+    const diffUser=vu('7A');
+    diffUser.labs[4].mission=1;
+    diffUser.resume8={path:'rl/explore',mission:1};
+    U.groups={'7A':{...yu(),lab:1,mission:2,assigned:true,desc:'Fren eşiğini sına'}};
+    U.users={Ada:diffUser};U.who='Ada';
+    const diffText=render('home'), diffTree=sB();
+    assert.equal(parts(diffTree,byClass('k8singleTop')).length,0);
+    assert.equal(parts(diffTree,byClass('k8resumeCard')).length,1);
+    assert.equal(parts(diffTree,byClass('k8classCard')).length,1);
+    assert.ok(diffText.includes(G('Kaldığım yerden devam et|Continue where I left off')));
+    assert.ok(diffText.includes(G('Sınıf görevim|My class assignment')));
+    assert.ok(diffText.includes(G('Otonom Şehir|Autonomous City')));
+    assert.ok(diffText.includes(G('Oyun Zekâsı Arenası|Game AI Arena')));
+
+    // 4. 4/4 core done in Lab 0: advances to Week 2, Lab 0 card shows 4/4 core done & optional 0/2 extra
+    const fourUser=vu('7A');
+    fourUser.labs[0].marks={0:1,1:2,2:3,3:4};
+    fourUser.resume8={path:'training',mission:3};
+    U.groups={'7A':yu()};
+    U.users={Ada:fourUser};U.who='Ada';
+    const fourText=render('home'), fourTree=sB();
+    assert.equal(parts(fourTree,byClass('k8singleTop')).length,1,'completed resume does not nag');
+    assert.ok(fourText.includes('✓ 4/4 '+G('ana görev|core missions')));
+    assert.ok(fourText.includes('0/2 '+G('ek deney (isteğe bağlı)|extra (optional)')));
+    assert.ok(plain(parts(fourTree,byClass('k8today'))[0]).includes(G('Anlam Galaksisi|Meaning Galaxy')));
+
+    // 5. 48/48 core done (0/24 extra): extras not mandatory, progress explains weighted % separately from core %
+    const fullCore=vu('7A');
+    for(const l of fullCore.labs)l.marks={0:1,1:2,2:3,3:4};
+    U.users={Ada:fullCore};U.who='Ada';
+    const fullText=render('home'), fullTree=sB();
+    assert.ok(fullText.includes(G('48 ana görevi tamamladın!|You finished all 48 core missions!')));
+    assert.ok(fullText.includes(G('İsteğe bağlı ek deney|Optional extra')));
+    assert.ok(fullText.includes('48/48')&&fullText.includes('0/24'));
+    assert.equal(parts(fullTree,byClass('k8optBtn')).length,1);
+    const progText=render('progress');
+    assert.ok(progText.includes('48/48')&&progText.includes('0/24'));
+    assert.ok(progText.includes(lang?'100%':'%100')&&progText.includes(lang?'40%':'%40'));
+    assert.ok(progText.includes(lang?'40%':'%40')&&progText.includes(lang?'20%':'%20')&&progText.includes(lang?'15%':'%15')&&progText.includes(lang?'10%':'%10'));
+
+    // 6. Profile switch isolates returning profile from new profile
+    U.users={Ada:fullCore,Ece:vu('7A')};
+    U.who='Ece';
+    const switched=render('home');
+    assert.ok(switched.includes(G('Derse başla|Start lesson'))&&switched.includes('0/48'));
+    U.who='Ada';
+    assert.ok(render('home').includes('48/48'));
+  }
+  U.who=prevWho;U.users=prevUsers;U.groups=prevGroups;U.settings.graphics6=prevGfx;
+}
 for(const lang of [0,1]){
   U.settings.lang=lang;
-  const main=render('home');
-  const order=(lang?['Today’s lesson','Continue where I left off','My class assignment','My weekly learning journey','All labs','My earned badges']:
-    ['Bugünkü dersim','Kaldığım yerden devam et','Sınıf görevim','Haftalık öğrenme yolculuğum','Tüm laboratuvarlar','Kazandığım rozetler']).map(t=>main.indexOf(t));
-  assert.ok(order.every((n,i)=>n>=0&&(!i||n>order[i-1])));
   const home=sB();
-  assert.equal(parts(home,byClass('quickModes')).length,0);
-  assert.deepEqual(parts(home,byClass('labCard')).map(n=>n.props.href),k7Weeks.map(i=>'#'+ff[i]));
   assert.ok(plain(K8Badges()).length>0);
   for(const lab of k7Weeks){
     const record=saved.labs[lab];

@@ -120,6 +120,7 @@ function P5OutcomesView({ analytics, move }) {
     return { unassessed: "muted", beginning: "danger", developing: "warn", proficient: "good", advanced: "accent" }[st] || "muted";
   }
 
+  let corePct = Math.round((analytics.totalCore / 48) * 100);
   return W.jsxs("div", {
     children: [
       W.jsxs("section", {
@@ -142,10 +143,10 @@ function P5OutcomesView({ analytics, move }) {
               W.jsxs("div", {
                 className: "p5Stat",
                 children: [
-                  W.jsx("small", { children: G("Genel Tamamlama İlerlemesi|Overall Completion Progress") }),
+                  W.jsx("small", { children: G("Ağırlıklı Genel İlerleme|Weighted Overall Progress") }),
                   W.jsx("b", { children: p5FmtPct(analytics.completionPct) }),
                   W.jsx("div", { className: "p5Bar", style: { marginTop: "6px" }, children: W.jsx("i", { style: { width: analytics.completionPct + "%" } }) }),
-                  W.jsxs("span", { children: [analytics.totalMissions, "/72 ", G("görev|missions"), " · ", analytics.totalQAns, "/144 ", G("soru|quiz")] })
+                  W.jsx("span", { children: `${analytics.totalCore}/48 ${G("ana|core")} (${p5FmtPct(corePct)}) · ${analytics.totalExtra}/24 ${G("ek (isteğe bağlı)|extra (optional)")} · ${analytics.totalQAns}/144 ${G("soru|quiz")}` })
                 ]
               }),
               W.jsxs("div", {
@@ -181,7 +182,7 @@ function P5OutcomesView({ analytics, move }) {
           W.jsx("p", {
             className: "smallTxt",
             style: { marginTop: "10px" },
-            children: G("İlerleme ana görevlerden %40, uygulamalardan %20, deneylerden %15, yanıtlanan sorulardan %15 ve ek görevlerden %10 gelir. Test başarısı son yanıtlarının doğruluk oranıdır. Kazanım için en az iki soru gerekir. Yeterli düzey için ilgili bir görevi tamamla ve en az %70 doğru yanıtla. İleri düzey için üç soruyu da yanıtla, en az %90 başarı göster ve uygulamayı geç.|Progress counts core missions 40%, practicals 20%, trails 15%, questions attempted 15% and extras 10%. Quiz accuracy uses latest answers. Outcomes need at least two answers. Proficiency requires a linked task and 70% accuracy. Advanced requires all three answers, 90% accuracy and a passed practical.")
+            children: G("Ağırlıklı genel yüzde: Ana görevler %40 + Uygulamalar %20 + Deney rotaları %15 + Yanıtlanan sorular %15 + İsteğe bağlı ek deneyler %10. Ana görev yüzdesi bundan ayrıdır. Test başarısı son yanıtlarının doğruluk oranıdır. Kazanım için en az iki soru gerekir; yeterli düzey için ilgili bir görev ve %70+, ileri düzey için üç soru, %90+ ve uygulama başarısı gerekir.|Weighted overall %: Core missions 40% + Practicals 20% + Trails 15% + Questions attempted 15% + Optional extras 10% (separate from core mission %). Quiz accuracy uses latest answers. Outcomes need at least two answers; proficient needs a linked task and 70%+, advanced needs all three answers, 90%+ and a passed practical.")
           }),
           W.jsxs("div", {
             className: "p5Grid2",
@@ -245,8 +246,9 @@ function P5OutcomesView({ analytics, move }) {
                   W.jsx("div", { className: "p5Bar", style: { marginTop: "8px" }, children: W.jsx("i", { style: { width: lb.completionPct + "%" } }) }),
                   W.jsxs("span", {
                     children: [
-                      G("İlerleme|Progress"), ": ", p5FmtPct(lb.completionPct),
-                      " · ", lb.coreDone, "/4 ", G("görev|core"),
+                      G("Ağırlıklı|Weighted"), ": ", p5FmtPct(lb.completionPct),
+                      " · ", lb.coreDone, "/4 ", G("ana|core"),
+                      " · ", lb.extraDone, "/2 ", G("ek|extra"),
                       " · ", lb.qCorrect, "/", lb.qAnswered, " ", G("test|quiz")
                     ]
                   })
@@ -302,10 +304,10 @@ function P5OutcomesView({ analytics, move }) {
                 W.jsx("tbody", {
                   children: filtered.map(o =>
                     W.jsxs("tr", {
+                      "data-outcome": o.id,
                       children: [
                         W.jsxs("td", {
                           children: [
-                            W.jsx("span", { className: "p5OutcomeId", style: { marginRight: "6px" }, children: o.id }),
                             W.jsx("strong", { style: { fontSize: "0.78rem", color: "var(--muted)" }, children: G(hz[o.labIdx] || "") }),
                             W.jsx("div", { style: { marginTop: "3px" }, children: G(o.text) })
                           ]
@@ -896,7 +898,7 @@ function P5MistakesView({ user, redraw, notify, retryLab }) {
           children: [
             W.jsxs("div", {
               children: [
-                W.jsxs("div", { className: "p5Eyebrow", children: [G("Kişisel Tekrar Testi|Personal Retry Quiz"), " · ", quiz.at + 1, "/", quiz.items.length, " · ", item.outcomeId] }),
+                W.jsxs("div", { className: "p5Eyebrow", "data-outcome": item.outcomeId, children: [G("Kişisel Tekrar Testi|Personal Retry Quiz"), " · ", quiz.at + 1, "/", quiz.items.length] }),
                 W.jsx("h2", { children: G(pf[item.labIdx]?.[0] || "") })
               ]
             }),
@@ -1017,12 +1019,12 @@ function P5MistakesView({ user, redraw, notify, retryLab }) {
         : filtered.map(m =>
             W.jsxs("article", {
               className: "p5QaCard",
+              "data-outcome": m.outcomeId,
               children: [
                 W.jsxs("div", {
                   className: "p5QaTop",
                   children: [
                     W.jsx("span", { className: "p5Chip accent", children: G(pf[m.labIdx]?.[0] || "") }),
-                    W.jsx("span", { className: "p5OutcomeId", children: m.outcomeId }),
                     W.jsx("span", { className: "p5Chip " + (m.resolved ? "good" : "warn"), children: m.resolved ? G("Düzeltildi ✓|Resolved ✓") : G("Tekrar edilmeli|Needs review") }),
                     W.jsxs("span", { className: "p5Chip muted", children: [G("Yanlış sayısı|Wrong count"), ": ", m.wrongCount] }),
                     W.jsx("span", { className: "p5Chip muted", children: p5FmtDate(m.lastTs) })
@@ -1084,6 +1086,7 @@ function P5RecommendationsView({ recs, move, onSwitchSection }) {
             children: recs.items.map((item, idx) =>
               W.jsxs("article", {
                 className: "p5QaCard tone" + item.labIdx,
+                "data-outcome": item.outcomeId,
                 style: { marginTop: 0, display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "10px" },
                 children: [
                   W.jsxs("div", {
@@ -1092,7 +1095,6 @@ function P5RecommendationsView({ recs, move, onSwitchSection }) {
                         className: "p5QaTop",
                         children: [
                           W.jsxs("span", { className: "p5Chip accent", children: ["#", idx + 1, " · ", G(hz[item.labIdx] || "")] }),
-                          W.jsx("span", { className: "p5OutcomeId", children: item.outcomeId }),
                           W.jsxs("span", { className: "p5Chip muted", children: [item.durationMin, " ", G("dk|min")] }),
                           W.jsx("span", { className: "p5Chip muted", children: G(item.difficulty) })
                         ]
@@ -1158,9 +1160,11 @@ function P5StudentDashboard() {
   let mistakes = p5CollectMistakes(user);
   let pendingMistakesCount = mistakes.filter(m => !m.resolved).length;
   let recs = p5BuildRecommendations(user, U.who, mode, store);
-  let xp = rR(user);
-  let coreDone = tR(user);
-  let extraDone = nR(user);
+  let sum = Academy.totals(user);
+  let xp = sum.xp;
+  let coreDone = sum.core;
+  let extraDone = sum.extra;
+  let corePct = Math.round((coreDone / sum.coreTotal) * 100);
   let classicBadgesEarned = fR(user);
 
   let hasTrends = typeof P5TrendsView === "function";
@@ -1285,10 +1289,10 @@ function P5StudentDashboard() {
                     W.jsxs("div", {
                       className: "p5Stat",
                       children: [
-                        W.jsx("small", { children: G("Genel İlerleme|Completion Progress") }),
+                        W.jsx("small", { children: G("Ağırlıklı Genel İlerleme|Weighted Overall Progress") }),
                         W.jsx("b", { children: p5FmtPct(analytics.completionPct) }),
                         W.jsx("div", { className: "p5Bar", style: { marginTop: "6px" }, children: W.jsx("i", { style: { width: analytics.completionPct + "%" } }) }),
-                        W.jsxs("span", { children: [coreDone, "/48 ", G("ana|core"), " · ", extraDone, "/24 ", G("ek|extra")] })
+                        W.jsx("span", { children: `${G("Ana görev|Core")}: ${coreDone}/${sum.coreTotal} (${p5FmtPct(corePct)}) · ${extraDone}/${sum.extraTotal} ${G("ek (isteğe bağlı)|extra (optional)")}` })
                       ]
                     }),
                     W.jsxs("div", {
@@ -1319,9 +1323,14 @@ function P5StudentDashboard() {
                     })
                   ]
                 }),
+                W.jsx("p", {
+                  className: "smallTxt",
+                  style: { marginTop: "10px" },
+                  children: G("Ağırlıklı genel yüzde: Ana görevler %40 + Uygulama %20 + Deney rotası %15 + Yanıtlanan sorular %15 + İsteğe bağlı ek deneyler %10. Ana görev tamamlama oranıyla ayrı gösterilir.|Weighted overall %: Core missions 40% + Practicals 20% + Trails 15% + Questions attempted 15% + Optional extras 10%. Core mission % is shown separately.")
+                }),
                 W.jsxs("div", {
                   className: "p5Actions",
-                  style: { marginTop: "14px" },
+                  style: { marginTop: "12px" },
                   children: [
                     W.jsx("button", { type: "button", className: "p5Btn primary", onClick: () => setSection("outcomes"), children: G("Kazanımlarımı İncele|View My Outcomes") }),
                     W.jsx("button", { type: "button", className: "p5Btn soft", onClick: () => setSection("recommendations"), children: G("Önerilen Görevler|Recommended Tasks") }),
