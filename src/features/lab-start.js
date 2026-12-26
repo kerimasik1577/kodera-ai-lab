@@ -35,33 +35,33 @@ const koderaStartGuides = {
   city: [
     [
       "“Eğit ve araca yükle”ye bas.|Press “Train and deploy”.",
-      "“Sürüşü başlat”ı seç. Aracın tabelayı okumasını izle.|Start the drive. Watch the car read the sign.",
-      "Araç ilk kontrol noktasına ulaşsın.|Reach the first checkpoint."
+      "“Sürüşü başlat”ı seç. Araç ilk kontrol noktasında dursun.|Start the drive and reach the first checkpoint.",
+      "Açılan akışta kamera karesi → tahmin → güven → karar adımlarını incele.|Inspect the camera frame → prediction → confidence → decision flow."
     ],
     [
       "Hava durumunu “Sis” yap. Sis örneği eklemeden bir tabela okut.|Select fog. Read a sign before adding fog samples.",
-      "“Bu havayı ekle”ye bas. Modeli yeniden eğit ve yükle.|Add this weather, then retrain and deploy.",
-      "Sis açık kalsın. Yeniden sürüp bir tabela daha okut.|Keep the fog on. Drive on and read another sign."
+      "“Bu havayı ekle”ye bas. Yeni örnekler için yeniden eğit ve yükle.|Add this weather, then retrain and deploy so the new examples apply.",
+      "Sis açıkken tekrar sür; aynı tabeladaki gerçek farkı öncesi ve sonrası karşılaştır.|Drive again in fog and compare the real before/after difference on the same sign."
     ],
     [
-      "Sürüşten önce güven eşiğini değiştir.|Change the confidence threshold before driving.",
+      "Sürüşten önce “Karar için gereken en düşük güven”i değiştir.|Change “Minimum confidence to act” before driving.",
       "Yaya tabelasına kadar sür. “Karar kaydı”nı aç.|Drive to a pedestrian sign. Open the decision log.",
-      "Eşiği değiştirdikten sonra kaydedilen yaya kararını seç.|Open the pedestrian decision recorded after your change."
+      "Vurgulanan eşik sonrası yaya olayını seç; tahmin ve eşiği aynı çizgide kıyasla.|Select the highlighted post-change crossing event and compare confidence to the threshold line."
     ],
     [
-      "Sürüşü başlat. Duruşlarda “Devam et”e bas.|Start driving. Resume after stops.",
-      "198 metreyi bitirince “Rapor”u aç.|Finish all 198 metres and open the report.",
-      "8 karardan birini seçip incele.|Open one of the 8 recorded decisions."
+      "Sürüşü başlat. Duruşlarda “Devam et”e basarak 8 kontrol noktasını tamamla.|Start driving and press “Resume” after stops across all 8 checkpoints.",
+      "198 metreyi bitirince öne çıkan “Rapor”u aç.|Finish 198 metres and open the highlighted report.",
+      "Bir olay seçip kamera karesini ve uygulanan kuralı birlikte incele.|Select an event to inspect its linked camera frame and applied rule."
     ],
     [
       "Modeli eğitip yükle. “Hava testi”ni aç.|Train and deploy. Open the weather test.",
-      "“Dört havayı test et”e bas. Doğrulukları karşılaştır.|Test all four weather conditions and compare accuracy.",
-      "Doğruluğun en düşük olduğu havayı seç.|Pick the weather with the lowest accuracy."
+      "“Dört havayı test et”e bas. Aynı sürümün dört doğru/toplam sonucunu karşılaştır.|Test all four conditions and compare the same version’s four correct/total scores.",
+      "En düşük doğru/toplam değerine sahip havayı seç (eşitlik varsa hepsi geçerli).|Pick the weather with the lowest correct/total score (ties are all accepted)."
     ],
     [
-      "Güven eşiğini %100 yap. Bir sonraki tabelaya kadar sür.|Set confidence to 100%. Drive to the next sign.",
-      "“Karar kaydı”nda hatalı veya eşik altındaki bir kararı bul.|Find a wrong or low-confidence decision in the log.",
-      "O kararı seçip kamera görüntüsünü incele.|Select it to inspect the camera image."
+      "“Karar için gereken en düşük güven”i %100 yap. Bir sonraki tabelaya kadar sür.|Set “Minimum confidence to act” to 100%. Drive to the next sign.",
+      "“Karar kaydı”nda düşük güven ile yanlış sınıflandırmayı ayırt et.|In “Decision log”, distinguish low confidence from misclassification.",
+      "“Araç neden böyle davrandı?” kartında gerçek fren kuralını incele.|Inspect the actual brake rule in the “Why did the car act this way?” card."
     ]
   ],
   llm: [
@@ -480,12 +480,12 @@ function koderaHint(lab, m) {
     'training-3':'Kendi eklediğin örneklerin malzemesiyle seçtiğin etiketin uyuştuğunu kontrol et; sonuç tablosunda dolu bir hücreyi incele.|Check that each manually labelled item matches its material, then inspect a non-empty cell in the results table.',
     'training-4':'Yalnızca girdi türünü (Siluet → Sensör) değiştirerek iki sürümün aynı örneklerdeki doğruluk farkına bak.|Keep data and settings fixed while switching Silhouette to Sensor, then compare both versions’ accuracy.',
     'training-5':'Eğitimi ortada duraklattığında bir bağlantının gücünü incele ve devam ettirince doğruluk nasıl değişiyor izle.|Pause mid-training to inspect a connection’s strength, then watch how accuracy evolves after resuming.',
-    'city-0':'Modeli yükledikten sonra aracın kamera görüntüsünden tabelayı nasıl okuduğuna ve karar kaydına bak.|After loading the model, watch how the car reads the road sign from the camera view and logs its decision.',
-    'city-1':'Sisli havada ilk okuma sonucunu not et; sis örnekleri eklendikten sonra aynı havadaki okumayla karşılaştır.|Note how the car reads signs in fog before vs. after adding fog examples to the training set.',
-    'city-2':'Güven eşiğini değiştirmek aracın hangi tahminlerde temkinli duracağını belirler. Sürüşten sonra yaya kaydını açıp güven puanıyla eşiği kıyasla.|Changing the threshold controls when the car stops cautiously. After driving, open the crossing log and compare confidence to the threshold.',
-    'city-3':'198 metrelik rota boyunca duruşlarda devam et; bitişte rapordaki 8 karardan hangisinin dikkat çektiğini incele.|Resume after stops across the 198 m route, then inspect one of the 8 recorded decisions in the trip report.',
-    'city-4':'“Hava testi” sekmesinde dört koşulu aynı modelle sınadığında hangi satırda doğruluğun en çok düştüğüne bak.|In the “Weather test” tab, check which condition shows the lowest accuracy when tested with the same model.',
-    'city-5':'Güven puanı yüksek olsa bile çok sıkı bir eşik doğru tahmini durdurabilir. Eşiği en üst düzeye yaklaştırıp kaydı incele.|Even a high-confidence correct reading can trigger a stop under a strict threshold. Raise the threshold near its peak and inspect the log.',
+    'city-0':'Modeli yükledikten sonra ilk duruşta açılan kamera karesi → tahmin → güven → karar akışında tanıma ile sürüş kararını ayır.|After loading the model, inspect the camera frame → prediction → confidence → decision flow to separate recognition from driving decisions.',
+    'city-1':'Aynı sisli tabelada ek örnek öncesi ve sonrasını karşılaştır; “Bu havayı ekle” sonrası yeniden eğitim gerekir ve başarı artmasa da gerçek farkı incele.|Compare the same foggy sign before and after adding fog samples; retrain after adding fog and check the real difference even if accuracy does not increase.',
+    'city-2':'“Karar için gereken en düşük güven” modelin tahminini değil duruş kuralını değiştirir. Vurgulanan yaya olayında tahmin ile eşiği aynı çizgide kıyasla.|“Minimum confidence to act” changes the stopping rule, not the prediction. Compare confidence and threshold on the same line in the highlighted crossing event.',
+    'city-3':'198 m boyunca 8 kontrol noktasını tamamla; bitişte öne çıkan raporda seçtiğin olayın kamera karesini ve uygulanan kuralı birlikte incele.|Finish all 8 checkpoints across 198 m, then inspect a selected event’s camera frame and applied rule in the report.',
+    'city-4':'“Hava testi”nde aynı model sürümünün dört doğru/toplam sonucunu yan yana karşılaştır; en düşük değer eşitse tüm geçerli yanıtlar kabul edilir.|Compare the same model version’s four correct/total scores in “Weather test”; all tied lowest answers are accepted.',
+    'city-5':'%100 eşikte doğru tahmin bile düşük güvenle durabilir; “Araç neden böyle davrandı?” kartında düşük güven ile yanlış sınıflandırmayı ayır.|At 100%, even a correct prediction can stop for low confidence; separate low confidence from misclassification in “Why did the car act this way?”.',
     'llm-0':'Hazır “2026!” ve “Hava” metinlerini ayrı ayrı “Metni incele” ile incelediğinde rakam ve ünlemin parça sayısını nasıl değiştirdiğine bak.|Inspect the “2026!” and “Weather” presets with “Inspect text” and compare how digits and punctuation change the token count.',
     'llm-1':'Başlangıç sabit kalsın. İki sıcaklıkta aynı kelimenin dilimlerini karşılaştır. Eşit sıklıklarda şanslar aynı kalabilir.|Keep the start unchanged. Compare the same word’s slices. Equal counts can keep the chances unchanged.',
     'llm-2':'İddia ile belgeyi yan yana oku; belgede geçmeyen bilgi için “çelişki” değil “kanıt yetersiz” olup olmadığını kontrol et.|Read the claim beside its source; check whether missing details mean insufficient evidence rather than a contradiction.',

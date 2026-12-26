@@ -205,52 +205,55 @@ function k9ResolveGuide(slug,n,s,done,live){
     }
   }else if(slug==='city'){
     const logs=Array.isArray(s?.logs)?s.logs:[];
-    const hasModel=!!(s?.mounted&&Array.isArray(s?.fits)&&s.fits.length);
+    const activeFit=(Array.isArray(s?.fits)?s.fits:[]).find(f=>f.id===s?.mounted)||s?.fits?.[0]||null;
+    const hasModel=!!(s?.mounted&&activeFit);
     const panel=s?.panel??0;
-    const driveQ=(s?.distance||0)>0?'Devam et|Resume':hasModel?'Sürüşü başlat|Start drive':'Eğit ve sür|Train & drive';
+    const driveQ=(s?.distance||0)>0?'Devam et|Resume':'Sürüşü başlat|Start drive';
+    const threshQ='Karar için gereken en düşük güven|Minimum confidence to act';
     if(n===0){
       steps=[
         mk('deploy','“Eğit ve araca yükle”ye bas.|Press “Train and deploy”.',hasModel,'@.deployBtn',{tab:'Sürüş|Drive'}),
-        mk('drive','“Sürüşü başlat”a basıp ilk tabelayı okut.|Start driving to read the first sign.',done,driveQ,{tab:'Sürüş|Drive'})
+        mk('drive','“Sürüşü başlat”a basıp ilk kontrol noktasında duruş akışını incele.|Start driving and inspect the stop flow at the first checkpoint.',done,driveQ,{tab:'Sürüş|Drive'})
       ];
     }else if(n===1){
-      const fogOn=s?.weather===2, fogSample=!!s?.proof?.fogSample, hasFogPool=(s?.pool||[]).includes(2), fogDep=!!s?.proof?.fogDeployed;
+      const fogOn=s?.weather===3, fogSample=!!s?.proof?.fogSample, hasFogPool=(s?.pool||[]).includes(3), fogDep=!!s?.proof?.fogDeployed;
       steps=[
         mk('fog','Hava durumunu “Sis” yap.|Select “Fog” weather.',fogOn||fogSample,'=Sis|=Fog',{tab:'Sürüş|Drive'}),
         mk('fog-read','Sis örneği eklemeden sür ve bir tabela okut.|Drive in fog to read one sign first.',fogSample,driveQ,{tab:'Sürüş|Drive'}),
         mk('add-fog','“Bu havayı ekle”ye bas.|Press “Add this weather”.',hasFogPool||fogDep,'Bu havayı ekle|Add this weather',{tab:'Sürüş|Drive'}),
-        mk('retrain','Modeli yeniden eğitip araca yükle.|Retrain and deploy the updated model.',fogDep,'@.deployBtn',{tab:'Sürüş|Drive'}),
-        mk('fog-drive','Sis açıkken sürüp bir tabela daha okut.|Drive again in fog to read another sign.',done,driveQ,{tab:'Sürüş|Drive'})
+        mk('retrain','Yeni sis örneklerinin araca geçmesi için modeli yeniden eğitip yükle.|Retrain and deploy so the new fog examples reach the car.',fogDep,'@.deployBtn',{tab:'Sürüş|Drive'}),
+        mk('fog-drive','Sis açıkken sürüp bir tabela daha okut ve gerçek farkı gör.|Drive again in fog to read another sign and check the real difference.',done,driveQ,{tab:'Sürüş|Drive'})
       ];
     }else if(n===2){
-      const changedT=s?.threshold!=null&&s.threshold!==65;
+      const changedT=!!s?.changed||(s?.threshold!=null&&s.threshold!==65);
       const pedLogged=logs.some(l=>l.y===2&&l.changed);
       steps=[
-        mk('thresh','Sürüşten önce güven eşiğini değiştir.|Change the confidence threshold before driving.',changedT,'Güven eşiği|Confidence threshold',{tab:'Sürüş|Drive'}),
+        mk('thresh','Sürüşten önce “Karar için gereken en düşük güven”i değiştir.|Change “Minimum confidence to act” before driving.',changedT,threshQ,{tab:'Sürüş|Drive'}),
         mk('drive','Yaya tabelasına kadar sür.|Drive to a pedestrian sign.',pedLogged,driveQ,{tab:'Sürüş|Drive'}),
-        mk('log',panel!==1?'“Karar kaydı” sekmesini aç.|Open “Decision log”.':'Yeni kaydedilen yaya kararını seç.|Select the newly logged pedestrian decision.',done,panel!==1?'Karar kaydı|Decision log':'@.logList button',{tab:panel===1?'Karar kaydı|Decision log':undefined})
+        mk('log',panel!==3?'“Karar kaydı” sekmesini aç.|Open “Decision log”.':'Vurgulanan eşik sonrası yaya olayını seç.|Select the highlighted post-change crossing event.',done,panel!==3?'Karar kaydı|Decision log':'@.logList .logPedChanged, .logList button',{tab:panel===3?'Karar kaydı|Decision log':undefined})
       ];
     }else if(n===3){
       const dist=Math.min(198,Math.round(s?.distance||0));
-      const finished=dist>=198||(Array.isArray(s?.rides)&&s.rides.some(r=>r.distance>=198));
+      const finished=dist>=198;
       steps=[
-        mk('route',finished?'198 metrelik rotayı tamamladın.|You completed the 198 m route.':dist>0?'Duruşlarda “Devam et”e basarak 198 metreyi tamamla ('+dist+'/198 m).|Resume after stops to finish 198 m ('+dist+'/198 m).':'“Eğit ve sür” / “Sürüşü başlat” ile rotaya çık.|Start driving the route.',finished,driveQ,{tab:'Sürüş|Drive'}),
-        mk('report',panel!==4?'“Rapor” sekmesini aç.|Open “Report”.':'8 karardan birini seçip incele.|Select one of the 8 recorded decisions.',done,panel!==4?'Rapor|Report':'@.tripReport .logList button',{tab:panel===4?'Rapor|Report':undefined})
+        mk('route',finished?'198 metrelik rotayı tamamladın.|You completed the 198 m route.':dist>0?'Duruşlarda “Devam et”e basarak 198 metreyi tamamla ('+dist+'/198 m).|Resume after stops to finish 198 m ('+dist+'/198 m).':'“Sürüşü başlat” ile 198 metrelik rotaya çık.|Press “Start drive” to start the 198 m route.',finished,driveQ,{tab:'Sürüş|Drive'}),
+        mk('report',panel!==4?'“Rapor” sekmesini aç.|Open “Report”.':'8 kontrol noktasından birini seçip kamera karesini ve uygulanan kuralı incele.|Select one of the 8 checkpoints to inspect its camera frame and applied rule.',done,panel!==4?'Rapor|Report':'@.tripReport .logList button',{tab:panel===4?'Rapor|Report':undefined})
       ];
       if(!finished)progress=dist+'/198 m';
     }else if(n===4){
+      const hasBench=!!(s?.bench&&activeFit&&s.bench.id===activeFit.id&&(s.bench.res==null||s.bench.res===s?.res));
       steps=[
         mk('deploy','Modeli eğitip araca yükle.|Train and deploy a model.',hasModel,'@.deployBtn',{tab:'Sürüş|Drive'}),
-        mk('bench','“Hava testi”nde “Dört havayı test et”e bas.|In “Weather test”, press “Test four conditions”.',!!s?.bench,'Dört havayı test et|Test four conditions',{tab:'Hava testi|Weather test'}),
-        mk('pick','Dört hava kartını karşılaştırıp en düşük doğruluğu seç.|Compare all four cards and choose the lowest accuracy.',done,'@.weatherCards',{tab:'Hava testi|Weather test',hint1:'Dört karttaki doğruluk yüzdelerini yan yana karşılaştır; en küçük yüzde hangisi?|Compare the four accuracy percentages side by side—which is smallest?'})
+        mk('bench','“Hava testi”nde “Dört havayı test et”e bas.|In “Weather test”, press “Test four conditions”.',hasBench,'Dört havayı test et|Test four conditions',{tab:'Hava testi|Weather test'}),
+        mk('pick','Aynı sürümün dört doğru/toplam sonucunu karşılaştırıp en düşüğü seç.|Compare all four correct/total scores for the same version and choose the lowest.',done,'@.weatherPick button, .weatherCards',{tab:'Hava testi|Weather test',hint1:'Dört karttaki doğru/toplam sayılarını karşılaştır; en küçük değer birden çok havada eşitse hepsi kabul edilir.|Compare the four correct/total scores; if multiple conditions tie for lowest, any of them is accepted.'})
       ];
     }else if(n===5){
       const is100=s?.threshold===100;
-      const hasFlag=logs.some(l=>l.wrong||l.unc);
+      const hasFlag=logs.some(l=>(l.wrong||l.unc)&&(l.threshold==null||l.threshold===100));
       steps=[
-        mk('t100','Güven eşiğini %100 yap.|Set confidence threshold to 100%.',is100,'Güven eşiği|Confidence threshold',{tab:'Sürüş|Drive'}),
+        mk('t100','“Karar için gereken en düşük güven”i %100 yap.|Set “Minimum confidence to act” to 100%.',is100,threshQ,{tab:'Sürüş|Drive'}),
         mk('drive','Bir sonraki tabelaya kadar sür.|Drive to the next sign.',hasFlag,driveQ,{tab:'Sürüş|Drive'}),
-        mk('inspect',panel!==1?'“Karar kaydı” sekmesini aç.|Open “Decision log”.':'Hatalı veya eşik altındaki kararı açıp incele.|Open the flagged or wrong decision in the log.',done,panel!==1?'Karar kaydı|Decision log':'@.logList button',{tab:panel===1?'Karar kaydı|Decision log':undefined})
+        mk('inspect',panel!==3?'“Karar kaydı” sekmesini aç.|Open “Decision log”.':'Düşük güven veya yanlış sınıflandırma kaydını açıp “Araç neden böyle davrandı?” kartını incele.|Open the low-confidence or misclassification log and inspect “Why did the car act this way?”.',done,panel!==3?'Karar kaydı|Decision log':'@.logList button',{tab:panel===3?'Karar kaydı|Decision log':undefined})
       ];
     }
   }else if(slug==='llm'){
@@ -976,8 +979,9 @@ function k9ExtractSnapshot(slug,n,s,L){
     return null;
   }
   if(slug==='city'){
-    const fit=s?.fits?.[0];
-    if((n===0||n===1)&&fit)return {score:fit.score};
+    const fit=s?.fits?.find(f=>f.id===s?.mounted)||s?.fits?.[0];
+    if(n===0&&fit)return {score:fit.score};
+    if(n===1&&fit)return {score:fit.score,fogDiff:s?.proof?.fogDiff||null};
     if((n===2||n===5)&&s?.logs?.length)return {threshold:s.threshold,logCount:s.logs.length};
     if(n===3&&s?.logs?.length)return {right:s.logs.filter(l=>!l.wrong).length,total:s.logs.length};
     if(n===4&&(s?.testedWeather||s?.bench))return {testedWeather:true};
@@ -1209,24 +1213,31 @@ function k9RenderSummary(slug,n,snap,card){
   }else if(slug==='city'){
     if(n===0&&snap.score!=null){
       did=G('Modeli araca yükleyip ilk kontrol noktasına kadar sürdün.|You loaded the model into the car and drove to the first checkpoint.');
-      changed=G('Model '+pct(snap.score)+' skorla tabelayı okudu ve ilk karar kaydı oluştu.|The model scored '+pct(snap.score)+' and recorded the first sign decision.');
-      why=G('Araç kameradan gördüğü tabelayı yüklediğin modele sorarak karar verir.|The car asks your loaded model what the camera sees before acting.');
+      changed=G('İlk duruşta kamera karesi → tahmin → güven → karar akışı açıldı (test skoru '+pct(snap.score)+').|The first stop opened the camera → prediction → confidence → decision flow (test score '+pct(snap.score)+').');
+      why=G('Model yalnızca tabelayı tahmin eder; durma veya devam etme kararını ayrı sürüş kuralları verir.|The model only predicts the sign; separate driving rules decide whether to stop or proceed.');
     }else if(n===1&&snap.score!=null){
+      const fd=snap.fogDiff;
       did=G('Sisli havada modeli sınadın, sis örnekleri ekleyip yeniden eğittin.|You tested in fog, added fog examples, and retrained.');
-      changed=G('Sis verisi eklenen güncel model '+pct(snap.score)+' doğruluk ölçtü.|With fog examples added, the updated model reached '+pct(snap.score)+'.');
-      why=G('Eğitimde görmediği hava koşulunu eklemek, aracın o havadaki tanıma gücünü artırır.|Adding unseen weather examples helps the car recognise signs in that weather.');
+      changed=fd
+        ?(fd.afterCorrect>fd.beforeCorrect
+          ?G('Sis testinde gerçek fark: '+fd.beforeCorrect+'/'+fd.total+' → '+fd.afterCorrect+'/'+fd.total+' (+'+(fd.afterCorrect-fd.beforeCorrect)+' doğru).|Real fog test difference: '+fd.beforeCorrect+'/'+fd.total+' → '+fd.afterCorrect+'/'+fd.total+' (+'+(fd.afterCorrect-fd.beforeCorrect)+' correct).')
+          :fd.afterCorrect===fd.beforeCorrect
+            ?G('Sis testinde toplam doğru sayısı değişmedi ('+fd.beforeCorrect+'/'+fd.total+' → '+fd.afterCorrect+'/'+fd.total+'); tek tek tahmin güvenleri değişebilir.|Total fog accuracy stayed '+fd.beforeCorrect+'/'+fd.total+' → '+fd.afterCorrect+'/'+fd.total+'; individual confidence scores can still shift.')
+            :G('Sis testinde gerçek fark: '+fd.beforeCorrect+'/'+fd.total+' → '+fd.afterCorrect+'/'+fd.total+' ('+(fd.afterCorrect-fd.beforeCorrect)+' doğru).|Real fog test difference: '+fd.beforeCorrect+'/'+fd.total+' → '+fd.afterCorrect+'/'+fd.total+' ('+(fd.afterCorrect-fd.beforeCorrect)+' correct).'))
+        :G('Sis verisi eklendikten sonra güncellenen model '+pct(snap.score)+' test doğruluğu ölçtü.|After adding fog examples and retraining, the updated model measured '+pct(snap.score)+'.');
+      why=G('Eğitim setine yeni hava eklemek tek başına yetmez; yeniden eğitim sonrası oluşan gerçek farkı verilerle ölçmek gerekir.|Adding weather examples alone is not enough; you must retrain and measure the real difference.');
     }else if((n===2||n===5)&&snap.logCount){
-      did=G('Güven eşiğini %'+snap.threshold+' yapıp karar kaydındaki tabelayı inceledin.|You set the caution threshold to '+snap.threshold+'% and inspected the log.');
-      changed=G('Kayıtta '+snap.logCount+' tabela kararı ve aracın ne kadar emin olduğu görüldü.|Reviewed '+snap.logCount+' sign decisions alongside how sure the car felt.');
-      why=G('Eşik yükseldikçe araç daha temkinli olur; emin olamadığı tahminlerde durmayı seçer.|A higher threshold makes the car more cautious, stopping whenever it feels unsure.');
+      did=G('“Karar için gereken en düşük güven”i %'+snap.threshold+' yapıp karar kaydındaki olayı inceledin.|You set “Minimum confidence to act” to '+snap.threshold+'% and inspected the log.');
+      changed=G('Kayıtta '+snap.logCount+' olayın model tahmini, eşik çizgisi ve uygulanan fren kuralı ayrı ayrı görüldü.|Reviewed '+snap.logCount+' events separating model prediction, threshold line, and applied brake rule.');
+      why=G('Tabelayı doğru tanımak ile yüksek güvenle geçmek ayrı şeylerdir; eşik yalnızca sürüş kuralını değiştirir.|Recognising a sign correctly and meeting the confidence threshold are separate; the threshold only changes the driving rule.');
     }else if(n===3&&snap.total){
-      did=G('198 metrelik rotayı tamamlayıp yolculuk raporunu inceledin.|You finished the 198 m route and inspected the trip report.');
-      changed=G('Rota boyunca '+snap.total+' tabelanın '+snap.right+' tanesi doğru okundu.|Across the route, '+snap.right+' out of '+snap.total+' signs were read accurately.');
-      why=G('Tüm yolculuğu görmek, tek bir doğru okumaya bakmaktan daha güvenilir bilgi verir.|Reviewing the whole trip reveals patterns a single sign cannot show.');
+      did=G('198 metrelik rotayı tamamlayıp yolculuk raporunda seçili olayın kamera karesini ve kuralını inceledin.|You finished the 198 m route and inspected a selected event’s camera frame and rule in the report.');
+      changed=G('Rota boyunca '+snap.total+' tabelanın '+snap.right+' tanesi doğru sınıflandırıldı.|Across the route, '+snap.right+' out of '+snap.total+' signs were classified correctly.');
+      why=G('Tüm yolculuğu incelemek, tek bir tabelada görünmeyen tanıma ve karar örüntülerini ortaya çıkarır.|Reviewing the full trip reveals recognition and decision patterns a single sign cannot show.');
     }else if(n===4&&snap.testedWeather){
-      did=G('Aynı modeli dört farklı hava koşulunda sınayıp en zayıf sonucu buldun.|You tested the same model in four weather conditions and spotted the lowest score.');
-      changed=G('Hava zorlaştıkça aynı modelin doğruluk yüzdesinin düştüğü görüldü.|Accuracy dropped on harder weather conditions even with the same model.');
-      why=G('Görüntü bulanıklaştıkça veya karardıkça modelin tabela şekillerini seçmesi zorlaşır.|When weather obscures shapes, the model makes more mistakes.');
+      did=G('Aynı model sürümünü dört farklı hava koşulunda sınayıp en düşük doğru/toplam sonucunu buldun.|You tested the same model version in four weather conditions and identified the lowest correct/total result.');
+      changed=G('Aynı model sürümünün dört hava koşulundaki doğru/toplam sonuçları yan yana karşılaştırıldı.|Compared the same model version’s four correct/total scores side by side.');
+      why=G('Görüntü koşulları değiştikçe aynı modelin sınıflandırma başarısı değişebilir.|Changing visual conditions can change the same model’s classification accuracy.');
     }
   }else if(slug==='llm'){
     if(n===0&&snap.seenCount){

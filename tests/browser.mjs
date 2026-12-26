@@ -610,6 +610,112 @@ try {
     assert.ok(!/%38|12\/32|120/.test(legacyTxt), `Legacy Brain M0 showed fake/initial metrics: ${legacyTxt}`);
     assert.equal((await p.locator('.k8head > small').innerText()).trim(), '50 XP');
 
+    // 6c. Lab 04 Autonomous City (#city) — all 6 missions UX, threshold bar, immutability, re-drive & viewports
+    await loadState(fresh, '/index.html#city');
+    await p.locator('.page-city .deployBtn').waitFor();
+    assert.ok(await p.locator('.page-city .cityRouteBadge').innerText().then(t => t.includes('Rota 1')), 'City starts with single route badge');
+    assert.ok(await p.locator('.page-city .driveGo').innerText().then(t => t.includes('Sürüşü başlat')), 'City starts with Start drive button');
+    assert.equal(await p.locator('.page-city .cityAdvanced').evaluate(el => el.open), false, 'City advanced controls collapsed by default');
+    assert.equal(await p.locator('.page-city .routeTimeline .pin').count(), 8, 'City marks all 8 checkpoints along 198 m');
+    assert.ok(await p.locator('.page-city .roadControls').innerText().then(t => t.includes('Karar için gereken en düşük güven')), 'Renamed confidence threshold label');
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `City Drive no horizontal overflow at ${width}x${height}`);
+
+    // Mission 0: Deploy V1 -> Start drive -> first stop opens inline 4-step flow (Camera -> Prediction -> Confidence -> Decision)
+    await p.locator('.page-city .deployBtn').click();
+    await p.locator('.page-city .loadedPanel').waitFor({timeout: 5000});
+    await p.locator('.page-city .driveGo').click();
+    await p.locator('.page-city .cityStopFlow').waitFor({timeout: 12000});
+    const stopFlowTxt = await p.locator('.page-city .cityStopFlow').innerText();
+    assert.ok(stopFlowTxt.includes('Kamera karesi') && stopFlowTxt.includes('Tahmin') && stopFlowTxt.includes('Güven') && stopFlowTxt.includes('Sürüş kararı'), `First stop opens 4-step flow: ${stopFlowTxt}`);
+    assert.ok(await p.locator('.page-city .driveGo').innerText().then(t => t.includes('Devam et')), 'Stopped state highlights Resume button');
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `City StopFlow no horizontal overflow at ${width}x${height}`);
+
+    // Mission 1: Fog experiment — same sign before/after, retrain notice after "Bu havayı ekle", real diff text
+    await p.locator('.page-city .weatherTabs button', {hasText: 'Sis'}).click();
+    await p.locator('.page-city .cityFogCard').waitFor({timeout: 5000});
+    await p.locator('.page-city .roadControls button', {hasText: 'Bu havayı ekle'}).click();
+    await p.locator('.page-city .cityRetrainAlert').waitFor({timeout: 5000});
+    assert.ok(await p.locator('.page-city .cityRetrainAlert').innerText().then(t => t.includes('Yeniden eğitim gerekiyor')), 'Retrain warning shown after adding fog');
+    await p.locator('.page-city .deployBtn').click();
+    await p.locator('.page-city .cityFogDiff').waitFor({timeout: 5000});
+    const fogDiffTxt = await p.locator('.page-city .cityFogDiff').innerText();
+    assert.ok(/\/40\s*→\s*\d+\/40/.test(fogDiffTxt), `Fog card reports real before/after /40 diff: ${fogDiffTxt}`);
+
+    // Mission 4: Weather report — same model version & correct/total format across 4 conditions
+    await p.locator('.page-city .workflow button', {hasText: 'Hava testi'}).click();
+    await p.locator('.page-city .weatherLab button', {hasText: 'Dört havayı test et'}).click();
+    await p.locator('.page-city .weatherCards .cityFraction').first().waitFor({timeout: 8000});
+    const weatherCardFracs = await p.locator('.page-city .weatherCards .cityFraction').allInnerTexts();
+    assert.equal(weatherCardFracs.length, 4, 'Weather report shows 4 condition cards');
+    assert.ok(weatherCardFracs.every(t => /^\d+\/40$/.test(t.trim())), `Weather cards show correct/total: ${weatherCardFracs.join(', ')}`);
+    assert.ok(await p.locator('.page-city .cityBenchVersionBar').innerText().then(t => t.includes('V2')), 'Weather report ties all 4 scores to same model V2');
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `City Weather report no horizontal overflow at ${width}x${height}`);
+
+    // Missions 2, 3, 5 + immutable old logs + linked report camera/rule + 100% safety brake separation + simulation disclaimer
+    const richCity = structuredClone(fresh);
+    richCity.users.Ada.labs[1] = {
+      distance: 198, cam: 0, weather: 0, route: 0, speed: 32, quality: 1, trafficCount: 4, res: 48,
+      threshold: 100, changed: true, runId: 0, pool: [0, 3], trained: [0, 3], mounted: 2, versionNo: 2,
+      fits: [
+        {id: 2, pool: [0, 3], normalize: 0, neighbors: 1, corrections: {}, score: 0.9, trainWeather: 3, res: 48, ts: 2},
+        {id: 1, pool: [0], normalize: 0, neighbors: 1, corrections: {}, score: 0.85, trainWeather: 0, res: 48, ts: 1}
+      ],
+      logs: [
+        {index:0, runId:0, route:0, weather:0, res:48, threshold:65, changed:false, model:1, p:[0.91,0.03,0.03,0.03], y:0, b:0, confidence:0.91, wrong:false, unc:false, stop:true, speed:25, elapsed:2},
+        {index:1, runId:0, route:0, weather:0, res:48, threshold:100, changed:true, model:2, p:[0.02,0.94,0.02,0.02], y:1, b:1, confidence:0.94, wrong:false, unc:true, stop:true, speed:30, elapsed:5},
+        {index:2, runId:0, route:0, weather:0, res:48, threshold:80, changed:true, model:2, p:[0.04,0.04,0.86,0.06], y:2, b:2, confidence:0.86, wrong:false, unc:false, stop:true, speed:18, elapsed:9},
+        {index:3, runId:0, route:0, weather:0, res:48, threshold:80, changed:true, model:2, p:[0.05,0.05,0.05,0.85], y:3, b:3, confidence:0.85, wrong:false, unc:false, stop:false, speed:15, elapsed:12},
+        {index:4, runId:0, route:0, weather:0, res:48, threshold:80, changed:true, model:2, p:[0.05,0.05,0.85,0.05], y:2, b:2, confidence:0.85, wrong:false, unc:false, stop:true, speed:18, elapsed:16},
+        {index:5, runId:0, route:0, weather:0, res:48, threshold:80, changed:true, model:2, p:[0.04,0.88,0.04,0.04], y:1, b:1, confidence:0.88, wrong:false, unc:false, stop:false, speed:30, elapsed:20},
+        {index:6, runId:0, route:0, weather:0, res:48, threshold:80, changed:true, model:2, p:[0.04,0.04,0.04,0.88], y:3, b:3, confidence:0.88, wrong:false, unc:false, stop:false, speed:15, elapsed:24},
+        {index:7, runId:0, route:0, weather:0, res:48, threshold:65, changed:false, model:1, p:[0.89,0.04,0.04,0.03], y:0, b:0, confidence:0.89, wrong:false, unc:false, stop:true, speed:25, elapsed:28}
+      ],
+      rides: [], panel: 0, replay: 0, marks: {}
+    };
+    await loadState(richCity, '/index.html#city');
+    await p.locator('.page-city .cityFinishBanner').waitFor({timeout: 5000});
+    assert.ok(await p.locator('.page-city .driveGo').innerText().then(t => t.includes('Raporu aç')), 'Finished 198 m highlights Open report');
+
+    // Open Report -> select checkpoint 2 -> linked camera frame + applied rule visible & Mission 3 completed
+    await p.locator('.page-city .cityFinishBanner button', {hasText: 'Raporu aç'}).click();
+    await p.locator('.page-city .cityLinkedEvent').waitFor({timeout: 5000});
+    await p.locator('.page-city .tripReport .logList button').nth(2).click();
+    const linkedTxt = await p.locator('.page-city .cityLinkedEvent').innerText();
+    assert.ok(linkedTxt.includes('#3') && linkedTxt.includes('Araç neden böyle davrandı?') && linkedTxt.includes('gerçek araç veya sürüş talimatı değildir'), `Report links selected event camera & rule: ${linkedTxt}`);
+    assert.ok(await p.locator('.page-city .cityLinkedCrop').isVisible(), 'Report shows selected event camera frame');
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `City Report no horizontal overflow at ${width}x${height}`);
+
+    // Open Decision Log -> check highlighted post-change pedestrian, immutable V1/%65 log, and %100 low-conf vs misclassification separation
+    await p.locator('.page-city .workflow button', {hasText: 'Karar kaydı'}).click();
+    await p.locator('.page-city .logList .logPedChanged').first().waitFor({timeout: 5000});
+    assert.ok(await p.locator('.page-city .logList .logPedChanged').first().innerText().then(t => t.includes('Eşik sonrası yaya')), 'Decision log highlights post-change pedestrian event');
+
+    // Check old log #1 preserved V1 and 65% threshold even though current state is V2 and 100%
+    await p.locator('.page-city .logList button').nth(0).click();
+    const oldLogFacts = await p.locator('.page-city .entryFacts').innerText();
+    assert.ok(oldLogFacts.includes('V1') && oldLogFacts.includes('%65'), `Old log kept V1 & 65% threshold: ${oldLogFacts}`);
+
+    // Check 100% threshold log #2: correct sign + low confidence separated from misclassification
+    await p.locator('.page-city .logList button').nth(1).click();
+    const why100Txt = await p.locator('.page-city .cityWhyCard').innerText();
+    assert.ok(why100Txt.includes('Doğru sınıflandırma') && why100Txt.includes('Düşük güven') && why100Txt.includes('gerçek araç veya sürüş talimatı değildir'), `100% card separates low confidence from misclassification: ${why100Txt}`);
+    assert.equal(await p.locator('.page-city .eventEntry .cityThreshScale').getAttribute('data-rel'), 'below', 'Same-line threshold bar shows below status at 94% vs 100%');
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `City Decision log no horizontal overflow at ${width}x${height}`);
+
+    // Re-drive isolation in browser: restarting after a completed drive with archived ride must NOT falsely award M2/M3/M5 when viewing archived ride
+    const reDriveCity = structuredClone(richCity);
+    reDriveCity.users.Ada.labs[1].marks = {};
+    reDriveCity.users.Ada.labs[1].rides = [{
+      ts: 1700000001000, runId: 0, route: 0, distance: 198, rideTime: 28, waitTime: 4,
+      logs: structuredClone(richCity.users.Ada.labs[1].logs)
+    }];
+    await loadState(reDriveCity, '/index.html#city');
+    await p.locator('.page-city .cityFinishBanner button', {hasText: 'Tekrar sür'}).click();
+    await p.locator('.page-city .workflow button', {hasText: 'Rapor'}).click();
+    await p.locator('.page-city .tripReport select').selectOption('0');
+    await p.locator('.page-city .tripReport .logList button').nth(2).click();
+    assert.equal((await p.locator('.k8head > small').innerText()).trim(), '0 XP', 'Archived ride event after re-drive must not falsely complete missions');
+
     // 7. Teacher report still preserves outcome codes (L0-O1)
     await loadState(fresh, '/index.html?view=teacher#teacher');
     await p.locator('.p5Shell').waitFor();

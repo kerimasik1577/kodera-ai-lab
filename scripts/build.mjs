@@ -160,6 +160,21 @@ function main() {
   for (const patch of PHASE1_PEDAGOGY_PATCHES) appJs = applyExactPatch(appJs, patch);
   console.log(`  ✓ Applied ${PHASE1_PEDAGOGY_PATCHES.length} Phase 1 pedagogical, assessment & scoring patches`);
 
+  // Replace Lab 04 (Otonom Şehir / Autonomous City) rule engine & UI with modular city-lab.js
+  const cityLabJs = readFile("src/features/city-lab.js");
+  const cityEngStart = cityLabJs.indexOf("// === CITY_ENGINE_START ===");
+  const cityEngEnd = cityLabJs.indexOf("// === CITY_ENGINE_END ===");
+  const cityUiStart = cityLabJs.indexOf("// === CITY_UI_START ===");
+  const cityUiEnd = cityLabJs.indexOf("// === CITY_UI_END ===");
+  if (cityEngStart < 0 || cityEngEnd < 0 || cityUiStart < 0 || cityUiEnd < 0) {
+    throw new Error("[build] src/features/city-lab.js missing ENGINE/UI section markers");
+  }
+  const cityEngineCode = cityLabJs.slice(cityEngStart, cityEngEnd).trim();
+  const cityUiCode = cityLabJs.slice(cityUiStart, cityUiEnd).trim();
+  appJs = replaceExactRange(appJs, "function lE(e,t){", "var fE=Math.PI,", cityEngineCode + "\n", "city-lab engine");
+  appJs = replaceExactRange(appJs, "var vI=[nc,Ti,nn,Tt],", "var eR=", cityUiCode + "\n", "city-lab UI");
+  console.log("  ✓ Integrated Lab 04 (Otonom Şehir) rule engine & UX module");
+
   // Phase 3 keeps the existing scene and journal, with a separate learner-scoped trail.
   appJs = insertBeforeExact(appJs, "function vF({Scene:e})", readFile("src/features/phase3.js")+"\n", "Inquiry trail");
   appJs = insertBeforeExact(appJs, "t<3&&W.jsx(iF,{mode:c})", "W.jsx(KoderaJourney,{lab:ff[t]},ff[t]+U.who),", "Lab trail mount");

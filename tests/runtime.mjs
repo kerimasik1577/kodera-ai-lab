@@ -63,5 +63,5 @@ export function runtime(offline=false,schoolFetch=null) {
       models:koderaPracticeModels(window),saved:p5ReadPhase4,trails:koderaInvestigations(),
       draft:k13Draft,topics:k13Topics,reports:k13Reports};
   }})();`);
-  return {...env.testApi, storage:env.localStorage, materials:env.__KODERA_P5_MATERIALS__};
+  return {...env.testApi, storage:env.localStorage, materials:env.__KODERA_P5_MATERIALS__, city:env.__KODERA_CITY__};
 }

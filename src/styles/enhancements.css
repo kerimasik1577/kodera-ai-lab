@@ -1956,3 +1956,776 @@
   .rlArenaLab .rlBoardWrap .rl3DStage:not(.compact){min-height:280px;aspect-ratio:1.08}
   .rlArenaLab .rl3DCamGroup{flex-wrap:wrap}
 }
+
+/* =========================================================================
+   Lab 04 · Otonom Şehir (#city) — Recognition vs Driving Decision UX
+   ========================================================================= */
+.cityThresholdWrap {
+  margin-top: 6px;
+}
+
+.cityThresholdHint {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: .76rem;
+  line-height: 1.35;
+}
+
+.cityRetrainAlert {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 8px 0;
+  padding: 9px 11px;
+  border-radius: 11px;
+  background: color-mix(in srgb, #f59e0b 14%, var(--paper));
+  border: 1.5px solid color-mix(in srgb, #d97706 48%, transparent);
+  font-size: .8rem;
+  line-height: 1.38;
+}
+
+.cityRetrainAlert b {
+  color: #b45309;
+  font-weight: 800;
+}
+
+.dark .cityRetrainAlert b {
+  color: #fbbf24;
+}
+
+.deployBtn.pulseRetrain {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ac) 28%, transparent);
+}
+
+.cityFogCard {
+  margin: 10px 0 6px;
+  padding: 10px 11px;
+  border-radius: 12px;
+  background: var(--sub);
+  border: 1px solid var(--bord);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cityFogCols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cityFogCol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  padding: 8px 6px;
+  border-radius: 10px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+
+.cityFogCol img {
+  border-radius: 8px;
+  border: 1px solid var(--line);
+}
+
+.cityFogCol b {
+  font-size: .79rem;
+  line-height: 1.25;
+}
+
+.cityFogCol small {
+  font-size: .72rem;
+  color: var(--muted);
+  line-height: 1.3;
+}
+
+.cityFogCol .isGoodTxt { color: #047857; }
+.dark .cityFogCol .isGoodTxt { color: #34d399; }
+.cityFogCol .isBadTxt { color: #be123c; }
+.dark .cityFogCol .isBadTxt { color: #fb7185; }
+
+.cityFogDiff {
+  margin: 0;
+  padding: 7px 9px;
+  border-radius: 9px;
+  background: var(--pale);
+  font-size: .77rem;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.cityAdvanced {
+  margin-top: 10px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--sub);
+  padding: 8px 10px;
+}
+
+.cityAdvanced > summary {
+  cursor: pointer;
+  font-weight: 720;
+  font-size: .8rem;
+  color: var(--muted);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cityAdvanced > summary::after {
+  content: "+";
+  font-weight: 850;
+  font-size: .95rem;
+  color: var(--ac);
+}
+
+.cityAdvanced[open] > summary::after {
+  content: "−";
+}
+
+.cityAdvBody {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cityAdvToggles {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cityAdvToggles button {
+  flex: 1 1 120px;
+  font-size: .8rem;
+  min-height: 36px;
+}
+
+.cityRouteBadge {
+  white-space: nowrap;
+  font-size: .78rem;
+}
+
+.roadAction .driveGo.isResumeHighlight {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ac) 34%, transparent);
+}
+
+.roadAction .driveGo.isReportHighlight {
+  background: #047857;
+  color: #fff;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, .32);
+}
+
+.roadAction .driveGo.isReportHighlight:hover:not(:disabled) {
+  background: #065f46;
+}
+
+.workflow.highlightReport button:last-child {
+  background: color-mix(in srgb, #10b981 18%, var(--paper));
+  border-color: #10b981;
+  color: #065f46;
+  font-weight: 800;
+}
+
+.dark .workflow.highlightReport button:last-child {
+  color: #6ee7b7;
+}
+
+.driveNotice .cityNoticePrimary {
+  background: var(--solid);
+  border-color: transparent;
+  color: #fff;
+  font-weight: 750;
+}
+
+.routeTimelineWrap {
+  margin-top: 8px;
+}
+
+.routeTimelineMeta {
+  padding: 0 8px;
+  font-size: .75rem;
+  color: var(--muted);
+}
+
+.routeTimelineWrap .routeTimeline {
+  padding-top: 10px;
+}
+
+.routeTimelineWrap .roadPath {
+  top: 24px;
+}
+
+.routeTimelineWrap .routeFinish.done {
+  color: #047857;
+  font-weight: 800;
+}
+
+.dark .routeTimelineWrap .routeFinish.done {
+  color: #34d399;
+}
+
+/* First-stop inline 4-step flow card */
+.cityStopFlow {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 13px;
+  background: var(--sub);
+  border: 1.5px solid color-mix(in srgb, var(--ac) 32%, var(--bord));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cityFlowHeader {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cityFlowHeader b {
+  font-size: .84rem;
+}
+
+.cityFlowActions {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.cityFlowActions .cityResumeBtn {
+  min-height: 34px;
+  padding: 6px 12px;
+  font-size: .82rem;
+}
+
+.cityFlowSteps {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) auto minmax(0, 1fr) auto minmax(0, 1.35fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: 6px;
+}
+
+.cityFlowStep {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.cityFlowStep.isStopStep {
+  border-color: color-mix(in srgb, #f59e0b 52%, var(--line));
+  background: color-mix(in srgb, #f59e0b 6%, var(--paper));
+}
+
+.cityFlowStep.isGoStep {
+  border-color: color-mix(in srgb, #10b981 45%, var(--line));
+}
+
+.cityFlowLabel {
+  font-size: .72rem;
+  font-weight: 800;
+  color: var(--ac);
+}
+
+.cityFlowStep b,
+.cityFlowStep small {
+  display: block;
+}
+
+.cityFlowThumbRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cityFlowCrop {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+}
+
+.cityFlowTiny {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+}
+
+.cityFlowArrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-weight: 800;
+  font-size: .95rem;
+}
+
+.cityFinishBanner {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 13px;
+  background: color-mix(in srgb, #10b981 12%, var(--paper));
+  border: 1.5px solid color-mix(in srgb, #10b981 45%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cityFinishBanner b {
+  display: block;
+  font-size: .88rem;
+}
+
+.cityFinishBanner small {
+  color: var(--muted);
+  font-size: .78rem;
+}
+
+/* Same-line Confidence vs Threshold gauge */
+.cityThreshScale {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 10px 0;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: var(--sub);
+  border: 1px solid var(--line);
+}
+
+.cityThreshScale.isCompact {
+  margin: 2px 0 0;
+  padding: 6px 7px;
+  background: var(--sub);
+}
+
+.cityThreshHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: .76rem;
+}
+
+.cityThreshScale.isCompact .cityThreshStat {
+  display: none;
+}
+
+.cityThreshBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: .73rem;
+  font-weight: 800;
+}
+
+.cityThreshBadge.good {
+  background: color-mix(in srgb, #10b981 16%, var(--paper));
+  color: #047857;
+}
+
+.dark .cityThreshBadge.good {
+  color: #6ee7b7;
+}
+
+.cityThreshBadge.warn {
+  background: color-mix(in srgb, #f59e0b 18%, var(--paper));
+  color: #b45309;
+}
+
+.dark .cityThreshBadge.warn {
+  color: #fcd34d;
+}
+
+.cityThreshTrack {
+  position: relative;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--sub2);
+  margin: 4px 0 2px;
+}
+
+.cityThreshFill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0284c7, #10b981);
+}
+
+.cityThreshScale.rel-below .cityThreshFill {
+  background: linear-gradient(90deg, #f59e0b, #ef4444);
+}
+
+.cityThreshLine {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 3px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: var(--ink);
+  box-shadow: 0 0 0 1.5px var(--paper);
+}
+
+.cityThreshDot {
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: var(--ac);
+  border: 2px solid var(--paper);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .28);
+}
+
+.cityThreshAxis {
+  display: flex;
+  justify-content: space-between;
+  font-size: .68rem;
+  color: var(--muted);
+}
+
+/* "Araç neden böyle davrandı?" rule-driven card */
+.cityWhyCard {
+  margin: 12px 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--sub);
+  border: 1px solid var(--bord);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.cityWhyCard.isCompact {
+  margin: 8px 0 0;
+  padding: 10px;
+}
+
+.cityWhyTop h4 {
+  margin: 0;
+  font-size: .88rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.citySepGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.citySepBox {
+  padding: 8px 9px;
+  border-radius: 10px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.citySepBox.isBad {
+  border-color: color-mix(in srgb, #ef4444 45%, var(--line));
+}
+
+.citySepBox.isWarn {
+  border-color: color-mix(in srgb, #f59e0b 52%, var(--line));
+}
+
+.citySepBox.isGood {
+  border-color: color-mix(in srgb, #10b981 42%, var(--line));
+}
+
+.citySepBox small {
+  font-size: .71rem;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.citySepBox b {
+  font-size: .82rem;
+}
+
+.citySepBox span {
+  font-size: .74rem;
+  color: var(--muted);
+}
+
+.cityWhySummary {
+  margin: 0;
+  font-size: .82rem;
+  line-height: 1.44;
+}
+
+.cityRuleList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cityRuleList li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 9px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+
+.cityRuleList li b {
+  display: block;
+  font-size: .8rem;
+}
+
+.cityRuleList li small {
+  display: block;
+  font-size: .75rem;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.citySimNote {
+  margin: 0;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--paper);
+  border: 1px dashed var(--bord);
+  color: var(--muted);
+  font-size: .74rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1.35;
+}
+
+.citySimNote svg {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+}
+
+/* Decision Log pedestrian highlight & badges */
+.logList button.logPedChanged {
+  border: 1.5px solid color-mix(in srgb, #0284c7 65%, transparent);
+  background: color-mix(in srgb, #0284c7 9%, var(--paper));
+}
+
+.logMeta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+}
+
+.logBadges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.logBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: .68rem;
+  font-weight: 780;
+}
+
+.logBadge.ped {
+  background: color-mix(in srgb, #0284c7 18%, var(--paper));
+  color: #0369a1;
+}
+
+.dark .logBadge.ped {
+  color: #7dd3fc;
+}
+
+.logBadge.bad {
+  background: color-mix(in srgb, #ef4444 16%, var(--paper));
+  color: #be123c;
+}
+
+.dark .logBadge.bad {
+  color: #fda4af;
+}
+
+.logBadge.warn {
+  background: color-mix(in srgb, #f59e0b 18%, var(--paper));
+  color: #b45309;
+}
+
+.dark .logBadge.warn {
+  color: #fcd34d;
+}
+
+.cityPedHighlightBanner {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 8px 0;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: color-mix(in srgb, #0284c7 12%, var(--paper));
+  border: 1px solid color-mix(in srgb, #0284c7 40%, transparent);
+  color: #0369a1;
+  font-size: .8rem;
+  font-weight: 760;
+}
+
+.dark .cityPedHighlightBanner {
+  color: #7dd3fc;
+}
+
+.cityCamSnapshot {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.cityCamSnapshot img:not(.signIcon) {
+  border-radius: 9px;
+  border: 1px solid var(--bord);
+}
+
+.cityBrakePill {
+  margin-left: auto;
+  padding: 7px 11px;
+  border-radius: 10px;
+  background: var(--sub);
+  border: 1px solid var(--line);
+}
+
+.cityBrakePill.isStop {
+  border-color: color-mix(in srgb, #f59e0b 55%, var(--line));
+}
+
+.cityBrakePill.isGo {
+  border-color: color-mix(in srgb, #10b981 45%, var(--line));
+}
+
+/* Weather report correct/total emphasis */
+.cityBenchVersionBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.weatherCards .cityFraction {
+  font-size: 1.48rem;
+  line-height: 1.1;
+  margin-top: 4px;
+}
+
+.weatherCards .cityCardPct {
+  font-size: .8rem;
+  font-weight: 750;
+  color: var(--ac);
+}
+
+.weatherCards .cityCardVer {
+  font-size: .72rem;
+  color: var(--muted);
+  font-weight: 750;
+}
+
+/* Report linked event panel */
+.cityLinkedEvent {
+  padding: 11px;
+  border-radius: 12px;
+  background: var(--sub);
+  border: 1.5px solid color-mix(in srgb, var(--ac) 28%, var(--bord));
+  margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cityLinkedCamRow {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.cityLinkedCrop {
+  width: 62px;
+  height: 62px;
+  border-radius: 10px;
+  border: 1px solid var(--bord);
+  flex: 0 0 auto;
+}
+
+.cityLinkedFacts {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.cityToolsSimNote {
+  color: var(--muted);
+  font-size: .74rem;
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .cityFlowSteps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cityFlowArrow {
+    display: none;
+  }
+  .citySepGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 670px) {
+  .cityFlowSteps {
+    grid-template-columns: 1fr;
+  }
+  .routeTimelineWrap .routeTimeline {
+    overflow-x: auto;
+    gap: 6px;
+    padding-bottom: 4px;
+  }
+  .cityFogCols {
+    grid-template-columns: 1fr;
+  }
+  .cityBrakePill {
+    margin-left: 0;
+  }
+  .cityToolsSimNote {
+    display: none;
+  }
+}
