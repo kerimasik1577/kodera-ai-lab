@@ -190,7 +190,7 @@ const k10Missions = {
   llm: [
     [
       'explore', 'anla', 'L2-O1',
-      'Token (metin parçası)|Tokenization',
+      'Metin parçası (token)|Tokenization',
       'Dil modelleri bir cümleyi bizim gibi anlamlı kelimeler olarak mı, yoksa küçük parçalara bölerek mi okur?|Do language models read sentences as whole meanings like humans, or split them into pieces?',
       'Bir metne “2026!” gibi sayı ve noktalama işareti eklediğinde token sayısı nasıl değişir?|When you inspect text containing digits and punctuation like “2026!”, how are they tokenized?',
       [
@@ -207,12 +207,12 @@ const k10Missions = {
       'Aynı soruyu bir yapay zekâya iki kez sorduğunda neden bazen farklı cümleler kurar?|Why can an AI give two different wordings when asked the exact same prompt twice?',
       'Aynı başlangıç sözüyle sıcaklığı artırdığında aday sözcük dağılımında ne değişir?|When you raise temperature from the exact same prompt, what happens to candidate probabilities?',
       [
-        'Daha az olası sözcüklerin seçilme şansı artar, çeşitlilik büyür|Less likely words gain a higher chance, increasing variety',
+        'Adaylar farklı sıklıktaysa daha az görülenlerin şansı artabilir|With unequal counts, some rarer words can gain probability',
         'Model her seferinde kesinlikle aynı sözcüğü seçer|The model always picks the exact same word',
         'Sıcaklık artınca cümlelerin doğruluğu garanti olur|Higher temperature guarantees factual truth'
       ],
       'Karşılaştıralım! Aynı başlangıçla iki farklı sıcaklık dene ve çekiliş dağılımını kıyasla.|Let’s compare! Sample twice from the same start at two temperatures and inspect the spread.',
-      'Sıcaklık, olasılık dağılımının keskinliğini ayarlar: düşük sıcaklık en baskın adayı, yüksek sıcaklık daha sürpriz devamları öne çıkarır.|Temperature reshapes probabilities: lower values favor top picks; higher values invite rarer continuations.'
+      'Sıcaklık kelimelerin seçilme şansını ayarlar. Eşit sıklıktaki adaylar pozitif sıcaklıklarda eşit şansı korur. Doğruluk için kanıt gerekir.|Temperature adjusts selection chances. Equal counts stay equally likely at positive temperatures. Truth requires evidence.'
     ],
     [
       'diagnose', 'degerlendir', 'L2-O2',
@@ -229,7 +229,7 @@ const k10Missions = {
     ],
     [
       'design', 'uygula', 'L2-O3',
-      'RAG (Kaynaklı yanıt)|RAG & source grounding',
+      'RAG · Cevap verirken bulunan belgelerden yararlanma|RAG & source grounding',
       'Dil modeline güvenilir belgeler bağlarsak (RAG) bütün hatalar sihirli biçimde yok olur mu?|If we attach reference documents to a language model (RAG), do all mistakes disappear automatically?',
       'Bir araştırma sorusunda anahtar sözcükle çıkan her belge o sorunun yanıtını kanıtlar mı?|Does every document returned by a keyword search actually prove the answer to the question?',
       [
@@ -246,25 +246,25 @@ const k10Missions = {
       'Sadece son kelimeye bakarak mı, yoksa önceki birkaç kelimeyi birlikte okuyarak mı daha isabetli tahmin yapılır?|Is it easier to predict the next word from just the last word, or from several earlier words?',
       'Aynı cümlede kısa bağlam penceresi (A) ile uzun bağlam penceresini (B) karşılaştırdığında ne değişir?|Comparing a short context window (A) and a longer window (B) on the same text, what changes?',
       [
-        'Uzun pencere daha fazla ipucu gördüğü için aday olasılıkları değişir|A longer window uses earlier clues, shifting candidate probabilities',
+        'Ek ipuçları adayların şansını değiştirebilir|Extra clues can change candidate probabilities',
         'Pencere uzunluğu ne olursa olsun olasılıklar hiç değişmez|Probabilities stay identical regardless of window length',
         'Kısa pencere her zaman daha kesin anlam çıkarır|Shorter windows always capture more meaning'
       ],
       'Görelim! Aynı metinde kısa ve uzun pencereyi yarıştırıp aday yüzdelerindeki farkı incele.|Let’s see! Compare short and long context windows on the same prompt and inspect the shift.',
-      'Bağlam penceresi modelin geriye dönük kaç sözcüğü dikkate alabildiğini belirler; bağlam kısaldıkça anlam daralır.|Context length limits how much prior text guides the next-word prediction.'
+      'Pencere, modelin ne kadar geriye bakabileceğini belirler. Daha uzun bir pencere her zaman farklı sonuç vermez.|A context window limits how far back the model can look. A longer window may give the same result.'
     ],
     [
       'challenge', 'yarat', 'L2-O4',
-      'Derlem etkisi|Corpus influence',
+      'Örnek cümlelerin etkisi|Corpus influence',
       'Küçük bir dil modeline kendi yazdığın cümleleri eklersen önerdiği sözcükler nasıl değişir?|How do a small language model’s suggestions change when you add your own sentences to its corpus?',
-      'Derleme aynı başlangıçla biten iki yeni cümle eklersen sonraki sözcük aramasında ne olur?|When you add two new sentences sharing a prefix, what happens when searching after that prefix?',
+      'Koleksiyona aynı sözlerle başlayan iki yeni cümle eklersen sonraki sözcük aramasında ne olur?|When you add two new sentences sharing a prefix, what happens when searching after that prefix?',
       [
         'Eklediğin yeni devam sözcükleri aday listesinde görünür|Your newly added continuation words appear as candidates',
         'Model yalnızca eski hazır metinleri kullanmaya devam eder|The model ignores custom text and keeps old candidates only',
         'Yeni cümle eklemek tüm eski veriyi otomatik siler|Adding text automatically erases the existing corpus'
       ],
-      'Deneyelim! Ortak başlangıçlı en az 2 cümle ekle, derlemi güncelle ve yeni adayını bul.|Let’s try! Add at least 2 sentences sharing a start, update the corpus, and find your new candidate.',
-      'Dil modelleri dış dünyayı değil, eğitim derlemindeki metin örüntülerini yansıtır; derlem değişince adaylar da değişir.|Language models mirror patterns in their training corpus; changing the corpus changes what they predict.'
+      'Aynı sözlerle başlayan iki cümle ekle. Koleksiyonu güncelle ve yeni adayı bul.|Add two sentences sharing a start. Update the collection and find a new candidate.',
+      'Örneklerdeki kelimeler modelin önerilerini etkiler. Model bunların gerçek olduğunu kontrol etmez.|Words in examples influence predictions. The model does not verify whether they are true.'
     ]
   ],
 

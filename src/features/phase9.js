@@ -268,42 +268,43 @@ function k9ResolveGuide(slug,n,s,done,live){
       ];
       progress=Math.min(2,seen.length)+'/2 '+G('metin|texts');
     }else if(n===1){
-      const draws=Array.isArray(s?.draws)?s.draws:[];
-      const hasPair=typeof uP==='function'&&!!uP(draws,lang);
-      const hasAuto=!!s?.turns?.[lang]?.some?.(t=>t.auto);
+      const tab='Sözcük üret|Generate';
       steps=[
-        mk('sample1','Birden çok adaylı başlangıçta “Otomatik örnekle”ye bas.|Press “Sample next” on a multi-candidate prompt.',hasPair||draws.length>=1,'Otomatik örnekle|Sample next',{tab:'Sözcük üret|Generate'}),
-        mk('undo','“Geri al”a bas, sonra sıcaklığı değiştir.|Press “Undo”, then change temperature.',hasPair||(draws.length>=1&&!hasAuto),'Geri al|Undo',{tab:'Sözcük üret|Generate'}),
-        mk('sample2','Yeni sıcaklıkta aynı başlangıçla “Otomatik örnekle”ye bas.|Sample again from the same start at the new temperature.',hasPair,'Otomatik örnekle|Sample next',{tab:'Sözcük üret|Generate'}),
-        mk('dist','“Sıcaklıkları karşılaştır”ı açıp çekilişi çalıştır.|Open “Compare temperatures” and run the draws.',done,'@.distLab button.accent',{tab:'Deney alanı|Experiments',subtab:'Sıcaklık|Temperature'})
+        mk('prompt','Birkaç adaylı hazır örneğe geç.|Choose a start with multiple candidates.',L?.multi!==false,'@.llReset',{tab}),
+        mk('sample1','“Model bir kelime seçsin”e bas. Hangi dilim daha büyük?|Press “Let the model pick a word”. Which slice is largest?',L?.first,'@.llSample',{tab}),
+        mk('sample2','Başlangıcı koru. “Diğer sıcaklıkla dene”ye bas.|Keep the same start. Press “Try another temperature”.',L?.ready,'@.llSecond',{tab}),
+        mk('dist','“Sıcaklıkları karşılaştır”a bas. İki sütundaki yüzdeleri karşılaştır.|Press “Compare temperatures”. Compare the two columns.',done,'@.llRun',{tab})
       ];
     }else if(n===2){
-      const v=Array.isArray(s?.verified)?s.verified:[];
-      const curId=typeof lM!=='undefined'?lM[s?.case||0]:-1;
-      const curDone=v.includes(curId);
-      steps=[
-        mk('claim',curDone?'Sıradaki doğrulanmamış iddiayı seç ('+v.length+'/3).|Pick the next unverified claim ('+v.length+'/3).':'Belgeyi aç ve iddianın belgeyle uyumuna karar ver ('+v.length+'/3).|Open the document and judge the claim ('+v.length+'/3).',done,curDone?'@.caseBtns button:not(.passed)':'Belgeyi aç|Open document',{tab:'İddia avı|Claim check',altQuery:curDone?'':'@.judgeBtns'})
+      const count=new Set(s?.verified||[]).size,tab='İddia avı|Claim check';
+      steps=L?.done?[mk('next','Bir sonraki iddiayı aç.|Open the next claim.',done,'@.llNext',{tab})]:[
+        mk('open','İddiayı oku ve belgeyi aç.|Read the claim and open its document.',L?.opened,'Belgeyi aç|Open document',{tab}),
+        mk('judge','Belge iddiayı destekliyor mu, tersini mi söylüyor, bilgi mi eksik?|Does it support the claim, contradict it or leave out information?',done,'@.llJudge',{tab})
       ];
-      progress=Math.min(3,v.length)+'/3 '+G('iddia|claims');
+      progress=Math.min(3,count)+'/3 '+G('farklı doğru karar|distinct correct decisions');
     }else if(n===3){
-      const ans=typeof TN==='function'?TN(s):0, ins=typeof EN==='function'?EN(s):0;
-      steps=[
-        mk('cite',ans<2?'Araştırma sorusunda belge arayıp kanıtı eşleştir ('+ans+'/2 yanıt, '+ins+'/1 yetersiz).|Search and match evidence for questions ('+ans+'/2 answers, '+ins+'/1 insufficient).':'Kanıtı yetersiz 1 soruyu belirle ('+ans+'/2 yanıt, '+ins+'/1 yetersiz).|Identify 1 question with insufficient evidence ('+ans+'/2, '+ins+'/1).',done,'Araştırma soruları|Research questions',{tab:'Kaynak ara|Find sources',altQuery:'@.archive input,@.docList button'})
+      const ans=TN(s),ins=EN(s),tab='Kaynak ara|Find sources';
+      steps=L?.free?[mk('return','Araştırma sorularına dön.|Return to research questions.',done,'@.llMode',{tab})]:
+        L?.done?[mk('next','Sonraki soruya geç.|Open the next question.',done,'@.llNext',{tab})]:[
+        mk('search','Soruyu oku. Anahtar sözcüklerle ara.|Read the question and search using keywords.',L?.found,'@.llFind',{tab,altQuery:'@.llArchive input'}),
+        mk('source','Konuyla ilgili belgeyi aç.|Open a relevant document.',L?.opened,'@.docResults button',{tab}),
+        mk('verify','Belge sorulan bilgiyi gerçekten veriyor mu? Kararını seç.|Does the document actually answer the question? Choose your verdict.',done,'@.llVerify',{tab})
       ];
-      progress=Math.min(2,ans)+'/2 + '+Math.min(1,ins)+'/1';
+      progress=Math.min(2,ans)+'/2 '+G('destekli|supported')+' · '+Math.min(1,ins)+'/1 '+G('yetersiz|insufficient');
     }else if(n===4){
-      const tried=!!s?.windowTest;
+      const desk={tab:'Deney alanı|Experiments',subtab:'Bağlam|Context'};
       steps=[
-        mk('win',tried?'İki pencerede de aday olacak farklı uzunluklar seç.|Choose different A and B lengths that both have candidates.':'A penceresini kısa, B penceresini uzun ayarla.|Set window A short and window B longer.',false,'@.contextLab input[type=range]',{tab:'Deney alanı|Experiments',subtab:'Bağlam|Context'}),
-        mk('run','“Pencereleri karşılaştır”a bas.|Press “Compare windows”.',done,'Pencereleri karşılaştır|Compare windows',{tab:'Deney alanı|Experiments',subtab:'Bağlam|Context'})
+        mk('win','Aynı metinde A kısa, B uzun olsun. Gerekirse hazır örneğe geç.|Use a shorter A and longer B. Try the preset if needed.',L?.valid&&L.ordered&&!L.retry,L?.retry||L?.valid===false?'@.llReset':'@.contextLab input[type=range]',desk),
+        mk('run','“Pencereleri karşılaştır”a bas. Yüzdeler aynı mı?|Press “Compare windows”. Are the percentages identical?',done,'@.llWindowsRun',desk)
       ];
     }else if(n===5){
-      const lines=String(s?.examples?.[lang]||'').trim().split(/\n/).filter(Boolean).length;
-      const updated=k9HasEvent(s,'corpusUpdate')||!!s?.lastCustom;
+      const desk={tab:'Deney alanı|Experiments',subtab:'Örnek cümle koleksiyonum|My example sentences'};
+      const filled=L?L.lines>=2:tN(s.examples[lang]).length>=2;
       steps=[
-        mk('write','Aynı sözle başlayan en az 2 yeni cümle yaz.|Write at least 2 new sentences sharing a start.',lines>=2,'@.corpusEditor textarea',{tab:'Deney alanı|Experiments',subtab:'Kendi derlemim|My corpus'}),
-        mk('update','“Derlemi güncelle”ye bas.|Press “Update corpus”.',lines>=2&&updated,'Derlemi güncelle|Update corpus',{tab:'Deney alanı|Experiments',subtab:'Kendi derlemim|My corpus'}),
-        mk('find','Ortak başlangıcı yazıp “Yeni sözcük ara”ya bas.|Enter the shared start and press “Look for a new word”.',done,'Yeni sözcük ara|Look for a new word',{tab:'Deney alanı|Experiments',subtab:'Kendi derlemim|My corpus'})
+        mk('write','Örneği doldur veya aynı sözlerle başlayan iki hayalî cümle yaz.|Use the example or write two fictional sentences with the same start.',filled,'@.llFill',desk),
+        mk('update','“Koleksiyonu güncelle”ye bas.|Press “Update collection”.',filled&&!L?.dirty,'@.llUpdate',desk),
+        mk('prefix','İki cümlenin ortak başlangıcını yaz.|Enter the shared start.',L?.prompt&&L.shared,'@.llPrefix',desk),
+        mk('find','“Yeni sözcük ara”ya bas. Önce ve sonra hangi adaylar var?|Press “Look for a new word”. Compare the candidates before and after.',done,'@.llCustom',desk)
       ];
     }
   }else if(slug==='social'){
@@ -968,10 +969,10 @@ function k9ExtractSnapshot(slug,n,s,L){
   }
   if(slug==='llm'){
     if(n===0&&s?.seen?.length)return {seenCount:s.seen.length};
-    if(n===1&&s?.repeatTest)return {lo:s.repeatTest.lo,hi:s.repeatTest.hi};
+    if(n===1&&s?.repeatTest)return {lo:s.repeatTest.lo,hi:s.repeatTest.hi,changed:s.repeatTest.changed};
     if(n===2&&s?.verified?.length)return {verifiedCount:s.verified.length};
     if(n===3&&s?.evidence?.length)return {evidenceCount:s.evidence.length};
-    if(n===4&&s?.windowTest)return {a:s.windowTest.a,b:s.windowTest.b,from:String(s.windowTest.from||''),to:String(s.windowTest.to||'')};
+    if(n===4&&s?.windowTest)return {a:s.windowTest.a,b:s.windowTest.b,pa:s.windowTest.pa,pb:s.windowTest.pb,from:String(s.windowTest.from||''),to:String(s.windowTest.to||'')};
     if(n===5&&s?.lastCustom)return {addedCount:s.lastCustom.n};
     return null;
   }
@@ -1213,13 +1214,13 @@ function k9RenderSummary(slug,n,snap,card){
     }
   }else if(slug==='llm'){
     if(n===0&&snap.seenCount){
-      did=G('“2026!” ve “Hava” dahil '+snap.seenCount+' farklı metni parçalara ayırıp inceledin.|You split and inspected '+snap.seenCount+' different texts.');
-      changed=G('Rakamların ve noktalama işaretlerinin ayrı parçalara bölündüğünü gördün.|You observed digits and punctuation breaking into separate pieces.');
+      did=G(snap.seenCount+' farklı metnin parçalarını inceledin.|You inspected the pieces of '+snap.seenCount+' different texts.');
+      changed=G('Bu model rakamları ve noktalama işaretlerini ayrı birer parça sayar.|This model treats each digit and punctuation mark as a separate piece.');
       why=G('Dil modelleri metni doğrudan cümle olarak değil, önce küçük parçalara ayırarak okur.|Language models read text by breaking it into small pieces first.');
     }else if(n===1&&snap.lo!=null){
       did=G('Aynı başlangıcı iki farklı sıcaklıkta ('+snap.lo+' ve '+snap.hi+') denedin.|You tested the same prompt at two temperatures ('+snap.lo+' vs '+snap.hi+').');
-      changed=G('Sıcaklık değiştikçe sıradaki sözcük adaylarının seçilme şansları değişti.|Changing temperature shifted how likely each next-word option became.');
-      why=G('Düşük sıcaklık en olası sözcüğü öne çıkarır; yüksek sıcaklık daha çeşitli sözcüklere şans verir.|Low temperature favours the top choice; high temperature gives rarer words a chance.');
+      changed=G(snap.changed===false?'İki sıcaklıkta da şanslar aynı kaldı. Eşit sıklıktaki adaylar pozitif sıcaklıklarda eşit şansı korur.|The chances stayed the same. Equal counts retain equal chances at positive temperatures.':snap.changed?'Adayların seçilme şansı değişti.|The candidates’ selection chances changed.':'İki çekilişin sonuçlarını karşılaştırdın.|You compared the draws.');
+      why=G('Sıcaklık kelime seçimini etkiler. Bilginin doğruluğunu anlamak için kanıt gerekir.|Temperature affects word selection. Accuracy requires evidence.');
     }else if(n===2&&snap.verifiedCount){
       did=G(snap.verifiedCount+' iddiayı kaynak belgelerle karşılaştırıp doğruladın.|You checked '+snap.verifiedCount+' claims against source records.');
       changed=G('Desteklenen, çelişen ve kanıtı eksik iddialar birbirinden ayrıldı.|Supported, contradicted, and unsupported claims were clearly separated.');
@@ -1230,8 +1231,8 @@ function k9RenderSummary(slug,n,snap,card){
       why=G('Benzer sözcük bulmak yetmez; soruyu gerçekten yanıtlayan cümleyi okumak gerekir.|Matching keywords is not enough; the source sentence must actually answer the question.');
     }else if(n===4&&snap.a!=null){
       did=G('Kısa ('+snap.a+') ve uzun ('+snap.b+') sözcük penceresiyle tahminleri karşılaştırdın.|You compared predictions using '+snap.a+' vs '+snap.b+' earlier words.');
-      changed=G('En güçlü aday “'+snap.from+'” → “'+snap.to+'” olarak değişti.|The top suggestion changed from “'+snap.from+'” to “'+snap.to+'”.');
-      why=G('Model geriye doğru daha fazla sözcük gördüğünde cümlenin konusuna göre farklı tahmin yapar.|Looking further back gives the model more context, changing its next-word guess.');
+      changed=snap.from===snap.to?G('İlk aday aynı kaldı. Aday listesi veya yüzdeler değişti.|The leader stayed the same. The list or the percentages changed.'):G('En güçlü aday “'+snap.from+'” → “'+snap.to+'” olarak değişti.|The top suggestion changed from “'+snap.from+'” to “'+snap.to+'”.');
+      why=G('Daha uzun bir eşleşme hangi örneklerin hesaba katıldığını değiştirebilir.|A longer match can change which examples are counted.');
     }else if(n===5&&snap.addedCount){
       did=G('Metin havuzuna kendi '+snap.addedCount+' cümleni ekleyip ortak başlangıcı arattın.|You added '+snap.addedCount+' of your own sentences and tested the shared start.');
       changed=G('Hazır metinlerde olmayan yeni bir sözcük adayı ortaya çıktı.|A brand-new candidate word appeared that was not in the built-in texts.');

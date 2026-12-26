@@ -27,13 +27,13 @@ const k12LabVisuals = {
   },
   llm: {
     has3D: false,
-    cue3D: 'Metin parçalarını, olasılık çubuklarını ve kaynak belgeleri yan yana karşılaştır.|Compare tokens, probability bars, and reference documents side by side.',
-    cue2D: 'Metin parçalarını, olasılık çubuklarını ve kaynak belgeleri yan yana karşılaştır.|Compare tokens, probability bars, and reference documents side by side.',
+    cue3D: 'Çark bir kelimenin seçilme şansını gösterir. Bir iddiayı kontrol etmek için belgeyi oku.|The wheel shows the chance of picking a word. Read a source to check a claim.',
+    cue2D: 'Çark bir kelimenin seçilme şansını gösterir. Bir iddiayı kontrol etmek için belgeyi oku.|The wheel shows the chance of picking a word. Read a source to check a claim.',
     legend: [
       ['◫', '#2563eb', '#005a94', 'Metin parçası (token)|Token'],
       ['▬', '#7c3aed', '#663c7a', 'Aday olasılığı|Next-word probability'],
       ['✓', '#059669', '#006752', 'Kaynak destekli|Source supported'],
-      ['✕', '#dc2626', '#b34900', 'Çelişen / Yetersiz|Contradicted / Unverified']
+      ['?', '#dc2626', '#b34900', 'Kanıt yetersiz|Insufficient evidence']
     ]
   },
   social: {

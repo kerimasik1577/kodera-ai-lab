@@ -1795,3 +1795,60 @@
 .galPosition button {grid-column:1/-1; justify-content:center}
 .galArrowSteps {border-inline-start:4px solid var(--ac); padding-inline-start:12px}
 .galLab :is(.galRadarCounts,.galPosition,.galArrowSteps) {overflow-wrap:anywhere}
+
+/* Dil Modelinin İçinde */
+.languageLab :is(.llStack,.llDesk,.llWindows,.llWheelArea,.llOdds,.llOdds li,.llChoices,.llResponse,.llWordList) {min-width:0;overflow-wrap:anywhere}
+.languageLab .llStack {display:flex;flex-direction:column;align-items:stretch;gap:12px}
+.languageLab .llStack :is(h3,p,ol) {margin:0}
+.languageLab .llStack :is(input:not([type=checkbox]),textarea,select,button) {min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.languageLab .llStack :is(textarea,select,input:not([type=checkbox])) {width:100%}
+.languageLab .llStack :is(.line,.judgeBtns) {flex-wrap:wrap;gap:8px}
+.languageLab .llStack :is(button,summary) {line-height:1.28}
+.languageLab .llStack summary {font-weight:700;cursor:pointer;padding:8px 0}
+.languageLab .llStack .llChoices button {flex:1 1 100px}
+.languageLab .llStack :is(.llPrefix,.llPick) {display:block;margin-top:6px;text-overflow:ellipsis;white-space:nowrap}
+.languageLab .llParts .piece span {display:block;font-size:.67rem;margin-top:4px}
+.languageLab .llRule {color:white;font-size:.9rem;line-height:1.4;margin:6px 0}
+.languageLab .llWheelArea {display:grid;grid-template-columns:minmax(110px,2fr) minmax(150px,3fr);gap:16px;align-items:center}
+.llWheel {position:relative;width:min(100%,190px);aspect-ratio:1;justify-self:center;border-radius:50%;box-shadow:0 0 0 4px var(--sub2),0 4px 12px #1a18401f}
+.llWheel b,.llWheel span {position:absolute;transform:translate(-50%,-50%);font-variant-numeric:tabular-nums}
+.llWheel span {font-size:.83rem;font-weight:800;color:white;text-shadow:0 1px 2px #1118}
+.llWheel b {left:50%;top:50%;background:white;color:#302255;display:grid;place-items:center;width:36%;border-radius:50%;aspect-ratio:1;font-size:.78rem;z-index:2}
+.llNeedle {position:absolute;width:4px;left:calc(50% - 2px);top:1%;height:49%;background:#fff;box-shadow:0 0 0 1.5px #182444;border-radius:4px;transform-origin:50% 100%;z-index:1}
+.llNeedle:after {content:'';position:absolute;top:-4px;left:-4px;width:12px;height:12px;background:#fff;border:2px solid #182444;border-radius:50%}
+.llOdds {list-style:none;padding:3px;display:grid;gap:5px;max-height:268px;overflow:auto}
+.languageLab .llOdds button {display:grid;grid-template-columns:24px minmax(0,1fr) auto 13px;width:100%;gap:6px;align-items:center;padding:6px;text-align:start;font-size:.91rem;min-height:39px}
+.llOdds button span {color:white;width:23px;height:23px;display:grid;place-items:center;border-radius:50%;font-weight:800}
+.llOdds [data-picked=true] button {outline:2px solid var(--ac);outline-offset:-2px}
+.llResponse,.llCounters b,.llWordList span,.llDocument {background:var(--sub2);border:1px solid var(--bord);padding:12px;border-radius:13px}
+.llResponse {line-height:1.5;border-inline-start:4px solid var(--ac)}
+.llResponse small,.llCompare td small {display:block;margin-top:4px}
+.llCompare table {width:100%;table-layout:fixed;font-size:.93rem;text-align:start;white-space:normal;border-collapse:collapse}
+.llCompare :is(th,td) {padding:7px 4px;border-bottom:1px solid var(--bord);text-align:start;white-space:normal;overflow-wrap:anywhere}
+.languageLab .llJudge {display:flex}
+.languageLab .llJudge button {flex:1 1 120px;justify-content:center}
+.llDocument mark {color:#462900;background:#ffe38b;box-decoration-break:clone}
+.llDocument p {line-height:1.75}
+.llCounters,.llWordList {display:flex;gap:6px;flex-wrap:wrap}
+.llCounters b {flex:1 1 115px;font-size:.9rem}
+.llWordList span {padding:6px 9px;font-size:.9rem}
+.llWordList .llNew {font-weight:800;outline:2px solid #118164;outline-offset:-2px}
+.languageLab .llArchive .docResults {max-height:245px;overflow:auto}
+.languageLab .llArchive .line input {flex:1 1 120px}
+.llWindows {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.llWindows .miniPieces .faded {opacity:.67;text-decoration:line-through;text-decoration-thickness:2px}
+.llWindows .candidate button:disabled {opacity:1}
+.languageLab .llWindows .candidates {max-height:310px}
+.languageLab .llWindows .textAction {height:auto;min-height:42px}
+@media(max-width:640px){
+  .languageLab .llWheelArea {grid-template-columns:1fr;gap:10px}
+  .languageLab .llWheel {width:148px}
+  .languageLab .llWindows {gap:6px}
+  .languageLab .llWindows .box {padding:8px}
+  .llWindows .candidate .candBody {display:flex;flex-wrap:wrap;gap:4px}
+  .llWindows .candidate .candTrack {display:none}
+  .llWindows .candidate {display:flex;flex-wrap:wrap}
+  .llWindows .candidate .candBody b {white-space:normal;overflow-wrap:anywhere}
+  .llWindows .candidate .candBody strong {font-size:.8rem}
+  .languageLab .llParts .piece {padding:6px 9px 16px}
+}

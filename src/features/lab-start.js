@@ -71,9 +71,9 @@ const koderaStartGuides = {
       "Sayaç 2/2 olsun. Rakam veya işaretin yanında onay gör.|Reach 2/2 with the digit or symbol check marked."
     ],
     [
-      "Birden çok adaylı bir başlangıç seç. “Otomatik örnekle”ye bas.|Pick a start with several candidates. Sample automatically.",
-      "Geri al. Sıcaklığı değiştirip aynı başlangıçla tekrar örnekle.|Undo, change the temperature and sample again from the same start.",
-      "“Sıcaklıkları karşılaştır”ı aç. Bu ikiliyi kullanıp çekilişi çalıştır.|Open the temperature comparison. Use this pair and run the draws."
+      "Adayların şanslarına bak. “Model bir kelime seçsin”e bas.|Inspect the chances. Let the model pick a word.",
+      "Aynı başlangıcı diğer sıcaklıkla dene.|Try the same start at another temperature.",
+      "İki sıcaklıkta birden fazla çekiliş yapıp sonuçları karşılaştır.|Compare repeated draws at both temperatures."
     ],
     [
       "İlk iddiayı oku. İlgili belgeyi aç.|Read the first claim and open its document.",
@@ -92,7 +92,7 @@ const koderaStartGuides = {
     ],
     [
       "Aynı sözle başlayan en az 2 yeni cümle yaz.|Write at least 2 new sentences with a shared beginning.",
-      "“Derlemi güncelle”ye bas. Ortak başlangıcı yaz.|Update the corpus. Type the shared beginning.",
+      "“Koleksiyonu güncelle”ye bas. Ortak başlangıcı yaz.|Update the collection. Type the shared start.",
       "“Yeni sözcük ara”ya bas. Hazır metinlerde olmayan bir aday bul.|Look for a new word. Find a candidate absent from the built-in texts."
     ]
   ],
@@ -487,7 +487,7 @@ function koderaHint(lab, m) {
     'city-4':'“Hava testi” sekmesinde dört koşulu aynı modelle sınadığında hangi satırda doğruluğun en çok düştüğüne bak.|In the “Weather test” tab, check which condition shows the lowest accuracy when tested with the same model.',
     'city-5':'Güven puanı yüksek olsa bile çok sıkı bir eşik doğru tahmini durdurabilir. Eşiği en üst düzeye yaklaştırıp kaydı incele.|Even a high-confidence correct reading can trigger a stop under a strict threshold. Raise the threshold near its peak and inspect the log.',
     'llm-0':'Hazır “2026!” ve “Hava” metinlerini ayrı ayrı “Metni incele” ile incelediğinde rakam ve ünlemin parça sayısını nasıl değiştirdiğine bak.|Inspect the “2026!” and “Weather” presets with “Inspect text” and compare how digits and punctuation change the token count.',
-    'llm-1':'İki çekiliş de aynı başlangıçta olmalı; ilkinden sonra “Geri al”ı kullanıp sıcaklığın aday olasılıklarını nasıl değiştirdiğine bak.|Start both draws from the same prompt using “Undo” after the first, and watch how temperature shifts candidate probabilities.',
+    'llm-1':'Başlangıç sabit kalsın. İki sıcaklıkta aynı kelimenin dilimlerini karşılaştır. Eşit sıklıklarda şanslar aynı kalabilir.|Keep the start unchanged. Compare the same word’s slices. Equal counts can keep the chances unchanged.',
     'llm-2':'İddia ile belgeyi yan yana oku; belgede geçmeyen bilgi için “çelişki” değil “kanıt yetersiz” olup olmadığını kontrol et.|Read the claim beside its source; check whether missing details mean insufficient evidence rather than a contradiction.',
     'llm-3':'Arama benzer sözcükleri bulur; seçtiğin belgedeki cümle soruyu gerçekten yanıtlıyor mu yoksa bilgi eksik mi kontrol et.|Search matches keywords; verify whether the document actually answers the question or leaves evidence insufficient.',
     'llm-4':'Kısa ve uzun bağlam pencerelerinde önceki kaç sözcüğün kullanıldığına ve aday yüzdelerinin değişip değişmediğine bak.|Check how many earlier words each context window sees and whether candidate percentages change between A and B.',

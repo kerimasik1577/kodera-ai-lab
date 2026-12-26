@@ -32,7 +32,7 @@ export function wire8(app,read) {
   many(grid+'socSplit rlMainGrid"',4);
   many(grid+'socFlow",\n    children: [\n      W.jsxs("div", {\n        className: "panel line spread wrapLine"',7);
   many('W.jsxs("div", {\n        className: "feedGrid reelsFeedGrid"',1);
-  for(const type of ['workGrid','workGrid trainingGrid','workGrid sortPanel','cityGrid ','lexGrid','lexGrid generate','two corpusEditor','socSplit'])
+  for(const type of ['workGrid','workGrid trainingGrid','workGrid sortPanel','cityGrid ','lexGrid','socSplit'])
     many('W.jsxs(`div`,{className:`'+type+'`',type==='socSplit'?2:1);
   const bubble='return W.jsxs(`div`,{className:`panel socFlow`,children:[W.jsxs(`div`,{className:`line spread`,children:[W.jsx(`h2`,{children:G(`Bir filtre balonu nasıl oluşur?';
   once(bubble,bubble.replace('`div`','K8Bubble'));

@@ -115,6 +115,46 @@
 }
 {
   // Task B + A/B corrective patch checks:
+  // Word prediction: every sector must refer to its exact model row. Reuse
+  // the actual random stream rather than testing hand-picked probabilities.
+  {
+    for (const lang of [0,1]) {
+      const base=rN('',lang), prefix=yM[lang][0];
+      const equalModel=rN('alpha beta.\nalpha gamma.',lang,true);
+      const tie=llPrediction(equalModel,'alpha',1,.4);
+      assert.equal(tie.rows.length,2);
+      assert.equal(tie.rows[0].p,.5);
+      assert.ok(!lN(tie,llPrediction(equalModel,'alpha',1,1.7)));
+      const single=llPrediction(equalModel,'alpha beta',2,1.7);
+      assert.equal(single.rows.length,1);
+      assert.equal(single.rows[0].p,1);
+      for (const text of ['','    ','xyzunseen']) assert.equal(llPrediction(base,text,4,1).rows.length,0);
+      for (const pred of [single,tie,...[0,.4,1,1.7,2].map(t=>llPrediction(base,prefix,4,t))]){
+        const slices=llSlices(pred);
+        assert.ok(Math.abs(slices.at(-1).end-1)<1e-10);
+        const tally=pred.rows.map(()=>0);
+        for(let n=0;n<100;n++){
+          const {row,u}=oN(pred,123,n);
+          assert.equal(slices.find(s=>s.start<=u&&u<s.end).row,row);
+          tally[pred.rows.indexOf(row)]++;
+        }
+        assert.deepEqual(tally,sN(pred,123,100));
+      }
+      assert.ok(llCustomWords(equalModel,'alpha',4).pass);
+      assert.ok(!llCustomWords(equalModel,'beta',4).pass);
+      assert.equal(TM('2026!').filter(t=>t.type===1).length,4);
+      assert.equal(TM('2026!').at(-1).type,2);
+      assert.equal(new Set(lM.slice(0,3).map(i=>cM[i][6])).size,3);
+      assert.equal(TN({evidence:uM.slice(0,3)}),2);
+      assert.equal(EN({evidence:uM.slice(0,3)}),1);
+      for(const [i,card] of cM.entries()){
+        const lines=G(card[1],lang).split(/(?<=[.!?])\s+/u);
+        assert.ok(llPassages[i].every(n=>lines[n]));
+        assert.ok(vM(G(card[3],lang),lang).some(hit=>hit.i===i));
+      }
+    }
+    console.log('OK · Language desk: sector boundaries, seeded draws, ties, single/empty starts, shared prefixes and 20 bilingual sources');
+  }
   // 1. Galaxy M0 second-step target, repeated cycle, and reset
   {
     const gs=vu('7A').labs[6];

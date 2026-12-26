@@ -14,6 +14,7 @@
 import {compileAcademy,wireAcademy} from './academy.mjs';
 import {wire6} from "./phase6-build.mjs";
 import {wire7} from "./phase7-build.mjs";
+import {wireLanguage} from "./llm-build.mjs";
 import {wire8} from "./phase8-build.mjs";
 import {wire9} from "./phase9-build.mjs";
 import {wire10} from "./phase10-build.mjs";
@@ -223,6 +224,7 @@ function main() {
   const offline = process.argv.includes("--offline");
   appJs=wire6(appJs,readFile,rootDir,offline);
   appJs=wire7(appJs,readFile);
+  appJs=wireLanguage(appJs,readFile);
   appJs=wire8(appJs,readFile);
   appJs=wire9(appJs,readFile);
   appJs=wire10(appJs,readFile);
