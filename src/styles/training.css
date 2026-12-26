@@ -1,0 +1,27 @@
+.recycle :is(.trIntro,.trNote,.trSteps,.trMaterials>div){display:grid;gap:7px;min-width:0;padding:12px;border:1px solid var(--bord);border-radius:13px;background:var(--sub);overflow-wrap:anywhere}
+.recycle :is(.trIntro,.trSteps,.trNote){margin-bottom:10px}
+.recycle .trSteps{display:flex;align-items:center;flex-wrap:wrap}
+.recycle .trSteps small{flex-basis:100%}
+.recycle :is(.trDemo,.trViews,.trMaterials){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.recycle .trDemo{grid-template-columns:repeat(3,minmax(0,1fr))}
+.recycle .trCard{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;background:var(--paper);padding:6px 2px;border-radius:10px}
+.recycle .trCard:last-child{border:2px dashed var(--ac)}
+.recycle .trCard :is(b,small){font-size:.84rem}
+.recycle .trIntro button[aria-pressed=true],.recycle .trMaterials [data-filled=true]{background:var(--pale);color:var(--ac)}
+.recycle .trIntro button[aria-pressed=true]::before,.recycle .compareList button[aria-pressed=true]::before{content:"✓ "}
+.recycle .trDetails summary{padding:9px 3px;color:var(--ac);cursor:pointer;font-size:.9rem;font-weight:750}
+.recycle .trDetails select,.recycle .trNote select{width:100%;min-width:0;max-width:100%}
+.recycle .trFixed{position:absolute;right:0;bottom:0;line-height:1.15;padding:2px 4px;color:white;background:#006648;border-radius:6px;font-weight:800}
+.recycle .trNote table{table-layout:fixed;width:100%;text-align:center;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.recycle .trNote :is(th,td){padding:6px 2px;font-size:.88rem;border-bottom:1px solid var(--bord)}
+.recycle .trNote th:first-child{text-align:left}
+.recycle .trNote [data-tr=warning]{border-left:4px solid var(--ac);padding-left:8px}
+.recycle .trViews>div{min-width:0}
+.recycle .trViews .line{flex-wrap:wrap}
+.recycle .weightLink[data-paused=true]:hover line:first-child{stroke:var(--ink);stroke-width:5;opacity:1}
+.recycle .trCell{display:block;margin-bottom:10px}
+.recycle :is(button,select,input,summary):focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media(max-width:640px){
+  .recycle .trViews{grid-template-columns:minmax(0,1fr)}
+  .recycle .trNote{padding:8px}
+}

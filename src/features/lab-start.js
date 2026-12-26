@@ -2,8 +2,8 @@
 const koderaStartGuides = {
   training: [
     [
-      "“Dengeli” paketini seç. “Modeli eğit”i aç.|Select “Balanced” and open “Train model”.",
-      "“Eğitimi başlat”a bas. Bitince test bandına geç.|Start training. When it finishes, open the test belt.",
+      "Önce puansız gösterimi dene. Dengeli pakette dört malzemeyi incele.|Try the unscored demo. Review four materials in Balanced.",
+      "“Modeli eğit”i aç. Eğitimi başlat. Bitince test bandına geç.|Open Train model. Start training, then open Test belt.",
       "Aynı modelle 3 farklı nesneyi sına.|Test 3 different objects with the same model."
     ],
     [
@@ -17,7 +17,7 @@ const koderaStartGuides = {
       "“Karşılaştır”da iki sürümü seç. Sonuçları karşılaştır.|Select both versions in “Compare” and compare the results."
     ],
     [
-      "Temiz bir paketle başla. “Sen etiketle”yi aç.|Start with a clean pack. Open the manual labelling tool.",
+      "Temiz bir pakette “Sen etiketle” kutularına bak.|Start with a clean set. Check the boxes under Your turn.",
       "Dört malzemenin her biri için yeni bir örneği doğru etiketle. Modeli eğit.|Label one new item for each of the 4 materials correctly. Train the model.",
       "Sonuçlardaki hata tablosunda dolu bir hücreyi aç.|Open a non-empty cell in the confusion matrix under results."
     ],

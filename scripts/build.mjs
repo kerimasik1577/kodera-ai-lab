@@ -19,6 +19,7 @@ import {wire8} from "./phase8-build.mjs";
 import {wire9} from "./phase9-build.mjs";
 import {wire10} from "./phase10-build.mjs";
 import {wire11} from "./phase11-build.mjs";
+import {wireTraining} from "./training-build.mjs";
 import {wire12} from "./phase12-build.mjs";
 import fs from "node:fs";
 import path from "node:path";
@@ -243,6 +244,7 @@ function main() {
   }
   appJs=wire11(appJs,readFile,k11OutcomeTable);
   appJs=wire12(appJs,readFile);
+  appJs=wireTraining(appJs,readFile);
   const projects=['src/data/phase13.js','src/features/phase13-model.js','src/features/phase13-report.js','src/features/phase13.js'];
   appJs=insertBeforeExact(appJs,'function K8Goal({guide,mission})',projects.map(readFile).join("\n")+"\n",'Phase 13 projects');
   const slim={...full,
@@ -291,7 +293,7 @@ function main() {
     readFile("src/styles/phase4.css") +
     "\n" +
     readFile("src/styles/phase5.css")+"\n"+readFile("src/styles/phase6.css")+"\n"+
-    readFile("src/styles/lab-start.css")+"\n"+readFile("src/styles/phase8.css")+"\n"+readFile("src/styles/phase9.css")+"\n"+readFile("src/styles/phase10.css")+"\n"+readFile("src/styles/phase11.css")+"\n"+readFile("src/styles/phase12.css")+"\n"+readFile("src/styles/phase13.css");
+    readFile("src/styles/training.css")+"\n"+readFile("src/styles/lab-start.css")+"\n"+readFile("src/styles/phase8.css")+"\n"+readFile("src/styles/phase9.css")+"\n"+readFile("src/styles/phase10.css")+"\n"+readFile("src/styles/phase11.css")+"\n"+readFile("src/styles/phase12.css")+"\n"+readFile("src/styles/phase13.css");
 
   // 8. Assemble single-file index.html
   if (!templateHtml.includes("/*__KODERA_CSS__*/") || !templateHtml.includes("/*__KODERA_JS__*/")) {

@@ -244,6 +244,52 @@
       assert.ok(!/0\s+\S+\s+left|Fix 0|more\s+(wall|sphere|point|K|star|instrument|note|seed|fleet|material)/i.test(en),slug+':'+m+' EN completed step leaked imperative: '+en);
     }
   }
+  // Model Studio: repeated objects, immutable labels and controlled comparisons.
+  {
+    const desk=vu('7A').labs[0];
+    const original=JSON.stringify(desk.data);
+    const base=bh(yh(_h(desk),desk.epochs));
+    base.id=1;
+    const repeats=[Ch(0),Ch(0),Ch(0)].map(i=>({v:base.id,i}));
+    const st={...desk,runs:[base],selected:base.id,tests:repeats,stage:2};
+    assert.equal(trainingCount(repeats,base.id),1);
+    assert.equal(k9ExtractSnapshot('training',0,st),null);
+    assert.equal(k9ResolveGuide('training',0,st,false).progress.startsWith('1/3'),true);
+    assert.equal(trainingCount([...repeats,{v:2,i:Ch(1)}],1),1);
+    st.tests.push({v:1,i:Ch(1)},{v:1,i:Ch(2)});
+    assert.equal(k9ExtractSnapshot('training',0,st).tested,3);
+    assert.equal(JSON.stringify(desk.data),original);
+    assert.ok(ym(1).every(i=>!desk.data.some(([id])=>id===i)));
+    for(const size of [16,32,64]){
+      const noisy={...desk,pack:1,packSize:size,data:wm(1,size)};
+      const before=_h(noisy);
+      before.id=2;
+      const saved=JSON.stringify(before.data);
+      const fixed=noisy.data.map(([i])=>[i,i%4]);
+      assert.equal(fixed.filter(([i,y])=>trainingCorrected(before,i,y)).length,eh(noisy.data).length);
+      noisy.data[0][1]=(noisy.data[0][1]+1)%4;
+      assert.equal(JSON.stringify(before.data),saved);
+      assert.equal(th(fixed),th(wm(0,size)));
+      assert.equal(trainingBaseline({...noisy,data:fixed,runs:[before]}),before);
+    }
+    const sensor={...base,id:2,source:0};
+    const outline={...sensor,id:3,source:1};
+    assert.ok(sh(sensor,outline));
+    assert.ok(!sh(sensor,{...outline,epochs:outline.epochs+5}));
+    assert.ok(!sh(sensor,{...outline,data:wm(1,32)}));
+    assert.equal(k9ResolveGuide('training',4,{...desk,runs:[outline],source:1},false).current.id,'sen');
+    const pair={...desk,runs:[base,outline,sensor],pair:[2,3]};
+    assert.equal(k9ExtractSnapshot('training',4,pair).acc1,sensor.test.acc);
+    const uninterrupted=_h(desk), paused=_h(desk);
+    yh(uninterrupted,desk.epochs);
+    yh(paused,3);
+    const atPause=JSON.stringify(paused);
+    uh(paused,Cm(paused.data[0][0],paused.source));
+    assert.equal(JSON.stringify(paused),atPause);
+    yh(paused,desk.epochs-3);
+    assert.deepEqual(paused.head,uninterrupted.head);
+    assert.deepEqual(paused.hist,uninterrupted.hist);
+  }
   // 3. Training M0 selected-package transitions (Dengeli -> Modeli eğit -> Eğitimi başlat -> Test bandı -> remaining unique objects)
   {
     const ts=vu('7A').labs[0];

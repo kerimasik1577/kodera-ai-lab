@@ -142,11 +142,11 @@ function k9ResolveGuide(slug,n,s,done,live){
     const activeRun=runs.find(r=>r.id===s?.selected)||runs[0]||null;
     const stage=s?.stage??0;
     if(n===0){
-      const balRuns=runs.filter(r=>r.pack===0&&!hasWrong(r.data));
+      const balRuns=runs.filter(r=>r.pack===0&&ah(r));
       const hasBalRun=balRuns.length>0;
-      const balReady=s?.pack===0&&!hasWrong(s?.data);
-      const onBalRun=!!(activeRun&&activeRun.pack===0&&!hasWrong(activeRun.data));
-      const uniq=onBalRun?new Set((s?.tests||[]).filter(t=>t.v===activeRun.id).map(t=>t.i)).size:0;
+      const balReady=s?.pack===0&&ah(s);
+      const onBalRun=!!(activeRun&&activeRun.pack===0&&ah(activeRun));
+      const uniq=onBalRun?trainingCount(s?.tests||[],activeRun.id):0;
       const rem=Math.max(0,3-uniq);
       steps=[
         mk('pack','“Dengeli” paketini seç.|Select the “Balanced” pack.',balReady||hasBalRun,'Dengeli|Balanced',{tab:'Veri masası|Data desk',hint1:'Veri masasında dört sınıfın da eşit sayıda doğru örneği olduğuna bak.|Check that all four classes have equal correct items at the data desk.'}),
@@ -157,22 +157,22 @@ function k9ResolveGuide(slug,n,s,done,live){
       ];
       if(hasBalRun)progress=uniq+'/3 '+G('nesne|items');
     }else if(n===1){
-      const noisyRun=runs.some(r=>r.pack===1&&hasWrong(r.data));
+      const noisyRun=!!trainingBaseline(s);
       const wrongLeft=s?.pack===1&&typeof eh==='function'?eh(s.data).length:0;
-      const cleaned=noisyRun&&s?.pack===1&&wrongLeft===0;
+      const cleaned=noisyRun&&s?.pack===1&&wrongLeft===0&&th(s.data)===th(wm(0,s.packSize||32));
       steps=[
-        mk('noisy-pack','“Hatalı” paketini seç.|Select the “Noisy” pack.',s?.pack===1||noisyRun,'Hatalı|Noisy',{tab:'Veri masası|Data desk'}),
+        mk('noisy-pack','“Hatalı” paketini seç.|Select the “Noisy” pack.',s?.pack===1,'Hatalı|Noisy',{tab:'Veri masası|Data desk'}),
         mk('noisy-train',stage!==1?'“Modeli eğit” sekmesini aç.|Open “Train model”.':s?.training?'Eğitim sürüyor. Bitmesini bekle.|Training is running.':'Hatalı paketi düzeltmeden “Eğitimi başlat”a bas.|Train the noisy pack as-is first.',noisyRun,stage!==1?'Modeli eğit|Train model':s?.training?'':'Eğitimi başlat|Start training',{tab:stage===1?'Modeli eğit|Train model':undefined,running:!!s?.training}),
-        mk('fix-labels',cleaned?'Hatalı etiketlerin tümünü düzelttin.|You fixed all mislabelled items.':!s?.audit?'“Veri masası”nda “Etiket kontrolü”nü aç.|Open “Check labels” at the data desk.':wrongLeft+' hatalı etiketi doğru sınıfa taşı.|Fix '+wrongLeft+' mislabelled item(s).',cleaned,!s?.audit?'Etiket kontrolü|Check labels':'@.dataRows .item.wrong,@.dataRows button',{tab:'Veri masası|Data desk',hint1:'Çerçeveli nesnelerin görüntüsüne bakıp hangi malzemeye ait olduğunu karşılaştır.|Compare each flagged object’s look with its assigned class.'}),
+        mk('fix-labels',cleaned?'Hatalı etiketlerin tümünü düzelttin.|You fixed all mislabelled items.':!s?.audit?'“Veri masası”nda “Etiket kontrolü”nü aç.|Open “Check labels” at the data desk.':wrongLeft+' hatalı etiketi doğru sınıfa taşı.|Fix '+wrongLeft+' mislabelled item(s).',cleaned,!s?.audit?'Etiket kontrolü|Check labels':'@.dataRows .tile.mistake',{tab:'Veri masası|Data desk',hint1:'Çerçeveli nesnelerin görüntüsüne bakıp hangi malzemeye ait olduğunu karşılaştır.|Compare each flagged object’s look with its assigned class.'}),
         mk('retrain','Ayarları değiştirmeden “Modeli eğit”te “Eğitimi başlat”a bas.|Retrain in “Train model” with matching settings.',done,'Eğitimi başlat|Start training',{tab:'Modeli eğit|Train model'})
       ];
       if(noisyRun&&!cleaned&&s?.pack===1)progress=wrongLeft+' '+G('hatalı kaldı|wrong left');
     }else if(n===2){
-      const hasImb=runs.some(r=>r.pack===2), hasBal=runs.some(r=>r.pack===0);
+      const imbalanced=runs.find(r=>r.pack===2), hasImb=!!imbalanced, hasBal=runs.some(r=>r.pack===0&&r.id>imbalanced?.id&&oh(imbalanced,r));
       steps=[
         mk('imb',s?.pack!==2?'“Dengesiz” paketini seç.|Select the “Imbalanced” pack.':stage!==1?'“Modeli eğit” sekmesini aç.|Open “Train model”.':'Dengesiz paketi “Eğitimi başlat” ile eğit.|Train the imbalanced pack.',hasImb,s?.pack!==2?'Dengesiz|Imbalanced':stage!==1?'Modeli eğit|Train model':'Eğitimi başlat|Start training',{tab:s?.pack!==2?'Veri masası|Data desk':stage===1?'Modeli eğit|Train model':undefined}),
         mk('bal',s?.pack!==0?'“Dengeli” paketini seç.|Select the “Balanced” pack.':stage!==1?'“Modeli eğit” sekmesini aç.|Open “Train model”.':'Aynı ayarlarla “Eğitimi başlat”a bas.|Train the balanced pack with matching settings.',hasImb&&hasBal,s?.pack!==0?'Dengeli|Balanced':stage!==1?'Modeli eğit|Train model':'Eğitimi başlat|Start training',{tab:s?.pack!==0?'Veri masası|Data desk':stage===1?'Modeli eğit|Train model':undefined}),
-        mk('cmp',stage!==4?'“Karşılaştır” sekmesini aç.|Open the “Compare” tab.':'Dengesiz ve dengeli iki sürümü seçip “Karşılaştır”a bas.|Select both versions and press “Compare”.',done,stage!==4?'Karşılaştır|Compare':'@.compareRoot button.accent,.compareList button',{tab:stage===4?'Karşılaştır|Compare':undefined})
+        mk('cmp',stage!==4?'“Karşılaştır” sekmesini aç.|Open the “Compare” tab.':'Dengesiz ve dengeli iki sürümü seçip “Karşılaştır”a bas.|Select both versions and press “Compare”.',done,stage!==4?'Karşılaştır|Compare':'@[data-tr=compare]',{tab:stage===4?'Karşılaştır|Compare':undefined})
       ];
     }else if(n===3){
       const mCnt=typeof CF==='function'?CF(s):0;
@@ -181,23 +181,24 @@ function k9ResolveGuide(slug,n,s,done,live){
       const remMat=Math.max(1,4-mCnt);
       const mDone=mRun||(mCnt>=4&&mClean);
       steps=[
-        mk('manual',mDone?(mCnt>=4?mCnt:4)+' malzemeyi elle doğru etiketledin.|You labelled '+(mCnt>=4?mCnt:4)+' materials correctly yourself.':!mClean?'Hatalı etiketi düzelt veya temiz bir paket seç.|Fix any wrong label or choose a clean pack.':remMat+' malzeme daha elle doğru etiketle ('+mCnt+'/4).|Label '+remMat+' more material(s) yourself ('+mCnt+'/4).',mDone,!mClean?'Etiket kontrolü|Check labels':mCnt===0?'=Plastik|=Plastic':'@.handPanel .line',{tab:'Veri masası|Data desk'}),
+        mk('manual',mDone?(mCnt>=4?mCnt:4)+' malzemeyi elle doğru etiketledin.|You labelled '+(mCnt>=4?mCnt:4)+' materials correctly yourself.':!mClean?'Hatalı etiketi düzelt veya temiz bir paket seç.|Fix any wrong label or choose a clean pack.':remMat+' malzeme daha elle doğru etiketle ('+mCnt+'/4).|Label '+remMat+' more material(s) yourself ('+mCnt+'/4).',mDone,!mClean?'Etiket kontrolü|Check labels':'@.handPanel .labelPick',{tab:'Veri masası|Data desk'}),
         mk('train',stage!==1?'“Modeli eğit” sekmesini aç.|Open “Train model”.':'“Eğitimi başlat”a bas.|Press “Start training”.',mRun,stage!==1?'Modeli eğit|Train model':'Eğitimi başlat|Start training',{tab:stage===1?'Modeli eğit|Train model':undefined}),
         mk('cell',stage!==3?'“Sonuçlar” sekmesini aç.|Open “Results”.':'Hata tablosunda dolu bir hücreye tıkla.|Click a non-empty cell in the table.',done,stage!==3?'Sonuçlar|Results':'@.confusionTable button:not(:disabled)',{tab:stage===3?'Sonuçlar|Results':undefined})
       ];
       if(!mRun)progress=mCnt+'/4 '+G('malzeme|materials');
     }else if(n===4){
-      const hasSil=runs.some(r=>r.source===0), hasSen=runs.some(r=>r.source===1);
+      const sil=runs.find(r=>r.source===1), hasSil=!!sil, hasSen=runs.some(r=>r.id>sil?.id&&sh(sil,r));
       steps=[
-        mk('sil',s?.source!==0?'Girdi olarak “Siluet”i seç.|Choose “Silhouette” input.':'Siluet girdisiyle “Eğitimi başlat”a bas.|Train with silhouette input.',hasSil,s?.source!==0?'Siluet|Silhouette':'Eğitimi başlat|Start training',{tab:'Modeli eğit|Train model'}),
-        mk('sen',s?.source!==1?'Girdiyi “Sensör” olarak değiştir.|Switch input to “Sensor”.':'Yalnızca sensörle “Eğitimi başlat”a bas.|Retrain with sensor input.',hasSil&&hasSen,s?.source!==1?'Sensör|Sensor':'Eğitimi başlat|Start training',{tab:'Modeli eğit|Train model'}),
-        mk('cmp',stage!==4?'“Karşılaştır” sekmesini aç.|Open “Compare”.':'Siluet ve sensör sürümlerini seçip “Karşılaştır”a bas.|Compare silhouette and sensor runs.',done,stage!==4?'Karşılaştır|Compare':'@.compareRoot button.accent,.compareList button',{tab:stage===4?'Karşılaştır|Compare':undefined})
+        mk('sil',s?.source!==1?'Girdi olarak “Siluet”i seç.|Choose “Silhouette” input.':'Siluet girdisiyle “Eğitimi başlat”a bas.|Train with silhouette input.',hasSil,s?.source!==1?'Siluet|Silhouette':'Eğitimi başlat|Start training',{tab:'Modeli eğit|Train model'}),
+        mk('sen',s?.source!==0?'Girdiyi “Sensör” olarak değiştir.|Switch input to “Sensor”.':'Yalnızca sensörle “Eğitimi başlat”a bas.|Retrain with sensor input.',hasSil&&hasSen,s?.source!==0?'Sensör|Sensor':'Eğitimi başlat|Start training',{tab:'Modeli eğit|Train model'}),
+        mk('cmp',stage!==4?'“Karşılaştır” sekmesini aç.|Open “Compare”.':'Siluet ve sensör sürümlerini seçip “Karşılaştır”a bas.|Compare silhouette and sensor runs.',done,stage!==4?'Karşılaştır|Compare':'@[data-tr=compare]',{tab:stage===4?'Karşılaştır|Compare':undefined})
       ];
     }else if(n===5){
-      const started=!!(s?.training||s?.paused||k9HasEvent(s,'trainPause'));
-      const pausedOnce=!!(s?.paused||k9HasEvent(s,'trainPause'));
+      const started=!!s?.training;
+      const recent=k9EventHit(s,['trainStart','trainPause']);
+      const pausedOnce=started&&(s.paused||recent?.code==='trainPause');
       steps=[
-        mk('start','“Eğitimi başlat”a bas.|Press “Start training”.',started,'Eğitimi başlat|Start training',{tab:'Modeli eğit|Train model'}),
+        mk('start','Eğitimi başlat veya “Yeniden eğit”e bas.|Start training or press “Retrain”.',started,'@[data-tr=start]',{tab:'Modeli eğit|Train model'}),
         mk('pause','Eğitim bitmeden “Duraklat”a bas.|Press “Pause” before training finishes.',pausedOnce,'Duraklat|Pause',{tab:'Modeli eğit|Train model'}),
         mk('resume',s?.paused?'Ağdaki bir bağlantıyı incele, sonra “Devam et”e bas.|Inspect a connection, then press “Resume”.':'Eğitimin bitmesini bekle.|Wait for training to finish.',done,s?.paused?'Devam et|Resume':'',{tab:'Modeli eğit|Train model',running:!s?.paused&&!!s?.training})
       ];
@@ -958,16 +959,19 @@ function k9LivePasses(slug,n,L){
 function k9ExtractSnapshot(slug,n,s,L){
   if(slug==='training'){
     const runs=Array.isArray(s?.runs)?s.runs:[];
-    const r0=runs[0], r1=runs[1];
+    const r0=runs.find(r=>r.id===s?.selected)||runs[0];
     if(n===0&&r0){
-      const tested=new Set((s.tests||[]).filter(t=>t.v===r0.id).map(t=>t.i)).size||(s.tests?.length||0);
-      return {tested:Math.max(tested,3),acc:r0.test.acc};
+      const tested=trainingCount(s.tests||[],r0.id);
+      return tested>=3?{tested,acc:r0.test.acc}:null;
     }
     if(n===1&&r0){
-      const noisy=runs.find(r=>r.pack===1&&r.id!==r0.id);
+      const noisy=trainingBaseline({...r0,runs});
       return noisy?{beforeAcc:noisy.test.acc,afterAcc:r0.test.acc}:{afterAcc:r0.test.acc};
     }
-    if((n===2||n===4)&&r0&&r1)return {acc1:r1.test.acc,acc2:r0.test.acc};
+    if(n===2||n===4){
+      const [a,b]=(s.pair||[]).map(id=>runs.find(r=>r.id===id));
+      return a&&b?{acc1:a.test.acc,acc2:b.test.acc}:null;
+    }
     if((n===3||n===5)&&r0)return {acc:r0.test.acc};
     return null;
   }
@@ -1182,20 +1186,20 @@ function k9RenderSummary(slug,n,snap,card){
     if(n===0&&snap.acc!=null){
       did=G('Dengeli örneklerle robotu eğittin ve '+snap.tested+' yeni nesneyle sınadın.|You trained the robot on balanced items and tested '+snap.tested+' new objects.');
       changed=G('Model yeni test nesnelerinde '+trPct(snap.acc)+' doğru tahmin yaptı.|The model predicted '+trPct(snap.acc)+' of test objects correctly.');
-      why=G('Her sınıftan eşit ve doğru örnek gören robot, yeni nesneleri daha güvenilir ayırabildi.|Seeing equal, accurate examples of each class helped the robot sort new objects reliably.');
+      why=G('Eğitimde etiketler öğrenmeye yardım eder. Testte yeni nesnelerle tahmini kontrol ederiz.|Labels help the model learn. We check its predictions on new items.');
     }else if(n===1&&snap.afterAcc!=null){
       did=G('Yanlış etiketleri düzeltip aynı ayarlarla robotu yeniden eğittin.|You fixed the wrong labels and retrained with matching settings.');
       changed=snap.beforeAcc!=null
         ?G('Doğru tahmin oranı '+trPct(snap.beforeAcc)+' → '+trPct(snap.afterAcc)+' olarak değişti.|Accuracy changed from '+trPct(snap.beforeAcc)+' to '+trPct(snap.afterAcc)+'.')
         :G('Temiz etiketli sürüm '+trPct(snap.afterAcc)+' doğruluk verdi.|The cleaned model scored '+trPct(snap.afterAcc)+'.');
-      why=G('Yanlış etiketler kalkınca robot nesnelerin gerçek özelliklerini karıştırmadan öğrendi.|Once wrong labels were fixed, the robot learned the real features without confusion.');
+      why=G('Etiketleri düzeltmenin etkisini aynı test nesneleriyle inceledin.|You tested the effect of fixing labels on the same test items.');
     }else if((n===2||n===4)&&snap.acc1!=null&&snap.acc2!=null){
       did=G(n===2?'Dengesiz ve dengeli veri paketleriyle iki modeli karşılaştırdın.|You compared models trained on imbalanced vs balanced packs.':'Siluet ve sensör bilgileriyle çalışan iki modeli karşılaştırdın.|You compared models using silhouette vs sensor clues.');
       changed=G('İlk sürüm '+trPct(snap.acc1)+', ikinci sürüm '+trPct(snap.acc2)+' doğruluk verdi.|The first version scored '+trPct(snap.acc1)+' and the second scored '+trPct(snap.acc2)+'.');
-      why=G(n===2?'Az örneği olan sınıfta hata artar; dengeli veri her sınıfı daha adil öğretir.|Rare classes produce more mistakes; balanced data teaches every class fairly.':'Modelin görebildiği ipuçları değişince aynı nesne için verdiği karar da değişebilir.|Changing what clues a model receives can change its decision on the same object.');
+      why=G(n===2?'Dengeli veri her zaman daha yüksek puan getirmez. Her malzemeyi ayrı kontrol et.|Balance does not guarantee higher scores. Check each material separately.':'Modelin görebildiği ipuçları değişince aynı nesne için verdiği karar da değişebilir.|Changing what clues a model receives can change its decision on the same object.');
     }else if(n===3&&snap.acc!=null){
       did=G('Dört malzemeden kendi örneklerini etiketleyip hata tablosunu inceledin.|You labelled your own examples of all four materials and checked the result table.');
-      changed=G('Model '+trPct(snap.acc)+' doğruluk verdi; hangi malzemelerin karıştığını hücrede gördün.|The model reached '+trPct(snap.acc)+'; the cell showed which materials got mixed up.');
+      changed=G('Model '+trPct(snap.acc)+' doğruluk verdi. Hücrede tahmin ile gerçek malzemeyi karşılaştırdın.|The model reached '+trPct(snap.acc)+'. You compared the prediction with the actual material.');
       why=G('Hata tablosu sadece toplam puana değil, hangi sınıfın hangisiyle karıştığına bakmamızı sağlar.|The table shows not just total accuracy, but which exact materials were confused.');
     }else if(n===5&&snap.acc!=null){
       did=G('Eğitimi ortada duraklatıp içerideki bir bağlantıyı inceledin ve devam ettin.|You paused training mid-way, inspected a connection, and resumed.');

@@ -30,7 +30,7 @@ const k10Missions = {
       'Bir geri dönüşüm robotu eğitimde hiç görmediği yeni şişeleri nasıl ayırır?|How does a recycling robot sort new bottles it has never seen during training?',
       'Dört malzeme eşit öğretilirse robot hiç görmediği 3 yeni nesnede ne yapar?|If all four materials are taught equally, what will happen on 3 unseen objects?',
       [
-        'Öğrendiği örüntülerle çoğunu doğru ayırır|It sorts most correctly using learned patterns',
+        'Öğrendiği özelliklerle tahmin yapar, bazen yanılabilir|It uses patterns to predict and can make mistakes',
         'Yeni nesneleri hiç görmediği için hep rastgele seçer|It always guesses randomly on unseen items',
         'İlk nesneyi bilirse diğerlerinde hiç hata yapmaz|Getting one right guarantees zero future errors'
       ],
@@ -43,7 +43,7 @@ const k10Missions = {
       'Veri paketindeki bazı plastik ve cam etiketleri yanlış yazılırsa robot ne öğrenir?|What happens when a robot learns from a data pack with mislabeled bottles and jars?',
       'Hatalı etiketleri düzeltmeden eğitilen modelin doğruluğu, temiz veriye göre nasıl değişir?|How will accuracy on mislabeled data compare to the same settings on cleaned data?',
       [
-        'Yanlış örnekler sınırı bozduğu için doğruluk düşer|Accuracy drops because bad labels distort patterns',
+        'Yanlış etiketlerden öğrenirse doğruluk düşebilir|Learning from wrong labels can reduce accuracy',
         'Model hangi etiketin yanlış olduğunu kendiliğinden anlar|The model automatically spots and ignores bad labels',
         'Ayarlar aynıysa iki modelin doğruluğu hep eşit çıkar|Same settings always yield identical accuracy'
       ],
@@ -79,10 +79,10 @@ const k10Missions = {
     [
       'challenge', 'analiz', 'L0-O3',
       'Özellik seçimi|Feature selection',
-      'Aynı şişeyi yalnızca dış şekline (siluet) bakarak mı, yoksa renk/doku sensörüyle mi daha iyi tanırsın?|Can a robot tell plastic from glass better with only a silhouette or with color and texture sensors?',
+      'Aynı şişeyi yalnızca dış şekline (siluet) bakarak mı, yoksa malzeme sensörüyle mi daha iyi tanırsın?|Can a robot tell plastic from glass better with only a silhouette or with material sensors?',
       'Şekli benzeyen iki malzeme (ör. cam ve plastik şişe) için hangi girdi daha az karışıklık üretir?|For two similar shapes like glass and plastic bottles, which input should reduce mix-ups?',
       [
-        'Renk ve doku ölçen sensör girdisi daha ayırt edicidir|Sensor input with color/texture separates them better',
+        'Yoğunluk ve ışık geçirgenliği ek ipucu verebilir|Density and transparency can give additional clues',
         'Siluet her zaman tüm malzemeleri hatasız ayırır|Silhouette alone always separates every material',
         'Girdi türü değişse de modelin tahmini değişmez|Changing input features never affects predictions'
       ],
