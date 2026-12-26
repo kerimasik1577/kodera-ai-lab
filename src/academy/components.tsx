@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { coreCount, missions, weeks, type Mission } from './catalog';
+import { coreCount, missionLabel, missions, weeks, type Mission } from './catalog';
 import { count, extraCount, points, totals, type Lesson, type Student } from './progress';
 
 // Reuse the React instance already loaded by the offline and hosted builds.
@@ -30,9 +30,7 @@ export function MissionHeader({mission, title, lesson, exploration, complete, tr
       {exploration ? <strong>{t('Serbest keşif|Free exploration')}</strong> :
         <button type="button" className="k8picker" onClick={openPicker}
           aria-haspopup="dialog" data-mission={mission} data-kind={isExtra ? 'extra' : 'core'}>
-          {menu}{isExtra
-            ? `${t('Görev seç · Ek deney |Choose mission · Extra ')}${mission - coreCount + 1}/${extraTotal}`
-            : `${t('Görev seç · Ana |Choose mission · Core ')}${mission + 1}/${coreCount}`}{arrow}
+          {menu}{`${t('Görev seç · |Choose mission · ')}${t(missionLabel(mission))}`}{arrow}
         </button>}
       {voice}
     </div>
@@ -57,17 +55,20 @@ interface ChoiceProps {
   onSelect: (index: Mission) => void;
   check: ReactNode;
   arrow: ReactNode;
+  translate?: Translate;
   info?: {stage: string; stageLabel: string; outcome: string; outcomeTitle: string; bloom: string; hook: string};
 }
-export function MissionChoice({index, title, description, done, active, onSelect, check, arrow, info}: ChoiceProps) {
+export function MissionChoice({index, title, description, done, active, onSelect, check, arrow, translate, info}: ChoiceProps) {
   const isExtra = index >= coreCount;
   const num = isExtra ? index - coreCount + 1 : index + 1;
+  const tagText = translate ? translate(missionLabel(index)) : missionLabel(index).split('|')[0];
   return <button type="button" className={'listMission k10pickRow ' + (active ? 'here' : '')}
-    data-mission={index} data-outcome={info?.outcome}
+    data-mission={index} data-kind={isExtra ? 'extra' : 'core'} data-outcome={info?.outcome}
     aria-current={active ? 'step' : undefined} onClick={() => onSelect(index)}>
     <span className={'dotN ' + (done ? 'yes' : '')}>{done ? check : num}</span>
     <span className="k10pickMain">
       <span className="k10pickTop">
+        <span className="k10chip k10kind">{tagText}</span>
         <b>{title}</b>
         <span className="k10pickXp">{points(index)} XP</span>
         {info && <span className={'k10chip k10st-' + info.stage}>{info.stageLabel}</span>}

@@ -761,3 +761,33 @@
   .p5HeadRow h2 { font-size: 1.14rem; }
   .p5Btn { padding: 7px 11px; font-size: 0.82rem; }
 }
+.p5Details {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--sub);
+  overflow: hidden;
+}
+.p5Details summary {
+  cursor: pointer;
+  padding: 10px 14px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--ac);
+}
+.p5DetailsBody {
+  padding: 0 14px 14px;
+}
+.p5CoreDoneBanner {
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--successBg);
+  border: 1px solid color-mix(in srgb, var(--success) 45%, var(--line));
+  font-size: 0.9rem;
+  line-height: 1.48;
+}
+.p5CoreDoneBanner strong {
+  display: block;
+  color: var(--success);
+  font-size: 0.96rem;
+}

@@ -19,6 +19,13 @@ function detShadowTab({ s, u, go }) {
   let cur = DT.SHADOW_CASES[caseIdx];
   let curPick = picks[cur.id];
   let okCount = DT.SHADOW_CASES.filter(c => picks[c.id] === c.answer).length;
+  let nextShadow = DT.SHADOW_CASES.find(c => picks[c.id] !== c.answer);
+  typeof k9UseLive === "function" && k9UseLive("detective", 0, {
+    scan: scan,
+    curOk: curPick === cur.answer,
+    okCount: okCount,
+    nextLabel: nextShadow ? nextShadow.title : ""
+  });
 
   function choose(val) {
     let next = { ...picks, [cur.id]: val };
@@ -73,6 +80,7 @@ function detShadowTab({ s, u, go }) {
           W.jsx("p", { children: G(cur.prompt) }),
           W.jsx("div", {
             className: "socFlow",
+            "data-k9-group": "det-shadow-opts",
             children: options.map(([val, lbl]) =>
               W.jsx("button", { type: "button", className: "wide " + (curPick === val ? (val === cur.answer ? "accent" : "activeTab") : ""), onClick: () => choose(val), children: G(lbl) }, val)
             )
@@ -101,6 +109,13 @@ function detMirrorTab({ s, u, go }) {
   let cur = DT.MIRROR_CASES[caseIdx];
   let curPick = picks[cur.id];
   let okCount = DT.MIRROR_CASES.filter(c => picks[c.id] === c.answer).length;
+  let nextMirror = DT.MIRROR_CASES.find(c => picks[c.id] !== c.answer);
+  typeof k9UseLive === "function" && k9UseLive("detective", 1, {
+    scan: scan,
+    curOk: curPick === cur.answer,
+    okCount: okCount,
+    nextLabel: nextMirror ? nextMirror.title : ""
+  });
 
   function choose(val) {
     let next = { ...picks, [cur.id]: val };
@@ -155,6 +170,7 @@ function detMirrorTab({ s, u, go }) {
           W.jsx("p", { children: G(cur.prompt) }),
           W.jsx("div", {
             className: "socFlow",
+            "data-k9-group": "det-mirror-opts",
             children: options.map(([val, lbl]) =>
               W.jsx("button", { type: "button", className: "wide " + (curPick === val ? (val === cur.answer ? "accent" : "activeTab") : ""), onClick: () => choose(val), children: G(lbl) }, val)
             )
@@ -183,6 +199,13 @@ function detWatermarkTab({ s, u, go }) {
   let card = DT.WATERMARK_CARDS[cardIdx];
   let scanned = !!scannedMap[card.id];
   let okCount = DT.WATERMARK_CARDS.filter(c => answers[c.id] === c.status).length;
+  let nextCard = DT.WATERMARK_CARDS.find(c => answers[c.id] !== c.status);
+  typeof k9UseLive === "function" && k9UseLive("detective", 2, {
+    scanned: scanned,
+    curOk: answers[card.id] === card.status,
+    okCount: okCount,
+    nextLabel: nextCard ? nextCard.title : ""
+  });
 
   function scanCard() {
     setScannedMap(prev => ({ ...prev, [card.id]: !0 }));
@@ -240,6 +263,7 @@ function detWatermarkTab({ s, u, go }) {
           scanned && W.jsx(q, { children: G(card.signature) }),
           W.jsx("div", {
             className: "socFlow",
+            "data-k9-group": "det-wm-opts",
             children: [
               ["verified_cam", "Doğrulanmış Kamera C2PA Kaydı|Verified Camera C2PA Record"],
               ["declared_ai", "AI Üretimi Bildirimi (Filigran / C2PA)|Declared AI Generation (Watermark / C2PA)"],
@@ -264,6 +288,12 @@ function detBotTab({ s, u, go }) {
 
   let acc = DT.BOT_ACCOUNTS[idx];
   let okCnt = DT.BOT_ACCOUNTS.filter(a => votes[a.id] === a.isBot).length;
+  let nextAcc = DT.BOT_ACCOUNTS.find(a => votes[a.id] !== a.isBot);
+  typeof k9UseLive === "function" && k9UseLive("detective", 3, {
+    curOk: votes[acc.id] === acc.isBot,
+    okCount: okCnt,
+    nextLabel: nextAcc ? nextAcc.name : ""
+  });
 
   function vote(isBotGuess) {
     let next = { ...votes, [acc.id]: isBotGuess };
@@ -310,6 +340,7 @@ function detBotTab({ s, u, go }) {
           }),
           W.jsxs("div", {
             className: "line wrapLine",
+            "data-k9-group": "det-bot-opts",
             children: [
               W.jsx("button", { type: "button", className: votes[acc.id] === !1 ? "accent" : "", onClick: () => vote(!1), children: G("İnsan Davranışı|Human Pattern") }),
               W.jsx("button", { type: "button", className: votes[acc.id] === !0 ? "accent" : "", onClick: () => vote(!0), children: G("Otomatik Bot Ağı|Bot Network") })
@@ -331,6 +362,12 @@ function detExamTab({ s, u }) {
 
   let cur = DT.EXAM_CASES[cIdx];
   let score = DT.EXAM_CASES.filter(c => votes[c.id] === c.expected).length;
+  let nextExam = DT.EXAM_CASES.find(c => votes[c.id] !== c.expected);
+  typeof k9UseLive === "function" && k9UseLive("detective", 4, {
+    curOk: votes[cur.id] === cur.expected,
+    okCount: score,
+    nextLabel: nextExam ? nextExam.title : ""
+  });
 
   function decide(verdict) {
     let next = { ...votes, [cur.id]: verdict };
@@ -376,6 +413,7 @@ function detExamTab({ s, u }) {
           W.jsx(q, { children: G(cur.contextNote) }),
           W.jsx("div", {
             className: "socFlow",
+            "data-k9-group": "det-exam-opts",
             children: verdictButtons.map(([val, lbl]) =>
               W.jsx("button", { type: "button", className: "wide " + (votes[cur.id] === val ? (val === cur.expected ? "accent" : "activeTab") : ""), onClick: () => decide(val), children: G(lbl) }, val)
             )
@@ -396,6 +434,7 @@ function detExamTab({ s, u }) {
 function detDuelTab({ s, u }) {
   let [scan, setScan] = x.useState(!1);
   let [ans, setAns] = x.useState(-1);
+  typeof k9UseLive === "function" && k9UseLive("detective", 5, { ran: scan });
 
   return W.jsxs("div", {
     className: "socFlow",
@@ -439,6 +478,7 @@ function detDuelTab({ s, u }) {
             W.jsx("p", { children: G("Görsel hatalar azaldığında ve eski gerçek fotoğraflar yanlış başlıkla paylaşıldığında en güvenilir doğrulama yolu nedir?|When visual clues disappear or real photos are recycled with false captions, what is the most reliable verification approach?") }),
             W.jsx("div", {
               className: "line wrapLine",
+              "data-k9-group": "det-duel-quiz",
               children: [
                 "Güvenilir kaynak kontrolü, tersine görsel arama ve varsa C2PA kaydıyla çapraz doğrulama|Cross-checking trusted sources, reverse image search and any available C2PA records",
                 "Meta verisi (C2PA/EXIF) olmayan her görüntüyü doğrudan yapay zekâ ilan etmek|Declaring every image without C2PA/EXIF metadata to be AI-generated",

@@ -57,6 +57,15 @@ export const legacyTabs = labs.map(({tabs,discovery}) =>
 export function isMission(value: unknown): value is Mission {
   return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < missions.length;
 }
+export function missionLabel(n: Mission): string {
+  const extraTotal = missions.length - coreCount;
+  if (n >= coreCount) {
+    const num = n - coreCount + 1;
+    return `Ek deney ${num}/${extraTotal}|Extra ${num}/${extraTotal}`;
+  }
+  const num = n + 1;
+  return `Ana görev ${num}/${coreCount}|Core ${num}/${coreCount}`;
+}
 export function getLab(slot: number): Lab {
   const lab = labs[slot];
   if (!lab) throw new RangeError('Unknown lab slot ' + slot);

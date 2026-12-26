@@ -110,10 +110,27 @@ function nnFirstTab({ s, u, go }) {
   });
   let [wave, setWave] = x.useState({ id: 0, kind: "forward" });
   let [touched, setTouched] = x.useState(!1);
+  let [sessionSteps, setSessionSteps] = x.useState(0);
   let [viewChanged, setViewChanged] = x.useState(!1);
   let [expanded, setExpanded] = x.useState(!1);
 
   let evalNow = NN.evaluate(net, data);
+  let initCorrect = x.useMemo(() => {
+    let m = NN.createNetwork([2, 1], "tanh", 15);
+    m.layers[0].W[0][0] = -0.35;
+    m.layers[0].W[0][1] = 0.25;
+    m.layers[0].b[0] = 0.1;
+    return NN.evaluate(m, data).correct;
+  }, []);
+  typeof k9UseLive === "function" && k9UseLive("brain", 0, {
+    epochs: net.epoch,
+    sessionSteps: sessionSteps,
+    acc: evalNow.acc,
+    correct: evalNow.correct,
+    total: evalNow.total,
+    initCorrect: initCorrect,
+    touched: touched
+  });
   let w1 = net.layers[0].W[0][0];
   let w2 = net.layers[0].W[0][1];
   let bias = net.layers[0].b[0];
@@ -136,6 +153,7 @@ function nnFirstTab({ s, u, go }) {
     let res = NN.trainEpochs(net, data, steps, { lr: 0.12 });
     setNet(res.net);
     setTouched(!0);
+    setSessionSteps(c => c + steps);
     setWave(w => ({ id: w.id + 1, kind: "backprop" }));
     let patch = {
       epochs: (s.epochs || 0) + steps,
@@ -152,6 +170,8 @@ function nnFirstTab({ s, u, go }) {
     m.layers[0].W[0][1] = 0.25;
     m.layers[0].b[0] = 0.1;
     setNet(m);
+    setTouched(!1);
+    setSessionSteps(0);
   }
 
   let story =
@@ -315,6 +335,13 @@ function nnLayersTab({ s, u, go }) {
 
   let data = NN.DATASETS[dsKey].data;
   let evalNow = NN.evaluate(net, data);
+  typeof k9UseLive === "function" && k9UseLive("brain", 1, {
+    predicted: predict !== null,
+    archIdx: archIdx,
+    flatBest: flatBest,
+    deepBest: deepBest,
+    acc: evalNow.acc
+  });
 
   function switchArch(idx, nextDs) {
     let key = nextDs || dsKey;
@@ -417,6 +444,7 @@ function nnLayersTab({ s, u, go }) {
           }),
           W.jsx("div", {
             className: "line wrapLine",
+            "data-k9-group": "nn-layers-predict",
             children: [
               "Evet, tek çizgi yeter|Yes, one line works",
               "Hayır, yüzeyin bükülmesi gerek|No, surface must bend"
@@ -502,6 +530,14 @@ function nnBackpropTab({ s, u, go }) {
 
   let sample = data[sampleIdx] || data[0];
   let liveFwd = NN.forward(net, sample.x1, sample.x2);
+  typeof k9UseLive === "function" && k9UseLive("brain", 2, {
+    stage: stage,
+    bpCount: bpCount,
+    lossBefore: report ? report.lossBefore : null,
+    lossAfter: report ? report.lossAfter : null,
+    probBefore: report ? report.probBefore : null,
+    probAfter: report ? report.probAfter : null
+  });
 
   function doForward() {
     let fwd = NN.forward(net, sample.x1, sample.x2);
@@ -742,6 +778,15 @@ function nnOverfitTab({ s, u, go }) {
   let [seenModes, setSeenModes] = x.useState(() => new Set());
   let [sawGap, setSawGap] = x.useState(!1);
   let [expanded, setExpanded] = x.useState(!1);
+  typeof k9UseLive === "function" && k9UseLive("brain", 3, {
+    modelSize: modelSize,
+    l2On: l2On,
+    seenCount: seenModes.size,
+    lastTrainAcc: res ? res.train.acc : null,
+    lastTestAcc: res ? res.test.acc : null,
+    testCorrect: res ? res.test.correct : null,
+    testTotal: res ? res.test.total : null
+  });
 
   function sizesFor(key) {
     if (key === "linear") return [2, 1];
@@ -967,6 +1012,13 @@ function nnSandboxTab({ s, u }) {
   let evalNow = NN.evaluate(net, points);
   let hasCyan = points.some(p => p.y === 1);
   let hasCoral = points.some(p => p.y === 0);
+  typeof k9UseLive === "function" && k9UseLive("brain", 4, {
+    addedCount: addedCount,
+    hasCyan: hasCyan,
+    hasCoral: hasCoral,
+    acc: evalNow.acc,
+    pointsLen: points.length
+  });
 
   function buildSizes(lCount, nCount) {
     if (lCount === 0) return [2, 1];
@@ -1165,6 +1217,11 @@ function nnDuelTab({ s, u }) {
   let [ans, setAns] = x.useState(-1);
 
   let data = NN.DATASETS[dsKey].data;
+  typeof k9UseLive === "function" && k9UseLive("brain", 5, {
+    ran: !!resA,
+    accA: resA ? resA.train.acc : null,
+    accB: resB ? resB.train.acc : null
+  });
 
   function switchDs(key) {
     setDsKey(key);
@@ -1299,6 +1356,7 @@ function nnDuelTab({ s, u }) {
             }),
             W.jsx("div", {
               className: "line wrapLine",
+              "data-k9-group": "nn-duel-quiz",
               children: [
                 "Sığ ağın eğitim sırasında ağırlıklarını hiç güncellememesi|Shallow networks never updating weights during training",
                 "Gizli katmanların basit şekilleri birleştirip 3B eğriler oluşturması|Hidden layers combining simple shapes into 3D curves",

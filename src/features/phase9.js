@@ -1,6 +1,31 @@
 // Koda observes explicit checks. Never infer a mistake from an unearned mark,
 // an exploratory slider, an intermediate step or a model's incorrect prediction.
 const k9Listeners=new WeakMap();
+const k9LiveStore=new Map();
+const k9LiveSubs=new Set();
+
+function k9ShallowEq(a,b){
+  if(a===b)return true;
+  if(!a||!b)return false;
+  const ka=Object.keys(a),kb=Object.keys(b);
+  if(ka.length!==kb.length)return false;
+  for(const k of ka)if(a[k]!==b[k])return false;
+  return true;
+}
+function k9PublishLive(slug,n,data){
+  const key=slug+':'+n;
+  if(k9ShallowEq(k9LiveStore.get(key),data))return;
+  if(data==null)k9LiveStore.delete(key);
+  else k9LiveStore.set(key,data);
+  for(const fn of k9LiveSubs)fn(key);
+}
+function k9ReadLive(slug,n){return k9LiveStore.get(slug+':'+n)||null}
+function k9UseLive(slug,n,data){
+  const key=slug+':'+n;
+  x.useLayoutEffect(()=>{k9PublishLive(slug,n,data)});
+  x.useLayoutEffect(()=>()=>k9PublishLive(slug,n,null),[key]);
+}
+
 function k9Check(s,n,correct,why='',control=''){
   const active=k9Listeners.get(s);
   if(!active||active.n!==n||gf(s,n)||k6Projection)return;
@@ -71,269 +96,643 @@ function k9EventHit(s,codes){
 }
 function k9HasEvent(s,codes){return !!k9EventHit(s,Array.isArray(codes)?codes:[codes])}
 
-// Map live lab state to the true current unfinished step (0=First, 1=Next, 2=Success check, 3=Done).
-// Never ask the learner to repeat an action already completed in live state.
-function k9ActiveStep(slug,n,s,done){
-  if(done)return 3;
-  if(!s)return 0;
+// Shared current-step resolver for all 72 missions.
+// Drives instructions, progress indicators, Level 1 evidence hints, Level 2 highlights,
+// and "Yerini göster" focus from one single source of truth derived from live state.
+function k9ResolveGuide(slug,n,s,done,live){
+  const card=k9Cards[slug]?.[n]||['','',''];
+  const first=card[0];
+  const baseSteps=k7GuideSteps(slug,n)||['','',''];
+  const goal=baseSteps[2]||'';
   const lang=U.settings.lang?1:0;
+  const L=live||k9ReadLive(slug,n)||null;
+  const mk=(id,text,isDone,query,extra={})=>({id,text,done:!!isDone,query,...extra});
+
+  let steps=null;
+  let progress='';
+
   if(slug==='training'){
-    const runs=Array.isArray(s.runs)?s.runs:[];
+    const runs=Array.isArray(s?.runs)?s.runs:[];
     const hasWrong=data=>typeof eh==='function'&&Array.isArray(data)&&eh(data).length>0;
     const manualFour=obj=>typeof CF==='function'&&Array.isArray(obj?.data)&&CF(obj)===4&&!hasWrong(obj.data);
+    const activeRun=runs.find(r=>r.id===s?.selected)||runs[0]||null;
+    const stage=s?.stage??0;
     if(n===0){
-      if(runs.some(r=>r.pack===0))return 2;
-      if(s.pack===0&&(s.stage||0)>=1)return 1;
-      return 0;
+      const balRuns=runs.filter(r=>r.pack===0&&!hasWrong(r.data));
+      const hasBalRun=balRuns.length>0;
+      const balReady=s?.pack===0&&!hasWrong(s?.data);
+      const onBalRun=!!(activeRun&&activeRun.pack===0&&!hasWrong(activeRun.data));
+      const uniq=onBalRun?new Set((s?.tests||[]).filter(t=>t.v===activeRun.id).map(t=>t.i)).size:0;
+      const rem=Math.max(0,3-uniq);
+      steps=[
+        mk('pack','“Dengeli” paketini seç.|Select the “Balanced” pack.',balReady||hasBalRun,'Dengeli|Balanced',{tab:'Veri masası|Data desk',hint1:'Veri masasında dört sınıfın da eşit sayıda doğru örneği olduğuna bak.|Check that all four classes have equal correct items at the data desk.'}),
+        mk('open-train','“Modeli eğit” sekmesini aç.|Open the “Train model” tab.',hasBalRun||stage===1,'Modeli eğit|Train model',{hint1:'Dengeli paket hazır. Şimdi eğitim ekranına geçebilirsin.|Your balanced pack is ready. Move to the training tab now.'}),
+        mk('train',s?.training?'Eğitim sürüyor. Bitmesini bekle.|Training is running. Wait for it to finish.':'“Eğitimi başlat”a bas.|Press “Start training”.',hasBalRun,s?.training?'':'Eğitimi başlat|Start training',{tab:'Modeli eğit|Train model',running:!!s?.training,hint1:'Eğitim sırasında hata düşüşünü ve doğruluğun nasıl değiştiğini izle.|Watch accuracy and error change during training.'}),
+        mk('open-belt','“Test bandı” sekmesini aç.|Open the “Test belt” tab.',hasBalRun&&stage===2,'Test bandı|Test belt',{hint1:'Eğitim bitti. Modelin yeni nesnelerde nasıl çalıştığını görmek için test bandına geç.|Training finished. Open the test belt to try unseen items.'}),
+        mk('sort',!onBalRun?'Yüklü model listesinden dengeli sürümünü seç.|Choose your balanced version from Loaded model.':s?.sorting?'Nesne ayrılıyor. Tahmini izle.|Sorting object. Watch the prediction.':rem+' farklı nesne daha sına ('+uniq+'/3).|Test '+rem+' more unique object(s) ('+uniq+'/3).',done,!onBalRun?'@.chooseBoard select':s?.sorting?'':'@.beltControls button.accent',{tab:'Test bandı|Test belt',running:!!s?.sorting,hint1:'Modelin tahmini ile gerçek malzeme eşleşiyor mu? Her yeni nesnede sonucu karşılaştır.|Does the model’s prediction match the true material on each new object?'})
+      ];
+      if(hasBalRun)progress=uniq+'/3 '+G('nesne|items');
+    }else if(n===1){
+      const noisyRun=runs.some(r=>r.pack===1&&hasWrong(r.data));
+      const wrongLeft=s?.pack===1&&typeof eh==='function'?eh(s.data).length:0;
+      const cleaned=noisyRun&&s?.pack===1&&wrongLeft===0;
+      steps=[
+        mk('noisy-pack','“Hatalı” paketini seç.|Select the “Noisy” pack.',s?.pack===1||noisyRun,'Hatalı|Noisy',{tab:'Veri masası|Data desk'}),
+        mk('noisy-train',stage!==1?'“Modeli eğit” sekmesini aç.|Open “Train model”.':s?.training?'Eğitim sürüyor. Bitmesini bekle.|Training is running.':'Hatalı paketi düzeltmeden “Eğitimi başlat”a bas.|Train the noisy pack as-is first.',noisyRun,stage!==1?'Modeli eğit|Train model':s?.training?'':'Eğitimi başlat|Start training',{tab:stage===1?'Modeli eğit|Train model':undefined,running:!!s?.training}),
+        mk('fix-labels',!s?.audit?'“Veri masası”nda “Etiket kontrolü”nü aç.|Open “Check labels” at the data desk.':wrongLeft+' hatalı etiketi doğru sınıfa taşı.|Fix '+wrongLeft+' mislabelled item(s).',cleaned,!s?.audit?'Etiket kontrolü|Check labels':'@.dataRows .item.wrong,@.dataRows button',{tab:'Veri masası|Data desk',hint1:'Çerçeveli nesnelerin görüntüsüne bakıp hangi malzemeye ait olduğunu karşılaştır.|Compare each flagged object’s look with its assigned class.'}),
+        mk('retrain','Ayarları değiştirmeden “Modeli eğit”te “Eğitimi başlat”a bas.|Retrain in “Train model” with matching settings.',done,'Eğitimi başlat|Start training',{tab:'Modeli eğit|Train model'})
+      ];
+      if(noisyRun&&!cleaned&&s?.pack===1)progress=wrongLeft+' '+G('hatalı kaldı|wrong left');
+    }else if(n===2){
+      const hasImb=runs.some(r=>r.pack===2), hasBal=runs.some(r=>r.pack===0);
+      steps=[
+        mk('imb',s?.pack!==2?'“Dengesiz” paketini seç.|Select the “Imbalanced” pack.':stage!==1?'“Modeli eğit” sekmesini aç.|Open “Train model”.':'Dengesiz paketi “Eğitimi başlat” ile eğit.|Train the imbalanced pack.',hasImb,s?.pack!==2?'Dengesiz|Imbalanced':stage!==1?'Modeli eğit|Train model':'Eğitimi başlat|Start training',{tab:s?.pack!==2?'Veri masası|Data desk':stage===1?'Modeli eğit|Train model':undefined}),
+        mk('bal',s?.pack!==0?'“Dengeli” paketini seç.|Select the “Balanced” pack.':stage!==1?'“Modeli eğit” sekmesini aç.|Open “Train model”.':'Aynı ayarlarla “Eğitimi başlat”a bas.|Train the balanced pack with matching settings.',hasImb&&hasBal,s?.pack!==0?'Dengeli|Balanced':stage!==1?'Modeli eğit|Train model':'Eğitimi başlat|Start training',{tab:s?.pack!==0?'Veri masası|Data desk':stage===1?'Modeli eğit|Train model':undefined}),
+        mk('cmp',stage!==4?'“Karşılaştır” sekmesini aç.|Open the “Compare” tab.':'Dengesiz ve dengeli iki sürümü seçip “Karşılaştır”a bas.|Select both versions and press “Compare”.',done,stage!==4?'Karşılaştır|Compare':'@.compareRoot button.accent,.compareList button',{tab:stage===4?'Karşılaştır|Compare':undefined})
+      ];
+    }else if(n===3){
+      const mCnt=typeof CF==='function'?CF(s):0;
+      const mClean=!hasWrong(s?.data);
+      const mRun=runs.some(r=>manualFour(r));
+      const remMat=Math.max(1,4-mCnt);
+      steps=[
+        mk('manual',!mClean?'Hatalı etiketi düzelt veya temiz bir paket seç.|Fix any wrong label or choose a clean pack.':remMat+' malzeme daha elle doğru etiketle ('+mCnt+'/4).|Label '+remMat+' more material(s) yourself ('+mCnt+'/4).',mRun||(mCnt>=4&&mClean),!mClean?'Etiket kontrolü|Check labels':mCnt===0?'=Plastik|=Plastic':'@.handPanel .line',{tab:'Veri masası|Data desk'}),
+        mk('train',stage!==1?'“Modeli eğit” sekmesini aç.|Open “Train model”.':'“Eğitimi başlat”a bas.|Press “Start training”.',mRun,stage!==1?'Modeli eğit|Train model':'Eğitimi başlat|Start training',{tab:stage===1?'Modeli eğit|Train model':undefined}),
+        mk('cell',stage!==3?'“Sonuçlar” sekmesini aç.|Open “Results”.':'Hata tablosunda dolu bir hücreye tıkla.|Click a non-empty cell in the table.',done,stage!==3?'Sonuçlar|Results':'@.confusionTable button:not(:disabled)',{tab:stage===3?'Sonuçlar|Results':undefined})
+      ];
+      if(!mRun)progress=mCnt+'/4 '+G('malzeme|materials');
+    }else if(n===4){
+      const hasSil=runs.some(r=>r.source===0), hasSen=runs.some(r=>r.source===1);
+      steps=[
+        mk('sil',s?.source!==0?'Girdi olarak “Siluet”i seç.|Choose “Silhouette” input.':'Siluet girdisiyle “Eğitimi başlat”a bas.|Train with silhouette input.',hasSil,s?.source!==0?'Siluet|Silhouette':'Eğitimi başlat|Start training',{tab:'Modeli eğit|Train model'}),
+        mk('sen',s?.source!==1?'Girdiyi “Sensör” olarak değiştir.|Switch input to “Sensor”.':'Yalnızca sensörle “Eğitimi başlat”a bas.|Retrain with sensor input.',hasSil&&hasSen,s?.source!==1?'Sensör|Sensor':'Eğitimi başlat|Start training',{tab:'Modeli eğit|Train model'}),
+        mk('cmp',stage!==4?'“Karşılaştır” sekmesini aç.|Open “Compare”.':'Siluet ve sensör sürümlerini seçip “Karşılaştır”a bas.|Compare silhouette and sensor runs.',done,stage!==4?'Karşılaştır|Compare':'@.compareRoot button.accent,.compareList button',{tab:stage===4?'Karşılaştır|Compare':undefined})
+      ];
+    }else if(n===5){
+      const started=!!(s?.training||s?.paused||k9HasEvent(s,'trainPause'));
+      const pausedOnce=!!(s?.paused||k9HasEvent(s,'trainPause'));
+      steps=[
+        mk('start','“Eğitimi başlat”a bas.|Press “Start training”.',started,'Eğitimi başlat|Start training',{tab:'Modeli eğit|Train model'}),
+        mk('pause','Eğitim bitmeden “Duraklat”a bas.|Press “Pause” before training finishes.',pausedOnce,'Duraklat|Pause',{tab:'Modeli eğit|Train model'}),
+        mk('resume',s?.paused?'Ağdaki bir bağlantıyı incele, sonra “Devam et”e bas.|Inspect a connection, then press “Resume”.':'Eğitimin bitmesini bekle.|Wait for training to finish.',done,s?.paused?'Devam et|Resume':'',{tab:'Modeli eğit|Train model',running:!s?.paused&&!!s?.training})
+      ];
     }
-    if(n===1){
-      if(runs.some(r=>r.pack===1&&hasWrong(r.data))){
-        return s.pack===1&&!hasWrong(s.data)?2:1;
+  }else if(slug==='city'){
+    const logs=Array.isArray(s?.logs)?s.logs:[];
+    const hasModel=!!(s?.mounted&&Array.isArray(s?.fits)&&s.fits.length);
+    const panel=s?.panel??0;
+    const driveQ=(s?.distance||0)>0?'Devam et|Resume':hasModel?'Sürüşü başlat|Start drive':'Eğit ve sür|Train & drive';
+    if(n===0){
+      steps=[
+        mk('deploy','“Eğit ve araca yükle”ye bas.|Press “Train and deploy”.',hasModel,'@.deployBtn',{tab:'Sürüş|Drive'}),
+        mk('drive','“Sürüşü başlat”a basıp ilk tabelayı okut.|Start driving to read the first sign.',done,driveQ,{tab:'Sürüş|Drive'})
+      ];
+    }else if(n===1){
+      const fogOn=s?.weather===2, fogSample=!!s?.proof?.fogSample, hasFogPool=(s?.pool||[]).includes(2), fogDep=!!s?.proof?.fogDeployed;
+      steps=[
+        mk('fog','Hava durumunu “Sis” yap.|Select “Fog” weather.',fogOn||fogSample,'=Sis|=Fog',{tab:'Sürüş|Drive'}),
+        mk('fog-read','Sis örneği eklemeden sür ve bir tabela okut.|Drive in fog to read one sign first.',fogSample,driveQ,{tab:'Sürüş|Drive'}),
+        mk('add-fog','“Bu havayı ekle”ye bas.|Press “Add this weather”.',hasFogPool||fogDep,'Bu havayı ekle|Add this weather',{tab:'Sürüş|Drive'}),
+        mk('retrain','Modeli yeniden eğitip araca yükle.|Retrain and deploy the updated model.',fogDep,'@.deployBtn',{tab:'Sürüş|Drive'}),
+        mk('fog-drive','Sis açıkken sürüp bir tabela daha okut.|Drive again in fog to read another sign.',done,driveQ,{tab:'Sürüş|Drive'})
+      ];
+    }else if(n===2){
+      const changedT=s?.threshold!=null&&s.threshold!==65;
+      const pedLogged=logs.some(l=>l.y===2&&l.changed);
+      steps=[
+        mk('thresh','Sürüşten önce güven eşiğini değiştir.|Change the confidence threshold before driving.',changedT,'Güven eşiği|Confidence threshold',{tab:'Sürüş|Drive'}),
+        mk('drive','Yaya tabelasına kadar sür.|Drive to a pedestrian sign.',pedLogged,driveQ,{tab:'Sürüş|Drive'}),
+        mk('log',panel!==1?'“Karar kaydı” sekmesini aç.|Open “Decision log”.':'Yeni kaydedilen yaya kararını seç.|Select the newly logged pedestrian decision.',done,panel!==1?'Karar kaydı|Decision log':'@.logList button',{tab:panel===1?'Karar kaydı|Decision log':undefined})
+      ];
+    }else if(n===3){
+      const dist=Math.min(198,Math.round(s?.distance||0));
+      const finished=dist>=198||(Array.isArray(s?.rides)&&s.rides.some(r=>r.distance>=198));
+      steps=[
+        mk('route',dist>0?'Duruşlarda “Devam et”e basarak 198 metreyi tamamla ('+dist+'/198 m).|Resume after stops to finish 198 m ('+dist+'/198 m).':'“Eğit ve sür” / “Sürüşü başlat” ile rotaya çık.|Start driving the route.',finished,driveQ,{tab:'Sürüş|Drive'}),
+        mk('report',panel!==4?'“Rapor” sekmesini aç.|Open “Report”.':'8 karardan birini seçip incele.|Select one of the 8 recorded decisions.',done,panel!==4?'Rapor|Report':'@.tripReport .logList button',{tab:panel===4?'Rapor|Report':undefined})
+      ];
+      if(!finished)progress=dist+'/198 m';
+    }else if(n===4){
+      steps=[
+        mk('deploy','Modeli eğitip araca yükle.|Train and deploy a model.',hasModel,'@.deployBtn',{tab:'Sürüş|Drive'}),
+        mk('bench','“Hava testi”nde “Dört havayı test et”e bas.|In “Weather test”, press “Test four conditions”.',!!s?.bench,'Dört havayı test et|Test four conditions',{tab:'Hava testi|Weather test'}),
+        mk('pick','Dört hava kartını karşılaştırıp en düşük doğruluğu seç.|Compare all four cards and choose the lowest accuracy.',done,'@.weatherCards',{tab:'Hava testi|Weather test',hint1:'Dört karttaki doğruluk yüzdelerini yan yana karşılaştır; en küçük yüzde hangisi?|Compare the four accuracy percentages side by side—which is smallest?'})
+      ];
+    }else if(n===5){
+      const is100=s?.threshold===100;
+      const hasFlag=logs.some(l=>l.wrong||l.unc);
+      steps=[
+        mk('t100','Güven eşiğini %100 yap.|Set confidence threshold to 100%.',is100,'Güven eşiği|Confidence threshold',{tab:'Sürüş|Drive'}),
+        mk('drive','Bir sonraki tabelaya kadar sür.|Drive to the next sign.',hasFlag,driveQ,{tab:'Sürüş|Drive'}),
+        mk('inspect',panel!==1?'“Karar kaydı” sekmesini aç.|Open “Decision log”.':'Hatalı veya eşik altındaki kararı açıp incele.|Open the flagged or wrong decision in the log.',done,panel!==1?'Karar kaydı|Decision log':'@.logList button',{tab:panel===1?'Karar kaydı|Decision log':undefined})
+      ];
+    }
+  }else if(slug==='llm'){
+    if(n===0){
+      const seen=Array.isArray(s?.seen)?s.seen:[];
+      const hasComplexSeen=seen.some(x=>x.complex);
+      const draftStr=String(s?.drafts?.[lang]||'');
+      const hasComplexDraft=/[0-9!?.…,:;🤖]/.test(draftStr);
+      const curNorm=typeof dN==='function'?dN(draftStr):draftStr.trim();
+      const curSeen=seen.some(x=>x.lang===lang&&String(x.v||'').toLowerCase()===curNorm.toLowerCase());
+      steps=[
+        mk('pick-2026','“2026!” hazır örneğini seç.|Select the “2026!” preset.',hasComplexSeen||hasComplexDraft,'2026!',{tab:'Parçala|Tokens',hint1:'Rakam ve noktalama işaretinin nasıl bölündüğünü görmek için hazır “2026!” örneğini kullan.|Use the “2026!” preset to see how digits and punctuation split.'}),
+        mk('inspect-2026','“Metni incele”ye bas.|Press “Inspect text”.',hasComplexSeen,'Metni incele|Inspect text',{tab:'Parçala|Tokens',hint1:'Parça kutularında her rakamın ve ünlemin ayrı sayıldığına dikkat et.|Notice how each digit and the exclamation mark count as separate tokens.'}),
+        mk('pick-hava','“Hava” hazır örneğini seç.|Select the “Weather” preset.',seen.length>=2||(hasComplexSeen&&!curSeen),'Hava|Weather',{tab:'Parçala|Tokens',hint1:'Sadece sözcüklerden oluşan “Hava” metniyle parça sayısını karşılaştırabilirsin.|Compare with the plain-word “Weather” preset.'}),
+        mk('inspect-hava','“Hava” metni için “Metni incele”ye bas.|Press “Inspect text” for “Weather”.',done,'Metni incele|Inspect text',{tab:'Parçala|Tokens',hint1:'İkinci metni de inceleyince iki örneğin parça yapısı tamamlanmış olur.|Inspect the second text to complete the 2/2 comparison.'})
+      ];
+      progress=Math.min(2,seen.length)+'/2 '+G('metin|texts');
+    }else if(n===1){
+      const draws=Array.isArray(s?.draws)?s.draws:[];
+      const hasPair=typeof uP==='function'&&!!uP(draws,lang);
+      const hasAuto=!!s?.turns?.[lang]?.some?.(t=>t.auto);
+      steps=[
+        mk('sample1','Birden çok adaylı başlangıçta “Otomatik örnekle”ye bas.|Press “Sample next” on a multi-candidate prompt.',hasPair||draws.length>=1,'Otomatik örnekle|Sample next',{tab:'Sözcük üret|Generate'}),
+        mk('undo','“Geri al”a bas, sonra sıcaklığı değiştir.|Press “Undo”, then change temperature.',hasPair||(draws.length>=1&&!hasAuto),'Geri al|Undo',{tab:'Sözcük üret|Generate'}),
+        mk('sample2','Yeni sıcaklıkta aynı başlangıçla “Otomatik örnekle”ye bas.|Sample again from the same start at the new temperature.',hasPair,'Otomatik örnekle|Sample next',{tab:'Sözcük üret|Generate'}),
+        mk('dist','“Sıcaklıkları karşılaştır”ı açıp çekilişi çalıştır.|Open “Compare temperatures” and run the draws.',done,'@.distLab button.accent',{tab:'Deney alanı|Experiments',subtab:'Sıcaklık|Temperature'})
+      ];
+    }else if(n===2){
+      const v=Array.isArray(s?.verified)?s.verified:[];
+      const curId=typeof lM!=='undefined'?lM[s?.case||0]:-1;
+      const curDone=v.includes(curId);
+      steps=[
+        mk('claim',curDone?'Sıradaki doğrulanmamış iddiayı seç ('+v.length+'/3).|Pick the next unverified claim ('+v.length+'/3).':'Belgeyi aç ve iddianın belgeyle uyumuna karar ver ('+v.length+'/3).|Open the document and judge the claim ('+v.length+'/3).',done,curDone?'@.caseBtns button:not(.passed)':'Belgeyi aç|Open document',{tab:'İddia avı|Claim check',altQuery:curDone?'':'@.judgeBtns'})
+      ];
+      progress=Math.min(3,v.length)+'/3 '+G('iddia|claims');
+    }else if(n===3){
+      const ans=typeof TN==='function'?TN(s):0, ins=typeof EN==='function'?EN(s):0;
+      steps=[
+        mk('cite',ans<2?'Araştırma sorusunda belge arayıp kanıtı eşleştir ('+ans+'/2 yanıt, '+ins+'/1 yetersiz).|Search and match evidence for questions ('+ans+'/2 answers, '+ins+'/1 insufficient).':'Kanıtı yetersiz 1 soruyu belirle ('+ans+'/2 yanıt, '+ins+'/1 yetersiz).|Identify 1 question with insufficient evidence ('+ans+'/2, '+ins+'/1).',done,'Araştırma soruları|Research questions',{tab:'Kaynak ara|Find sources',altQuery:'@.archive input,@.docList button'})
+      ];
+      progress=Math.min(2,ans)+'/2 + '+Math.min(1,ins)+'/1';
+    }else if(n===4){
+      const tried=!!s?.windowTest;
+      steps=[
+        mk('win',tried?'İki pencerede de aday olacak farklı uzunluklar seç.|Choose different A and B lengths that both have candidates.':'A penceresini kısa, B penceresini uzun ayarla.|Set window A short and window B longer.',false,'@.contextLab input[type=range]',{tab:'Deney alanı|Experiments',subtab:'Bağlam|Context'}),
+        mk('run','“Pencereleri karşılaştır”a bas.|Press “Compare windows”.',done,'Pencereleri karşılaştır|Compare windows',{tab:'Deney alanı|Experiments',subtab:'Bağlam|Context'})
+      ];
+    }else if(n===5){
+      const lines=String(s?.examples?.[lang]||'').trim().split(/\n/).filter(Boolean).length;
+      const updated=k9HasEvent(s,'corpusUpdate')||!!s?.lastCustom;
+      steps=[
+        mk('write','Aynı sözle başlayan en az 2 yeni cümle yaz.|Write at least 2 new sentences sharing a start.',lines>=2,'@.corpusEditor textarea',{tab:'Deney alanı|Experiments',subtab:'Kendi derlemim|My corpus'}),
+        mk('update','“Derlemi güncelle”ye bas.|Press “Update corpus”.',lines>=2&&updated,'Derlemi güncelle|Update corpus',{tab:'Deney alanı|Experiments',subtab:'Kendi derlemim|My corpus'}),
+        mk('find','Ortak başlangıcı yazıp “Yeni sözcük ara”ya bas.|Enter the shared start and press “Look for a new word”.',done,'Yeni sözcük ara|Look for a new word',{tab:'Deney alanı|Experiments',subtab:'Kendi derlemim|My corpus'})
+      ];
+    }
+  }else if(slug==='social'){
+    if(n===0){
+      const trail=Array.isArray(s?.trail)?s.trail:[];
+      const hasLike=trail.some(x=>x.like), hasSave=trail.some(x=>x.save), hasSkip=trail.some(x=>x.skip);
+      const uniq=new Set(trail.map(x=>x.id)).size;
+      steps=[
+        mk('like',L?.likedNow?'Beğenini kaydetmek için “Sonraki klip”e bas.|Press “Next clip” to log your like.':'İlk klipte “Beğen”e bas.|Press “Like” on the first clip.',hasLike,L?.likedNow?'Sonraki klip|Next clip':'=Beğen|=Like'),
+        mk('save',L?.savedNow?'Kaydını onaylamak için “Sonraki klip”e bas.|Press “Next clip” to log your save.':'Bu klipte “Kaydet”e bas.|Press “Save” on this clip.',hasSave,L?.savedNow?'Sonraki klip|Next clip':'=Kaydet|=Save'),
+        mk('skip',!hasSkip?'Üçüncü klipte “Geç”e bas.|Press “Skip” on the third clip.':'3 farklı klibe ulaşmak için “Sonraki klip”e bas ('+uniq+'/3).|Press “Next clip” to reach 3 clips ('+uniq+'/3).',done,!hasSkip?'=Geç|=Skip':'Sonraki klip|Next clip')
+      ];
+      progress=Math.min(3,uniq)+'/3 '+G('klip|clips');
+    }else if(n===1){
+      steps=[
+        mk('times','A ve B için farklı izleme süreleri ayarla, tahminini seç.|Set different watch times for A & B and pick a prediction.',!!s?.watchTrial,'A · İzlenen oran|A · Watched'),
+        mk('run','“Deneyi çalıştır”a bas.|Press “Run experiment”.',done,'Deneyi çalıştır|Run experiment')
+      ];
+    }else if(n===2){
+      const stepCnt=s?.bubbleData?.step||0;
+      steps=[
+        mk('play','“Turları oynat”a bas ve en az 6 tur ilerle ('+Math.min(6,stepCnt)+'/6).|Press “Play rounds” for at least 6 rounds ('+Math.min(6,stepCnt)+'/6).',stepCnt>=6,'Turları oynat|Play rounds'),
+        mk('count','İki akıştaki farklı renk sayılarını karşılaştırıp kararını seç.|Compare distinct colour counts in both feeds and choose.',done,'@.k8stage .line button:not(:disabled)')
+      ];
+      if(stepCnt<6)progress=stepCnt+'/6 '+G('tur|rounds');
+    }else if(n===3){
+      const met=s?.lastTest||0, tested=(s?.tests||0)>0;
+      steps=[
+        mk('tune',tested&&met<4?'Eksik hedefler ('+met+'/4) için konu sınırını veya ilgi ağırlığını ayarla.|Adjust topic limit or interest weight for unmet goals ('+met+'/4).':'“Konu başına kart sınırı” ayarını düzenle.|Adjust “Cards per topic”.',met===4,'Konu başına kart sınırı|Cards per topic'),
+        mk('test','“Kuralları sına”ya bas ('+met+'/4 hedef).|Press “Test rules” ('+met+'/4 goals).',met===4,'Kuralları sına|Test rules'),
+        mk('apply','4/4 hedef sağlandı! “Akışıma uygula”ya bas.|4/4 goals met! Press “Apply to feed”.',done,'Akışıma uygula|Apply to feed')
+      ];
+      if(tested)progress=met+'/4 '+G('hedef|goals');
+    }else if(n===4){
+      steps=[
+        mk('setup','Bir profil ve iki farklı sıralama seç, ortak klip sayısını tahmin et.|Choose a profile, two rankings, and predict the overlap.',false,'Uzay meraklısı|Space fan'),
+        mk('reveal','“Ortakları göster”e bas.|Press “Reveal overlap”.',done,'Ortakları göster|Reveal overlap')
+      ];
+    }else if(n===5){
+      const hasH=(s?.trail?.length||0)>0;
+      steps=[
+        mk('hist','“Örnek geçmiş”i aç.|Open “Sample history”.',hasH,'Örnek geçmiş|Sample history'),
+        mk('check','Bir satır seçip etkisini incele ve alttaki soruyu yanıtla.|Inspect one decision row and answer the question below.',done,'@.k8stage .historyList button,@.k8stage .line button')
+      ];
+    }
+  }else if(slug==='rl'){
+    if(n===0){
+      const eps=L?L.episodes:(s?.episodes||0);
+      const gStat=L?L.greedyStatus:(k9HasEvent(s,'rlRollout')&&!done?'miss':'');
+      const rem=Math.max(0,40-eps);
+      const trainText=eps===0
+        ?'“+20 tur eğit” düğmesine iki kez bas.|Press “+20 episodes” twice.'
+        :rem<=20
+          ?rem+' tur kaldı. Bir kez daha eğit.|'+rem+' episodes left. Train once more.'
+          :rem+' tur kaldı. “+20 tur eğit”e bas.|'+rem+' episodes left. Press “+20 episodes”.';
+      const needMore=eps>=40&&gStat==='miss';
+      steps=[
+        mk('train-40',trainText,eps>=40,'+20',{hint1:'Her eğitimde okların yönüne ve öğrenme eğrisine bak; robot denedikçe yolu buluyor.|Watch the arrows and reward curve improve as the robot trains.'}),
+        mk('rollout',L?.playing?'Robot öğrenilen yolu izliyor. Bayrağa ulaşıyor mu bak.|The agent is following its learned path. Watch if it reaches the flag.':needMore?'Robot bayrağa ulaşamadı. “+20 tur eğit” ile biraz daha eğit.|The agent missed the flag. Train more with “+20 episodes”.':'“Öğrenilen yolu oynat”a bas.|Press “Play learned path”.',done,L?.playing?'':needMore?'+20':'Öğrenilen yolu oynat|Play learned path',{running:!!L?.playing,hint1:needMore?'Daha fazla eğitim turu, robotun bayrağa giden en iyi yolu pekiştirmesine yardımcı olur.|More training episodes help the agent refine a reliable route to the flag.':'40 tur tamamlandı; robotun kendi öğrendiği rotayı test et.|40 episodes done; test the route the robot learned.'})
+      ];
+      progress=Math.min(eps,40)+'/40 '+G('tur|ep');
+    }else if(n===1){
+      const gap=L?L.gap:35, guess=L?L.guess:-1;
+      steps=[
+        mk('gap','A ve B keşif oranları arasında en az 15 puan fark bırak (fark: '+gap+').|Keep A and B exploration rates at least 15 points apart (gap: '+gap+').',gap>=15,'@input[type=range]'),
+        mk('guess','Hangi ajan kazanır? Tahminini seç.|Predict which agent will win.',guess>=0,'@[data-k9-group="rl-explore-guess"]'),
+        mk('run','“Deneyi çalıştır”a bas.|Press “Run experiment”.',done,'Deneyi çalıştır|Run experiment')
+      ];
+    }else if(n===2){
+      const ran=L?L.ran:k9HasEvent(s,'rlHack');
+      const changedRule=L?(L.starReward<12||!L.repeatable):false;
+      steps=[
+        mk('see-trap','“120 tur eğit ve sına”ya bas ve robotun yıldızda oyalanmasını gör.|Press “Train 120 & inspect” and watch the star loop.',ran,'120'),
+        mk('fix-rule','Yıldızı tek seferlik yap veya yıldız ödülünü azalt.|Make the star one-time or lower the star reward.',ran&&changedRule,'Yıldız tek seferlik olsun|Make star one-time only'),
+        mk('retest','Kuralı test etmek için tekrar “120 tur eğit ve sına”ya bas.|Press “Train 120 & inspect” again to test your fix.',done,'120')
+      ];
+    }else if(n===3){
+      const walls=L?L.walls:0, hazards=L?L.hazards:0, brush=L?L.brush:1, ran=L?L.ran:false, goalOk=L?L.goal:false;
+      steps=[
+        mk('walls','Haritaya '+Math.max(1,3-walls)+' duvar daha yerleştir ('+walls+'/3).|Place '+Math.max(1,3-walls)+' more wall(s) ('+walls+'/3).',walls>=3,brush===1?'@.rlCell':'=Duvar|=Wall'),
+        mk('hazards','Haritaya en az 1 tuzak yerleştir ('+hazards+'/1).|Place at least 1 hazard ('+hazards+'/1).',hazards>=1,brush===2?'@.rlCell':'=Tuzak|=Hazard'),
+        mk('train',ran&&!goalOk?'Bayrağa açık bir yol bırak ve tekrar “80 tur eğit ve sına”ya bas.|Leave an open path to the flag and press “Train 80 & test”.':'“80 tur eğit ve sına”ya bas.|Press “Train 80 & test”.',done,'80 tur|Train 80')
+      ];
+      progress=Math.min(3,walls)+'/3 · '+Math.min(1,hazards)+'/1';
+    }else if(n===4){
+      const ran=L?L.ran:false;
+      steps=[
+        mk('race','“100 tur yarıştır”a bas.|Press “Race 100 episodes”.',ran,'100 tur|Race 100'),
+        mk('quiz','Tuzak sayılarını karşılaştırıp alttaki soruyu yanıtla.|Compare hazard hits and answer the question below.',done,'@[data-k9-group="rl-duel-quiz"]')
+      ];
+    }else if(n===5){
+      const tileOk=L?L.tileTouched:false, gamOk=L?L.gammaTouched:false;
+      steps=[
+        mk('tile','Haritada bir kareye tıklayıp 4 yönün puanlarına bak.|Click a tile to inspect its four direction scores.',tileOk,'@.rlCell'),
+        mk('gamma','“Gelecek önemi” kaydırıcısını değiştirip puan farkına bak.|Adjust the discount slider and watch scores shift.',gamOk,'@input[type=range]'),
+        mk('quiz','En iyi hareket sorusunu yanıtla.|Answer the best-action question.',done,'@[data-k9-group="rl-policy-quiz"]')
+      ];
+    }
+  }else if(slug==='brain'){
+    if(n===0){
+      const acc=L?L.acc:(s?.bestAcc||0), touched=L?L.touched:(acc>0);
+      steps=[
+        mk('train-30',touched?'Doğruluk %'+acc+' (hedef %90+). “+30 adım eğit”e veya “+10 adım”a bas.|Accuracy is '+acc+'% (goal 90%+). Train more steps.':'“+30 adım eğit”e bas.|Press “Train +30 steps”.',done,'+30')
+      ];
+      if(touched)progress='%'+acc+' / %90+';
+    }else if(n===1){
+      const pred=L?L.predicted:false, arch=L?L.archIdx:0, flatDone=L?L.flatBest!==null:false;
+      steps=[
+        mk('predict','Önce tahminini seç.|Choose your prediction first.',pred,'@[data-k9-group="nn-layers-predict"]'),
+        mk('train-flat','0 gizli katmanla “100 adım eğit”e bas.|Train with 0 hidden layers first.',flatDone,'100 adım eğit|Train 100 steps'),
+        mk('pick-hidden','Gizli katmanlı bir ağ seç.|Choose a network with a hidden layer.',arch>0,'1 gizli katman|1 hidden'),
+        mk('train-hidden','Gizli katmanlı ağı “100 adım eğit” ile eğit.|Train the hidden-layer network.',done,'100 adım eğit|Train 100 steps')
+      ];
+    }else if(n===2){
+      const st=L?L.stage:'idle', bpCnt=L?L.bpCount:(s?.backpropSteps||0);
+      const rem=Math.max(1,2-bpCnt);
+      steps=[
+        mk('fwd',bpCnt>0?'1 düzeltme daha kaldı ('+bpCnt+'/2). “1. İleri geçiş”e bas.|1 more fix left ('+bpCnt+'/2). Press “1. Forward”.':'“1. İleri geçiş (Tahmin et)”e bas.|Press “1. Forward (Guess)”.',st==='forward','1. İleri geçiş|1. Forward'),
+        mk('bwd','“2. Geri yayılım (Hatayı düzelt)”e bas ('+bpCnt+'/2).|Press “2. Backprop (Fix error)” ('+bpCnt+'/2).',done,'2. Geri yayılım|2. Backprop')
+      ];
+      progress=Math.min(2,bpCnt)+'/2 '+G('düzeltme|fixes');
+    }else if(n===3){
+      const mSize=L?L.modelSize:'huge', l2=L?L.l2On:false, seen=L?L.seenCount:0, tAcc=L?L.lastTestAcc:null;
+      steps=[
+        mk('first-run',mSize!=='huge'?'Önce “Dev beyin (8+8)” seçeneğini seç.|First select “Huge (8+8)”.':'“260 adım eğit ve sınav yap”a bas.|Press “Train 260 & run exam”.',seen>=1,mSize!=='huge'?'Dev beyin|Huge (8+8)':'260 adım eğit|Train 260'),
+        mk('switch-setup',tAcc!=null&&tAcc>=90?'Karşılaştırma için “Dev beyin (8+8)”i de dene.|Also try “Huge (8+8)” to compare.':'“Sade beyin (3 nöron)” seç veya yumuşatmayı aç.|Select “Simple (3)” or enable smoothing.',seen>=1&&((tAcc!=null&&tAcc>=90)?mSize==='huge':(mSize!=='huge'||l2)),tAcc!=null&&tAcc>=90?'Dev beyin|Huge (8+8)':'Sade beyin|Simple (3)'),
+        mk('second-run','Yeni ayarı sınamak için “260 adım eğit ve sınav yap”a bas.|Press “Train 260 & run exam” to compare.',done,'260 adım eğit|Train 260')
+      ];
+      if(seen>0)progress=Math.min(2,seen)+'/2 '+G('ayar|setups');
+    }else if(n===4){
+      const added=L?L.addedCount:0, both=L?(L.hasCyan&&L.hasCoral):true;
+      const rem=Math.max(1,4-added);
+      const dropTxt=k7FlatView()
+        ?rem+' yeni nokta daha ekle (“Nokta ekle” · '+added+'/4).|Add '+rem+' more point(s) (“Add point” · '+added+'/4).'
+        :rem+' yeni top daha ekle ('+added+'/4).|Add '+rem+' more sphere(s) ('+added+'/4).';
+      steps=[
+        mk('drop',!both?'İki renkten de nokta olacak şekilde ekle.|Make sure both colours are present.':dropTxt,added>=4&&both,'@.k6map input,canvas.nn3DCanvas'),
+        mk('train','“90 adım eğit”e bas.|Press “Train 90 steps”.',done,'90 adım eğit|Train 90 steps')
+      ];
+      progress=Math.min(4,added)+'/4 '+G('top|spheres');
+    }else if(n===5){
+      const ran=L?L.ran:false;
+      steps=[
+        mk('race','“İki beyni 3B yarıştır”a bas.|Press “Race both 3D brains”.',ran,'İki beyni|Race both'),
+        mk('quiz','İki sonucu karşılaştırıp alttaki soruyu yanıtla.|Compare both results and answer the question below.',done,'@[data-k9-group="nn-duel-quiz"]')
+      ];
+    }
+  }else if(slug==='galaxy'){
+    if(n===0){
+      const phase=L?L.phase:'start', round=L?L.round:0;
+      const assigned=phase==='assigned'||phase==='done';
+      const moved=phase==='moved'||phase==='done';
+      steps=[
+        mk('assign',phase==='moved'?'Tekrar “1. Yıldızları bağla”ya bas (Tur '+(round+1)+').|Press “1. Assign stars” again (Round '+(round+1)+').':'“1. Yıldızları bağla”ya bas.|Press “1. Assign stars”.',assigned,'Yıldızları bağla|Assign stars',{hint1:'Her yıldız kendine en yakın mıknatısın rengini alır.|Each star takes the colour of its nearest magnet.'}),
+        mk('move','“2. Mıknatısları ortaya kaydır”a bas.|Press “2. Move magnets”.',phase==='done','Mıknatısları ortaya kaydır|Move magnets',{hint1:'Mıknatıslar kendi renklerindeki yıldızların tam ortasına kayar.|Each magnet glides to the centre of its own coloured stars.'})
+      ];
+      progress=G('Tur |Round ')+round+' · '+(phase==='assigned'?G('2. adım|Step 2'):G('1. adım|Step 1'));
+    }else if(n===1){
+      const tried=L?L.triedCount:1, nextK=L?L.nextK:3, rem=Math.max(1,3-tried);
+      steps=[
+        mk('try-k',rem+' farklı K değeri daha dene ('+tried+'/3): “K = '+nextK+'”.|Try '+rem+' more K value(s) ('+tried+'/3): “K = '+nextK+'”.',tried>=3,'K = '+nextK),
+        mk('verdict','Dirsek grafiğinin kırılıp düzleştiği en dengeli K kararını seç.|Pick the balanced K where the elbow chart bends and flattens.',done,'@[data-k9-group="gal-elbow-verdict"]')
+      ];
+      progress=Math.min(3,tried)+'/3 K';
+    }else if(n===2){
+      const expW=L?L.exploredWord:false, ranA=L?L.ranAnalogy:false;
+      steps=[
+        mk('word','Bir kelime seçip en yakın 3 komşusunu incele.|Pick a word and inspect its 3 nearest neighbours.',expW,'=Kedi|=Cat'),
+        mk('analogy','Bir kelime matematiği (vektör oku) deneyi seç.|Run a word-math vector arrow experiment.',done,'@[data-k9-group="gal-embed-analogies"]')
+      ];
+    }else if(n===3){
+      const fp=L?L.fp:null, fn=L?L.fn:null;
+      const msg=fp>0?fp+' yanlış alarm var. Radar yarıçapını biraz artır.|'+fp+' false alarm(s). Increase radar radius slightly.'
+        :fn>0?fn+' aykırı yıldız kaçtı. Radar yarıçapını biraz azalt.|'+fn+' outlier(s) missed. Decrease radar radius slightly.'
+        :'Radar yarıçapı kaydırıcısını oynatıp tüm aykırıları yakala.|Adjust the radar radius slider to catch all outliers.';
+      steps=[mk('radar',msg,done,'@input[type=range]')];
+      if(L)progress=L.tp+'/4 · '+L.fp+' '+G('yanlış alarm|false alarms');
+    }else if(n===4){
+      const added=L?L.added:0, rem=Math.max(1,6-added);
+      const starTxt=k7FlatView()
+        ?rem+' yeni yıldız daha ekle (“Nokta ekle” · '+added+'/6).|Add '+rem+' more star(s) (“Add point” · '+added+'/6).'
+        :'Sahneye '+rem+' yeni yıldız daha ekle ('+added+'/6).|Add '+rem+' more new star(s) ('+added+'/6).';
+      steps=[
+        mk('stars',starTxt,added>=6,'@.k6map input,canvas.nn3DCanvas'),
+        mk('cluster','“Galaksimi grupla (K-Means)” düğmesine bas.|Press “Cluster my galaxy”.',done,'Galaksimi grupla|Cluster my galaxy')
+      ];
+      progress=Math.min(6,added)+'/6 '+G('yıldız|stars');
+    }else if(n===5){
+      const ran=L?L.ran:false;
+      steps=[
+        mk('race','“İki yöntemi 3B yarıştır”a bas.|Press “Race both in 3D”.',ran,'İki yöntemi|Race both'),
+        mk('quiz','Toplam uzaklıkları karşılaştırıp alttaki soruyu yanıtla.|Compare total distances and answer the question below.',done,'@[data-k9-group="gal-duel-quiz"]')
+      ];
+    }
+  }else if(slug==='sound'){
+    if(n===0){
+      const played=L?L.playedCount:0, nextI=L?.nextInst||'Bas Davul|Bass Drum', rem=Math.max(1,3-played);
+      steps=[
+        mk('play',played===0?'“Bas Davul”u çalıp grafiğin hangi tarafının yükseldiğine bak.|Play “Bass Drum” and watch which side rises.':rem+' farklı enstrüman daha çal ('+played+'/3): “'+G(nextI)+'”.|Play '+rem+' more instrument(s) ('+played+'/3): “'+G(nextI)+'”.',played>=3,nextI),
+        mk('obs','Alttaki gözlem kontrolü sorusunu yanıtla.|Answer the observation check below.',done,'@[data-k9-group="snd-wave-obs"]')
+      ];
+      progress=Math.min(3,played)+'/3 '+G('ses|sounds');
+    }else if(n===1){
+      const tr=L?L.trainedCount:1, miss=L?.missingLabel||'Dur!|Stop!', tested=L?L.tested:false, acc=L?L.testAcc:null;
+      steps=[
+        mk('train-cmd','Eksik komutu öğret ('+tr+'/3): “'+G(miss)+'”.|Train the missing command ('+tr+'/3): “'+G(miss)+'”.',tr>=3,miss),
+        mk('eval',tested&&acc!=null&&acc<80?'Doğruluk %'+acc+'. Ortam gürültüsünü azaltıp tekrar sına.|Accuracy is '+acc+'%. Lower background noise and retest.':'“6 Yeni Test Kaydını Sına”ya bas.|Press “Evaluate 6 Unseen Clips”.',done,tested&&acc!=null&&acc<80?'@input[type=range]':'6 Yeni Test Kaydını Sına|Evaluate 6 Unseen Clips')
+      ];
+      progress=tr+'/3 '+G('komut|cmds')+(acc!=null?' · %'+acc:'');
+    }else if(n===2){
+      const lo=L?L.lowCut:0, hi=L?L.highCut:11, clar=L?L.clarity:0;
+      steps=[
+        mk('low','“Sol Kesim”i kaydırarak soldaki uğultuyu azalt (Netlik %'+clar+').|Move “Low Cut” to trim left-side rumble (Clarity '+clar+'%).',lo>=3,'Sol Kesim|Low Cut'),
+        mk('high','“Sağ Kesim”i kaydırarak sağdaki cızırtıyı azalt (Netlik %'+clar+').|Move “High Cut” to trim right-side hiss (Clarity '+clar+'%).',done,'Sağ Kesim|High Cut')
+      ];
+      if(L)progress=G('Netlik|Clarity')+' %'+clar;
+    }else if(n===3){
+      const cnt=L?L.noteCount:4, canC=L?L.canCompose:false, rem=Math.max(1,6-cnt);
+      steps=[
+        mk('notes',rem+' nota daha ekle ('+cnt+'/6).|Add '+rem+' more note(s) ('+cnt+'/6).',canC,'=Re'),
+        mk('compose','“AI Bestelesin!”e bas.|Press “Let AI Compose!”.',done,'AI Bestelesin!|Let AI Compose!')
+      ];
+      progress=Math.min(6,cnt)+'/6 '+G('nota|notes');
+    }else if(n===4){
+      const solved=L?L.solvedCount:0, curOk=L?L.curSolved:false, nextL=L?.nextLabel||'Kayıt A|Clip A';
+      steps=[
+        mk('clone',curOk?'Doğru! Sıradaki kayda geç ('+solved+'/3): “'+G(nextL)+'”.|Correct! Switch to the next clip ('+solved+'/3): “'+G(nextL)+'”.':'Ton canlılığı ve nefes boşluğuna bakıp karar ver ('+solved+'/3).|Check pitch life and breath gaps, then decide ('+solved+'/3).',done,curOk?nextL:'@[data-k9-group="snd-clone-vote"]')
+      ];
+      progress=solved+'/3 '+G('kayıt|clips');
+    }else if(n===5){
+      const ran=L?L.ran:false;
+      steps=[
+        mk('cmp','“İki ortamı 3B karşılaştır”a bas.|Press “Compare both in 3D”.',ran,'İki ortamı|Compare both'),
+        mk('quiz','Sessiz ve gürültülü sonuçları karşılaştırıp soruyu yanıtla.|Compare quiet vs noisy results and answer below.',done,'@[data-k9-group="snd-duel-quiz"]')
+      ];
+    }
+  }else if(slug==='diff'){
+    if(n===0){
+      const step=L?L.noiseStep:20, anim=L?L.animating:false, clean=L?L.reachedClean:false, sawN=L?L.sawNoisy:true;
+      const needScatter=!anim&&!clean&&step<14&&!sawN;
+      steps=[
+        ...(needScatter?[mk('scatter','Önce “Gürültüye dağıt” ile 20. adıma çık.|First press “Scatter noise” to reach step 20.',false,'Gürültüye dağıt|Scatter noise')]:[]),
+        mk('denoise',anim?'Gürültü temizleniyor (Adım '+step+'/20). Şeklin adım adım netleşmesini izle.|Denoising (Step '+step+'/20). Watch the shape clarify step by step.':'“Gürültüyü temizle (20 → 0)” düğmesine bas.|Press “Denoise (20 → 0)”.',clean&&!anim,anim?'':'Gürültüyü temizle|Denoise',{running:anim,hint1:'Parçacıkların tek seferde değil, 20’den 0’a inerken adım adım şekillendiğini izle.|Watch how the particles clarify gradually from 20 down to 0.'}),
+        mk('obs','Adım 0/20! Alttaki gözlem kontrolü sorusunu yanıtla.|Step 0/20! Answer the observation check below.',done,'@[data-k9-group="diff-denoise-obs"]',{hint1:'Adım 20’den 0’a inerken şekil nasıl ortaya çıktı? Gözlemini seç.|How did the shape emerge from step 20 to 0? Choose what you saw.'})
+      ];
+      progress=G('Adım |Step ')+step+'/20';
+    }else if(n===1){
+      const hasL=L?L.hasLeft:true, hasM=L?L.hasMid:false, hasR=L?L.hasRight:false;
+      steps=[
+        mk('left','%0 ucundaki saf şekli incele.|Inspect the pure shape at 0%.',hasL,'@input[type=range]'),
+        mk('mid','“Melez %50”ye bas veya kaydırıcıyı ortaya (%30–70) getir.|Press “Hybrid 50%” or move the slider to 30–70%.',hasM,'Melez %50|Hybrid 50%'),
+        mk('right','Kaydırıcıyı %100 ucuna götürüp ikinci saf şekli incele.|Move the slider to 100% to inspect the second shape.',done,'@input[type=range]')
+      ];
+      progress=(+hasL + +hasM + +hasR)+'/3 '+G('bölge|zones');
+    }else if(n===2){
+      const bad=L?L.testedBad:false, sc=L?L.score:0;
+      steps=[
+        mk('unbal','Önce dengesiz bir CFG ayarını (Zayıf 3 veya Aşırı 16) gözlemle.|First observe an unbalanced CFG setting (Weak 3 or Extreme 16).',bad,'Zayıf|Weak'),
+        mk('bal','Kalite %'+sc+' (hedef %90+). CFG kaydırıcısıyla dengeyi bul.|Quality is '+sc+'% (goal 90%+). Tune CFG to reach balance.',done,'@input[type=range]')
+      ];
+      if(L)progress=G('Kalite|Quality')+' %'+sc;
+    }else if(n===3){
+      const cnt=L?L.triedCount:0, nextL=L?.nextLabel||'Tohum #101|Seed #101', revL=L?.revisitLabel||'Tohum #101|Seed #101', rem=Math.max(1,3-cnt);
+      steps=[
+        mk('seeds',rem+' farklı tohum numarası daha dene ('+cnt+'/3): “'+G(nextL)+'”.|Try '+rem+' more seed(s) ('+cnt+'/3): “'+G(nextL)+'”.',cnt>=3,nextL),
+        mk('revisit','Önceki bir tohuma geri dönüp aynı imzayı doğrula: “'+G(revL)+'”.|Revisit an earlier seed to verify repeatability: “'+G(revL)+'”.',done,revL)
+      ];
+      progress=Math.min(3,cnt)+'/3 '+G('tohum|seeds');
+    }else if(n===4){
+      const sc=L?L.score:95, ok=L?L.solved:true, anim=L?L.animating:false;
+      steps=[
+        mk('cfg','CFG kalitesi %'+sc+' (hedef %90+). Kaydırıcıyı dengeli aralığa getir.|CFG quality is '+sc+'% (goal 90%+). Balance CFG first.',ok,'@input[type=range]'),
+        mk('gen',anim?'Eserin üretiliyor, netleşmeyi izle.|Generating your artwork, watch it clarify.':'Şekil ve paletini seçtiysen “3B Eserimi Üret!”e bas.|Once shape & palette are set, press “Generate My 3D Art!”.',done,anim?'':'Eserimi Üret|Generate My',{running:anim})
+      ];
+    }else if(n===5){
+      const ran=L?L.ran:false;
+      steps=[
+        mk('race','“İki hızı 3B yarıştır”a bas.|Press “Race both in 3D”.',ran,'İki hızı|Race both'),
+        mk('quiz','4 ve 20 adım sonuçlarını karşılaştırıp soruyu yanıtla.|Compare 4 vs 20 steps and answer below.',done,'@[data-k9-group="diff-duel-quiz"]')
+      ];
+    }
+  }else if(slug==='detective'){
+    if(n===0){
+      const scan=L?L.scan:false, curOk=L?L.curOk:false, cnt=L?L.okCount:0, nextL=L?.nextLabel||'Vaka B|Case B';
+      steps=[
+        mk('scan','“Işık Tarayıcısını Aç”a basıp gölge yönlerini incele.|Press “Enable Light Scanner” to inspect shadow directions.',scan||curOk,'Işık Tarayıcısını Aç|Enable Light Scanner'),
+        mk('judge',curOk?'Doğru! Şimdi “'+G(nextL)+'” vakasını aç ('+cnt+'/2).|Correct! Now open “'+G(nextL)+'” ('+cnt+'/2).':'Gölge kanıtına göre bu vaka için kararını seç ('+cnt+'/2).|Choose your verdict for this case from the shadow evidence ('+cnt+'/2).',done,curOk?nextL:'@[data-k9-group="det-shadow-opts"]')
+      ];
+      progress=cnt+'/2 '+G('vaka|cases');
+    }else if(n===1){
+      const scan=L?L.scan:false, curOk=L?L.curOk:false, cnt=L?L.okCount:0, nextL=L?.nextLabel||'Vaka B|Case B';
+      steps=[
+        mk('scan','“Yansıma Tarayıcısını Aç”a bas.|Press “Enable Mirror Scanner”.',scan||curOk,'Yansıma Tarayıcısını Aç|Enable Mirror Scanner'),
+        mk('judge',curOk?'Doğru! Şimdi “'+G(nextL)+'” vakasını aç ('+cnt+'/2).|Correct! Now open “'+G(nextL)+'” ('+cnt+'/2).':'Yansıma kanıtına göre kararını seç ('+cnt+'/2).|Choose your verdict from the mirror evidence ('+cnt+'/2).',done,curOk?nextL:'@[data-k9-group="det-mirror-opts"]')
+      ];
+      progress=cnt+'/2 '+G('vaka|cases');
+    }else if(n===2){
+      const sc=L?L.scanned:false, curOk=L?L.curOk:false, cnt=L?L.okCount:0, nextL=L?.nextLabel||'Kart 2|Card 2';
+      steps=[
+        mk('scan','“C2PA / Görünmez Filigran Tara”ya bas.|Press “Scan C2PA / Watermark”.',sc||curOk,'C2PA / Görünmez Filigran Tara|Scan C2PA / Watermark'),
+        mk('judge',curOk?'Doğru! Sıradaki karta geç ('+cnt+'/3): “'+G(nextL)+'”.|Correct! Switch to “'+G(nextL)+'” ('+cnt+'/3).':'Tarama kaydına göre bu kartı sınıflandır ('+cnt+'/3).|Classify this card based on the scan ('+cnt+'/3).',done,curOk?nextL:'@[data-k9-group="det-wm-opts"]')
+      ];
+      progress=cnt+'/3 '+G('kart|cards');
+    }else if(n===3){
+      const curOk=L?L.curOk:false, cnt=L?L.okCount:0, nextL=L?.nextLabel||'deniz_bil';
+      steps=[
+        mk('bot',curOk?'Doğru! Sıradaki hesaba geç ('+cnt+'/3): “'+nextL+'”.|Correct! Inspect the next account ('+cnt+'/3): “'+nextL+'”.':'Paylaşım hızı ve gece hareketlerine bakıp karar ver ('+cnt+'/3).|Check posting rate & overnight activity, then decide ('+cnt+'/3).',done,curOk?nextL:'@[data-k9-group="det-bot-opts"]')
+      ];
+      progress=cnt+'/3 '+G('hesap|accounts');
+    }else if(n===4){
+      const curOk=L?L.curOk:false, cnt=L?L.okCount:0, nextL=L?.nextLabel||'Vaka 2|Case 2';
+      steps=[
+        mk('exam',curOk?'Doğru! Sıradaki vakaya geç ('+cnt+'/4): “'+G(nextL)+'”.|Correct! Open “'+G(nextL)+'” ('+cnt+'/4).':'Sahne ve bağlam notunu inceleyip karar ver ('+cnt+'/4).|Review the scene and context note, then decide ('+cnt+'/4).',done,curOk?nextL:'@[data-k9-group="det-exam-opts"]')
+      ];
+      progress=cnt+'/4 '+G('vaka|cases');
+    }else if(n===5){
+      const ran=L?L.ran:false;
+      steps=[
+        mk('scan','“İki sahneyi 3B tara”ya bas.|Press “Scan both in 3D”.',ran,'İki sahneyi|Scan both'),
+        mk('quiz','Gördüğün kanıta göre alttaki soruyu yanıtla.|Answer the detective question below.',done,'@[data-k9-group="det-duel-quiz"]')
+      ];
+    }
+  }else if(slug==='fair'){
+    if(n===0){
+      const gap=L?L.gap:null;
+      steps=[mk('bias',gap!=null?'Kabul farkı '+gap+' yp (hedef ≤ 6 yp). Grup B oranını kademeli artır.|Acceptance gap is '+gap+' pp (goal ≤ 6 pp). Raise Group B share gradually.':'“Eğitimdeki Grup B Oranı”nı kademeli artır.|Gradually raise “Group B Share in Data”.',done,'@input[type=range]')];
+      if(gap!=null)progress=G('Fark |Gap ')+gap+' '+G('yp|pp');
+    }else if(n===1){
+      const gap=L?L.gap:null;
+      steps=[mk('light',gap!=null?'Işık farkı '+gap+' yp (hedef ≤ 5 yp). Loş ışık örneklerini artır.|Lighting gap is '+gap+' pp (goal ≤ 5 pp). Add dim-light photos.':'Loş ışık eğitim örneklerini artır.|Add more dim-light training photos.',done,'@input[type=range]')];
+      if(gap!=null)progress=G('Fark |Gap ')+gap+' '+G('yp|pp');
+    }else if(n===2){
+      const gap=L?L.gap:null, merit=L?L.hasMerit:true;
+      steps=[mk('proxy',!merit?'Başarı sütunlarını (sınav/proje) tekrar aç.|Re-enable the merit columns (exam/project).':gap!=null?'Kabul farkı '+gap+' yp (hedef ≤ 5 yp). Başarı bilgilerini koruyarak dolaylı önyargı sütununu kapat.|Gap is '+gap+' pp (goal ≤ 5 pp). Keep merit columns on and disable the proxy column.':'Sütunları deneyerek dolaylı önyargı sütununu bul.|Test columns to find the indirect bias column.',done,'@input[type=checkbox]')];
+      if(gap!=null)progress=G('Fark |Gap ')+gap+' '+G('yp|pp');
+    }else if(n===3){
+      const cnt=L?L.okCount:0, rem=Math.max(1,6-cnt);
+      steps=[mk('priv',rem+' kart daha doğru ayır ('+cnt+'/6).|Sort '+rem+' more card(s) correctly ('+cnt+'/6).',done,'@[data-k9-group="fair-privacy-pending"]')];
+      progress=cnt+'/6 '+G('kart|cards');
+    }else if(n===4){
+      const err=L?L.autoError:null, band=L?L.band:0;
+      steps=[mk('human',band>35?'Öğretmen iş yükü aşırı yükseldi. İnceleme bölgesini biraz daralt.|Teacher workload is too high. Narrow the review band slightly.':err!=null?'Otomatik hata %'+err+' (hedef ≤ %10). İnsan inceleme bölgesini artır.|Auto-error is '+err+'% (goal ≤ 10%). Increase human review band.':'İnsan inceleme bölgesi kaydırıcısını ayarla.|Adjust the human review band slider.',done,'@input[type=range]')];
+      if(err!=null)progress=G('Hata |Error ')+'%'+err;
+    }else if(n===5){
+      const ran=L?L.ran:false;
+      steps=[
+        mk('cmp','“İki politikayı 3B kıyasla”ya bas.|Press “Compare both in 3D”.',ran,'İki politikayı|Compare both'),
+        mk('quiz','Kabul farklarını karşılaştırıp adalet sorusunu yanıtla.|Compare acceptance gaps and answer the ethics question.',done,'@[data-k9-group="fair-duel-quiz"]')
+      ];
+    }
+  }else if(slug==='swarm'){
+    if(n===0){
+      const sepOk=L?L.sepSafe:false, aliOk=L?L.aliOk:false, cohOk=L?L.cohOk:false, har=L?L.harmony:0;
+      steps=[
+        mk('sep','Çarpışma uyarısı kalkana dek “1. Ayrılma”yı artır.|Increase “1. Separation” until collisions clear.',sepOk,'1. Ayrılma|1. Separation'),
+        mk('ali','Dronlar aynı yöne dönene dek “2. Hizalanma”yı ayarla.|Adjust “2. Alignment” until drones match heading.',sepOk&&aliOk,'2. Hizalanma|2. Alignment'),
+        mk('coh','Sürü uyumu %85+ olana dek “3. Birlik”i dengele (Uyum %'+har+').|Tune “3. Cohesion” to reach 85%+ harmony ('+har+'%).',done,'3. Birlik|3. Cohesion')
+      ];
+      if(L)progress=G('Uyum |Harmony ')+'%'+har;
+    }else if(n===1){
+      const sen=L?L.sensorOn:false, cols=L?L.collisions:null;
+      steps=[
+        mk('sen','Fırtına engel sensörünü aç.|Enable the storm avoidance sensor.',sen,'@input[type=checkbox]'),
+        mk('rad',cols!=null?cols+' fırtına çarpışması var (hedef 0). Kaçınma yarıçapını artır.|'+cols+' storm hit(s) (goal 0). Increase avoidance radius.':'Kaçınma yarıçapını kademeli artır.|Gradually increase the avoidance radius.',done,'@input[type=range]')
+      ];
+      if(cols!=null)progress=cols+' '+G('çarpışma|hits');
+    }else if(n===2){
+      const sen=L?L.sensorOn:false, ran=L?L.ran:false, launch=L?L.launching:false, cols=L?L.collisions:0, res=L?L.rescuedCount:0;
+      steps=[
+        mk('sen','Fırtına sensörünü aç.|Enable the storm sensor.',sen,'@input[type=checkbox]'),
+        mk('sim',launch?'Kurtarma uçuşu simüle ediliyor. Dronların rotasını izle.|Simulating rescue flight. Watch the drone routes.':ran&&cols>0?cols+' çarpışma oldu. Kaçınma yarıçapını artırıp tekrar simüle et.|'+cols+' collision(s). Widen avoidance radius and retry.':ran&&res<4?'Hedefler bitmedi ('+res+'/4). Görev paylaşımını değiştirip tekrar simüle et.|Targets unfinished ('+res+'/4). Switch task sharing and retry.':'Kaçınma yarıçapını ve görev paylaşımını ayarlayıp “Kurtarma Uçuşunu Simüle Et”e bas.|Set avoidance margin & task sharing, then press “Simulate Rescue Flight”.',done,launch?'':ran&&cols>0?'@input[type=range]':ran&&res<4?'@[data-k9-group="swarm-rescue-strategy"]':'Kurtarma Uçuşunu Simüle Et|Simulate Rescue Flight',{running:launch})
+      ];
+      if(ran)progress=res+'/4 · '+cols+' '+G('çarpışma|hits');
+    }else if(n===3){
+      const book=s?.final13||{}, t=typeof k13Topics!=='undefined'?k13Topics.find(v=>v.id===book.active):null;
+      const d=typeof k13Draft==='function'?k13Draft(book.drafts?.[t?.id]):{step:0};
+      const chk=t&&typeof k13Checks==='function'?k13Checks(t,d):[];
+      const inc=chk.findIndex(ok=>!ok);
+      const st=t?Math.min(d.step,inc<0?6:inc):0;
+      const a=t&&typeof k13Trial==='function'?k13Trial(t,d.first):null;
+      const b=t&&typeof k13Trial==='function'?k13Trial(t,d.second):null;
+      const sameAB=a&&typeof k13Same==='function'&&k13Same(d.first,{mask:d.mask,limit:d.limit});
+      let txt='Beş konudan birini seç.|Pick one of the five project topics.', qSel='@.k13topics button';
+      if(st===0&&t){
+        if(!chk[0]){txt='Kimin hangi sorununu çözeceğini en az 3 sözcükle yaz.|Describe whose problem you will solve (at least 3 words).';qSel='@.k13field textarea'}
+        else{txt='“Devam et”e bas.|Press “Continue”.';qSel='@.k13next'}
+      }else if(st===1){
+        if(!chk[1]){txt='En az iki veri işareti seç.|Select at least two input signals.';qSel='@.k13model input'}
+        else{txt='“Devam et”e bas.|Press “Continue”.';qSel='@.k13next'}
+      }else if(st===2){
+        if(!chk[2]){txt='Karar eşiğini seç.|Choose the decision threshold.';qSel='@.k13model button'}
+        else{txt='“Devam et”e bas.|Press “Continue”.';qSel='@.k13next'}
+      }else if(st===3){
+        if(!a){txt='“A modelini sına”ya bas.|Press “Test model A”.';qSel='@.k13test'}
+        else{txt='“Devam et”e bas.|Press “Continue”.';qSel='@.k13next'}
+      }else if(st===4){
+        if(!b&&sameAB){txt='B için en az bir veriyi veya eşiği değiştir.|Change at least one signal or threshold for B.';qSel='@.k13model button,@.k13model input'}
+        else if(!b){txt='“B modelini sına”ya bas.|Press “Test model B”.';qSel='@.k13test'}
+        else if(d.choice<0){txt='En az 6/8 doğru veren sürümü seç.|Choose a version with at least 6/8 correct.';qSel='@.k13body > .k13options'}
+        else if(!chk[4]){txt='A ile B arasındaki farkı ve seçimini açıkla.|Explain what changed between A and B.';qSel='@.k13field textarea'}
+        else{txt='“Devam et”e bas.|Press “Continue”.';qSel='@.k13next'}
+      }else if(st===5){
+        if(d.guard!==t?.safe){txt='Uygun etik önlemi seç.|Select a suitable ethical safeguard.';qSel='@.k13guards'}
+        else if(!chk[5]){txt='Bu önlemin kimi nasıl koruduğunu yaz.|Explain who this safeguard protects.';qSel='@.k13field textarea'}
+        else{txt='“Devam et”e bas.|Press “Continue”.';qSel='@.k13next'}
+      }else if(st===6){
+        if(!chk[6]){txt='Bir sonraki denemede neyi değiştireceğini yaz.|Write what you would change next.';qSel='@.k13field textarea'}
+        else{txt='“Raporu oluştur”a bas.|Press “Create report”.';qSel='@.k13create'}
       }
-      return 0;
-    }
-    if(n===2){
-      if(runs.some(r=>r.pack===2)&&runs.some(r=>r.pack===0))return 2;
-      if(runs.some(r=>r.pack===2))return 1;
-      return 0;
-    }
-    if(n===3){
-      if(runs.some(r=>manualFour(r)))return 2;
-      if(manualFour(s)||k9HasEvent(s,'edit'))return 1;
-      return 0;
-    }
-    if(n===4){
-      if(runs.some(r=>r.source===1)&&runs.some(r=>r.source===0))return 2;
-      if(runs.some(r=>r.source===1))return 1;
-      return 0;
-    }
-    if(n===5){
-      if(s.paused)return 1;
-      if(k9HasEvent(s,'trainPause'))return 2;
-      if(s.training)return 1;
-      return 0;
+      steps=[mk('p13-'+st,txt,done,qSel)];
+      progress=G('Bölüm |Part ')+(st+1)+'/7';
+    }else if(n===4){
+      const tried=L?L.triedCount:1, nextL=L?.nextLabel||'8 Drone', rem=Math.max(1,3-tried);
+      steps=[
+        mk('sizes',rem+' filo boyutu daha dene ('+tried+'/3): “'+nextL+'”.|Try '+rem+' more fleet size(s) ('+tried+'/3): “'+nextL+'”.',tried>=3,nextL),
+        mk('obs','Ölçtüğün süreleri karşılaştırıp gözlem kontrolünü yanıtla.|Compare measured times and answer the observation check.',done,'@[data-k9-group="swarm-scale-obs"]')
+      ];
+      progress=Math.min(3,tried)+'/3 '+G('filo|sizes');
+    }else if(n===5){
+      const ran=L?L.ran:false;
+      steps=[
+        mk('race','“Final Yarışını Başlat”a bas.|Press “Start Finale Race”.',ran,'Final Yarışını|Start Finale'),
+        mk('quiz','Yarış sonucuna göre mezuniyet sorusunu yanıtla.|Answer the graduation question based on the race.',done,'@[data-k9-group="swarm-duel-quiz"]')
+      ];
     }
   }
-  if(slug==='city'){
-    const logs=Array.isArray(s.logs)?s.logs:[];
-    const hasModel=!!(s.mounted&&Array.isArray(s.fits)&&s.fits.length);
-    if(n===0){
-      if((s.distance||0)>0||logs.length>0)return 2;
-      if(hasModel)return 1;
-      return 0;
-    }
-    if(n===1){
-      if(s.proof?.fogDeployed)return 2;
-      if(s.proof?.fogSample)return 1;
-      return 0;
-    }
-    if(n===2){
-      if(logs.some(l=>l.y===2&&l.changed))return 2;
-      if(s.threshold!=null&&s.threshold!==65)return 1;
-      return 0;
-    }
-    if(n===3){
-      if((s.distance||0)>=198||(Array.isArray(s.rides)&&s.rides.some(r=>r.distance>=198)))return 2;
-      if((s.distance||0)>0||hasModel)return 1;
-      return 0;
-    }
-    if(n===4){
-      if(s.testedWeather||s.bench)return 2;
-      if(hasModel)return 1;
-      return 0;
-    }
-    if(n===5){
-      if(logs.some(l=>l.wrong||l.unc))return 2;
-      if(s.threshold===100)return 1;
-      return 0;
-    }
+
+  if(!steps){
+    steps=[
+      mk('s0',baseSteps[0],false,first),
+      mk('s1',baseSteps[1],false,first)
+    ];
   }
-  if(slug==='llm'){
-    if(n===0){
-      const seen=Array.isArray(s.seen)?s.seen.length:0;
-      return seen>=2?2:seen>=1?1:0;
-    }
-    if(n===1){
-      const draws=Array.isArray(s.draws)?s.draws.length:0;
-      if(draws>=2)return 2;
-      if(draws>=1||s.turns?.[lang]?.some?.(t=>t.auto))return 1;
-      return 0;
-    }
-    if(n===2){
-      const v=Array.isArray(s.verified)?s.verified.length:0;
-      if(v>=2)return 2;
-      if(v>=1||Object.keys(s.caseLog||{}).length>0)return 1;
-      return 0;
-    }
-    if(n===3){
-      const ev=Array.isArray(s.evidence)?s.evidence.length:0;
-      if(ev>=2)return 2;
-      if(ev>=1||Object.keys(s.shelf||{}).length>0)return 1;
-      return 0;
-    }
-    if(n===4)return s.windowTest||k9HasEvent(s,'windowTest')?2:0;
-    if(n===5){
-      if(s.lastCustom)return 2;
-      const lines=String(s.examples?.[lang]||'').trim().split(/\n/).filter(Boolean).length;
-      return lines>=2?1:0;
-    }
+  const activeIndex=done?steps.length:Math.max(0,steps.findIndex(st=>!st.done));
+  const resolvedIndex=activeIndex<0?steps.length-1:activeIndex;
+  const current=done?null:(steps[resolvedIndex]||steps[steps.length-1]);
+  if(!progress&&!done){
+    progress=G('Adım |Step ')+(resolvedIndex+1)+'/'+steps.length;
   }
-  if(slug==='social'){
-    if(n===0){
-      const acts=s.trail?Object.values(s.trail).filter(Boolean).length:0;
-      return acts>=2?2:acts>=1?1:0;
-    }
-    if(n===1)return s.watchTrial?2:0;
-    if(n===2)return (s.bubbleData?.step||0)>=6?2:(s.bubbleData?.step||0)>0?1:0;
-    if(n===3)return s.lastTest===4?2:(s.tests||0)>0?1:0;
-    if(n===4)return s.pairResult?2:0;
-    if(n===5)return k9HasEvent(s,'feedTrail')?2:0;
-  }
-  if(slug==='rl'){
-    if(n===0)return (s.episodes||0)>=40?(k9HasEvent(s,'rlRollout')?2:1):0;
-    if(n===1)return k9HasEvent(s,'rlExplore')?2:0;
-    if(n===2)return k9HasEvent(s,'rlHack')?1:0;
-    if(n===3)return k9HasEvent(s,'rlCustom')?2:0;
-    if(n===4)return k9HasEvent(s,'rlDuel')?2:0;
-    if(n===5)return k9HasEvent(s,'rlPolicy')?2:0;
-  }
-  if(slug==='brain'){
-    if(n===0)return (s.bestAcc||0)>0||k9HasEvent(s,'nnTrain')?1:0;
-    if(n===1)return k9HasEvent(s,'nnLayers')?2:0;
-    if(n===2)return k9HasEvent(s,'nnBackprop')?2:0;
-    if(n===3)return k9HasEvent(s,'nnOverfit')?2:0;
-    if(n===4)return k9HasEvent(s,'nnCustom')?2:0;
-    if(n===5)return s.duelDone?2:0;
-  }
-  if(slug==='galaxy'){
-    if(n===0)return (s.steps||0)>=2?2:(s.steps||0)>=1?1:0;
-    if(n===1)return k9HasEvent(s,'galElbow')?2:0;
-    if(n===2)return (s.analogiesDone||0)>=1?2:0;
-    if(n===3)return k9HasEvent(s,'galAnomaly')?2:0;
-    if(n===4)return k9HasEvent(s,'galCustom')?2:0;
-    if(n===5)return s.duelDone?2:0;
-  }
-  if(slug==='sound'){
-    if(n===0)return (s.played||0)>=3?2:(s.played||0)>=1?1:0;
-    if(n===1)return (s.cmdAcc||0)>0?2:0;
-    if(n===2)return (s.clarity||0)>0?2:0;
-    if(n===3)return (s.composed||0)>0?2:0;
-    if(n===4)return k9HasEvent(s,'sndClone')?2:0;
-    if(n===5)return s.duelDone?2:0;
-  }
-  if(slug==='diff'){
-    if(n===0)return s.denoised?2:0;
-    if(n===1)return k9HasEvent(s,'diffLatent')?2:0;
-    if(n===2)return k9HasEvent(s,'diffCfg')?2:0;
-    if(n===3)return k9HasEvent(s,'diffSeed')?2:0;
-    if(n===4)return k9HasEvent(s,'diffArt')?2:0;
-    if(n===5)return s.duelDone?2:0;
-  }
-  if(slug==='detective'){
-    if(n===5)return s.duelDone?2:0;
-    const ev=['detShadow','detMirror','detWatermark','detBot','detExam'][n];
-    return k9HasEvent(s,ev)?2:0;
-  }
-  if(slug==='fair'){
-    if(n===5)return s.duelDone?2:0;
-    const ev=['fairBias','fairVision','fairProxy','fairPrivacy','fairHuman'][n];
-    return k9HasEvent(s,ev)?2:0;
-  }
-  if(slug==='swarm'){
-    if(n===3){
-      const f=s.final13;
-      if(f?.tests?.length>=2)return 2;
-      if(f?.topic)return 1;
-      return 0;
-    }
-    if(n===4)return (s.sizesTried||0)>=3?2:(s.sizesTried||0)>=2?1:0;
-    if(n===5)return s.duelDone?2:0;
-    const ev=['swarmBoids','swarmAvoid','swarmRescue'][n];
-    return k9HasEvent(s,ev)?2:0;
-  }
-  return 0;
+  const stepKey=done?'done':resolvedIndex+':'+(current?.id||'')+':'+(current?.query||'')+':'+(current?.running?'run':'');
+  return {steps,activeIndex:done?steps.length:resolvedIndex,current,goal,progress,stepKey};
 }
 
-// Target descriptor for the current active step, including any hidden tab/subtab
-// that "Show me" should open first before scrolling and moving focus.
-function k9StepSpec(slug,n,step,first,s){
-  if(slug==='training'){
-    if(n===0){
-      if(step===1)return {tab:'Modeli eğit|Train model',query:'Eğitimi başlat|Start training'};
-      if(step===2)return {tab:'Test bandı|Test belt',query:'@.beltControls button'};
-      return {tab:'Veri masası|Data desk',query:first};
-    }
-    if(n===1){
-      if(step===1)return {tab:'Veri masası|Data desk',query:'Etiket kontrolü|Label check'};
-      if(step===2)return {tab:'Modeli eğit|Train model',query:'Eğitimi başlat|Start training'};
-      return {tab:'Veri masası|Data desk',query:first};
-    }
-    if(n===2){
-      if(step===1)return {tab:'Veri masası|Data desk',query:'Dengeli|Balanced'};
-      if(step===2)return {tab:'Karşılaştır|Compare',query:'@.compareRoot button.accent,.compareList input'};
-      return {tab:'Veri masası|Data desk',query:first};
-    }
-    if(n===3){
-      if(step===1)return {tab:'Modeli eğit|Train model',query:'Eğitimi başlat|Start training'};
-      if(step===2)return {tab:'Sonuçlar|Results',query:'@.confusionTable button:not(:disabled)'};
-      return {tab:'Veri masası|Data desk',query:first};
-    }
-    if(n===4){
-      if(step===1)return {tab:'Modeli eğit|Train model',query:'Sensör|Sensor'};
-      if(step===2)return {tab:'Karşılaştır|Compare',query:'@.compareRoot button.accent,.compareList input'};
-      return {tab:'Modeli eğit|Train model',query:first};
-    }
-    if(n===5){
-      if(step===1)return {tab:'Modeli eğit|Train model',query:s?.paused?'Devam et|Resume':'Duraklat|Pause'};
-      if(step===2)return {tab:'Modeli eğit|Train model',query:'Devam et|Resume'};
-      return {tab:'Modeli eğit|Train model',query:first};
-    }
-  }
-  if(slug==='city'){
-    if(n===0){
-      if(step>=1)return {tab:'Sürüş|Drive',query:(s?.distance||0)>0?'Devam et|Resume':'Sürüşü başlat|Start drive'};
-      return {tab:'Sürüş|Drive',query:first};
-    }
-    if(n===1){
-      if(step===1)return {tab:'Sürüş|Drive',query:'Bu havayı ekle|Add this weather'};
-      if(step===2)return {tab:'Sürüş|Drive',query:(s?.distance||0)>0?'Devam et|Resume':'Sürüşü başlat|Start drive'};
-      return {tab:'Sürüş|Drive',query:first};
-    }
-    if(n===2){
-      if(step===1)return {tab:'Sürüş|Drive',query:'Sürüşü başlat|Start drive'};
-      if(step===2)return {tab:'Karar kaydı|Decision log',query:'@.logList button'};
-      return {tab:'Sürüş|Drive',query:first};
-    }
-    if(n===3){
-      if(step===1)return {tab:'Sürüş|Drive',query:(s?.distance||0)>0?'Devam et|Resume':'Sürüşü başlat|Start drive'};
-      if(step===2)return {tab:'Rapor|Report',query:'@.tripReport .logList button'};
-      return {tab:'Sürüş|Drive',query:first};
-    }
-    if(n===4){
-      if(step>=1)return {tab:'Hava testi|Weather test',query:'Dört havayı test et|Test four conditions'};
-      return {tab:'Sürüş|Drive',query:first};
-    }
-    if(n===5){
-      if(step===1)return {tab:'Sürüş|Drive',query:'Sürüşü başlat|Start drive'};
-      if(step===2)return {tab:'Karar kaydı|Decision log',query:'@.logList button'};
-      return {tab:'Sürüş|Drive',query:first};
-    }
-  }
-  if(slug==='llm'){
-    if(n===0)return {tab:'Parçala|Tokens',query:step===2?'Metni incele|Inspect text':step===1?'Hava|Weather':first};
-    if(n===1){
-      if(step===1)return {tab:'Sözcük üret|Generate',query:'Otomatik örnekle|Sample next'};
-      if(step===2)return {tab:'Deney alanı|Experiments',subtab:'Sıcaklık|Temperature',query:'@.distLab button.accent'};
-      return {tab:'Sözcük üret|Generate',query:first};
-    }
-    if(n===2)return {tab:'İddia avı|Claim check',query:first};
-    if(n===3)return {tab:'Kaynak ara|Find sources',query:first};
-    if(n===4)return {tab:'Deney alanı|Experiments',subtab:'Bağlam|Context',query:step===2?'Pencereleri karşılaştır|Compare windows':first};
-    if(n===5)return {tab:'Deney alanı|Experiments',subtab:'Kendi derlemim|My corpus',query:step===2?'Yeni sözcük ara|Look for a new word':step===1?'Derlemi güncelle|Update corpus':first};
-  }
-  if(slug==='social'&&n===3&&step===2)return {query:'Akışıma uygula|Apply to feed'};
-  if(slug==='rl'&&n===0&&step===1)return {query:'Öğrenilen yolu oynat|Play learned path'};
-  return {query:first};
+// Legacy wrappers delegating to the shared resolver so existing callers & tests remain consistent.
+function k9ActiveStep(slug,n,s,done,live){
+  const r=k9ResolveGuide(slug,n,s,done,live);
+  if(done)return r.steps.length;
+  return r.activeIndex;
+}
+function k9StepSpec(slug,n,step,first,s,live){
+  const r=k9ResolveGuide(slug,n,s,false,live);
+  const st=r.steps[step]||r.current;
+  if(!st)return {query:first};
+  return {tab:st.tab,subtab:st.subtab,query:st.query||first,altQuery:st.altQuery,running:st.running};
 }
 
 function k9MatchNode(el,query){
@@ -353,7 +752,15 @@ function k9Find(stage,query,includeHidden=false){
   for(const el of pool){
     if(el.disabled)continue;
     if(!includeHidden&&!el.getClientRects?.().length)continue;
-    if(css||k9MatchNode(el,query))return el;
+    if(css){
+      // If a container/group is matched, ensure at least one enabled focusable control exists inside (or it is itself interactive)
+      if(!el.matches?.('button,input,textarea,select,canvas')&&el.querySelectorAll){
+        const inner=el.querySelectorAll('button:not(:disabled),input:not(:disabled),textarea:not(:disabled),select:not(:disabled)');
+        if(inner.length===0)continue;
+      }
+      return el;
+    }
+    if(k9MatchNode(el,query))return el;
   }
   return null;
 }
@@ -384,11 +791,12 @@ function k9Target(stage,spec,attempt,last){
     return k9Find(stage,attempt.control);
   }
   if(attempt.misses&&last&&stage?.contains(last)&&last.getClientRects?.().length){
-    const row=last.closest('.nnDeltaRow')||last.parentElement;
+    const row=last.closest('.nnDeltaRow,[data-k9-group]')||last.parentElement;
     if(row&&row.querySelectorAll(':scope > button').length>1)return row;
     if(!last.disabled)return last;
   }
-  return k9Find(stage,spec?.query);
+  if(!spec?.query&&!spec?.altQuery)return null;
+  return k9Find(stage,spec.query)||(spec.altQuery?k9Find(stage,spec.altQuery):null);
 }
 function k9Highlight(node,jump){
   if(!node)return;
@@ -405,6 +813,8 @@ function k9Highlight(node,jump){
 }
 function k9ControlLabel(node,spec){
   if(node){
+    const isGroup=node.hasAttribute?.('data-k9-group')||(!node.matches?.('button,input,textarea,select')&&node.querySelectorAll?.('button').length>1);
+    if(isGroup)return '';
     const txt=(node.getAttribute?.('aria-label')||node.textContent||'').trim().replace(/\s+/g,' ');
     if(txt&&txt.length<=48)return txt;
     const lbl=node.closest?.('label')?.textContent?.trim().replace(/\s+/g,' ');
@@ -415,6 +825,9 @@ function k9ControlLabel(node,spec){
   return '';
 }
 function k9WhereCopy(spec,node){
+  if(spec?.running){
+    return G('Simülasyon şu an çalışıyor; tamamlandığında sıradaki araç etkinleşecek.|The simulation is currently running; the next control will unlock once it finishes.');
+  }
   const tab=spec?.tab?G(spec.tab):'', sub=spec?.subtab?G(spec.subtab):'', ctrl=k9ControlLabel(node,spec);
   if(tab&&!node){
     const path=sub?tab+' → '+sub:tab;
@@ -423,147 +836,388 @@ function k9WhereCopy(spec,node){
   if(ctrl){
     return G('Ekranda işaretlenen “'+ctrl+'” kontrolüne bak.'+(tab?' ('+tab+' sekmesinde)':'')+'|Look at the highlighted “'+ctrl+'” control on screen.'+(tab?' (In '+tab+')':''));
   }
-  return G('Ekranda işaretlenen aracı incele ve yalnızca ilgili ayarı değiştir.|Inspect the highlighted control on screen and adjust only that setting.');
+  return G('Ekranda işaretlenen alana bak ve yalnızca ilgili ayarı ya da seçeneği dene.|Look at the highlighted area on screen and try that control or choice.');
 }
 
-// Build a live-data "What did you do? / What changed? / Why might that happen?" debrief
-// strictly from real lab state and recorded simulation events — never fabricating numbers
-// or claiming unmeasured mastery.
-function k9LiveDebrief(slug,n,s,card,idx){
+// Build a live-data, jargon-free "What did you do? / What changed? / Why might that happen?" debrief
+// strictly from real lab state and live trial metrics — never fabricating numbers, never using
+// unexplained jargon in the primary summary, and never claiming understanding from completion alone.
+function k9LiveDebrief(slug,n,s,card,idx,live){
   const evCodes=Academy.getLab(idx)?.events?.[n]||[];
   const ev=k9EventHit(s,evCodes);
-  const detail=ev?.detail?String(ev.detail).trim():'';
+  const L=live||k9ReadLive(slug,n)||null;
   const pct=v=>Math.round(Number(v)*100)+'%';
-  let did='', changed='';
+  const trPct=v=>(U.settings.lang?Math.round(Number(v)*100)+'%':'%'+Math.round(Number(v)*100));
+  let did='', changed='', why='';
 
   if(slug==='training'){
     const runs=Array.isArray(s?.runs)?s.runs:[];
     const r0=runs[0], r1=runs[1];
     if(n===0&&r0){
-      const tested=Array.isArray(s.tests)?s.tests.length:0;
-      did=G('Dengeli veriyle modeli eğittin ve '+Math.max(tested,3)+' yeni nesneyle sınadın.|You trained on the balanced pack and tested '+Math.max(tested,3)+' unseen items.');
-      changed=G('Son sürüm (V'+r0.id+') test verisinde %'+Math.round(r0.test.acc*100)+' doğruluk ölçtü.|Latest model (V'+r0.id+') reached '+Math.round(r0.test.acc*100)+'% test accuracy.');
+      const tested=new Set((s.tests||[]).filter(t=>t.v===r0.id).map(t=>t.i)).size||(s.tests?.length||0);
+      did=G('Dengeli örneklerle robotu eğittin ve '+Math.max(tested,3)+' yeni nesneyle sınadın.|You trained the robot on balanced items and tested '+Math.max(tested,3)+' new objects.');
+      changed=G('Model yeni test nesnelerinde '+trPct(r0.test.acc)+' doğru tahmin yaptı.|The model predicted '+trPct(r0.test.acc)+' of test objects correctly.');
+      why=G('Her sınıftan eşit ve doğru örnek gören robot, yeni nesneleri daha güvenilir ayırabildi.|Seeing equal, accurate examples of each class helped the robot sort new objects reliably.');
     }else if(n===1&&r0){
       const noisy=runs.find(r=>r.pack===1&&r.id!==r0.id);
-      did=G('Hatalı etiketleri düzeltip aynı ayarlarla modeli yeniden eğittin.|You fixed mislabelled items and retrained with matching settings.');
+      did=G('Yanlış etiketleri düzeltip aynı ayarlarla robotu yeniden eğittin.|You fixed the wrong labels and retrained with matching settings.');
       changed=noisy
-        ?G('Doğruluk %'+Math.round(noisy.test.acc*100)+' → %'+Math.round(r0.test.acc*100)+' olarak değişti.|Test accuracy shifted from '+Math.round(noisy.test.acc*100)+'% to '+Math.round(r0.test.acc*100)+'%.')
-        :G('Temiz etiketli sürüm (V'+r0.id+') %'+Math.round(r0.test.acc*100)+' doğruluk verdi.|Cleaned model (V'+r0.id+') scored '+Math.round(r0.test.acc*100)+'%.');
+        ?G('Doğru tahmin oranı '+trPct(noisy.test.acc)+' → '+trPct(r0.test.acc)+' olarak değişti.|Accuracy changed from '+trPct(noisy.test.acc)+' to '+trPct(r0.test.acc)+'.')
+        :G('Temiz etiketli sürüm '+trPct(r0.test.acc)+' doğruluk verdi.|The cleaned model scored '+trPct(r0.test.acc)+'.');
+      why=G('Yanlış etiketler kalkınca robot nesnelerin gerçek özelliklerini karıştırmadan öğrendi.|Once wrong labels were fixed, the robot learned the real features without confusion.');
     }else if((n===2||n===4)&&r0&&r1){
-      did=G(n===2?'Dengesiz ve dengeli paketlerle iki modeli yan yana karşılaştırdın.|You compared imbalanced and balanced models side by side.':'Siluet ve sensör girdileriyle iki modeli karşılaştırdın.|You compared silhouette and sensor input models.');
-      changed=G('V'+r1.id+' (%'+Math.round(r1.test.acc*100)+') ile V'+r0.id+' (%'+Math.round(r0.test.acc*100)+') arasındaki farkı gözlemledin.|Observed difference between V'+r1.id+' ('+Math.round(r1.test.acc*100)+'%) and V'+r0.id+' ('+Math.round(r0.test.acc*100)+'%).');
+      did=G(n===2?'Dengesiz ve dengeli veri paketleriyle iki modeli karşılaştırdın.|You compared models trained on imbalanced vs balanced packs.':'Siluet ve sensör bilgileriyle çalışan iki modeli karşılaştırdın.|You compared models using silhouette vs sensor clues.');
+      changed=G('İlk sürüm '+trPct(r1.test.acc)+', ikinci sürüm '+trPct(r0.test.acc)+' doğruluk verdi.|The first version scored '+trPct(r1.test.acc)+' and the second scored '+trPct(r0.test.acc)+'.');
+      why=G(n===2?'Az örneği olan sınıfta hata artar; dengeli veri her sınıfı daha adil öğretir.|Rare classes produce more mistakes; balanced data teaches every class fairly.':'Modelin görebildiği ipuçları değişince aynı nesne için verdiği karar da değişebilir.|Changing what clues a model receives can change its decision on the same object.');
     }else if(n===3&&r0){
-      did=G('Dört malzemenin her birini elle etiketleyip hata tablosunu inceledin.|You labelled all four materials and inspected the confusion matrix.');
-      changed=G('V'+r0.id+' modelinde gerçek sınıf ve tahmin eşleşmelerini (%'+Math.round(r0.test.acc*100)+') gördün.|Inspected true-vs-predicted cells for V'+r0.id+' ('+Math.round(r0.test.acc*100)+'%).');
+      did=G('Dört malzemeden kendi örneklerini etiketleyip hata tablosunu inceledin.|You labelled your own examples of all four materials and checked the result table.');
+      changed=G('Model '+trPct(r0.test.acc)+' doğruluk verdi; hangi malzemelerin karıştığını hücrede gördün.|The model reached '+trPct(r0.test.acc)+'; the cell showed which materials got mixed up.');
+      why=G('Hata tablosu sadece toplam puana değil, hangi sınıfın hangisiyle karıştığına bakmamızı sağlar.|The table shows not just total accuracy, but which exact materials were confused.');
     }else if(n===5&&r0){
-      did=G('Eğitimi duraklatıp bir bağlantı ağırlığını inceledin ve sürdürdün.|You paused training, inspected a connection weight, and resumed.');
-      changed=G('Eğitim V'+r0.id+' sürümünde %'+Math.round(r0.test.acc*100)+' test doğruluğuyla tamamlandı.|Training finished as V'+r0.id+' at '+Math.round(r0.test.acc*100)+'% test accuracy.');
+      did=G('Eğitimi ortada duraklatıp içerideki bir bağlantıyı inceledin ve devam ettin.|You paused training mid-way, inspected a connection, and resumed.');
+      changed=G('Eğitim tamamlandı ve model '+trPct(r0.test.acc)+' test doğruluğuna ulaştı.|Training finished at '+trPct(r0.test.acc)+' test accuracy.');
+      why=G('Her bağlantı, bir ipucunun son kararda ne kadar söz hakkı olacağını belirler.|Each connection controls how strongly a clue influences the final choice.');
     }
   }else if(slug==='city'){
     const fit=s?.fits?.[0];
     if(n===0&&fit){
-      did=G('V'+fit.id+' modelini araca yükleyip ilk kontrol noktasına kadar sürdün.|You deployed V'+fit.id+' and drove to the first checkpoint.');
-      changed=G('Model eğitim ölçümünde '+pct(fit.score)+' skor aldı; karar kaydında ilk okuma oluştu.|Model scored '+pct(fit.score)+' and logged the first sign reading.');
+      did=G('Modeli araca yükleyip ilk kontrol noktasına kadar sürdün.|You loaded the model into the car and drove to the first checkpoint.');
+      changed=G('Model '+pct(fit.score)+' skorla tabelayı okudu ve ilk karar kaydı oluştu.|The model scored '+pct(fit.score)+' and recorded the first sign decision.');
+      why=G('Araç kameradan gördüğü tabelayı yüklediğin modele sorarak karar verir.|The car asks your loaded model what the camera sees before acting.');
     }else if(n===1&&fit){
-      did=G('Sisli havada modeli sınadın, sis verisi ekleyip yeniden eğittin.|You tested in fog, added fog examples, and retrained.');
-      changed=G('Güncel sürüm (V'+fit.id+') sis verisiyle '+pct(fit.score)+' doğruluk ölçtü.|Updated V'+fit.id+' reached '+pct(fit.score)+' with fog samples added.');
+      did=G('Sisli havada modeli sınadın, sis örnekleri ekleyip yeniden eğittin.|You tested in fog, added fog examples, and retrained.');
+      changed=G('Sis verisi eklenen güncel model '+pct(fit.score)+' doğruluk ölçtü.|With fog examples added, the updated model reached '+pct(fit.score)+'.');
+      why=G('Eğitimde görmediği hava koşulunu eklemek, aracın o havadaki tanıma gücünü artırır.|Adding unseen weather examples helps the car recognise signs in that weather.');
     }else if((n===2||n===5)&&s?.logs?.length){
-      did=G('Güven eşiğini %'+s.threshold+' yapıp karar kaydındaki tabelayı inceledin.|You set confidence threshold to '+s.threshold+'% and inspected the logged decision.');
-      changed=G('Kayıtta '+s.logs.length+' tabela kararı ve güven puanı karşılaştırıldı.|Reviewed '+s.logs.length+' recorded sign decisions and confidence scores.');
+      did=G('Güven eşiğini %'+s.threshold+' yapıp karar kaydındaki tabelayı inceledin.|You set the caution threshold to '+s.threshold+'% and inspected the log.');
+      changed=G('Kayıtta '+s.logs.length+' tabela kararı ve aracın ne kadar emin olduğu görüldü.|Reviewed '+s.logs.length+' sign decisions alongside how sure the car felt.');
+      why=G('Eşik yükseldikçe araç daha temkinli olur; emin olamadığı tahminlerde durmayı seçer.|A higher threshold makes the car more cautious, stopping whenever it feels unsure.');
     }else if(n===3&&s?.logs?.length){
-      did=G('198 metrelik rotayı tamamlayıp yolculuk raporunu inceledin.|You completed the 198 m route and inspected the trip report.');
       const right=s.logs.filter(l=>!l.wrong).length;
-      changed=G('Rota boyunca '+right+'/'+s.logs.length+' karar doğru okundu.|'+right+'/'+s.logs.length+' route decisions were read accurately.');
+      did=G('198 metrelik rotayı tamamlayıp yolculuk raporunu inceledin.|You finished the 198 m route and inspected the trip report.');
+      changed=G('Rota boyunca '+s.logs.length+' tabelanın '+right+' tanesi doğru okundu.|Across the route, '+right+' out of '+s.logs.length+' signs were read accurately.');
+      why=G('Tüm yolculuğu görmek, tek bir doğru okumaya bakmaktan daha güvenilir bilgi verir.|Reviewing the whole trip reveals patterns a single sign cannot show.');
     }else if(n===4&&s?.testedWeather){
-      did=G('Dört hava koşulunu aynı modelle sınayıp en düşük doğruluğu belirledin.|You benchmarked all four weather conditions and identified the lowest score.');
-      changed=G('Hava koşullarına göre doğrulukların değiştiğini tabloda gördün.|The table showed accuracy shifting across weather conditions.');
+      did=G('Aynı modeli dört farklı hava koşulunda sınayıp en zayıf sonucu buldun.|You tested the same model in four weather conditions and spotted the lowest score.');
+      changed=G('Hava zorlaştıkça aynı modelin doğruluk yüzdesinin düştüğü görüldü.|Accuracy dropped on harder weather conditions even with the same model.');
+      why=G('Görüntü bulanıklaştıkça veya karardıkça modelin tabela şekillerini seçmesi zorlaşır.|When weather obscures shapes, the model makes more mistakes.');
     }
   }else if(slug==='llm'){
     if(n===0&&s?.seen?.length){
-      did=G(s.seen.length+' farklı metni parçalara ayırıp inceledin.|You tokenized and inspected '+s.seen.length+' different texts.');
-      changed=G('Sözcüklerin yanında rakam ve noktalama işaretlerinin de ayrı parça olduğunu gördün.|Observed digits and punctuation splitting into separate tokens.');
+      did=G('“2026!” ve “Hava” dahil '+s.seen.length+' farklı metni parçalara ayırıp inceledin.|You split and inspected '+s.seen.length+' different texts.');
+      changed=G('Rakamların ve noktalama işaretlerinin ayrı parçalara bölündüğünü gördün.|You observed digits and punctuation breaking into separate pieces.');
+      why=G('Dil modelleri metni doğrudan cümle olarak değil, önce küçük parçalara ayırarak okur.|Language models read text by breaking it into small pieces first.');
     }else if(n===1&&s?.repeatTest){
-      did=G('Aynı başlangıcı iki farklı sıcaklıkta ('+s.repeatTest.lo+' ve '+s.repeatTest.hi+') sınadın.|You tested the same prefix at two temperatures ('+s.repeatTest.lo+' vs '+s.repeatTest.hi+').');
-      changed=G('Çekilişlerde aday sözcük dağılımının sıcaklığa göre değiştiği görüldü.|Candidate word distributions shifted between the two temperatures.');
+      did=G('Aynı başlangıcı iki farklı sıcaklıkta ('+s.repeatTest.lo+' ve '+s.repeatTest.hi+') denedin.|You tested the same prompt at two temperatures ('+s.repeatTest.lo+' vs '+s.repeatTest.hi+').');
+      changed=G('Sıcaklık değiştikçe sıradaki sözcük adaylarının seçilme şansları değişti.|Changing temperature shifted how likely each next-word option became.');
+      why=G('Düşük sıcaklık en olası sözcüğü öne çıkarır; yüksek sıcaklık daha çeşitli sözcüklere şans verir.|Low temperature favours the top choice; high temperature gives rarer words a chance.');
     }else if(n===2&&s?.verified?.length){
-      did=G('İddiaları kaynak belgelerle karşılaştırıp '+s.verified.length+' kararı doğruladın.|You checked claims against sources and verified '+s.verified.length+' verdicts.');
-      changed=G('Desteklenen, çelişen ve kanıtı eksik durumlar belgelerle ayrıldı.|Separated supported, contradicted, and unsupported claims using records.');
+      did=G(s.verified.length+' iddiayı kaynak belgelerle karşılaştırıp doğruladın.|You checked '+s.verified.length+' claims against source records.');
+      changed=G('Desteklenen, çelişen ve kanıtı eksik iddialar birbirinden ayrıldı.|Supported, contradicted, and unsupported claims were clearly separated.');
+      why=G('Akıcı bir cümle tek başına doğru demek değildir; güvenmek için belge kanıtı gerekir.|A fluent sentence is not proof—claims need matching evidence in a source.');
     }else if(n===3&&s?.evidence?.length){
-      did=G('Araştırma sorularında anahtar sözcükle arama yapıp '+s.evidence.length+' kanıt eşleştirdin.|You searched by keyword and matched '+s.evidence.length+' source records.');
-      changed=G('Doğru belgeyle desteklenen sorular ve kanıtı yetersiz olan soru ayrıldı.|Distinguished questions with direct evidence from insufficient evidence.');
+      did=G('Anahtar sözcüklerle belge arayıp '+s.evidence.length+' soruyu kanıtla eşleştirdin.|You searched sources and matched '+s.evidence.length+' questions with evidence.');
+      changed=G('Kanıtı bulunan sorular ile bilgisi eksik olan soru ayrıldı.|Distinguished questions backed by evidence from those lacking enough proof.');
+      why=G('Benzer sözcük bulmak yetmez; soruyu gerçekten yanıtlayan cümleyi okumak gerekir.|Matching keywords is not enough; the source sentence must actually answer the question.');
     }else if(n===4&&s?.windowTest){
-      did=G('Bağlam penceresini '+s.windowTest.a+' ve '+s.windowTest.b+' sözcükle karşılaştırdın.|You compared context windows of '+s.windowTest.a+' vs '+s.windowTest.b+' words.');
-      changed=G('Öncelikli aday “'+s.windowTest.from+'” → “'+s.windowTest.to+'” şeklinde güncellendi.|Top candidate shifted from “'+s.windowTest.from+'” to “'+s.windowTest.to+'”.');
+      did=G('Kısa ('+s.windowTest.a+') ve uzun ('+s.windowTest.b+') sözcük penceresiyle tahminleri karşılaştırdın.|You compared predictions using '+s.windowTest.a+' vs '+s.windowTest.b+' earlier words.');
+      changed=G('En güçlü aday “'+s.windowTest.from+'” → “'+s.windowTest.to+'” olarak değişti.|The top suggestion changed from “'+s.windowTest.from+'” to “'+s.windowTest.to+'”.');
+      why=G('Model geriye doğru daha fazla sözcük gördüğünde cümlenin konusuna göre farklı tahmin yapar.|Looking further back gives the model more context, changing its next-word guess.');
     }else if(n===5&&s?.lastCustom){
-      did=G('Derleme kendi cümlelerini ekleyip ortak başlangıçla yeni aday aradın.|You added custom sentences to the corpus and queried the shared prefix.');
-      changed=G('Eklenen '+s.lastCustom.n+' cümle sonrası hazır metinlerde olmayan yeni aday göründü.|After adding '+s.lastCustom.n+' sentences, a new candidate word appeared.');
+      did=G('Metin havuzuna kendi '+s.lastCustom.n+' cümleni ekleyip ortak başlangıcı arattın.|You added '+s.lastCustom.n+' of your own sentences and tested the shared start.');
+      changed=G('Hazır metinlerde olmayan yeni bir sözcük adayı ortaya çıktı.|A brand-new candidate word appeared that was not in the built-in texts.');
+      why=G('Dil modeli yalnızca okuduğu örneklerden öğrenir; yeni cümleler yeni tahminler üretir.|A language model only learns from its texts, so new sentences create new predictions.');
     }
   }else if(slug==='social'){
     if(n===0&&(s?.total||0)>0){
-      did=G('Kliplere üç farklı tepki (beğen, kaydet, geç) vererek '+s.total+' etkileşim oluşturdun.|You logged '+s.total+' feed reactions across like, save, and skip.');
-      changed=G('Verdiğin tepkiler akışın sonraki öneri sırasına yansıdı.|Your reactions updated the order of upcoming feed suggestions.');
+      did=G('Kliplere beğen, kaydet ve geç tepkileriyle '+s.total+' etkileşim verdin.|You gave '+s.total+' reactions across like, save, and skip.');
+      changed=G('Sonraki önerilen kliplerin sırası verdiğin tepkilere göre güncellendi.|Upcoming clips reordered in response to your reactions.');
+      why=G('Akış algoritması ilgilendiğin konulara benzer klipleri daha üst sıraya taşır.|The feed pushes topics similar to what you engage with closer to the top.');
     }else if(n===1&&s?.watchTrial?.results){
-      did=G('A ve B izleyicileri için farklı izleme sürelerini ('+s.watchTrial.times.join(' / ')+') denedin.|You tested different watch times ('+s.watchTrial.times.join(' / ')+') for viewers A and B.');
-      changed=G('İlgi puanları '+s.watchTrial.results.join(' ve ')+' olarak hesaplandı.|Interest scores calculated as '+s.watchTrial.results.join(' vs ')+'.');
+      did=G('İki izleyici için farklı izleme süreleri ('+s.watchTrial.times.join(' / ')+') denedin.|You compared two watch times ('+s.watchTrial.times.join(' / ')+').');
+      changed=G('İlgi puanları '+s.watchTrial.results.join(' ve ')+' olarak hesaplandı.|Interest scores came out to '+s.watchTrial.results.join(' vs ')+'.');
+      why=G('Bir klibi daha uzun izlemek, algoritma için daha yüksek ilgi işareti sayılır.|Watching more of a clip counts as a stronger interest signal.');
     }else if(n===2&&s?.bubbleData){
-      did=G(s.bubbleData.step+' tur oynatıp iki akıştaki farklı konu sayılarını saydın.|You played '+s.bubbleData.step+' rounds and counted distinct topics in each feed.');
-      changed=G('Son turda iki akışta '+s.bubbleData.n.join(' ve ')+' farklı konu kaldı.|Final round showed '+s.bubbleData.n.join(' vs ')+' distinct topics.');
+      did=G(s.bubbleData.step+' tur oynatıp iki akıştaki farklı konu renklerini saydın.|You ran '+s.bubbleData.step+' rounds and counted distinct topic colours.');
+      changed=G('Son turda iki akışta '+s.bubbleData.n.join(' ve ')+' farklı konu kaldı.|In the final round, the two feeds kept '+s.bubbleData.n.join(' vs ')+' different topics.');
+      why=G('Hep aynı tür klipler önerildikçe diğer konular akıştan kaybolabilir.|Repeating similar recommendations gradually crowds out other topics.');
     }else if(n===3&&s?.balance){
-      did=G('Konu sınırı ve ilgi ağırlığını ayarlayıp iki profilde sınadın.|You tuned topic limit and interest weight across both profiles.');
-      changed=G('İki profildeki hedeflerden '+s.balance+'/4 ölçütü sağlandı ve akışa uygulandı.|Met '+s.balance+'/4 profile goals and applied the rule to your feed.');
+      did=G('Konu sınırı ve ilgi ayarlarını düzenleyip iki profilde sınadın.|You tuned topic limits and interest balance across both profiles.');
+      changed=G('İki profilde '+s.balance+'/4 hedef sağlandı ve kural akışına uygulandı.|Met '+s.balance+'/4 goals and applied the rule to your feed.');
+      why=G('Tek bir konuya sınır koymak, hem ilgiyi hem de çeşitliliği birlikte korur.|Capping a single topic protects variety without losing relevance.');
     }else if(n===4&&s?.pairResult){
-      did=G('İki farklı sıralamanın ilk 8 klibini karşılaştırdın.|You compared the top 8 clips across two different rankings.');
-      changed=G('İki listede '+s.pairResult.shared+'/8 ortak klip tespit edildi.|Identified '+s.pairResult.shared+'/8 shared clips across both rankings.');
+      did=G('İki farklı sıralamanın ilk 8 klibini karşılaştırdın.|You compared the top 8 clips from two different rankings.');
+      changed=G('İki listede '+s.pairResult.shared+'/8 ortak klip bulundu.|Found '+s.pairResult.shared+'/8 overlapping clips across both lists.');
+      why=G('Aynı klipler farklı kurallarla sıralandığında ekranda bambaşka sıralarda görünebilir.|Different ranking rules can place the same clips in very different positions.');
     }
-  }else if(slug==='swarm'&&n===3&&s?.final13?.tests?.length>=2){
-    const [a,b]=s.final13.tests;
-    did=G('Aynı 8 örnekte iki kuralı (A ve B) sınayıp etik önlemlerle raporladın.|You tested rules A and B on the same 8 cases and reported with safeguards.');
-    changed=G('A kuralı '+a.right+'/8, B kuralı '+b.right+'/8 doğru sonuç verdi.|Rule A scored '+a.right+'/8 and rule B scored '+b.right+'/8.');
+  }else if(slug==='rl'){
+    if(n===0&&(L?.episodes||s?.episodes||0)>0){
+      const eps=L?.episodes||s.episodes;
+      const stp=L?.lastSteps||s.bestSteps||0;
+      did=G('Robota '+eps+' tur boyunca labirentte alıştırma yaptırdın ve öğrendiği yolu oynattın.|You trained the robot for '+eps+' episodes and played its learned path.');
+      changed=G('Robot bayrağa'+(stp?' '+stp+' adımda':'')+' ulaştı'+(s?.goalRate!=null?' (son turlarda %'+s.goalRate+' başarı)':'')+'.|The robot reached the flag'+(stp?' in '+stp+' steps':'')+(s?.goalRate!=null?' ('+s.goalRate+'% recent success)':'')+'.');
+      why=G('Denemelerden aldığı ödül ve cezalar sayesinde robot bayrağa götüren adımları seçmeyi öğrendi.|Through rewards and penalties across trials, the robot learned which moves lead to the flag.');
+    }else if(n===1&&L?.rateA!=null&&L?.rateB!=null){
+      did=G('A (%'+L.epsA+') ve B (%'+L.epsB+') ajanlarını aynı haritada yarıştırdın.|You compared agents A ('+L.epsA+'%) and B ('+L.epsB+'%) on the same maze.');
+      changed=G('Büyük hedef başarısı A için %'+L.rateA+', B için %'+L.rateB+' ölçüldü.|Big-goal success measured '+L.rateA+'% for A vs '+L.rateB+'% for B.');
+      why=G('Yeni yollar denemeyen ajan küçük ödülde takılır; keşif yapan ajan daha büyük hedefi bulabilir.|An agent that never explores gets stuck on a small reward; exploring helps find bigger goals.');
+    }else if(n===2){
+      did=G('Yıldız ödül kuralını değiştirip 120 tur yeniden sınadın.|You adjusted the star reward rule and retested for 120 episodes.');
+      changed=L?.recentGoals!=null
+        ?G('Robot yıldız etrafında dönmeyi bırakıp son turlarda %'+L.recentGoals+' bayrağa ulaştı.|The robot stopped looping and reached the flag '+L.recentGoals+'% of recent episodes.')
+        :G('Robot puan hilesi yerine gerçek hedef bayrağa gitmeye başladı.|The robot stopped gaming points and headed for the real flag.');
+      why=G('Yıldız döngüsü artık daha kârlı olmadığı için robot asıl hedefe yöneldi.|Once looping stopped paying more, the robot followed the true goal.');
+    }else if(n===3&&L?.rate!=null){
+      did=G(L.walls+' duvar ve '+L.hazards+' tuzakla kendi parkurunu kurup 80 tur eğittin.|You built a custom maze with '+L.walls+' walls and '+L.hazards+' hazard(s) and trained 80 episodes.');
+      changed=G('Robot son 20 turda %'+L.rate+' başarıyla bayrağa giden yolu buldu.|The robot reached the flag in '+L.rate+'% of the last 20 episodes.');
+      why=G('Duvarlar ve tuzaklar bazı yolları kapatınca robot açık kalan güvenli rotayı öğrendi.|Because walls and traps blocked shortcuts, the robot learned the safe open path.');
+    }else if(n===4&&L?.hazC!=null){
+      did=G('Temkinli ve Cesur iki ajanı aynı tuzaklı haritada 100 tur yarıştırdın.|You raced Cautious and Bold agents for 100 episodes on the same map.');
+      changed=G('Temkinli ajan '+L.hazC+' kez, Cesur ajan '+L.hazB+' kez tuzağa düştü.|Cautious hit '+L.hazC+' hazards while Bold hit '+L.hazB+'.');
+      why=G('Tuzak cezası büyüdükçe robot birkaç adım uzasa da daha güvenli yolu tercih eder.|A larger hazard penalty makes the robot pick a longer but safer route.');
+    }
+  }else if(slug==='brain'){
+    if(n===0){
+      const stepsCnt=L?.sessionSteps||s?.epochs||0;
+      const tot=L?.total||0, cor=L?.correct, initC=L?.initCorrect;
+      did=stepsCnt>0
+        ?G('Robota '+stepsCnt+' kez alıştırma yaptırdın.|You practised with the robot '+stepsCnt+' times.')
+        :G('Ayırma çizgisinin eğimini elle ayarladın.|You adjusted the dividing line by hand.');
+      if(tot>0&&cor!=null){
+        changed=initC!=null&&initC!==cor
+          ?G('Doğru ayrılan toplar '+tot+' topta '+initC+' → '+cor+' oldu (%'+L.acc+').|Correctly sorted balls rose from '+initC+'/'+tot+' to '+cor+'/'+tot+' ('+L.acc+'%).')
+          :G('Robot '+tot+' topun '+cor+' tanesini doğru ayırdı (%'+L.acc+').|The robot sorted '+cor+' out of '+tot+' balls correctly ('+L.acc+'%).');
+      }else if((s?.bestAcc||0)>0){
+        changed=G('Robotun doğru ayırma oranı %'+s.bestAcc+' düzeyine çıktı.|The robot’s sorting accuracy reached '+s.bestAcc+'%.');
+      }
+      why=G('Robot, hatalarına bakarak ayırma çizgisini değiştirdi.|The robot shifted its dividing line based on its mistakes.');
+    }else if(n===1){
+      did=G('Önce düz tek katmanla, sonra gizli katmanlı ağla aynı şekli eğittin.|You trained the same pattern first without, then with a hidden layer.');
+      changed=L?.flatBest!=null&&L?.deepBest!=null
+        ?G('Doğruluk %'+L.flatBest+' → %'+L.deepBest+' düzeyine yükseldi.|Accuracy jumped from '+L.flatBest+'% to '+L.deepBest+'%.')
+        :G('Gizli katman eklenince çapraz renkler %90+ doğrulukla ayrıldı.|Adding a hidden layer separated the diagonal colours at 90%+ accuracy.');
+      why=G('Tek düz çizgi bükülemez; ara katman sayesinde ayırma çizgisi kıvrılıp köşeleri ayırabildi.|A single straight line cannot bend; an extra layer let the line curve around the corners.');
+    }else if(n===2){
+      did=G('Örnek bir top için tahmin yaptırıp hatayı adım adım düzelttirdin.|You ran a prediction on a ball and stepped through error correction.');
+      changed=L?.lossBefore!=null&&L?.lossAfter!=null
+        ?G('Hata '+L.lossBefore+' → '+L.lossAfter+' düzeyine düştü (tahmin %'+L.probBefore+' → %'+L.probAfter+').|Error dropped from '+L.lossBefore+' to '+L.lossAfter+' (guess '+L.probBefore+'% → '+L.probAfter+'%).')
+        :G('Her düzeltme adımında o top için yapılan hata küçüldü.|Each correction step shrank the error on that example.');
+      why=G('Yanlış tahmine en çok yol açan bağlantılar küçük adımlarla düzeltildi.|The connections that caused the mistake were nudged in the right direction.');
+    }else if(n===3){
+      did=G('Büyük ağı ve daha sade / yumuşatılmış ağı aynı sınavda karşılaştırdın.|You compared the huge model against a simpler or smoothed model on the exam.');
+      changed=L?.lastTrainAcc!=null&&L?.lastTestAcc!=null
+        ?G('Yeni sınavda doğruluk %'+L.lastTestAcc+' oldu (çalışma puanı %'+L.lastTrainAcc+').|Unseen exam accuracy reached '+L.lastTestAcc+'% (study score '+L.lastTrainAcc+'%).')
+        :(s?.testAcc?G('Görmediği sınav örneklerinde doğruluk %'+s.testAcc+' oldu.|Unseen exam accuracy reached '+s.testAcc+'%.') :'');
+      why=G('Çok büyük model hatalı örnekleri ezberler; daha sade model ana kuralı öğrenip sınavda daha iyi çalışır.|An oversized model memorises noisy errors; a simpler model learns the main rule.');
+    }else if(n===4&&L?.pointsLen){
+      did=G('Kendi '+L.pointsLen+' topunu ekleyip modeli 90 adım eğittin.|You placed your own '+L.pointsLen+' balls and trained for 90 steps.');
+      changed=G('Model senin toplarında %'+L.acc+' doğru ayırma sağladı.|The model sorted '+L.acc+'% of your balls correctly.');
+      why=G('Eklediğin topların yeri ve rengi, modelin çizdiği ayırma şeklini doğrudan belirledi.|The spots and colours you placed directly shaped how the model divided the space.');
+    }
+  }else if(slug==='galaxy'){
+    if(n===0){
+      did=G('Yıldızları en yakın mıknatısa bağlayıp mıknatısları grupların ortasına kaydırdın.|You linked stars to their nearest magnet and slid magnets to group centres.');
+      changed=L?.firstInertia!=null&&L?.inertia!=null
+        ?G(L.round+' turda toplam uzaklık '+L.firstInertia+' → '+L.inertia+' oldu ve 3 aile ayrıldı.|In '+L.round+' rounds, total distance dropped from '+L.firstInertia+' to '+L.inertia+' across 3 families.')
+        :G('Etiket olmadan 3 yıldız ailesi birbirinden ayrıldı.|Three star families separated cleanly without any labels.');
+      why=G('Mıknatıslar her turda kendi yıldızlarının ortasına yaklaştığı için doğal gruplar ortaya çıktı.|Moving each magnet to its stars’ centre naturally settles on the real groups.');
+    }else if(n===1){
+      did=G('En az 3 farklı mıknatıs sayısı (K) deneyip grafiği oluşturduktan sonra karar verdin.|You tested at least 3 magnet counts (K) on the chart and made your choice.');
+      changed=G('Grafikte büyük düşüşün durup çizginin düzleştiği kırılma noktasını (K=4) buldun.|You spotted the bend (K=4) where adding magnets stopped giving big gains.');
+      why=G('Gerçek grup sayısına ulaşınca yeni mıknatıs eklemek yıldızları neredeyse hiç yakınlaştırmaz.|Once you match the real group count, extra magnets barely reduce distances further.');
+    }else if(n===2){
+      did=G('Bir kelimenin yakın komşularını inceledin ve kelime oku deneyini çalıştırdın.|You checked a word’s close neighbours and ran a direction-arrow test.');
+      changed=G('Benzer anlamlı kelimelerin birbirine yakın durduğunu ve okun ilişkili kelimeye gittiğini gördün.|You saw related words sit close together and the arrow point to the matching word.');
+      why=G('Kelimeler harita üzerindeki konumlarla temsil edildiğinde benzerlik mesafe, ilişki ise yön olur.|When words sit on a map, closeness reflects similarity and arrows capture relationships.');
+    }else if(n===3&&L){
+      did=G('Radar yarıçapını '+L.radius+' değerine ayarlayıp kümelerin dışındaki yıldızları taradın.|You tuned the radar radius to '+L.radius+' to scan outside normal clusters.');
+      changed=G('4/4 aykırı yıldız yakalandı ve yanlış alarm 0’a indi.|All 4/4 outliers were caught with 0 false alarms.');
+      why=G('Dengeli bir eşik, normal yıldızları içeride bırakıp sıradışı olanları dışarıda yakalar.|A balanced threshold keeps normal stars inside while catching the unusual ones.');
+    }else if(n===4&&L){
+      did=G('Kendi '+L.pointsLen+' yıldızını yerleştirip '+L.kVal+' grup oluşturttun.|You placed '+L.pointsLen+' stars and grouped them into '+L.kVal+' clusters.');
+      changed=G('Yıldızlar yakınlıklarına göre '+L.kVal+' renge ayrıldı.|The stars split into '+L.kVal+' colour groups by closeness.');
+      why=G('Gruplama kuralı etiket bilmeden birbirine yakın duran yıldızları aynı takıma toplar.|Clustering gathers nearby stars into the same group without needing labels.');
+    }
+  }else if(slug==='sound'){
+    if(n===0){
+      did=G('En az 3 farklı enstrüman çalıp grafikteki çubukları karşılaştırdın.|You played at least 3 instruments and compared the bars.');
+      changed=G('Kalın seslerin sol, ince seslerin sağ çubukları yükselttiğini doğruladın.|You confirmed low pitches lift left bars and high pitches lift right bars.');
+      why=G('Her sesin kalınlık ve inceliği farklı frekans bantlarında tepe oluşturur.|Different pitches create peaks in different frequency bands.');
+    }else if(n===1&&(L?.correct!=null||(s?.cmdAcc||0)>0)){
+      did=G('Üç komutu öğretip modelin daha önce duymadığı 6 yeni kayıtta sınadın.|You taught all three commands and tested on 6 unseen recordings.');
+      changed=L?.correct!=null
+        ?G('Model yeni kayıtlarda '+L.correct+'/'+L.total+' (%'+L.testAcc+') doğru tanıdı.|The model recognised '+L.correct+'/'+L.total+' ('+L.testAcc+'%) unseen clips correctly.')
+        :G('Yeni kayıtlarda tanıma başarısı %'+s.cmdAcc+' olarak ölçüldü.|Recognition on unseen clips reached '+s.cmdAcc+'%.');
+      why=G('Üç komutun da ses izini öğrenen model, temiz ortamda yeni kayıtları eşleştirebildi.|Learning all three sound patterns let the model match unseen clips in low noise.');
+    }else if(n===2&&(L?.clarity||s?.clarity||0)>0){
+      const cl=L?.clarity||s.clarity;
+      did=G('Sol ve sağ kesim kaydırıcılarıyla uğultuyu ve cızırtıyı temizledin.|You used the low and high cut sliders to trim rumble and hiss.');
+      changed=G('Ses netliği %'+cl+' düzeyine çıktı.|Audio clarity reached '+cl+'%.');
+      why=G('Gürültülü uç bantları kesip melodinin bulunduğu orta bantları korumak sesi netleştirdi.|Cutting outer noise bands while keeping the middle melody bands cleared the sound.');
+    }else if(n===3){
+      did=G('Kendi nota dizini girip yapay besteciyi çalıştırdın.|You entered your note sequence and ran the AI composer.');
+      changed=G('Besteci senin geçiş sıklıklarına göre yeni bir 8 notalık melodi üretti.|The composer generated a new 8-note melody from your transitions.');
+      why=G('Sistem hangi notadan sonra hangisini sık çaldığını sayıp yeni melodiyi bu olasılıkla seçti.|The system counted which notes followed each other and picked new notes by those odds.');
+    }
+  }else if(slug==='diff'){
+    if(n===0){
+      did=G('Gürültü bulutunu 20. adımdan 0. adıma kadar temizleyip gözlemini doğruladın.|You denoised the cloud from step 20 down to 0 and verified what you saw.');
+      changed=G('Kalan gürültü %100 → %0 oldu ve şeklin çizgileri adım adım netleşti.|Noise dropped from 100% to 0% as the outline clarified step by step.');
+      why=G('Bu yöntem hazır bir resim açmaz; her adımda gürültüyü biraz azaltarak şekli ortaya çıkarır.|Rather than loading a saved photo, denoising removes a bit of noise each step.');
+    }else if(n===1){
+      did=G('İki saf şekli (%0 ve %100) ve ortadaki melez karışımı karşılaştırdın.|You compared both pure shapes (0% and 100%) alongside the hybrid blend.');
+      changed=G('Kaydırıcı ortadayken iki şeklin ortak özelliklerini taşıyan ara biçim oluştu.|In the middle range, a hybrid shape combined traits from both shapes.');
+      why=G('İki şeklin sayısal konumları arasında ilerleyince ara görünümler elde edilir.|Moving between two shape coordinates produces smooth in-between forms.');
+    }else if(n===2&&L){
+      did=G('Önce dengesiz bir ayar denedin, sonra istem gücü (CFG) kaydırıcısını '+L.cfg+' yaptın.|You tested an unbalanced setting first, then tuned prompt strength (CFG) to '+L.cfg+'.');
+      changed=G('Kalite puanı %'+L.score+' ile dengeli aralığa ulaştı.|Quality reached '+L.score+'% in the balanced zone.');
+      why=G('Çok düşük ayar şekli belirsiz, çok yüksek ayar ise aşırı keskin ve bozuk yapar; orta aralık denge kurar.|Too weak loses the prompt and too strong distorts it; the middle range balances both.');
+    }else if(n===3){
+      did=G('En az 3 farklı tohum numarası deneyip öncekine geri döndün.|You tested at least 3 different seed numbers and revisited an earlier one.');
+      changed=G('Farklı tohumlar yeni duruşlar üretti; aynı tohum birebir aynı koordinat imzasını geri verdi.|Different seeds produced fresh poses, while the same seed repeated the exact signature.');
+      why=G('Tohum numarası başlangıçtaki rastgeleliği sabitlediği için aynı sonuç tekrarlanabilir.|A seed locks the starting randomness so the exact same output can be repeated.');
+    }else if(n===4&&L){
+      did=G('Kendi şeklini, renk paletini ve dengeli ayarını seçip üretim yaptın.|You picked your own shape, palette, and balanced setting to generate artwork.');
+      changed=G('Üretilen eser %'+L.score+' kalite puanına ulaştı.|Your generated artwork reached '+L.score+'% quality.');
+      why=G('Şekil, renk stili ve uyum dengesi birlikte net ve tutarlı bir sonuç oluşturdu.|Combining shape, palette, and balanced guidance produced a crisp result.');
+    }
+  }else if(slug==='detective'){
+    if(n===0||n===1){
+      did=G('İki vakayı tarayıcıyla inceleyip kanıta göre karar verdin.|You inspected both cases with the scanner and decided from the evidence.');
+      changed=G('2/2 vaka doğru değerlendirildi; açık çelişki ile yetersiz kanıt ayrıldı.|2/2 cases evaluated correctly, separating clear contradictions from insufficient evidence.');
+      why=G('Görsel kanıt yeterli değilse kesin yargı vermek yerine kaynağı ayrıca doğrulamak gerekir.|When visual clues are unclear, checking the source is safer than guessing.');
+    }else if(n===2){
+      did=G('Üç kartta C2PA ve filigran taraması yapıp sonuçları sınıflandırdın.|You scanned all three cards for C2PA/watermarks and classified them.');
+      changed=G('3/3 kart doğru ayrıldı; eksik kayıt tek başına sahte sayılmadı.|3/3 cards sorted correctly without treating missing records as automatic fakes.');
+      why=G('Birçok platform kayıt bilgisini silebilir; bu yüzden eksik bilgi başka kanıtlarla doğrulanmalıdır.|Platforms often strip metadata, so missing records require extra verification.');
+    }else if(n===3){
+      did=G('Üç hesabın paylaşım hızı, tekrar ve gece hareketlerini karşılaştırdın.|You compared posting pace, repetition, and overnight activity across 3 accounts.');
+      changed=G('3/3 hesap davranış ipuçlarına göre doğru sınıflandırıldı.|3/3 accounts were classified correctly from behavioural clues.');
+      why=G('Tek bir işarete değil, birden fazla davranış ipucuna birlikte bakmak hatayı azaltır.|Combining several behavioural clues is more reliable than judging from one signal.');
+    }else if(n===4){
+      did=G('Dört vakada hem sahneyi hem paylaşım notunu birlikte inceledin.|You checked both the scene and the context note across 4 cases.');
+      changed=G('4/4 vaka kanıta göre doğru değerlendirildi.|4/4 cases were evaluated accurately from the evidence.');
+      why=G('Gerçek bir görüntü bile yanlış başlıkla paylaşılabilir; bağlam her zaman kontrol edilmelidir.|Even a real photo can be shared with a misleading caption, so context matters.');
+    }
+  }else if(slug==='fair'){
+    if(n===0&&L){
+      did=G('Eğitim verisindeki Grup B oranını %'+L.shareB+' düzeyine getirdin.|You raised Group B’s share in the training data to '+L.shareB+'%.');
+      changed=G('Kabul oranları %'+L.rateA+' ve %'+L.rateB+' oldu; fark '+L.gap+' yüzde puana indi.|Acceptance rates became '+L.rateA+'% vs '+L.rateB+'%, narrowing the gap to '+L.gap+' pp.');
+      why=G('İki gruptan da dengeli örnek gören model, gruplar arasında daha adil karar verdi.|Seeing balanced examples from both groups reduced the unfair gap.');
+    }else if(n===1&&L){
+      did=G('Loş ışıkta çekilen eğitim örneklerini '+L.dimSamples+' adede çıkardın.|You increased dim-light training examples to '+L.dimSamples+'.');
+      changed=G('Parlak (%'+L.rateA+') ve loş (%'+L.rateB+') ışık farkı '+L.gap+' yüzde puana düştü.|The gap between bright ('+L.rateA+'%) and dim ('+L.rateB+'%) dropped to '+L.gap+' pp.');
+      why=G('Farklı ışık ortamlarından örnek eklemek modelin loş ortamda da iyi çalışmasını sağladı.|Adding varied lighting examples helped the model perform well in dim light too.');
+    }else if(n===2&&L){
+      did=G('Başarı sütunlarını koruyup dolaylı önyargı taşıyan sütunu kapattın.|You kept achievement columns on and removed the indirect bias column.');
+      changed=G('Grup kabul farkı '+L.gap+' yüzde puana indi.|The acceptance gap dropped to '+L.gap+' percentage points.');
+      why=G('Semt adı kapalı olsa bile servis süresi gibi başka bir bilgi aynı önyargıyı taşıyabilir.|Even without neighbourhood name, another linked clue like commute time can carry bias.');
+    }else if(n===3){
+      did=G('6 veri kartını görev için gerekli olup olmamasına göre ayırdın.|You sorted all 6 data cards by whether they are needed for the task.');
+      changed=G('6/6 kart doğru ayrıldı: kimlik bilgileri engellendi, anonim başarı verileri korundu.|6/6 cards sorted: personal identity info blocked while anonymous learning data remained.');
+      why=G('Yalnızca iş için gerçekten gereken bilgiyi toplamak kişisel gizliliği korur.|Collecting only what the task truly needs protects student privacy.');
+    }else if(n===4&&L){
+      did=G('Kararsız vakalar için insan inceleme oranını %'+L.band+' olarak ayarladın.|You set human review to '+L.band+'% for borderline cases.');
+      changed=G('Haksız otomatik hata %'+L.autoError+' düzeyine indi; öğretmen iş yükü %'+L.humanLoad+' kaldı.|Unfair auto-errors fell to '+L.autoError+'% while teacher workload stayed at '+L.humanLoad+'%.');
+      why=G('Emin olunmayan kararları insana yönlendirmek hem hataları azaltır hem iş yükünü dengeler.|Routing uncertain decisions to a human lowers errors without overwhelming reviewers.');
+    }
+  }else if(slug==='swarm'){
+    if(n===0&&(L?.harmony||s?.harmony||0)>0){
+      const har=L?.harmony||s.harmony;
+      did=G('Ayrılma, hizalanma ve birlik kaydırıcılarını birlikte dengeledin.|You balanced Separation, Alignment, and Cohesion together.');
+      changed=G('Çarpışma riski kalktı ve sürü uyumu %'+har+' düzeyine çıktı.|Collision risk cleared and flock harmony reached '+har+'%.');
+      why=G('Üç basit yerel kural dengelendiğinde tüm sürü tek bir takım gibi uçabiliyor.|Balancing three simple local rules lets the whole flock fly together smoothly.');
+    }else if(n===1){
+      did=G('Fırtına sensörünü açıp kaçınma yarıçapını güvenli mesafeye genişlettin.|You enabled the storm sensor and widened the avoidance distance.');
+      changed=G('Fırtına çarpışmaları 0’a indi ve filo güvenliği %100 oldu.|Storm collisions dropped to 0 with 100% fleet safety.');
+      why=G('Engeli yeterince uzaktan algılamak dronlara zamanında yön değiştirme payı verdi.|Detecting hazards early enough gave drones time to steer clear.');
+    }else if(n===2&&L?.stepsUsed){
+      did=G('Sensör, güvenli mesafe ve paralel görev paylaşımıyla kurtarma uçuşunu çalıştırdın.|You simulated the rescue flight with sensing, safe margin, and parallel sharing.');
+      changed=G(L.rescuedCount+'/4 hedefe 0 çarpışmayla '+L.stepsUsed+' adımda ulaşıldı.|Reached '+L.rescuedCount+'/4 targets with 0 collisions in '+L.stepsUsed+' steps.');
+      why=G('Güvenli kaçınma çarpışmaları önledi, işi paralel bölmek ise tüm hedefleri zamanında bitirdi.|Safe avoidance prevented hits while splitting work finished every target in time.');
+    }else if(n===3&&s?.final13?.tests?.length>=2){
+      const [a,b]=s.final13.tests;
+      did=G('Aynı 8 örnekte A ve B kurallarını sınayıp etik önlemlerle raporladın.|You tested rules A and B on the same 8 cases and created your safeguarded report.');
+      changed=G('A kuralı '+a.right+'/8, B kuralı '+b.right+'/8 doğru sonuç verdi.|Rule A scored '+a.right+'/8 and rule B scored '+b.right+'/8.');
+      why=G('İki kuralı aynı örneklerde karşılaştırmak hangi hatanın azalıp hangisinin arttığını net gösterir.|Comparing two rules on identical cases reveals which errors shrink or grow.');
+    }else if(n===4&&L?.t2!=null){
+      did=G('2, 8 ve 14 dronluk filoları deneyip süre kazançlarını karşılaştırdın.|You tested 2, 8, and 14 drones and compared scan-time gains.');
+      changed=G('Tarama süresi '+L.t2+' sn → '+L.t8+' sn → '+L.t14+' sn oldu.|Scan time changed from '+L.t2+' s → '+L.t8+' s → '+L.t14+' s.');
+      why=G('Daha fazla drone işi hızlandırır ama sayı arttıkça koordinasyon payı kazancı yavaşlatır.|More drones speed up scanning, though coordination slows additional gains.');
+    }
   }
 
   if(!did){
-    did=detail
-      ?G('Görevin deneyini çalıştırıp sonucu kontrol ettin ('+detail+').|You ran the task experiment and verified the outcome ('+detail+').')
-      :G('Bu görevin deney adımlarını tamamladın.|You completed this mission’s experiment steps.');
+    did=G('Bu görevin deney adımlarını çalıştırıp sonucu kontrol ettin.|You ran this mission’s experiment steps and checked the result.');
   }
   if(!changed){
-    if(slug==='rl'&&n===0&&(s?.episodes||0)>0){
-      changed=G(s.episodes+' tur eğitim sonrası ajan bayrağa ulaştı'+(s.goalRate!=null?' (son turlarda %'+s.goalRate+')':'')+'.|After '+s.episodes+' episodes, the agent reached the flag'+(s.goalRate!=null?' ('+s.goalRate+'% recent)':'')+'.');
-    }else if(slug==='brain'&&n===0&&(s?.bestAcc||0)>0){
-      changed=G('Ağırlık güncellemeleriyle doğruluk %'+s.bestAcc+' düzeyine çıktı.|Weight updates raised accuracy to '+s.bestAcc+'%.');
-    }else if(slug==='sound'&&n===1&&(s?.cmdAcc||0)>0){
-      changed=G('Yeni kayıtlarda tanıma başarısı %'+s.cmdAcc+' olarak ölçüldü.|Recognition on unseen clips reached '+s.cmdAcc+'%.');
-    }else if(slug==='sound'&&n===2&&(s?.clarity||0)>0){
-      changed=G('Frekans kesimleriyle netlik puanı %'+s.clarity+' oldu.|Frequency filtering raised clarity to '+s.clarity+'%.');
-    }else if(slug==='swarm'&&n===0&&(s?.harmony||0)>0){
-      changed=G('Sürü kuralları dengelenince uyum puanı %'+s.harmony+' oldu.|Balancing flock rules reached '+s.harmony+'% harmony.');
-    }else if(detail){
-      changed=G('Canlı deney ölçümü kaydedildi: '+detail+'.|Live experiment measurement recorded: '+detail+'.');
+    if(n===5&&(s?.duelDone||L?.ran)){
+      changed=G('İki yöntem arasındaki farkı sonuç ekranında karşılaştırıp doğru çıkarımı yaptın.|You compared both approaches on screen and drew the right conclusion.');
+    }else if(ev?.detail&&!/\bep\b|MLP|r=|->/i.test(String(ev.detail))){
+      changed=G('Canlı deney sonucu kaydedildi: '+String(ev.detail).trim()+'.|Live experiment result recorded: '+String(ev.detail).trim()+'.');
     }else{
-      changed=G('Bu oturumda kayıtlı canlı ölçüm yok; yeni bir deneme çalıştırarak değişimi gözlemleyebilirsin.|No live run metric is stored in this session; rerun a trial to inspect live changes.');
+      changed=G('Bu oturumda kayıtlı canlı sayı yok; yeni bir deneme çalıştırarak değişimi tekrar görebilirsin.|No live run metric is stored in this session; rerun a trial to watch live changes.');
     }
   }
-  return {did,changed,why:G(card[2])};
+  if(!why){
+    why=G(card[2]);
+  }
+  return {did,changed,why,tech:G(card[2])};
 }
 
 function K9Coach({n,steps,mission,show,paused,initialHint,select}){
   const h=x.createElement,{idx,s,group}=pd(),slug=ff[idx];
   const card=k9Cards[slug][n],[first,example,summary,explain]=card,done=gf(s,n);
+  const liveKey=slug+':'+n;
+  const [,bumpLive]=x.useState(0);
   const [folded,fold]=x.useState(false),[idle,ask]=x.useState(false);
   const [info,update]=x.useState({misses:0,level:0,notice:'',control:'',why:''});
   const [jump,request]=x.useState(0),[missing,warn]=x.useState(false),[peek,setPeek]=x.useState(false);
   const [whereNote,setWhereNote]=x.useState('');
-  const box=x.useRef(null),pressed=x.useRef(null),retry=x.useRef(null),handled=x.useRef(0);
+  const box=x.useRef(null),pressed=x.useRef(null),retry=x.useRef(null),handled=x.useRef(0),justChecked=x.useRef(false);
+
+  x.useLayoutEffect(()=>{
+    const onLive=key=>{if(key===liveKey)bumpLive(v=>v+1)};
+    k9LiveSubs.add(onLive);
+    return ()=>k9LiveSubs.delete(onLive);
+  },[liveKey]);
+
+  const live=k9ReadLive(slug,n);
+  const resolved=k9ResolveGuide(slug,n,s,done,live);
+  const activeStep=resolved.activeIndex;
+  const current=resolved.current;
+  const stepSpec=current
+    ?{tab:current.tab,subtab:current.subtab,query:current.query||'',altQuery:current.altQuery,running:current.running}
+    :{query:first};
   const level=done?0:info.level,offer=idle&&!done&&!paused;
-  const activeStep=k9ActiveStep(slug,n,s,done);
-  const stepSpec=k9StepSpec(slug,n,activeStep,first,s);
   const stage=()=>box.current?.closest('.k8work')?.querySelector('.k8stage');
+
+  // Reset hint progression cleanly whenever the active step changes (progress, reset, phase shift),
+  // without wiping out a graded miss reported during the exact same user click (e.g. auto-enabling a scanner).
+  const prevStepKey=x.useRef(resolved.stepKey);
+  x.useEffect(()=>{
+    if(prevStepKey.current!==resolved.stepKey){
+      prevStepKey.current=resolved.stepKey;
+      if(justChecked.current){justChecked.current=false;return}
+      retry.current=null;
+      warn(false);
+      setWhereNote('');
+      update(prev=>prev.level||prev.misses||prev.control?{misses:0,level:0,notice:'',control:'',why:''}:prev);
+    }
+  },[resolved.stepKey]);
+
+  // Clear transient missing/where notes when returning from paused extra activities.
+  x.useEffect(()=>{
+    if(!paused){warn(false);setWhereNote('')}
+  },[paused]);
+
   x.useLayoutEffect(()=>{
     if(done||paused)return;
     const pane=stage();
-    const remember=e=>{pressed.current=e.target.closest?.('button,select,input,textarea')||null};
+    const remember=e=>{justChecked.current=false;pressed.current=e.target.closest?.('button,select,input,textarea')||null};
     pane?.addEventListener('click',remember,true);
     const listener={n,receive:action=>{
+      justChecked.current=!action.correct;
       retry.current=action.correct?null:pressed.current;
       ask(false);warn(false);fold(false);
       update(prev=>k9Transition(prev,action));
@@ -598,6 +1252,11 @@ function K9Coach({n,steps,mission,show,paused,initialHint,select}){
     const explicit=jump!==handled.current;
     handled.current=jump;
     if(paused||done||folded||(!explicit&&level!==2))return;
+    if(stepSpec.running&&!info.control){
+      setWhereNote(k9WhereCopy(stepSpec,null));
+      warn(false);
+      return;
+    }
     const pane=stage();
     let cancelled=false,cleanupHighlight=null,timers=[];
     const finish=node=>{
@@ -606,14 +1265,15 @@ function K9Coach({n,steps,mission,show,paused,initialHint,select}){
       warn(!node);
       if(node)cleanupHighlight=k9Highlight(node,explicit);
     };
+    const needTabSwitch=!!(explicit&&!info.control&&pane&&(stepSpec.tab||stepSpec.subtab));
     let node=k9Target(pane,stepSpec,info,retry.current);
-    if(!node&&!info.control&&pane){
+    if(!node&&!info.control&&pane&&stepSpec.query){
       const hiddenNode=k9Find(pane,stepSpec.query,true);
       if(hiddenNode&&k9OpenDetails(hiddenNode,pane)){
         node=k9Find(pane,stepSpec.query,false);
       }
     }
-    if(node||!explicit||info.control||!pane||(!stepSpec.tab&&!stepSpec.subtab)){
+    if(node||!needTabSwitch){
       finish(node);
       return ()=>{cancelled=true;cleanupHighlight?.()};
     }
@@ -628,12 +1288,12 @@ function K9Coach({n,steps,mission,show,paused,initialHint,select}){
         timers.push(setTimeout(()=>{
           if(cancelled)return;
           let found=k9Target(pane,stepSpec,info,retry.current);
-          if(!found){const hid=k9Find(pane,stepSpec.query,true);if(hid&&k9OpenDetails(hid,pane))found=k9Find(pane,stepSpec.query,false)}
+          if(!found&&stepSpec.query){const hid=k9Find(pane,stepSpec.query,true);if(hid&&k9OpenDetails(hid,pane))found=k9Find(pane,stepSpec.query,false)}
           finish(found);
         },45));
       }else{
         let found=k9Target(pane,stepSpec,info,retry.current);
-        if(!found){const hid=k9Find(pane,stepSpec.query,true);if(hid&&k9OpenDetails(hid,pane))found=k9Find(pane,stepSpec.query,false)}
+        if(!found&&stepSpec.query){const hid=k9Find(pane,stepSpec.query,true);if(hid&&k9OpenDetails(hid,pane))found=k9Find(pane,stepSpec.query,false)}
         finish(found);
       }
     };
@@ -646,7 +1306,7 @@ function K9Coach({n,steps,mission,show,paused,initialHint,select}){
       finish(null);
     }
     return ()=>{cancelled=true;timers.forEach(clearTimeout);cleanupHighlight?.()};
-  },[info,jump,paused,done,folded,activeStep,U.settings.lang]);
+  },[info,jump,paused,done,folded,resolved.stepKey,U.settings.lang]);
 
   function more(){
     ask(false);fold(false);warn(false);
@@ -658,24 +1318,30 @@ function K9Coach({n,steps,mission,show,paused,initialHint,select}){
   }
   function locate(){ask(false);fold(false);request(i=>i+1)}
 
-  const stepLabels=['İlk adım|First step','Sonraki adım|Next step','Başarı ölçütü|Success check'];
   const title=G(done?'Görev özeti|Mission summary':offer?'Yardım ister misin?|Need a hand?':
     level===3?'İpucu 3/3 · Benzer örnek|Hint 3/3 · Similar example':
     level===2?'İpucu 2/3 · Aracın yeri|Hint 2/3 · Tool location':
     level===1&&info.misses?'Tekrar düşün|Try again':level===1?'İpucu 1/3 · Neye bakmalı?|Hint 1/3 · What to look at':
     info.notice==='progress'?'Doğru adım|Good step':'Şimdiki adım|Current step');
   const btn=(text,click,cls='')=>h('button',{type:'button',className:cls,onClick:click},G(text));
-  const hint1=info.misses?(info.why||explain||mission[3]):mission[3];
+  const hint1=info.misses?(info.why||explain||mission[3]):(current?.hint1||mission[3]);
   const level2Text=info.misses
     ?G(hint1)+' '+(whereNote||k9WhereCopy(stepSpec,null))
     :(whereNote||k9WhereCopy(stepSpec,null));
   const bubbleHeading=G(level===3?'Benzer örnek (farklı değerlerle)|Similar example (different values)':
     level===2&&!missing?'Aracın yeri|Tool location':
     info.misses?'Kontrol noktası|Check this':'Neye bakmalı?|What to look at');
-  const debrief=done?k9LiveDebrief(slug,n,s,card,idx):null;
+  const debrief=done?k9LiveDebrief(slug,n,s,card,idx,live):null;
   const next=done?Academy.nextMission(s,n):null;
-  const nextLabel=next==null?'Görev seç|Choose mission':next>=Academy.coreCount?'Ek deney (isteğe bağlı)|Extra (optional)':'Sonraki görev|Next mission';
+  const nextLabel=next==null
+    ?G('Görev seç|Choose mission')
+    :next>=Academy.coreCount
+      ?G(Academy.missionLabel(next))+' ('+G('isteğe bağlı|optional')+')'
+      :G('Sonraki: |Next: ')+G(Academy.missionLabel(next));
   const attention=offer||done||info.notice==='checked';
+  const doneSteps=resolved.steps.slice(0,activeStep);
+  const futureSteps=resolved.steps.slice(activeStep+1);
+  const say=str=>typeof k7LabText==='function'?k7LabText(str):G(str);
 
   return h('section',{ref:box,className:'k9coach'+(done?' k9done':''),'data-level':level,'data-step':activeStep,'aria-label':G('Koda rehberi|Koda guide')},
     h('button',{type:'button',className:'k9head','aria-expanded':!folded,onClick:()=>{fold(!folded);ask(false);setPeek(false)}},
@@ -695,27 +1361,38 @@ function K9Coach({n,steps,mission,show,paused,initialHint,select}){
         !done&&level>0&&h('div',{className:'k9bubble'},
           h('b',null,bubbleHeading),
           h('p',null,level===3?G(example):level===2?level2Text:G(hint1))),
+        !done&&level===0&&stepSpec.running&&whereNote&&h('p',{className:'k9starter'},whereNote),
         missing&&!done&&h('p',{className:'k9missing'},G('Bu adımın aracı şu an görünmüyor veya kilitli. Görevin başlangıç ekranını veya açık paneli kontrol et.|This step’s control is currently out of view or unavailable. Check the starting screen or open panel.'))),
-      !done&&h('ol',{className:'k9steps',hidden:!!level},
-        steps.map((step,i)=>{
-          const isDone=i<activeStep, isNow=i===activeStep;
-          return h('li',{key:i,className:isDone?'isDone':isNow?'isNow':'isNext','aria-current':isNow?'step':undefined},
-            h('span',{'aria-hidden':true},isDone?'✓':i+1),
+      !done&&h('div',{className:'k9flow',hidden:!!level},
+        h('div',{className:'k9progRow'},
+          h('span',{className:'k9progPill'},resolved.progress),
+          resolved.goal&&h('small',{className:'k9goalHint'},G('Hedef: |Goal: '),say(resolved.goal))),
+        h('ol',{className:'k9steps'},
+          doneSteps.map((st,i)=>h('li',{key:st.id+'-'+i,className:'isDone'},
+            h('span',{'aria-hidden':true},'✓'),
+            h('div',null,h('strong',null,say(st.text))))),
+          current&&h('li',{key:current.id,className:'isNow','aria-current':'step'},
+            h('span',{'aria-hidden':true},activeStep+1),
             h('div',null,
-              h('strong',null,G(stepLabels[i]),isDone?' · '+G('Tamamlandı|Done'):''),
-              isNow&&h('p',null,G(step)),
-              !isNow&&!isDone&&h('p',{className:'k9queued'},G(i===2?'Tamamlama ölçütü: |Goal: ':'Sıradaki: |Next: ')+G(step))));
-        })),
-      !done&&!level&&initialHint&&h('p',{className:'k9starter'},G(mission[3])),
+              h('strong',null,G('Şimdi yap|Do now')),
+              h('p',null,say(current.text))))),
+        futureSteps.length>0&&h('details',{className:'k9upcoming'},
+          h('summary',null,G('Sonraki adımlar|Upcoming steps'),' (',futureSteps.length,')'),
+          h('ol',{className:'k9futureList'},
+            futureSteps.map((st,i)=>h('li',{key:st.id+'-f'+i},
+              h('span',{'aria-hidden':true},activeStep+2+i),
+              h('span',null,say(st.text))))))),
+      !done&&!level&&initialHint&&h('p',{className:'k9starter'},say(mission[3])),
       !done&&!offer&&h('div',{className:'k9buttons'},
         level<3&&btn(level===0?'İpucu al|Get a hint':level===1?'Vurgula|Highlight':'Örnek gör|See example',more,'k9primary'),
         btn('Yerini göster|Show me',locate),
         level>0&&btn('Adımlar|Steps',reset)),
       done&&h('div',{className:'k9buttons k9doneActions'},
-        typeof select==='function'&&btn(nextLabel,()=>next==null?show('steps'):select(next),'k9primary'),
+        typeof select==='function'&&h('button',{type:'button',className:'k9primary',onClick:()=>next==null?show('steps'):select(next)},nextLabel),
         btn('İsteğe bağlı gözlem|Optional note',()=>show('journal'))),
       (level>0||done)&&h('details',{className:'k9think'},
-        h('summary',null,G('Sence neden?|Why do you think so?')),
+        h('summary',null,G(done?'Teknik açıklama ve düşünme sorusu|Technical note & reflection':'Sence neden?|Why do you think so?')),
+        done&&debrief&&debrief.tech&&h('p',{className:'k9tech'},h('b',null,G('Teknik ayrıntı: |Technical note: ')),debrief.tech),
         h('p',null,G(mission[2])),group.level===2&&h('p',null,G(oF[idx].upper)),
         btn('Defterime yaz|Write in notebook',()=>show('journal')))),
     attention&&peek&&!paused&&!folded&&h('div',{className:'k9peek'},

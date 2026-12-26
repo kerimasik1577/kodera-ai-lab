@@ -7,13 +7,13 @@ const k8CardDesc = [
   'Sözcük olasılıklarını ve sıcaklığı sına, iddiaları belgelerle doğrula ve mini metin modelini dene.|Test word probabilities and temperature, verify claims with sources and try your own mini text model.',
   'Klipleri izle, önerilerin nasıl değiştiğini keşfet ve kendi akış kurallarını tasarla.|Watch clips, see why recommendations change and design your own feed rules.',
   'Ödül ve ceza ile öğrenen bir ajanı eğit, keşif oranını sına ve kendi parkurunu tasarla.|Train an agent with rewards and penalties, test exploration and design your own arena.',
-  '3B sinir ağında katmanları ayarla, geri yayılımı izle ve aşırı öğrenmeyi test et.|Tune neural net layers in 3D, watch backpropagation and test overfitting.',
-  'Etiketsiz yıldızları 3B mıknatıslarla grupla, kelime vektörlerini gez ve 3B radarla aykırıları yakala.|Group unlabeled stars with 3D magnets, explore word vectors and catch anomalies with a 3D radar.',
-  '3B frekans grafiğinde sesleri incele, örnek komutları sınıflandır, gürültüyü filtrele ve melodi bestele.|Inspect sound frequencies in 3D, classify sample commands, filter noise and compose melodies.',
-  'Saf 3B gürültü bulutundan adım adım şekiller çıkar, kavramları karıştır ve CFG ayarını keşfet.|Denoise 3D point clouds into shapes, blend latent concepts and tune prompt CFG live.',
-  '3B güneş gölgelerini, ayna yansımalarını, C2PA filigranını ve bot sürülerini inceleyip sahteleri yakala.|Inspect 3D shadow physics, mirrors, C2PA watermarks and bot swarms to spot fakes.',
-  '3B Adalet Terazisi’nde önyargılı veriyi düzelt, gizli ipuçlarını bul ve kişisel verileri kalkanla koru.|Fix biased datasets on a 3D Justice Scale, catch proxy leaks and guard private data.',
-  '3B Eko-Ada’da sürü dronlarını Boids kurallarıyla yönet, fırtınadan kaçın ve final projeni kur.|Guide swarm drones on a 3D Eco-Island with Boids rules, avoid storms and build your final project.'
+  'Yapay sinir ağında katmanları ayarla, hataların nasıl düzeltildiğini izle ve aşırı öğrenmeyi test et.|Tune neural network layers, watch how errors are corrected and test overfitting.',
+  'Etiketsiz yıldızları mıknatıslarla grupla, kelime ilişkilerini gez ve radarla aykırıları yakala.|Group unlabeled stars with magnets, explore word relationships and catch anomalies with a radar.',
+  'Frekans grafiğinde sesleri incele, örnek komutları sınıflandır, gürültüyü filtrele ve melodi bestele.|Inspect sound frequencies, classify sample commands, filter noise and compose melodies.',
+  'Gürültü bulutundan adım adım şekiller çıkar, kavramları karıştır ve istem gücü ayarını keşfet.|Denoise point clouds into shapes step by step, blend concepts and explore prompt guidance.',
+  'Güneş gölgelerini, ayna yansımalarını, C2PA filigranını ve bot davranışlarını inceleyip kanıtları değerlendir.|Inspect shadow physics, mirror reflections, C2PA watermarks and bot behaviour to weigh evidence.',
+  'Adalet Terazisi’nde önyargılı veriyi düzelt, gizli ipuçlarını bul ve kişisel verileri kalkanla koru.|Fix biased datasets on the Justice Scale, catch hidden proxy leaks and protect private data.',
+  'Eko-Ada’da sürü dronlarını iş birliği kurallarıyla yönet, fırtınadan kaçın ve final projeni kur.|Guide swarm drones on Eco-Island with flocking rules, avoid storms and build your final project.'
 ];
 
 const k8Units = [
@@ -121,7 +121,7 @@ function k8Resume(ctx,last){
 }
 
 function k8MissionLabel(lab,mission){
-  return G(mission<Academy.coreCount?'Görev |Mission ':'Ek deney |Extra ')+(mission+1)+' · '+G(hf[lab][mission][0]);
+  return G(Academy.missionLabel(mission))+' · '+G(hf[lab][mission][0]);
 }
 
 function k8ResumeTitle(last,user){
@@ -257,7 +257,15 @@ function ep(){
   const lab=today?.lab??optionalExtra?.lab??last?.lab??0;
   const week=k7Weeks.indexOf(lab)+1;
   const hasShortcuts=!!(separateResume||separateClass);
-  const primaryLabel=today?(returning?'Öğrenmeye devam et|Continue learning':'Derse başla|Start lesson'):'Gelişimimi gör|Review progress';
+  const primaryLabel=today
+    ?(separateResume
+      ?'Bugünkü derse başla|Start today’s lesson'
+      :mergesResume
+        ?'Öğrenmeye devam et|Continue learning'
+        :returning
+          ?'Bugünkü derse başla|Start today’s lesson'
+          :'Derse başla|Start lesson')
+    :'Gelişimimi gör|Review progress';
   const startPrimary=()=>{
     if(today){
       if(mergesResume&&last)k8Resume(ctx,last);
@@ -297,14 +305,14 @@ function ep(){
           h('div',{className:'k8actions'},
             action(primaryLabel,startPrimary,'k8start'),
             optionalExtra&&h('button',{type:'button',className:'k8how k8optBtn',onClick:()=>k8Open(ctx,optionalExtra.lab,optionalExtra.mission)},
-              G('İsteğe bağlı ek deney|Optional extra'),': ',k7LabText(pf[optionalExtra.lab][0]),' · ',G('Ek |Extra '),optionalExtra.mission+1,h(F,{'aria-hidden':true})),
+              G('İsteğe bağlı ek deney|Optional extra'),': ',k7LabText(pf[optionalExtra.lab][0]),' · ',G(Academy.missionLabel(optionalExtra.mission)),h(F,{'aria-hidden':true})),
             h('button',{type:'button',className:'k8how',onClick:()=>setHelp(true)},h(li,{'aria-hidden':true}),G('Nasıl oynanır?|How to play'))))),
       hasShortcuts&&h('div',{className:'k8shortcuts'},
         separateResume&&h('section',{className:'k8resumeCard'},
-          tag(xt,'Kaldığım yerden devam et|Continue where I left off'),
+          tag(xt,'Kaldığım görev|Where I left off'),
           subTitle(separateResume.lab,k8ResumeTitle(separateResume,user)),
           h('div',{className:'k8actions'},
-            action('Devam et|Resume',()=>k8Resume(ctx,separateResume)),
+            action('Kaldığım göreve dön|Return to my mission',()=>k8Resume(ctx,separateResume)),
             h('small',null,'⏳ ',G('Devam ediyor|In progress')))),
         separateClass&&h('section',{className:'k8classCard'},
           tag(or,'Sınıf görevim|My class assignment'),

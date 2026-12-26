@@ -5,19 +5,23 @@
 .k9head span:last-of-type{font-size:1.25rem}
 .k9head small{display:block;font-size:.8rem;line-height:1.35;font-weight:640}
 .k9done .k9head,.k9done .k9bubble{background:var(--successBg);color:var(--success)}
-.k9coach ol[hidden],.k8tools:empty{display:none}
-.k9coach ol{margin:11px 0;gap:8px}
+.k9coach ol[hidden],.k9flow[hidden],.k8tools:empty{display:none}
+.k9progRow{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 8px;margin:8px 0 4px}
+.k9progPill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:var(--pale);color:var(--ac);font-size:.76rem;font-weight:800;white-space:nowrap}
+.k9goalHint{font-size:.78rem;line-height:1.35;color:var(--muted);flex:1 1 150px}
+.k9coach ol{margin:7px 0;gap:6px}
 .k9steps li{padding:8px 9px;border-radius:11px;border:1px solid transparent}
-.k9steps li.isNow{background:var(--pale);border-color:color-mix(in srgb,var(--ac) 30%,var(--paper))}
+.k9steps li.isNow{background:var(--pale);border-color:color-mix(in srgb,var(--ac) 34%,var(--paper))}
 .k9steps li.isNow>span{background:var(--solid);color:white}
-.k9steps li.isDone{opacity:.76;padding:4px 9px}
+.k9steps li.isDone{opacity:.76;padding:3px 9px}
 .k9steps li.isDone>span{background:var(--successBg);color:var(--success)}
-.k9steps li.isDone strong{color:var(--success);font-size:.84rem}
-.k9steps li.isDone p{font-size:.82rem;text-decoration:line-through;color:var(--muted)}
-.k9steps li.isNext{opacity:.7;padding:4px 9px}
-.k9steps li.isNext>span{background:var(--sub);color:var(--muted)}
-.k9steps li.isNext strong{color:var(--muted);font-size:.84rem}
-.k9steps li.isNext .k9queued{font-size:.82rem;color:var(--muted)}
+.k9steps li.isDone strong{color:var(--success);font-size:.8rem;font-weight:650;text-decoration:line-through}
+.k9upcoming{margin:4px 0 8px;font-size:.81rem;color:var(--muted)}
+.k9upcoming summary{cursor:pointer;font-weight:700;padding:3px 2px;color:var(--muted)}
+.k9futureList{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:4px}
+.k9futureList li{display:flex;align-items:flex-start;gap:7px;padding:3px 6px;border-radius:8px;background:var(--sub);font-size:.8rem;line-height:1.35;color:var(--muted)}
+.k9futureList li>span:first-child{min-width:18px;height:18px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:var(--paper);font-size:.72rem;font-weight:700;flex:0 0 auto}
+.k9tech{font-size:.84rem;color:var(--muted)}
 .k9coach .k9bubble,.k9offer{padding:10px 12px;margin:9px 0;border-radius:5px 13px 13px;background:var(--sub);font-size:.91rem;line-height:1.45}
 .k9bubble b,.k9offer strong{color:var(--ac)}
 .k9debrief dl{margin:0;display:grid;gap:7px}

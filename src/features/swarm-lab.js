@@ -10,6 +10,16 @@ function swarmBoidsTab({ s, u, go }) {
   let [coh, setCoh] = x.useState(20);
   let [expanded, setExpanded] = x.useState(!1);
   let ev = SW.evalBoidsHarmony(sep, ali, coh);
+  typeof k9UseLive === "function" && k9UseLive("swarm", 0, {
+    sep: sep,
+    ali: ali,
+    coh: coh,
+    sepSafe: ev.sepSafe,
+    aliOk: ev.aliOk,
+    cohOk: ev.cohOk,
+    harmony: ev.harmony,
+    solved: ev.solved
+  });
 
   function updateBoids(ns, na, nc) {
     setSep(ns);
@@ -75,6 +85,12 @@ function swarmAvoidTab({ s, u, go }) {
   let [rad, setRad] = x.useState(0.75);
   let [expanded, setExpanded] = x.useState(!1);
   let ev = SW.evalStormSafety(rad, sensorOn);
+  typeof k9UseLive === "function" && k9UseLive("swarm", 1, {
+    sensorOn: sensorOn,
+    collisions: ev.collisions,
+    safetyPct: ev.safetyPct,
+    solved: ev.solved
+  });
 
   function update(nextRad, nextSen) {
     setRad(nextRad);
@@ -144,6 +160,17 @@ function swarmRescueTab({ s, u, go }) {
   x.useEffect(() => clearTimers, []);
 
   let doneCnt = mask.filter(Boolean).length;
+  typeof k9UseLive === "function" && k9UseLive("swarm", 2, {
+    sensorOn: sensorOn,
+    avoidRadius: avoidRadius,
+    strategy: strategy,
+    launching: launching,
+    ran: !!lastRun,
+    rescuedCount: lastRun ? lastRun.rescuedCount : 0,
+    collisions: lastRun ? lastRun.collisions : 0,
+    stepsUsed: lastRun ? lastRun.stepsUsed : 0,
+    solved: !!(lastRun && lastRun.solved)
+  });
 
   function launchRescue() {
     if (launching) return;
@@ -229,6 +256,7 @@ function swarmRescueTab({ s, u, go }) {
           W.jsx(bd, { label: "Kaçınma Yarıçapı|Avoidance Radius", value: +avoidRadius.toFixed(2), min: 0.6, max: 1.8, step: 0.05, format: v => Number(v).toFixed(2) + " m", set: v => { setAvoidRadius(v); setLastRun(null); } }),
           W.jsxs("div", {
             className: "line wrapLine",
+            "data-k9-group": "swarm-rescue-strategy",
             children: [
               W.jsx("button", { type: "button", className: strategy === "single" ? "activeTab" : "", onClick: () => { setStrategy("single"); setLastRun(null); }, children: G("Tek Drone (Sıralı)|Solo Drone (Sequential)") }),
               W.jsx("button", { type: "button", className: strategy === "parallel" ? "accent" : "", onClick: () => { setStrategy("parallel"); setLastRun(null); }, children: G("Paralel Sürü Paylaşımı|Parallel Swarm Split") })
@@ -366,6 +394,14 @@ function swarmScaleTab({ s, u }) {
   let t2 = SW.evalSwarmScale(2).scanSec;
   let t8 = SW.evalSwarmScale(8).scanSec;
   let t14 = SW.evalSwarmScale(14).scanSec;
+  let nextSize = [2, 8, 14].find(n => !tried.has(n));
+  typeof k9UseLive === "function" && k9UseLive("swarm", 4, {
+    triedCount: tried.size,
+    nextLabel: nextSize ? nextSize + " Drone" : "",
+    t2: t2,
+    t8: t8,
+    t14: t14
+  });
 
   function pickCount(n) {
     setCnt(n);
@@ -423,6 +459,7 @@ function swarmScaleTab({ s, u }) {
           (tried.size >= 3 || gf(s, 4)) &&
             W.jsxs("div", {
               className: "socFlow",
+              "data-k9-group": "swarm-scale-obs",
               children: [
                 W.jsx("small", { children: G("Ölçülen süreler|Measured times") + ": 2 Drone = " + t2 + " sn · 8 Drone = " + t8 + " sn · 14 Drone = " + t14 + " sn" }),
                 W.jsx("b", { children: G("Gözlem kontrolü: Drone sayısını 2 → 8 → 14 yaptığında süre nasıl değişti?|Observation check: How did scan time change from 2 → 8 → 14 drones?") }),
@@ -462,6 +499,11 @@ function swarmDuelTab({ s, u }) {
 
   let soloSim = SW.simulateRescueMission({ sensorOn: !0, avoidRadius: 1.4, strategy: "single" });
   let swarmSim = SW.simulateRescueMission({ sensorOn: !0, avoidRadius: 1.4, strategy: "parallel" });
+  typeof k9UseLive === "function" && k9UseLive("swarm", 5, {
+    ran: ran,
+    soloRescued: soloSim.rescuedCount,
+    swarmRescued: swarmSim.rescuedCount
+  });
 
   return W.jsxs("div", {
     className: "socFlow",
@@ -505,6 +547,7 @@ function swarmDuelTab({ s, u }) {
             W.jsx("p", { children: G("Fırtınada bir drone arızalanırsa neden 10'lu sürü sistemi tek drone'a göre daha dayanıklıdır?|If one drone fails during a storm, why is a 10-drone swarm more resilient than a solo drone?") }),
             W.jsx("div", {
               className: "line wrapLine",
+              "data-k9-group": "swarm-duel-quiz",
               children: [
                 "Kalan 9 drone görevi paylaşarak sürdürdüğü için tek nokta arızası oluşmaz|The remaining 9 drones share the workload, avoiding a single point of failure",
                 "Sürüdeki drone'lar sensör kullanmadan yalnızca sabit bir rota izlediği için|Swarm drones need no sensors because they fly a fixed pre-coded line",

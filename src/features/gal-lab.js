@@ -98,13 +98,22 @@ function galClusterTab({ s, u, go }) {
   let [assignments, setAssignments] = x.useState(() => points.map(() => -1));
   let [phase, setPhase] = x.useState("start"); // start | assigned | moved | done
   let [round, setRound] = x.useState(0);
+  let [firstInertia, setFirstInertia] = x.useState(null);
   let [expanded, setExpanded] = x.useState(!1);
 
   let assignedCount = assignments.filter(a => a >= 0).length;
   let inertia = assignedCount ? GAL.computeInertia(points, assignments, centroids) : null;
+  typeof k9UseLive === "function" && k9UseLive("galaxy", 0, {
+    phase: phase,
+    round: round,
+    assignedCount: assignedCount,
+    inertia: inertia,
+    firstInertia: firstInertia
+  });
 
   function stepAssign() {
     let nextA = GAL.assignClusters(points, centroids);
+    if (firstInertia === null) setFirstInertia(GAL.computeInertia(points, nextA, centroids));
     setAssignments(nextA);
     setPhase("assigned");
     u({ steps: (s.steps || 0) + 1 }, "galStep", null, "assign");
@@ -146,6 +155,7 @@ function galClusterTab({ s, u, go }) {
     setAssignments(points.map(() => -1));
     setPhase("start");
     setRound(0);
+    setFirstInertia(null);
   }
 
   let story =
@@ -289,6 +299,13 @@ function galElbowTab({ s, u, go }) {
 
   let cur = curve.find(c => c.k === kVal) || curve[1];
   let canDecide = tried.size >= 3;
+  let nextK = [2, 3, 4, 5, 6].find(k => !tried.has(k)) || 4;
+  typeof k9UseLive === "function" && k9UseLive("galaxy", 1, {
+    triedCount: tried.size,
+    kVal: kVal,
+    nextK: nextK,
+    inertia: cur.inertia
+  });
 
   function pickK(k) {
     setKVal(k);
@@ -380,6 +397,7 @@ function galElbowTab({ s, u, go }) {
           W.jsx("h3", { children: G("Kararın: Bu veri için en dengeli K hangisi?|Your verdict: Best balanced K?") }),
           W.jsx("div", {
             className: "line wrapLine",
+            "data-k9-group": "gal-elbow-verdict",
             children: [2, 3, 4, 5, 6].map(k =>
               W.jsx(
                 "button",
@@ -432,6 +450,10 @@ function galEmbedTab({ s, u, go }) {
   let [expanded, setExpanded] = x.useState(!1);
   let [exploredWord, setExploredWord] = x.useState(!1);
   let [ranAnalogy, setRanAnalogy] = x.useState(!1);
+  typeof k9UseLive === "function" && k9UseLive("galaxy", 2, {
+    exploredWord: exploredWord,
+    ranAnalogy: ranAnalogy
+  });
 
   let selectedWord = words.find(w => w.id === selectedId) || words[0];
   let nearest = GAL.findNearestWords(selectedId, 3);
@@ -540,6 +562,7 @@ function galEmbedTab({ s, u, go }) {
           W.jsx("h3", { children: G("2. 3B Kelime Matematiği (Vektör Okları)|2. 3D Word Math (Vector Arrows)") }),
           W.jsx("div", {
             className: "socFlow",
+            "data-k9-group": "gal-embed-analogies",
             children: GAL.ANALOGIES.map((an, idx) =>
               W.jsxs(
                 "button",
@@ -595,6 +618,13 @@ function galAnomalyTab({ s, u, go }) {
   let [expanded, setExpanded] = x.useState(!1);
 
   let evalR = GAL.evaluateAnomalyRadar(points, radius);
+  typeof k9UseLive === "function" && k9UseLive("galaxy", 3, {
+    tp: evalR.tp,
+    fp: evalR.fp,
+    fn: evalR.fn,
+    perfect: evalR.perfect,
+    radius: +radius.toFixed(2)
+  });
 
   function changeRadius(nextR) {
     setRadius(nextR);
@@ -713,6 +743,13 @@ function galSandboxTab({ s, u }) {
   let [assignments, setAssignments] = x.useState(() => new Array(6).fill(-1));
   let [inertia, setInertia] = x.useState(null);
   let [expanded, setExpanded] = x.useState(!1);
+  typeof k9UseLive === "function" && k9UseLive("galaxy", 4, {
+    added: added,
+    pointsLen: points.length,
+    kVal: kVal,
+    clustered: inertia !== null,
+    inertia: inertia
+  });
 
   function dropStar(xVal, yVal, zVal) {
     setPoints(prev => [...prev.slice(-49), { id: Date.now(), x: xVal, y: yVal, z: zVal }]);
@@ -831,6 +868,11 @@ function galDuelTab({ s, u }) {
   let [resA, setResA] = x.useState(null);
   let [resB, setResB] = x.useState(null);
   let [ans, setAns] = x.useState(-1);
+  typeof k9UseLive === "function" && k9UseLive("galaxy", 5, {
+    ran: !!resA,
+    distA: resA ? resA.inertia : null,
+    distB: resB ? resB.inertia : null
+  });
 
   let initBad = x.useMemo(() => GAL.initCentroids(points, 3, "bad", 77), []);
   let initSmart = x.useMemo(() => GAL.initCentroids(points, 3, "smart", 77), []);
@@ -938,6 +980,7 @@ function galDuelTab({ s, u }) {
             }),
             W.jsx("div", {
               className: "line wrapLine",
+              "data-k9-group": "gal-duel-quiz",
               children: [
                 "A yönteminde küme merkezleri hiç hareket etmediği için|Because centroids never moved in method A",
                 "Mıknatısları baştan birbirinden uzağa (akıllıca) dağıtmak her ailenin ayrı yakalanmasını sağladığı için|Spreading starting magnets far apart lets each star family be captured cleanly",

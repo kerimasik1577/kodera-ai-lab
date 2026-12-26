@@ -68,10 +68,7 @@ function K8ScenarioBar({lab,kind,mode,mission,missions,onReturn}){
   const h=x.createElement;
   const meta=k8ScenarioMeta(lab,kind,mode,mission);
   if(!meta)return null;
-  const isExtra=mission>=Academy.coreCount;
-  const missionTag=isExtra
-    ?G('Ek deney |Extra ')+(mission-Academy.coreCount+1)+'/2'
-    :G('Ana |Core ')+(mission+1)+'/'+Academy.coreCount;
+  const missionTag=G(Academy.missionLabel(mission));
   const missionTitle=missions?.[mission]?.[0]?G(missions[mission][0]):'';
   return h('section',{className:'k8scenario',role:'region','aria-label':G('Senaryo bağlantısı|Scenario context')},
     h('div',{className:'k8scMain'},

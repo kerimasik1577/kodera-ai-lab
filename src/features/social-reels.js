@@ -523,6 +523,7 @@ function bp({ s: e, u: t, go: n }) {
     log.some(item => item.save),
     log.some(item => item.skip)
   ];
+  typeof k9UseLive === "function" && k9UseLive("social", 0, { likedNow: !!s, savedNow: !!l });
 
   function ie(actionCode) {
     let rec = { ...N, skip: actionCode === 3, hide: actionCode === 2, policy: O };

@@ -8,6 +8,13 @@ function fairBiasTab({ s, u, go }) {
   let [shareB, setShareB] = x.useState(12);
   let [expanded, setExpanded] = x.useState(!1);
   let ev = FR.evalHistoricalBias(shareB);
+  typeof k9UseLive === "function" && k9UseLive("fair", 0, {
+    shareB: shareB,
+    gap: ev.gap,
+    rateA: ev.rateA,
+    rateB: ev.rateB,
+    fair: ev.fair
+  });
 
   function setShare(v) {
     setShareB(v);
@@ -67,6 +74,13 @@ function fairVisionTab({ s, u, go }) {
   let [dimSamples, setDimSamples] = x.useState(8);
   let [expanded, setExpanded] = x.useState(!1);
   let ev = FR.evalLightingFairness(dimSamples);
+  typeof k9UseLive === "function" && k9UseLive("fair", 1, {
+    dimSamples: dimSamples,
+    gap: ev.gap,
+    rateA: ev.rateA,
+    rateB: ev.rateB,
+    fair: ev.fair
+  });
 
   function setDim(v) {
     setDimSamples(v);
@@ -127,6 +141,13 @@ function fairProxyTab({ s, u, go }) {
   let [feats, setFeats] = x.useState(() => ({ grade: !0, project: !0, neighbourhood: !1, busMinutes: !0 }));
   let [expanded, setExpanded] = x.useState(!1);
   let ev = FR.evalProxyBias(feats);
+  typeof k9UseLive === "function" && k9UseLive("fair", 2, {
+    gap: ev.gap,
+    hasMerit: ev.hasMerit,
+    fair: ev.fair,
+    rateA: ev.rateA,
+    rateB: ev.rateB
+  });
 
   function toggleFeat(k) {
     let next = { ...feats, [k]: !feats[k] };
@@ -197,6 +218,7 @@ function fairPrivacyTab({ s, u, go }) {
 
   let okCount = FR.PRIVACY_CARDS.filter(c => choices[c.id] === (c.isPrivate ? "block" : "allow")).length;
   let scorePct = Math.round((okCount / FR.PRIVACY_CARDS.length) * 100);
+  typeof k9UseLive === "function" && k9UseLive("fair", 3, { okCount: okCount });
 
   function pick(id, action) {
     let next = { ...choices, [id]: action };
@@ -250,6 +272,7 @@ function fairPrivacyTab({ s, u, go }) {
                     W.jsx("span", { children: G(c.label) }),
                     W.jsxs("div", {
                       className: "line",
+                      "data-k9-group": right ? undefined : "fair-privacy-pending",
                       style: { gap: "4px" },
                       children: [
                         W.jsx("button", { type: "button", className: ch === "block" ? (right ? "accent" : "activeTab") : "", style: { padding: "4px 8px", minHeight: "28px", fontSize: ".75rem" }, onClick: () => pick(c.id, "block"), children: G("Engelle|Block") }),
@@ -275,6 +298,12 @@ function fairHumanTab({ s, u }) {
   let [band, setBand] = x.useState(0);
   let [expanded, setExpanded] = x.useState(!1);
   let ev = FR.evalHumanLoop(band);
+  typeof k9UseLive === "function" && k9UseLive("fair", 4, {
+    band: band,
+    autoError: ev.autoError,
+    humanLoad: ev.humanLoad,
+    solved: ev.solved
+  });
 
   function changeBand(v) {
     setBand(v);
@@ -342,6 +371,11 @@ function fairDuelTab({ s, u }) {
 
   let skewed = FR.evalHistoricalBias(18);
   let balanced = FR.evalHistoricalBias(48);
+  typeof k9UseLive === "function" && k9UseLive("fair", 5, {
+    ran: ran,
+    skewedGap: skewed.gap,
+    balancedGap: balanced.gap
+  });
 
   return W.jsxs("div", {
     className: "socFlow",
@@ -385,6 +419,7 @@ function fairDuelTab({ s, u }) {
             W.jsx("p", { children: G("Sorumlu bir yapay zekâ mühendisi modeli okula veya hastaneye kurmadan önce mutlaka ne yapmalıdır?|What must a responsible AI engineer always do before deploying a model to schools or hospitals?") }),
             W.jsx("div", {
               className: "line wrapLine",
+              "data-k9-group": "fair-duel-quiz",
               children: [
                 "Her grupta ayrı adalet testi yapmak, proxy değişkenleri denetlemek ve insan itiraz yolu eklemek|Audit subgroup fairness, check proxy variables and include human review and appeal paths",
                 "Sadece tek bir genel doğruluk ortalamasına bakıp modeli hemen yayına almak|Check only one global accuracy average and launch the model immediately",

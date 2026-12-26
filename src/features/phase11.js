@@ -317,7 +317,7 @@ function K11Quiz({ close, select }) {
               type: 'button',
               className: 'k11JumpBtn',
               onClick: () => jumpToMission(curMeta.missionIdx)
-            }, G('İlgili görevi aç|Open related mission'), ': ', G(curMeta.missionTitle), ' ', hEl(F, {})))),
+            }, G('İlgili görevi aç|Open related mission'), ': ', G(Academy.missionLabel(curMeta.missionIdx)), ' · ', G(curMeta.missionTitle), ' ', hEl(F, {})))),
 
       hEl('div', { className: 'line gapTop' },
         hEl('button', { type: 'button', onClick: close }, G('Sonra devam et|Pause quiz')),
@@ -354,7 +354,7 @@ function K11Quiz({ close, select }) {
                     type: 'button',
                     className: 'k11MiniJump',
                     onClick: () => jumpToMission(o.missionIdx)
-                  }, G('Görevi tekrarla|Revisit mission'), ': ', G(o.missionTitle)))))),
+                  }, G('Görevi tekrarla|Revisit mission'), ': ', G(Academy.missionLabel(o.missionIdx)), ' · ', G(o.missionTitle)))))),
 
         // Optional Round Confidence Calibration Summary
         diag.calib.rated > 0 && hEl('div', { className: 'k11SumCalib' },
@@ -393,7 +393,7 @@ function K11Quiz({ close, select }) {
             hEl('p', { className: 'positive' }, hEl('b', null, G('Doğru yanıt|Correct answer'), ': ', G(item[1]))),
             hEl('p', null, G(item[4])),
             hEl('div', { className: 'k11RevFoot' },
-              hEl('small', null, G('İlgili görev|Related mission'), ' · ', G(meta.missionTitle || hf[r][meta.missionIdx]?.[0] || '')),
+              hEl('small', null, G('İlgili görev|Related mission'), ' · ', G(Academy.missionLabel(meta.missionIdx)), ' · ', G(meta.missionTitle || hf[r][meta.missionIdx]?.[0] || '')),
               typeof select === 'function' &&
                 hEl('button', { type: 'button', className: 'k11MiniJump', onClick: () => jumpToMission(meta.missionIdx) }, G('Görevi aç|Open mission'))));
         }),

@@ -38,6 +38,7 @@
 .k10pickRow{align-items:flex-start!important}
 .k10pickMain{display:grid;gap:4px;min-width:0;flex:1}
 .k10pickTop{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.k10kind{background:var(--paper);color:var(--ink);font-weight:800}
 .k10pickXp{font-size:.78rem;font-weight:750;color:var(--muted)}
 .k10pickHook{font-style:normal;font-size:.84rem;line-height:1.38;color:var(--ink);font-weight:550}
 

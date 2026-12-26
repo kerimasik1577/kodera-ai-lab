@@ -180,9 +180,18 @@ function rlArenaTab({ s, u, go }) {
   let [showHeat, setShowHeat] = x.useState(!0);
   let [showArrows, setShowArrows] = x.useState(!0);
   let [rollout, setRollout] = x.useState(null);
+  let [greedyStatus, setGreedyStatus] = x.useState("");
   let [animStep, setAnimStep] = x.useState(0);
   let [playing, setPlaying] = x.useState(!1);
   let [selectedTile, setSelectedTile] = x.useState(-1);
+
+  typeof k9UseLive === "function" && k9UseLive("rl", 0, {
+    episodes: history.length,
+    playing: playing,
+    greedyStatus: greedyStatus,
+    lastSteps: rollout ? rollout.steps : 0,
+    recentGoalRate: history.length ? Math.round((history.slice(-20).filter(h => h.goal).length / Math.min(20, history.length)) * 100) : 0
+  });
 
   let startPos = RL.findCell(grid, 5);
   let agentPos = rollout ? rollout.path[Math.min(animStep, rollout.path.length - 1)] : startPos;
@@ -203,6 +212,7 @@ function rlArenaTab({ s, u, go }) {
     setQ(RL.createEmptyQ());
     setHistory([]);
     setRollout(null);
+    setGreedyStatus("");
     setAnimStep(0);
     setPlaying(!1);
     setSelectedTile(-1);
@@ -223,6 +233,7 @@ function rlArenaTab({ s, u, go }) {
     setQ(res.Q);
     setHistory(nextHist);
     setRollout(lastEp);
+    setGreedyStatus("");
     setAnimStep(lastEp.path.length - 1);
     u({ episodes: Math.max(s.episodes || 0, nextHist.length), goalRate: recentGoalRate }, "rlTrain", null, nextHist.length + " tur");
   }
@@ -230,6 +241,7 @@ function rlArenaTab({ s, u, go }) {
   function playLearned() {
     let run = RL.runGreedyRollout(grid, Q, {});
     setRollout(run);
+    setGreedyStatus(run.goal ? "goal" : "miss");
     setAnimStep(0);
     setPlaying(!0);
     let solvedMission = history.length >= 40 && run.goal;
@@ -420,6 +432,15 @@ function rlExploreTab({ s, u }) {
   let [epsB, setEpsB] = x.useState(35);
   let [guess, setGuess] = x.useState(-1);
   let [res, setRes] = x.useState(null);
+  typeof k9UseLive === "function" && k9UseLive("rl", 1, {
+    gap: Math.abs(epsA - epsB),
+    guess: guess,
+    ran: !!res,
+    epsA: epsA,
+    epsB: epsB,
+    rateA: res ? res.rateA : null,
+    rateB: res ? res.rateB : null
+  });
 
   function makeKnownHabitQ() {
     let qInit = RL.createEmptyQ();
@@ -498,6 +519,7 @@ function rlExploreTab({ s, u }) {
         W.jsx("h3", { children: G("Hangi ajan duvarın arkasındaki büyük hedefi (+65) bulup daha yüksek ödül alır?|Which agent discovers the big goal (+65) and earns a higher reward?") }),
         W.jsxs("div", {
           className: "line",
+          "data-k9-group": "rl-explore-guess",
           children: [
             ["A", "B", "Eşit|Equal"].map((lbl, idx) =>
               W.jsx("button", { type: "button", className: guess === idx ? "chosen" : "", onClick: () => { setGuess(idx); setRes(null); }, children: G(lbl) }, idx)
@@ -532,6 +554,14 @@ function rlHackTab({ s, u }) {
   let [stepCost, setStepCost] = x.useState(-1);
   let [repeatable, setRepeatable] = x.useState(!0);
   let [res, setRes] = x.useState(null);
+  typeof k9UseLive === "function" && k9UseLive("rl", 2, {
+    ran: !!res,
+    hacked: !!(res && res.hacked),
+    fixed: !!(res && res.fixed),
+    starReward: starReward,
+    repeatable: repeatable,
+    recentGoals: res ? res.recentGoals : null
+  });
 
   function runTest() {
     let opts = {
@@ -664,6 +694,14 @@ function rlBuilderTab({ s, u }) {
   let hazards = grid.filter(v => v === 2).length;
   let hasStart = grid.includes(5);
   let hasGoal = grid.includes(4);
+  typeof k9UseLive === "function" && k9UseLive("rl", 3, {
+    walls: walls,
+    hazards: hazards,
+    brush: brush,
+    ran: !!res,
+    goal: !!(res && res.greedy && res.greedy.goal),
+    rate: res ? res.rate : null
+  });
 
   function paintTile(idx) {
     let next = grid.slice();
@@ -826,6 +864,13 @@ function rlDuelTab({ s, u }) {
   let RL = window.__KODERA_RL__;
   let [res, setRes] = x.useState(null);
   let [ans, setAns] = x.useState(-1);
+  typeof k9UseLive === "function" && k9UseLive("rl", 4, {
+    ran: !!res,
+    hazC: res ? res.hazC : null,
+    hazB: res ? res.hazB : null,
+    stepsC: res && res.gC ? res.gC.steps : null,
+    stepsB: res && res.gB ? res.gB.steps : null
+  });
 
   function runDuel() {
     let cautious = RL.trainEpisodes(RL.DUEL_MAP, null, 100, { alpha: 0.4, gamma: 0.92, epsilon: 0.2, hazardPenalty: -65, stepCost: -1, seed: 303 });
@@ -879,6 +924,7 @@ function rlDuelTab({ s, u }) {
         W.jsx("h3", { children: G("Tuzak cezasını çok büyük yapmak ajanı nasıl etkiler?|How does making hazard penalty very large affect the agent?") }),
         W.jsx("div", {
           className: "line",
+          "data-k9-group": "rl-duel-quiz",
           children: [
             "Tuzaklardan uzak durup daha güvenli rota seçer|It stays away from hazards and picks a safer route",
             "Tuzaklara daha çok girer|It enters hazards more often",
@@ -918,7 +964,14 @@ function rlPolicyTab({ s, u }) {
   let RL = window.__KODERA_RL__;
   let [gammaVal, setGammaVal] = x.useState(90);
   let [tile, setTile] = x.useState(0);
+  let [tileTouched, setTileTouched] = x.useState(!1);
+  let [gammaTouched, setGammaTouched] = x.useState(!1);
   let [ans, setAns] = x.useState(-1);
+  typeof k9UseLive === "function" && k9UseLive("rl", 5, {
+    tileTouched: tileTouched,
+    gammaTouched: gammaTouched,
+    gammaVal: gammaVal
+  });
 
   let grid = RL.PRESET_MAPS[0].grid;
   let trained = x.useMemo(() => RL.trainEpisodes(grid, null, 90, { alpha: 0.4, gamma: gammaVal / 100, epsilon: 0.25, seed: 404 }), [gammaVal]);
@@ -938,14 +991,14 @@ function rlPolicyTab({ s, u }) {
               W.jsxs("span", { className: "tag", children: ["γ = ", (gammaVal / 100).toFixed(2)] })
             ]
           }),
-          W.jsx(bd, { label: "Gelecek önemi (γ)|Discount factor (γ)", value: gammaVal, min: 10, max: 95, step: 5, set: setGammaVal, format: v => (v / 100).toFixed(2) }),
+          W.jsx(bd, { label: "Gelecek önemi (γ)|Discount factor (γ)", value: gammaVal, min: 10, max: 95, step: 5, set: v => { setGammaVal(v); setGammaTouched(!0); }, format: v => (v / 100).toFixed(2) }),
           W.jsx(rl3DBoard, {
             grid: grid,
             Q: trained.Q,
             agentPos: tile,
             selectedTile: tile,
             badgeText: "γ = " + (gammaVal / 100).toFixed(2),
-            onTileClick: idx => grid[idx] !== 1 && setTile(idx)
+            onTileClick: idx => { if (grid[idx] !== 1) { setTile(idx); setTileTouched(!0); } }
           }),
           W.jsx("small", { children: G("3B haritada bir kareye dokunarak 4 yönün Q-değerini incele.|Tap any open tile on the 3D arena to inspect its four Q-values.") })
         ]
@@ -966,25 +1019,29 @@ function rlPolicyTab({ s, u }) {
               G("Yüksek γ, uzaktaki hedef bayrağın değerini başlangıca kadar taşır.|High γ propagates the distant goal’s reward all the way back to Start.")
           }),
           W.jsx("h3", { children: G("Bir karede en yüksek Q-değeri Sağ (+34) ise açgözlü ajan ne yapar?|If the highest Q-value at a tile is Right (+34), what does a greedy agent do?") }),
-          [
-            "Sağ yönünü seçer|Chooses Right",
-            "En küçük Q-değerini seçer|Chooses the smallest Q-value",
-            "Dört yönden birini her zaman rastgele seçer|Always picks one of the four directions at random"
-          ].map((lbl, idx) =>
-            W.jsx(
-              "button",
-              {
-                type: "button",
-                className: ans === idx ? "chosen" : "",
-                onClick: () => {
-                  setAns(idx);
-                  u({ policyDone: idx === 0 || s.policyDone }, "rlPolicy", idx === 0 ? 5 : null);
+          W.jsx("div", {
+            className: "socFlow",
+            "data-k9-group": "rl-policy-quiz",
+            children: [
+              "Sağ yönünü seçer|Chooses Right",
+              "En küçük Q-değerini seçer|Chooses the smallest Q-value",
+              "Dört yönden birini her zaman rastgele seçer|Always picks one of the four directions at random"
+            ].map((lbl, idx) =>
+              W.jsx(
+                "button",
+                {
+                  type: "button",
+                  className: ans === idx ? "chosen" : "",
+                  onClick: () => {
+                    setAns(idx);
+                    u({ policyDone: idx === 0 || s.policyDone }, "rlPolicy", idx === 0 ? 5 : null);
+                  },
+                  children: G(lbl)
                 },
-                children: G(lbl)
-              },
-              idx
+                idx
+              )
             )
-          ),
+          }),
           ans >= 0 &&
             W.jsx(q, {
               type: ans === 0 ? "good" : "warn",

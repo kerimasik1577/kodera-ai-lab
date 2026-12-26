@@ -119,7 +119,7 @@ function K10PickerRow({ index, title, desc, done, active, onSelect }) {
   const slug = ff[labIdx];
   const info = k10Info(slug, index);
   return h(Academy.MissionChoice, {
-    index, title: G(title), description: G(desc), done, active, onSelect, check: h(H, {}), arrow: h(dt, {}),
+    index, title: G(title), description: G(desc), done, active, onSelect, check: h(H, {}), arrow: h(dt, {}), translate: G,
     info: info && {
       stage: info.stage, stageLabel: G(info.stageLabel), outcome: info.outcome,
       outcomeTitle: k10OutcomeText(labIdx, info.outcome), bloom: G(info.bloomLabel), hook: k10Text(info.hook)

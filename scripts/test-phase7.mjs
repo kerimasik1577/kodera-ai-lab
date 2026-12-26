@@ -158,7 +158,8 @@ for(const lang of [0,1]){
     for(let n=0;n<6;n++){
       Object.assign(record,k7Workspace(i,record,n));
       const words=render(ff[i]+(i<3?'':'/'+rf[i][n||6]));
-      assert.ok(words.includes(G(k7GuideSteps(ff[i],n)[0])),ff[i]+' guide '+n);
+      const cur=k9ResolveGuide(ff[i],n,record,false).current;
+      assert.ok(words.includes(k7LabText(cur.text)),ff[i]+' guide '+n);
     }
     assert.ok(render(ff[i]+'/practice').includes(G(koderaPracticeSpecs()[ff[i]][1])),ff[i]);
     assert.ok(render(ff[i]+'/trail').includes(G(koderaInvestigations()[ff[i]][0])),ff[i]);
@@ -221,6 +222,7 @@ xm.length=768;
     assert.ok(freshText.includes('0/48')&&freshText.includes('0/24'));
     assert.ok(freshText.includes(G('6–8. sınıf|Grades 6–8'))&&!freshText.includes('5–7')&&!freshText.includes('5–8'));
     assert.ok(!/fotoğrafla|yarıştır|Photograph objects|compete with a friend/i.test(freshText));
+    assert.ok(k8CardDesc.every(d=>!/\b3[BD]\b/.test(d)),'all 12 home card descriptions are dimension-neutral');
     const freshOrder=(lang?['Today’s lesson','My weekly learning journey','Week 12 · My final project','All labs','My earned badges']:
       ['Bugünkü dersim','Haftalık öğrenme yolculuğum','12. hafta · Final projem','Tüm laboratuvarlar','Kazandığım rozetler']).map(t=>freshText.indexOf(t));
     assert.ok(freshOrder.every((n,i)=>n>=0&&(!i||n>freshOrder[i-1])),'home section order');
@@ -261,10 +263,13 @@ xm.length=768;
     assert.equal(parts(diffTree,byClass('k8singleTop')).length,0);
     assert.equal(parts(diffTree,byClass('k8resumeCard')).length,1);
     assert.equal(parts(diffTree,byClass('k8classCard')).length,1);
-    assert.ok(diffText.includes(G('Kaldığım yerden devam et|Continue where I left off')));
+    assert.ok(diffText.includes(G('Bugünkü derse başla|Start today’s lesson')));
+    assert.ok(diffText.includes(G('Kaldığım göreve dön|Return to my mission')));
     assert.ok(diffText.includes(G('Sınıf görevim|My class assignment')));
     assert.ok(diffText.includes(G('Otonom Şehir|Autonomous City')));
     assert.ok(diffText.includes(G('Oyun Zekâsı Arenası|Game AI Arena')));
+    assert.ok(diffText.includes(G('Ana görev 2/4|Core 2/4')));
+    assert.ok(!/Ek deney [56]|Extra [56]|Ek [56]/.test(diffText));
 
     // 4. 4/4 core done in Lab 0: advances to Week 2, Lab 0 card shows 4/4 core done & optional 0/2 extra
     const fourUser=vu('7A');
@@ -285,9 +290,15 @@ xm.length=768;
     const fullText=render('home'), fullTree=sB();
     assert.ok(fullText.includes(G('48 ana görevi tamamladın!|You finished all 48 core missions!')));
     assert.ok(fullText.includes(G('İsteğe bağlı ek deney|Optional extra')));
+    assert.ok(fullText.includes(G('Ek deney 1/2|Extra 1/2')));
+    assert.ok(!/Ek deney [56]|Extra [56]|Ek [56]/.test(fullText));
     assert.ok(fullText.includes('48/48')&&fullText.includes('0/24'));
     assert.equal(parts(fullTree,byClass('k8optBtn')).length,1);
     const progText=render('progress');
+    assert.ok(progText.includes(G('Ana görev ilerlemem|My core mission progress')));
+    assert.ok(progText.includes(G('Bu haftaki ilerlemem|This week’s progress')));
+    assert.ok(progText.includes(G('Kazandığım XP|XP earned')));
+    assert.ok(progText.includes(G('Ayrıntılı ilerleme ve ağırlıklı hesaplama|Detailed progress & weighted breakdown')));
     assert.ok(progText.includes('48/48')&&progText.includes('0/24'));
     assert.ok(progText.includes(lang?'100%':'%100')&&progText.includes(lang?'40%':'%40'));
     assert.ok(progText.includes(lang?'40%':'%40')&&progText.includes(lang?'20%':'%20')&&progText.includes(lang?'15%':'%15')&&progText.includes(lang?'10%':'%10'));
@@ -325,7 +336,7 @@ for(const lang of [0,1]){
       assert.equal(match('k8stage').length,1);
       assert.equal(match('k8picker').length,1);
       assert.equal(match('kj').length+match('kp').length,0);
-      assert.ok(plain(match('k8rail')[0]).includes(G(k7GuideSteps(ff[lab],m)[0])));
+      assert.ok(plain(match('k8rail')[0]).includes(k7LabText(k9ResolveGuide(ff[lab],m,record,false).current.text)));
       assert.ok(match('k8goal').every(n=>plain(n).includes(G(k7GuideSteps(ff[lab],m)[2]))));
       if(lab===11&&m===3){
         assert.equal(match('k13topics').length,1);

@@ -19,6 +19,13 @@ function diffDenoiseTab({ s, u, go }) {
   let [animating, setAnimating] = x.useState(!1);
   let [expanded, setExpanded] = x.useState(!1);
   let timerRef = x.useRef(null);
+  typeof k9UseLive === "function" && k9UseLive("diff", 0, {
+    noiseStep: noiseStep,
+    animating: animating,
+    reachedClean: reachedClean,
+    sawNoisy: sawNoisy,
+    shapeName: DF.SHAPES[shapeKey].name
+  });
 
   let orbs = DF.computeDiffusedCloud(shapeKey, shapeKey, 0, noiseStep, 8, 101, "original");
 
@@ -151,6 +158,7 @@ function diffDenoiseTab({ s, u, go }) {
           (reachedClean || gf(s, 0)) &&
             W.jsxs("div", {
               className: "socFlow",
+              "data-k9-group": "diff-denoise-obs",
               children: [
                 W.jsx("b", { children: G("Gözlem kontrolü: Adım 20’den 0’a giderken şekil nasıl ortaya çıktı?|Observation check: How did the shape emerge from Step 20 to Step 0?") }),
                 obsChoices.map((c, idx) =>
@@ -205,6 +213,12 @@ function diffLatentTab({ s, u, go }) {
   let orbs = DF.computeDiffusedCloud(kA, kB, alpha, 0, 8, 101, "original");
   let pctB = Math.round(alpha * 100);
   let pctA = 100 - pctB;
+  typeof k9UseLive === "function" && k9UseLive("diff", 1, {
+    hasLeft: zones.has("left"),
+    hasMid: zones.has("mid"),
+    hasRight: zones.has("right"),
+    pctB: pctB
+  });
 
   function changeAlpha(v) {
     setAlpha(v);
@@ -310,6 +324,12 @@ function diffCfgTab({ s, u, go }) {
 
   let orbs = DF.computeDiffusedCloud("robot", "robot", 0, 0, cfg, 101, "original");
   let ev = DF.evaluateCfgQuality(cfg);
+  typeof k9UseLive === "function" && k9UseLive("diff", 2, {
+    testedBad: zones.has("weak") || zones.has("burn"),
+    solved: ev.solved,
+    score: ev.score,
+    cfg: cfg
+  });
 
   function updateCfg(v) {
     setCfg(v);
@@ -412,6 +432,14 @@ function diffSeedTab({ s, u, go }) {
   let [expanded, setExpanded] = x.useState(!1);
 
   let cur = seeds[seedIdx];
+  let nextSeed = seeds.find((_, idx) => !tried.has(idx));
+  let firstSeed = seeds.find((_, idx) => tried.has(idx));
+  typeof k9UseLive === "function" && k9UseLive("diff", 3, {
+    triedCount: tried.size,
+    reverified: reverified,
+    nextLabel: nextSeed ? nextSeed.label : "",
+    revisitLabel: firstSeed ? firstSeed.label : ""
+  });
   // Same prompt ("planet"), same palette ("original"), same CFG (8): ONLY Seed changes!
   let orbs = DF.computeDiffusedCloud("planet", "planet", 0, 0, 8, cur.id, "original");
   let sig = Math.round(orbs[0].x * 100) + "," + Math.round(orbs[0].y * 100) + "," + Math.round(orbs[0].z * 100);
@@ -516,6 +544,12 @@ function diffStudioTab({ s, u }) {
 
   let orbs = DF.computeDiffusedCloud(shapeKey, shapeKey, 0, step, cfg, 707, palKey);
   let cfgEv = DF.evaluateCfgQuality(cfg);
+  typeof k9UseLive === "function" && k9UseLive("diff", 4, {
+    animating: animating,
+    score: cfgEv.score,
+    solved: cfgEv.solved,
+    lastScore: lastRun ? lastRun.score : null
+  });
 
   function generateArt() {
     if (ivRef.current) clearInterval(ivRef.current);
@@ -601,6 +635,11 @@ function diffDuelTab({ s, u }) {
 
   let fastEval = DF.evaluateStepsQuality(4);
   let detailEval = DF.evaluateStepsQuality(20);
+  typeof k9UseLive === "function" && k9UseLive("diff", 5, {
+    ran: ran,
+    fastClarity: fastEval.clarity,
+    detailClarity: detailEval.clarity
+  });
   let fastOrbs = DF.computeDiffusedCloud("rocket", "rocket", 0, ran ? fastEval.residualNoiseStep : 20, 8, 101, "original");
   let detailOrbs = DF.computeDiffusedCloud("rocket", "rocket", 0, ran ? detailEval.residualNoiseStep : 20, 8, 101, "original");
 
@@ -646,6 +685,7 @@ function diffDuelTab({ s, u }) {
             W.jsx("p", { children: G("Neden 20 adımlı difüzyon 4 adımlıya göre çok daha net bir 3B roket üretti?|Why did 20 diffusion steps produce a much sharper 3D rocket than 4 steps?") }),
             W.jsx("div", {
               className: "line wrapLine",
+              "data-k9-group": "diff-duel-quiz",
               children: [
                 "Her ekstra adımda kalan gürültünün bir kısmı daha hassas biçimde temizlendiği için|Because each extra step removes another portion of residual noise carefully",
                 "4 adımda model başlangıç gürültüsünü hiç değiştirmeden bıraktığı için|Because 4 steps leave the starting noise completely untouched",

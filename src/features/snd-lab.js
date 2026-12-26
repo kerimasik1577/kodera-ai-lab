@@ -19,6 +19,11 @@ function sndWaveTab({ s, u, go }) {
 
   let inst = SND.INSTRUMENTS[instIdx];
   let spec = SND.makeBandSpectrum(inst.centerBand, inst.harmonic, 0, 0, 11, pulse);
+  let nextInst = SND.INSTRUMENTS.find((_, idx) => !playedSet.has(idx));
+  typeof k9UseLive === "function" && k9UseLive("sound", 0, {
+    playedCount: playedSet.size,
+    nextInst: nextInst ? nextInst.name : ""
+  });
 
   function playInst(idx) {
     let it = SND.INSTRUMENTS[idx];
@@ -108,6 +113,7 @@ function sndWaveTab({ s, u, go }) {
           (playedSet.size >= 3 || gf(s, 0)) &&
             W.jsxs("div", {
               className: "socFlow",
+              "data-k9-group": "snd-wave-obs",
               children: [
                 W.jsx("b", { children: G("Gözlem kontrolü: Grafiğin SAĞ tarafındaki çubukları hangi sesler daha çok yükseltti?|Observation check: Which sounds lifted the RIGHT-side bars most?") }),
                 obsChoices.map((c, idx) =>
@@ -156,6 +162,16 @@ function sndCommandTab({ s, u, go }) {
   let [expanded, setExpanded] = x.useState(!1);
 
   let activeItem = batch && batch.items[activeTestIdx];
+  let missingCmd = SND.COMMANDS.find(c => trained.indexOf(c.id) === -1);
+  typeof k9UseLive === "function" && k9UseLive("sound", 1, {
+    trainedCount: trained.length,
+    missingLabel: missingCmd ? missingCmd.label : "",
+    tested: !!batch,
+    testAcc: batch ? batch.testAcc : null,
+    correct: batch ? batch.correct : null,
+    total: batch ? batch.total : 6,
+    noisePct: noisePct
+  });
   let liveSpec = activeItem
     ? activeItem.spec
     : SND.applyAcousticNoise(SND.TEST_UTTERANCES[activeTestIdx].pattern, noisePct / 100, activeTestIdx + 11);
@@ -339,6 +355,12 @@ function sndDenoiseTab({ s, u, go }) {
 
   let evalD = SND.evaluateDenoise(lowCut, highCut);
   let spec = SND.makeBandSpectrum(5.5, 0.45, 0.85, lowCut, highCut, pulse);
+  typeof k9UseLive === "function" && k9UseLive("sound", 2, {
+    lowCut: lowCut,
+    highCut: highCut,
+    clarity: evalD.clarity,
+    solved: evalD.solved
+  });
 
   function updateFilter(lo, hi) {
     let nLo = Math.min(lo, hi);
@@ -445,6 +467,12 @@ function sndComposeTab({ s, u, go }) {
   let spec = SND.makeBandSpectrum(activeNote.band, 0.5, 0, 0, 11, pulse);
   let distinctCount = new Set(userNotes).size;
   let canCompose = userNotes.length >= 6 && distinctCount >= 2;
+  typeof k9UseLive === "function" && k9UseLive("sound", 3, {
+    noteCount: userNotes.length,
+    distinctCount: distinctCount,
+    canCompose: canCompose,
+    composed: aiMelody.length > 0
+  });
 
   function addNote(note) {
     setActiveNote(note);
@@ -577,6 +605,12 @@ function sndCloneTab({ s, u }) {
 
   let cur = SND.VOICE_CLONE_CASES[caseIdx];
   let correctCount = SND.VOICE_CLONE_CASES.filter(c => verdicts[c.id] === c.isClone).length;
+  let nextCloneCase = SND.VOICE_CLONE_CASES.find(c => verdicts[c.id] !== c.isClone);
+  typeof k9UseLive === "function" && k9UseLive("sound", 4, {
+    solvedCount: correctCount,
+    curSolved: verdicts[cur.id] === cur.isClone,
+    nextLabel: nextCloneCase ? nextCloneCase.title : ""
+  });
 
   function vote(isCloneGuess) {
     let next = { ...verdicts, [cur.id]: isCloneGuess };
@@ -634,6 +668,7 @@ function sndCloneTab({ s, u }) {
           }),
           W.jsxs("div", {
             className: "line wrapLine",
+            "data-k9-group": "snd-clone-vote",
             children: [
               W.jsx("button", { type: "button", className: verdicts[cur.id] === !1 ? "accent" : "", onClick: () => vote(!1), children: G("Gerçek İnsan Sesi|Real Human Voice") }),
               W.jsx("button", { type: "button", className: verdicts[cur.id] === !0 ? "accent" : "", onClick: () => vote(!0), children: G("AI Ses Klonu (Sahte!)|AI Voice Clone (Fake!)") })
@@ -655,6 +690,11 @@ function sndDuelTab({ s, u }) {
   let [duelRes, setDuelRes] = x.useState(null);
   let [ans, setAns] = x.useState(-1);
   let [pulse, setPulse] = x.useState(1);
+  typeof k9UseLive === "function" && k9UseLive("sound", 5, {
+    ran: !!duelRes,
+    quietAcc: duelRes ? duelRes.quiet.testAcc : null,
+    noisyAcc: duelRes ? duelRes.noisy.testAcc : null
+  });
 
   let cleanSpec = duelRes ? duelRes.quiet.items[2].spec : SND.TEST_UTTERANCES[2].pattern;
   let noisySpec = duelRes ? duelRes.noisy.items[2].spec : SND.applyAcousticNoise(SND.TEST_UTTERANCES[2].pattern, 0.58, 13);
@@ -738,6 +778,7 @@ function sndDuelTab({ s, u }) {
             }),
             W.jsx("div", {
               className: "line wrapLine",
+              "data-k9-group": "snd-duel-quiz",
               children: [
                 "Gürültülü ortam eğitimdeki bütün komut şablonlarını sildiği için|Because noise erased all learned command prototypes",
                 "Arka plan uğultusu ve cızırtı diğer frekansları doldurup komut desenini bozduğu için|Because background noise filled other bands and distorted the command pattern",

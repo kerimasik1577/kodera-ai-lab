@@ -77,7 +77,8 @@
           const button=parts(draw(),e=>e.type==='button'&&plain(e)===G(label))[0];
           assert.ok(button,slug+n+' '+label);button.props.onClick();
         };
-        assert.ok(plain(draw()).includes(G(args.steps[0])));
+        const initCur=k9ResolveGuide(slug,n,s,false).current;
+        assert.ok(plain(draw()).includes(k7LabText(initCur.text)),slug+n+' initial current step');
         const unmount=layout();
         click('İpucu al|Get a hint');assert.equal(draw().props['data-level'],1);
         click('Vurgula|Highlight');assert.equal(draw().props['data-level'],2);
@@ -113,23 +114,263 @@
   k9Listeners.delete(state);context=original;
 }
 {
-  // Task B checks: live step advancement (never re-asking done step), missing-target returns null
-  // instead of wrong fallback, live debrief from real state without fake numbers, and reduced motion.
-  const trainState=vu('7A').labs[0];
-  assert.equal(k9ActiveStep('training',0,trainState,false),0);
-  trainState.runs=[{id:1,pack:0,source:0,data:trainState.data,test:{acc:0.88}}];
-  trainState.tests=[{v:1,i:0},{v:1,i:1},{v:1,i:2}];
-  assert.equal(k9ActiveStep('training',0,trainState,false),2);
-  assert.equal(k9StepSpec('training',0,2,'Dengeli|Balanced',trainState).tab,'Test bandı|Test belt');
-  const debrief=k9LiveDebrief('training',0,trainState,k9Cards.training[0],0);
-  assert.ok(debrief.changed.includes('%88'));
-  U.settings.lang=1;
-  assert.ok(k9LiveDebrief('training',0,trainState,k9Cards.training[0],0).changed.includes('88%'));
-  U.settings.lang=0;
-  // Saved mark without live run data must not fabricate numbers
-  const emptyTrain=vu('7A').labs[0];
-  const honest=k9LiveDebrief('training',0,emptyTrain,k9Cards.training[0],0);
-  assert.ok(!/%/.test(honest.changed));
+  // Task B + A/B corrective patch checks:
+  // 1. Galaxy M0 second-step target, repeated cycle, and reset
+  {
+    const gs=vu('7A').labs[6];
+    let r=k9ResolveGuide('galaxy',0,gs,false,{phase:'start',round:0,assignedCount:0});
+    assert.equal(r.current.query,'Yıldızları bağla|Assign stars');
+    r=k9ResolveGuide('galaxy',0,gs,false,{phase:'assigned',round:0,assignedCount:27});
+    assert.equal(r.current.query,'Mıknatısları ortaya kaydır|Move magnets');
+    assert.ok(r.steps[0].done&&!r.steps[1].done);
+    r=k9ResolveGuide('galaxy',0,gs,false,{phase:'moved',round:1,assignedCount:27});
+    assert.equal(r.current.query,'Yıldızları bağla|Assign stars');
+    assert.ok(G(r.current.text).includes('Tur 2'));
+    r=k9ResolveGuide('galaxy',0,gs,false,{phase:'start',round:0,assignedCount:0});
+    assert.equal(r.current.query,'Yıldızları bağla|Assign stars');
+  }
+  // 2. RL M0 0/20/40+ and failed-route instruction transitions
+  {
+    const rs=vu('7A').labs[4];
+    let r=k9ResolveGuide('rl',0,rs,false,{episodes:0,playing:false,greedyStatus:''});
+    assert.ok(G(r.current.text).includes('iki kez bas'));
+    assert.equal(r.current.query,'+20');
+    r=k9ResolveGuide('rl',0,rs,false,{episodes:20,playing:false,greedyStatus:''});
+    assert.ok(G(r.current.text).includes('20 tur kaldı'));
+    assert.equal(r.current.query,'+20');
+    r=k9ResolveGuide('rl',0,rs,false,{episodes:40,playing:false,greedyStatus:''});
+    assert.ok(G(r.current.text).includes('Öğrenilen yolu oynat'));
+    assert.equal(r.current.query,'Öğrenilen yolu oynat|Play learned path');
+    r=k9ResolveGuide('rl',0,rs,false,{episodes:40,playing:false,greedyStatus:'miss'});
+    assert.ok(G(r.current.text).includes('biraz daha eğit'));
+    assert.equal(r.current.query,'+20');
+  }
+  // 3. Training M0 selected-package transitions (Dengeli -> Modeli eğit -> Eğitimi başlat -> Test bandı -> remaining unique objects)
+  {
+    const ts=vu('7A').labs[0];
+    let r=k9ResolveGuide('training',0,ts,false);
+    assert.equal(r.current.query,'Modeli eğit|Train model','Dengeli already selected skips to Modeli eğit');
+    ts.stage=1;
+    r=k9ResolveGuide('training',0,ts,false);
+    assert.equal(r.current.query,'Eğitimi başlat|Start training');
+    ts.runs=[{id:1,pack:0,source:0,data:ts.data,test:{acc:0.88}}];
+    ts.selected=1;
+    r=k9ResolveGuide('training',0,ts,false);
+    assert.equal(r.current.query,'Test bandı|Test belt');
+    ts.stage=2;
+    ts.tests=[{v:1,i:0}];
+    r=k9ResolveGuide('training',0,ts,false);
+    assert.ok(G(r.current.text).includes('2 farklı nesne')&&G(r.current.text).includes('1/3'));
+    assert.equal(r.current.query,'@.beltControls button.accent');
+    ts.tests=[{v:1,i:0},{v:1,i:1},{v:1,i:2}];
+    const debrief=k9LiveDebrief('training',0,ts,k9Cards.training[0],0);
+    assert.ok(debrief.changed.includes('%88'));
+    U.settings.lang=1;
+    assert.ok(k9LiveDebrief('training',0,ts,k9Cards.training[0],0).changed.includes('88%'));
+    U.settings.lang=0;
+  }
+  // 4. Diffusion M0 initial 20/20, running, 0/20 obs, and redistribute only when needed
+  {
+    const ds=vu('7A').labs[8];
+    let r=k9ResolveGuide('diff',0,ds,false,{noiseStep:20,animating:false,reachedClean:false,sawNoisy:true});
+    assert.equal(r.current.query,'Gürültüyü temizle|Denoise');
+    r=k9ResolveGuide('diff',0,ds,false,{noiseStep:10,animating:true,reachedClean:false,sawNoisy:true});
+    assert.equal(r.current.running,true);
+    assert.ok(G(r.current.text).includes('Adım 10/20'));
+    r=k9ResolveGuide('diff',0,ds,false,{noiseStep:0,animating:false,reachedClean:true,sawNoisy:true});
+    assert.equal(r.current.query,'@[data-k9-group="diff-denoise-obs"]');
+    r=k9ResolveGuide('diff',0,ds,false,{noiseStep:4,animating:false,reachedClean:false,sawNoisy:false});
+    assert.equal(r.current.query,'Gürültüye dağıt|Scatter noise');
+  }
+  // 5. LLM M0 preset sequence & hint consistency + 72-mission hint audit
+  {
+    const ls=vu('7A').labs[2];
+    assert.ok(!G(koderaMissionCopy[2][0][3],0).includes('2026 ekle'),'LLM M0 hint must never ask to manually add 2026');
+    assert.ok(G(koderaMissionCopy[2][0][3],0).includes('2026!')&&G(koderaMissionCopy[2][0][3],0).includes('Hava'));
+    let r=k9ResolveGuide('llm',0,ls,false);
+    assert.equal(r.current.query,'2026!');
+    ls.drafts=['Ankara’da 2026!','Ankara in 2026!'];
+    r=k9ResolveGuide('llm',0,ls,false);
+    assert.equal(r.current.query,'Metni incele|Inspect text');
+    ls.seen=[{lang:0,v:'ankara’da 2026!',complex:true,count:6}];
+    r=k9ResolveGuide('llm',0,ls,false);
+    assert.equal(r.current.query,'Hava|Weather');
+    ls.drafts=['Bugün hava çok sıcak olduğu için','It is hot today so we'];
+    r=k9ResolveGuide('llm',0,ls,false);
+    assert.equal(r.current.query,'Metni incele|Inspect text');
+    for(let i=0;i<12;i++)for(let m=0;m<6;m++){
+      const hTr=G(koderaMissionCopy[i][m][3],0), hEn=G(koderaMissionCopy[i][m][3],1);
+      assert.ok(hTr.length>=15&&hEn.length>=15,ff[i]+' M'+m+' bilingual hint');
+      assert.ok(!/Kontrol laboratuvarı|K-Means çalıştır|2026 ekle/i.test(hTr),ff[i]+' M'+m+' stale hint text');
+    }
+  }
+  // 6. Extra mission numbering consistency across all 6 slots
+  {
+    assert.deepEqual([0,1,2,3,4,5].map(m=>G(Academy.missionLabel(m),0)),
+      ['Ana görev 1/4','Ana görev 2/4','Ana görev 3/4','Ana görev 4/4','Ek deney 1/2','Ek deney 2/2']);
+    assert.deepEqual([0,1,2,3,4,5].map(m=>G(Academy.missionLabel(m),1)),
+      ['Core 1/4','Core 2/4','Core 3/4','Core 4/4','Extra 1/2','Extra 2/2']);
+    for(let m=4;m<6;m++){
+      const lbl=k8MissionLabel(0,m);
+      assert.ok(lbl.startsWith('Ek deney '+(m-3)+'/2')&&!/Ek deney [56]/.test(lbl),lbl);
+    }
+  }
+  // 7. Student-friendly Brain debrief (dynamic values, zero jargon in primary summary)
+  {
+    const bs=vu('7A').labs[5];
+    const bd=k9LiveDebrief('brain',0,bs,k9Cards.brain[0],5,{sessionSteps:30,total:32,correct:32,initCorrect:18,acc:100});
+    assert.ok(bd.did.includes('30')&&bd.changed.includes('32')&&bd.changed.includes('18'));
+    assert.ok(!/\bep\b|MLP|ağırlık güncellemeleri|karar sınırı/i.test(bd.did+' '+bd.changed+' '+bd.why));
+    assert.ok(bd.tech.length>10);
+    // Saved mark without live run data must not fabricate numbers
+    const emptyTrain=vu('7A').labs[0];
+    const honest=k9LiveDebrief('training',0,emptyTrain,k9Cards.training[0],0);
+    assert.ok(!/%/.test(honest.changed));
+  }
+  // 8. Parameterized automated intermediate guide-target checks across ALL 72 missions (TR & EN)
+  {
+    const midStates={
+      'training:0':[
+        s=>{s.pack=0;s.stage=1},
+        s=>{s.runs=[{id:1,pack:0,source:0,data:s.data,test:{acc:0.9}}];s.selected=1;s.stage=2;s.tests=[{v:1,i:0}]}
+      ],
+      'training:1':[
+        s=>{s.pack=1;s.stage=1},
+        s=>{s.pack=1;s.runs=[{id:1,pack:1,source:0,data:wm(1,32),test:{acc:0.7}}];s.data=wm(1,32);s.stage=0;s.audit=false},
+        s=>{s.pack=1;s.runs=[{id:1,pack:1,source:0,data:wm(1,32),test:{acc:0.7}}];s.data=wm(0,32);s.stage=1}
+      ],
+      'training:2':[
+        s=>{s.pack=2;s.stage=1},
+        s=>{s.runs=[{id:1,pack:2,source:0,data:s.data,test:{acc:0.7}}];s.pack=0;s.stage=1},
+        s=>{s.runs=[{id:1,pack:2,source:0,data:s.data,test:{acc:0.7}},{id:2,pack:0,source:0,data:s.data,test:{acc:0.9}}];s.stage=4}
+      ],
+      'training:3':[
+        s=>{s.data=[...wm(0,32),[400,0,1],[401,1,1],[402,2,1],[403,3,1]];s.stage=1},
+        s=>{const d=[...wm(0,32),[400,0,1],[401,1,1],[402,2,1],[403,3,1]];s.runs=[{id:1,pack:0,source:0,data:d,test:{acc:0.9}}];s.stage=3}
+      ],
+      'training:4':[
+        s=>{s.runs=[{id:1,pack:0,source:0,data:s.data,test:{acc:0.8}}];s.source=1;s.stage=1},
+        s=>{s.runs=[{id:1,pack:0,source:0,data:s.data,test:{acc:0.8}},{id:2,pack:0,source:1,data:s.data,test:{acc:0.9}}];s.stage=4}
+      ],
+      'training:5':[
+        s=>{s.training=true;s.paused=false;s.stage=1},
+        s=>{s.training=true;s.paused=true;s.stage=1}
+      ],
+      'city:0':[s=>{s.mounted=1;s.fits=[{id:1,score:0.9}]}],
+      'city:1':[s=>{s.weather=2},s=>{s.weather=2;s.proof={fogSample:true}},s=>{s.weather=2;s.proof={fogSample:true};s.pool=[0,2]},s=>{s.weather=2;s.proof={fogSample:true,fogDeployed:true};s.pool=[0,2]}],
+      'city:2':[s=>{s.threshold=80},s=>{s.threshold=80;s.logs=[{y:2,changed:true}];s.panel=1}],
+      'city:3':[s=>{s.distance=198;s.panel=4}],
+      'city:4':[s=>{s.mounted=1;s.fits=[{id:1,score:0.9}];s.panel=2},s=>{s.mounted=1;s.fits=[{id:1,score:0.9}];s.panel=2;s.bench={id:1,scores:[0.9,0.8,0.6,0.85]}}],
+      'city:5':[s=>{s.threshold=100},s=>{s.threshold=100;s.logs=[{unc:true}];s.panel=1}],
+      'llm:0':[s=>{s.drafts=['Ankara’da 2026!','Ankara in 2026!']},s=>{s.seen=[{lang:0,v:'ankara’da 2026!',complex:true,count:6}]}],
+      'llm:1':[s=>{s.draws=[{prefix:'a',n:4,t:1,lang:0,key:'k'}];s.turns=[[{auto:true}],[]]},s=>{s.draws=[{prefix:'a',n:4,t:1,lang:0,key:'k'},{prefix:'a',n:4,t:1.6,lang:0,key:'k'}]}],
+      'llm:2':[s=>{s.verified=[lM[0]];s.case=0}],
+      'llm:3':[s=>{s.evidence=[uM[0],uM[1]]}],
+      'llm:4':[s=>{s.windowTest={a:1,b:4,from:'x',to:'x',changed:false}}],
+      'llm:5':[s=>{s.examples=['a b\na c','a b\na c']},s=>{s.examples=['a b\na c','a b\na c'];s.events=[{code:'corpusUpdate'}]}],
+      'social:0':[s=>{s.trail=[{id:1,like:true}]},s=>{s.trail=[{id:1,like:true},{id:2,save:true}]}],
+      'social:1':[s=>{s.watchTrial={times:[20,80],results:[30,70]}}],
+      'social:2':[s=>{s.bubbleData={step:6,n:[2,5]}}],
+      'social:3':[s=>{s.tests=1;s.lastTest=2},s=>{s.tests=2;s.lastTest=4}],
+      'social:4':[s=>{s.pairResult={shared:3}}],
+      'social:5':[s=>{s.trail=[{id:1,like:true}]}]
+    };
+    const midLives={
+      'rl:0':[{episodes:20,playing:false,greedyStatus:''},{episodes:40,playing:false,greedyStatus:''},{episodes:40,playing:false,greedyStatus:'miss'}],
+      'rl:1':[{gap:5,guess:-1,ran:false},{gap:25,guess:-1,ran:false},{gap:25,guess:1,ran:false}],
+      'rl:2':[{ran:true,hacked:true,fixed:false,starReward:18,repeatable:true},{ran:true,hacked:false,fixed:false,starReward:4,repeatable:false}],
+      'rl:3':[{walls:1,hazards:0,brush:1,ran:false,goal:false},{walls:3,hazards:0,brush:1,ran:false,goal:false},{walls:3,hazards:1,brush:2,ran:false,goal:false}],
+      'rl:4':[{ran:true}],
+      'rl:5':[{tileTouched:true,gammaTouched:false},{tileTouched:true,gammaTouched:true}],
+      'brain:0':[{touched:true,acc:65}],
+      'brain:1':[{predicted:true,archIdx:0,flatBest:null},{predicted:true,archIdx:0,flatBest:50},{predicted:true,archIdx:1,flatBest:50}],
+      'brain:2':[{stage:'forward',bpCount:0},{stage:'backprop',bpCount:1}],
+      'brain:3':[{modelSize:'huge',l2On:false,seenCount:1,lastTestAcc:75},{modelSize:'simple',l2On:false,seenCount:1,lastTestAcc:75}],
+      'brain:4':[{addedCount:2,hasCyan:true,hasCoral:true},{addedCount:4,hasCyan:true,hasCoral:true}],
+      'brain:5':[{ran:true}],
+      'galaxy:0':[{phase:'assigned',round:0},{phase:'moved',round:1}],
+      'galaxy:1':[{triedCount:2,nextK:4},{triedCount:3,nextK:5}],
+      'galaxy:2':[{exploredWord:true,ranAnalogy:false}],
+      'galaxy:3':[{tp:4,fp:3,fn:0},{tp:2,fp:0,fn:2}],
+      'galaxy:4':[{added:3},{added:6}],
+      'galaxy:5':[{ran:true}],
+      'sound:0':[{playedCount:2,nextInst:'Flüt|Flute'},{playedCount:3,nextInst:''}],
+      'sound:1':[{trainedCount:2,missingLabel:'Zıpla!|Jump!',tested:false,testAcc:null},{trainedCount:3,missingLabel:'',tested:false,testAcc:null},{trainedCount:3,missingLabel:'',tested:true,testAcc:50}],
+      'sound:2':[{lowCut:3,highCut:11,clarity:70}],
+      'sound:3':[{noteCount:6,distinctCount:3,canCompose:true}],
+      'sound:4':[{solvedCount:1,curSolved:true,nextLabel:'Kayıt B|Clip B'},{solvedCount:1,curSolved:false,nextLabel:'Kayıt B|Clip B'}],
+      'sound:5':[{ran:true}],
+      'diff:0':[{noiseStep:10,animating:true,reachedClean:false,sawNoisy:true},{noiseStep:0,animating:false,reachedClean:true,sawNoisy:true}],
+      'diff:1':[{hasLeft:true,hasMid:true,hasRight:false}],
+      'diff:2':[{testedBad:true,solved:false,score:72}],
+      'diff:3':[{triedCount:2,reverified:false,nextLabel:'Tohum #303|Seed #303',revisitLabel:'Tohum #101|Seed #101'},{triedCount:3,reverified:false,nextLabel:'',revisitLabel:'Tohum #101|Seed #101'}],
+      'diff:4':[{animating:false,score:65,solved:false},{animating:false,score:96,solved:true}],
+      'diff:5':[{ran:true}],
+      'detective:0':[{scan:true,curOk:false,okCount:0,nextLabel:'Vaka A|Case A'},{scan:true,curOk:true,okCount:1,nextLabel:'Vaka B|Case B'}],
+      'detective:1':[{scan:true,curOk:false,okCount:0,nextLabel:'Vaka A|Case A'},{scan:true,curOk:true,okCount:1,nextLabel:'Vaka B|Case B'}],
+      'detective:2':[{scanned:true,curOk:false,okCount:0,nextLabel:'Kart 1|Card 1'},{scanned:true,curOk:true,okCount:1,nextLabel:'Kart 2|Card 2'}],
+      'detective:3':[{curOk:true,okCount:1,nextLabel:'haber_bot_99'}],
+      'detective:4':[{curOk:true,okCount:2,nextLabel:'Vaka 3|Case 3'}],
+      'detective:5':[{ran:true}],
+      'fair:0':[{gap:14}],
+      'fair:1':[{gap:10}],
+      'fair:2':[{gap:12,hasMerit:false},{gap:12,hasMerit:true}],
+      'fair:3':[{okCount:3}],
+      'fair:4':[{autoError:18,humanLoad:10,band:10},{autoError:4,humanLoad:90,band:45}],
+      'fair:5':[{ran:true}],
+      'swarm:0':[{sepSafe:true,aliOk:false,cohOk:false,harmony:60},{sepSafe:true,aliOk:true,cohOk:false,harmony:78}],
+      'swarm:1':[{sensorOn:true,collisions:2}],
+      'swarm:2':[{sensorOn:true,ran:false,launching:false,collisions:0,rescuedCount:0},{sensorOn:true,ran:true,launching:false,collisions:2,rescuedCount:2},{sensorOn:true,ran:true,launching:false,collisions:0,rescuedCount:2}],
+      'swarm:3':[],
+      'swarm:4':[{triedCount:2,nextLabel:'14 Drone'},{triedCount:3,nextLabel:''}],
+      'swarm:5':[{ran:true}]
+    };
+    let checkedTransitions=0;
+    for(const lang of [0,1]){
+      U.settings.lang=lang;
+      for(let i=0;i<12;i++){
+        const slug=ff[i];
+        for(let m=0;m<6;m++){
+          const base=vu('7A').labs[i];
+          const initR=k9ResolveGuide(slug,m,base,false);
+          assert.ok(initR.current&&G(initR.current.text).length>=8,slug+':'+m+' init text');
+          assert.ok(initR.current.query||initR.current.running,slug+':'+m+' init query');
+          checkedTransitions++;
+          const key=slug+':'+m;
+          for(const mutate of (midStates[key]||[])){
+            const st=vu('7A').labs[i];
+            mutate(st);
+            const mr=k9ResolveGuide(slug,m,st,false);
+            assert.ok(mr.current&&G(mr.current.text).length>=8,key+' mid state text');
+            assert.ok(mr.current.query||mr.current.running,key+' mid state query');
+            checkedTransitions++;
+          }
+          for(const lv of (midLives[key]||[])){
+            const st=vu('7A').labs[i];
+            const mr=k9ResolveGuide(slug,m,st,false,lv);
+            assert.ok(mr.current&&G(mr.current.text).length>=8,key+' mid live text');
+            assert.ok(mr.current.query||mr.current.running,key+' mid live query');
+            checkedTransitions++;
+          }
+          if(key==='swarm:3'){
+            const st=vu('7A').labs[11];
+            st.final13={active:'recycle',drafts:{recycle:{step:0,problem:'Kantinde temiz ambalaj ayiriyorum'}}};
+            const r0=k9ResolveGuide('swarm',3,st,false);
+            assert.equal(r0.current.query,'@.k13next');
+            st.final13.drafts.recycle={step:3,problem:'Kantinde temiz ambalaj ayiriyorum',mask:3,limit:1};
+            const r3=k9ResolveGuide('swarm',3,st,false);
+            assert.equal(r3.current.query,'@.k13test');
+            checkedTransitions+=2;
+          }
+          // Completed state always clears active step cleanly
+          const doneR=k9ResolveGuide(slug,m,base,true);
+          assert.equal(doneR.current,null,key+' completed has no pending step');
+        }
+      }
+    }
+    U.settings.lang=0;
+    assert.ok(checkedTransitions>=300,'Validated 300+ initial & intermediate guide target transitions across all 72 missions');
+  }
   // Explicit missing target returns null instead of falling back to an unrelated control
   const fakeStage={querySelectorAll:()=>[],contains:()=>false};
   assert.equal(k9Target(fakeStage,{query:'Dengeli|Balanced'},{control:'@nonexistent',misses:1},null),null);
