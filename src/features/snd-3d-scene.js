@@ -13,6 +13,8 @@ function snd3DStage({
   lowCut = 0,
   highCut = 11,
   showFilter = !1,
+  hideBands = !1,
+  showHz = !1,
   pulseId = 0,
   compact = !1,
   expanded = !1,
@@ -324,7 +326,7 @@ function snd3DStage({
     };
   }, [compact, U.settings.dark, k6quality(), webglFailed]);
 
-  if (webglFailed || k6Flat()) return W.jsx(K6Map,{kind:"snd",spectrum,lowCut,highCut,showFilter,badgeText,storyText});
+  if (webglFailed || k6Flat()) return W.jsx(K6Map,{kind:"snd",spectrum,lowCut,highCut,showFilter,hideBands,badgeText,storyText});
 
   return W.jsxs("div", {
     className: "nnStageWrap",
@@ -336,16 +338,16 @@ function snd3DStage({
             ref: mountRef,
             className: "rl3DMount",
             role: "img",
-            "aria-label": G("3B Ses Dalgası Spektrogram Dağı|3D Sound Wave Spectrogram Mountain")
+            "aria-label": G("Frekans dağılımı 3B görünümü|3D Frequency distribution view")
           }),
           !compact &&
             W.jsxs("div", {
               className: "nn3DLabelsLayer",
               "aria-hidden": "true",
               children: [
-                W.jsxs("span", { ref: lblLowRef, className: "nn3DTag", children: [W.jsx("b", { children: G("Pes / Bas|Low / Bass") }), " 100 Hz"] }),
-                W.jsxs("span", { ref: lblMidRef, className: "nn3DTag", children: [W.jsx("b", { children: G("Orta Ses|Mid Pitch") }), " 350 Hz"] }),
-                W.jsxs("span", { ref: lblHighRef, className: "nn3DTag tagOut", children: [W.jsx("b", { children: G("Tiz / İnce|High Pitch") }), " 850 Hz"] })
+                W.jsxs("span", { ref: lblLowRef, className: "nn3DTag", children: [W.jsx("b", { children: G("Kalın|Low") }), showHz ? " 100 Hz" : ""] }),
+                W.jsxs("span", { ref: lblMidRef, className: "nn3DTag", children: [W.jsx("b", { children: G("Orta|Mid") }), showHz ? " 350 Hz" : ""] }),
+                W.jsxs("span", { ref: lblHighRef, className: "nn3DTag tagOut", children: [W.jsx("b", { children: G("İnce|High") }), showHz ? " 850 Hz" : ""] })
               ]
             }),
           W.jsxs("div", {

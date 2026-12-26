@@ -96,8 +96,8 @@ function k7MapStory(p){
     if(p.onTerrainClick)return G('Renk seç. X ve Y değerlerini değiştirip “Nokta ekle”ye bas.|Choose a color, set X and Y and press “Add point”.');
     if(/tepe|vadi|[3]B|[3]D|dağ/.test(value))return G('Sarı halkalar yanlış tahminleri gösterir. Eğitimden sonra doğruluk oranını ve halkaların sayısını karşılaştır.|Yellow rings mark mistakes. Compare accuracy and ring counts after training.');
   }
-  if(p.kind==='snd'&&p.showFilter)return G('Gri bantlar filtrelendi. İki kesim değerini değiştirip netlik puanına bak.|Gray bars are filtered out. Adjust both cutoffs and check clarity.');
-  if(p.kind==='snd'&&/dağ|mountain/i.test(value))return G('Soldaki sütunlar pes, sağdakiler tiz sesleri gösterir. En yüksek sütunu bul.|Lower pitches are on the left and higher pitches on the right. Find the tallest bar.');
+  if(p.kind==='snd'&&p.showFilter)return G('Gri bantlar filtrelendi. “Uğultuyu azalt” ve “Cızırtıyı azalt” kaydırıcılarını ayarlayıp korunan melodi ile netliğe bak.|Gray bars are filtered out. Adjust “Reduce rumble” and “Reduce hiss” and compare melody kept vs clarity.');
+  if(p.kind==='snd'&&/dağ|mountain/i.test(value))return G('Frekans dağılımında sol kalın, orta merkez, sağ ince bölgedir. En yüksek sütunun hangi bölgede olduğuna bak.|In the frequency distribution, left is low, center is mid, and right is high. Find which region holds the tallest bar.');
   return G(k7FlatCopy(value));
 }
 function k7GuideSteps(guide,mission){

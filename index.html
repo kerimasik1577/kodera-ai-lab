@@ -1303,6 +1303,99 @@
 .snd3DPill i { background: #f472b6; box-shadow: 0 0 8px #f472b6; }
 .snd3DCamGroup button.active { background: #f472b6; color: #300720; }
 
+/* Sound lab focused visual aids */
+.sndAudioBar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 12px; border-radius: 12px; background: var(--sub); border: 1px solid var(--bord); }
+.sndAudioBar small { color: var(--muted); flex: 1 1 220px; min-width: 0; }
+.sndMuteBtn.isMuted { border-color: color-mix(in srgb, var(--warn, #d97706) 55%, var(--bord)); background: color-mix(in srgb, var(--warn, #d97706) 12%, var(--card)); }
+
+.sndZoneBar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.sndZoneCell { padding: 7px 8px; border-radius: 10px; border: 1px solid var(--bord); background: var(--sub); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; font-size: .8rem; min-width: 0; }
+.sndZoneCell strong { font-size: .78rem; color: var(--muted); }
+.sndZoneCell.isPeak { border-color: var(--ac); background: color-mix(in srgb, var(--ac) 14%, var(--card)); }
+.sndZoneCell.isPeak strong { color: var(--ac); }
+
+.sndDetails { border: 1px solid var(--bord); border-radius: 10px; padding: 8px 10px; background: var(--sub); }
+.sndDetails summary { cursor: pointer; font-weight: 700; font-size: .84rem; color: var(--ink); }
+.sndDetailsBody { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; }
+.sndDetailMeta { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: .8rem; color: var(--muted); font-weight: 600; }
+.sndBandMiniGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.sndBandChip { padding: 3px 5px; border-radius: 6px; border: 1px solid var(--bord); background: var(--card); font-size: .72rem; text-align: center; color: var(--muted); }
+.sndBandChip.isPeak { border-color: var(--ac); color: var(--ac); font-weight: 700; }
+
+.sndTrainStrip { display: flex; flex-wrap: wrap; gap: 6px; }
+.sndStatusPill { font-size: .76rem; font-weight: 700; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--bord); background: var(--sub); color: var(--muted); }
+.sndStatusPill.isTrained { border-color: #10b981; background: color-mix(in srgb, #10b981 14%, var(--card)); color: #047857; }
+.dark .sndStatusPill.isTrained { color: #6ee7b7; }
+.sndCmdBtn { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; }
+.sndCmdBtnMain { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.sndCmdTag { font-size: .72rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--sub); color: var(--muted); flex: 0 0 auto; }
+.sndCmdTag.ok { background: color-mix(in srgb, #10b981 18%, var(--card)); color: #047857; }
+.dark .sndCmdTag.ok { color: #6ee7b7; }
+
+.sndMatchTable, .sndDuelTable { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+.sndMatchRow, .sndDuelRow { display: grid; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 9px; border: 1px solid var(--bord); background: var(--card); font-size: .78rem; text-align: left; width: 100%; min-width: 0; }
+.sndMatchRow { grid-template-columns: 32px minmax(0, 1fr) minmax(0, 1.3fr) 24px; }
+.sndDuelRow { grid-template-columns: 30px minmax(0, .9fr) minmax(0, 1.1fr) minmax(0, 1.1fr) minmax(56px, .8fr); }
+.sndMatchRow > *, .sndDuelRow > * { min-width: 0; overflow-wrap: anywhere; }
+.sndMatchHead { background: var(--sub); font-weight: 700; color: var(--muted); font-size: .73rem; }
+.sndMatchRow.isOk strong { color: #059669; }
+.sndMatchRow.isMiss strong { color: #dc2626; }
+.sndMatchRow.isSelected, .sndDuelRow.isSelected { border-color: var(--ac); box-shadow: 0 0 0 1px var(--ac); }
+.sndDuelRow.isChanged { border-color: color-mix(in srgb, #f59e0b 65%, var(--bord)); background: color-mix(in srgb, #f59e0b 10%, var(--card)); }
+.sndDuelRow.isChanged strong { color: #b45309; }
+.dark .sndDuelRow.isChanged strong { color: #fcd34d; }
+.sndDuelRow.isSame strong { color: var(--muted); font-weight: 600; }
+.sndDuelLead { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sndDuelLead h3 { margin: 0; }
+.sndDuelLead small { color: var(--muted); }
+
+.sndBandStrip { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; }
+.sndBandCell { text-align: center; font-size: .72rem; font-weight: 700; padding: 4px 0; border-radius: 6px; border: 1px solid var(--bord); background: var(--card); color: var(--ink); }
+.sndBandCell.melody.isKept { border-color: #10b981; background: color-mix(in srgb, #10b981 16%, var(--card)); color: #047857; }
+.dark .sndBandCell.melody.isKept { color: #6ee7b7; }
+.sndBandCell.rumble.isKept, .sndBandCell.hiss.isKept { border-color: #f59e0b; background: color-mix(in srgb, #f59e0b 14%, var(--card)); }
+.sndBandCell.isCut { opacity: .4; background: var(--sub); color: var(--muted); text-decoration: line-through; }
+
+.sndMeter { height: 6px; width: 100%; border-radius: 999px; background: var(--sub); overflow: hidden; margin: 4px 0 2px; }
+.sndMeter i { display: block; height: 100%; background: #10b981; border-radius: 999px; transition: width .2s ease; }
+.sndMeter.isClarity i { background: var(--ac); }
+
+.sndNoteCounter { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--bord); background: var(--sub); display: flex; flex-direction: column; gap: 6px; }
+.sndNoteCounterHead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; font-size: .82rem; }
+.sndNoteCounterHead span { color: var(--muted); font-weight: 600; font-size: .78rem; }
+.sndNoteSlots { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+.sndNoteSlot { text-align: center; padding: 5px 2px; border-radius: 8px; border: 1.5px dashed var(--bord); font-size: .76rem; font-weight: 700; color: var(--muted); background: var(--card); }
+.sndNoteSlot.filled { border-style: solid; color: var(--ink); }
+
+.sndSeqBox { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--bord); background: var(--sub); display: flex; flex-direction: column; gap: 6px; }
+.sndSeqBox.isAi { border-color: color-mix(in srgb, var(--ac) 40%, var(--bord)); background: color-mix(in srgb, var(--ac) 6%, var(--card)); }
+.sndSeqBox small { font-weight: 700; color: var(--muted); }
+.sndSeqChips { display: flex; flex-wrap: wrap; gap: 5px; }
+.sndSeqChip { padding: 3px 8px; border-radius: 999px; border: 1.5px solid var(--bord); background: var(--card); font-size: .76rem; font-weight: 700; }
+.sndSeqChip.isPlaying { background: var(--ac); color: #fff; border-color: var(--ac) !important; transform: scale(1.06); }
+.sndSeqEmpty { font-size: .78rem; color: var(--muted); }
+
+.sndRhythmBox { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--bord); background: var(--sub); display: flex; flex-direction: column; gap: 6px; }
+.sndRhythmHead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: .78rem; color: var(--muted); font-weight: 600; }
+.sndRhythmBars { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); align-items: end; gap: 5px; height: 42px; padding: 2px 4px; }
+.sndRhythmBar { display: block; border-radius: 4px; background: var(--ac); min-height: 4px; }
+.sndRhythmBar.isBreath { background: #10b981; opacity: .55; border: 1px dashed #059669; }
+.sndClueList { display: flex; flex-direction: column; gap: 8px; }
+.sndClueCard { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--bord); background: var(--sub); display: flex; flex-direction: column; gap: 4px; }
+.sndClueHead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; font-size: .82rem; }
+.sndClueBadge { font-size: .72rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
+.sndClueBadge.ok { background: color-mix(in srgb, #10b981 18%, var(--card)); color: #047857; }
+.dark .sndClueBadge.ok { color: #6ee7b7; }
+.sndClueBadge.warn { background: color-mix(in srgb, #f59e0b 18%, var(--card)); color: #b45309; }
+.dark .sndClueBadge.warn { color: #fcd34d; }
+.sndSourceNote { color: var(--muted); font-size: .76rem; }
+
+@media (max-width: 520px) {
+  .sndDuelRow { grid-template-columns: 24px minmax(0, .85fr) minmax(0, 1fr) minmax(0, 1fr) minmax(48px, .75fr); font-size: .72rem; padding: 5px 6px; gap: 4px; }
+  .sndMatchRow { grid-template-columns: 26px minmax(0, 1fr) minmax(0, 1.2fr) 20px; font-size: .74rem; padding: 5px 6px; gap: 4px; }
+  .sndBandMiniGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
 .diff3DStage { background: radial-gradient(circle at 50% 25%, #fed7aa 0%, #fb923c 100%); }
 .dark .diff3DStage { background: radial-gradient(circle at 50% 25%, #43180a 0%, #1c0904 100%); }
 .diff3DPill i { background: #fb923c; box-shadow: 0 0 8px #fb923c; }
@@ -6393,10 +6486,10 @@ dialog.pop.k13slide{width:min(1000px,94vw)}
   ];
 
   var INSTRUMENTS = [
-    { id: "drum", name: "Bas Davul (Pes)|Bass Drum (Low)", freq: 115, centerBand: 1.2, harmonic: 0.25, wave: "sine", desc: "Kalın (pes) sesler 3B dağın SOL (düşük frekans) tarafını yükseltir!|Low-pitched sounds lift the LEFT (low frequency) side of the 3D mountain!" },
-    { id: "piano", name: "Piyano (Orta)|Piano (Mid)", freq: 294, centerBand: 4.5, harmonic: 0.55, wave: "triangle", desc: "Orta tonlu piyano sesleri hem merkezde hem harmonik tepelerde parlar!|Mid-range piano notes glow in the center plus harmonic peaks!" },
-    { id: "flute", name: "Flüt (Parlak)|Flute (Bright)", freq: 523, centerBand: 7.5, harmonic: 0.3, wave: "sine", desc: "İnce (tiz) flüt sesi 3B dağın SAĞ (yüksek frekans) tarafında yükselir!|High-pitched flute notes rise on the RIGHT (high frequency) side!" },
-    { id: "bird", name: "Kuş Cıvıltısı (Çok Tiz)|Bird Chirp (High)", freq: 840, centerBand: 10.0, harmonic: 0.2, wave: "sine", desc: "En tiz sesler 3B spektrogramın en sağ sütunlarını ışıldatır!|The highest pitches light up the rightmost columns of the 3D spectrogram!" }
+    { id: "drum", name: "Bas Davul|Bass Drum", region: "low", freq: 115, centerBand: 1.2, harmonic: 0.25, wave: "sine", desc: "Bas Davul kalın ses üretir; frekans dağılımında en yüksek sütun KALIN (sol) bölgededir.|Bass Drum makes a low sound; the tallest bar sits in the LOW (left) region of the frequency distribution." },
+    { id: "piano", name: "Piyano|Piano", region: "mid", freq: 294, centerBand: 5.2, harmonic: 0.32, wave: "triangle", desc: "Piyano orta tondadır; frekans dağılımında en yüksek sütun ORTA bölgede yükselir.|Piano sits in the middle pitch range; the tallest bar rises in the MID region." },
+    { id: "flute", name: "Flüt|Flute", region: "high", freq: 523, centerBand: 8.8, harmonic: 0.24, wave: "sine", desc: "Flüt ince ses üretir; frekans dağılımında en yüksek sütun İNCE (sağ) bölgededir.|Flute makes a high sound; the tallest bar rises in the HIGH (right) region." },
+    { id: "bird", name: "Kuş Cıvıltısı (Ek)|Bird Chirp (Extra)", region: "high", freq: 840, centerBand: 10.2, harmonic: 0.2, wave: "sine", desc: "Çok ince kuş cıvıltısı İNCE (sağ) bölgenin en sağ sütunlarını yükseltir.|A very high bird chirp lifts the rightmost bars in the HIGH region." }
   ];
 
   var COMMANDS = [
@@ -6413,8 +6506,13 @@ dialog.pop.k13slide{width:min(1000px,94vw)}
       pitchVar: 84,
       breathGap: 90,
       harmonicWarmth: 88,
+      breathTag: "Doğal nefes|Natural breath",
+      breathCue: "Cümle aralarında kısa nefes boşlukları (%90) görünüyor.|Short natural breath pauses (90%) appear between phrases.",
+      rhythmTag: "Esnek ritim|Varied rhythm",
+      rhythmCue: "Konuşma hızı ve vurgusu sözcüklere göre doğal biçimde değişiyor.|Pace and stress vary naturally across words.",
+      rhythmBars: [0.68, 0.86, 0.42, 0.08, 0.78, 0.54, 0.92, 0.1, 0.64, 0.48],
       spectrum: [0.35, 0.62, 0.78, 0.85, 0.64, 0.52, 0.44, 0.38, 0.28, 0.22, 0.16, 0.12],
-      clue: "Doğal nefes aralıkları, canlı ton iniş-çıkışı ve sıcak harmonikler var — gerçek insan sesi!|Natural breath pauses, lively pitch variation and warm harmonics — real human voice!"
+      clue: "Bu örnek kaydın bilinen kaynağı gerçek insan konuşmasıdır. Doğal nefes araları ve esnek ritim birlikte bu sonucu destekliyor; yine de tek bir ipucu kesin kanıt değildir.|This sample’s known source is a real human voice. Natural breath pauses and varied rhythm support that here, though a single clue is never definitive proof."
     },
     {
       id: "clone1",
@@ -6423,8 +6521,13 @@ dialog.pop.k13slide{width:min(1000px,94vw)}
       pitchVar: 16,
       breathGap: 12,
       harmonicWarmth: 24,
+      breathTag: "Nefes çok az|Minimal breath",
+      breathCue: "Nefes boşluğu neredeyse yok (%12); sözcükler ara vermeden akıyor.|Almost no breath pauses (12%); words stream without natural breaks.",
+      rhythmTag: "Mekanik ritim|Mechanical rhythm",
+      rhythmCue: "Heceler neredeyse aynı aralıkla, tekdüze tempoda ilerliyor.|Syllables move in a flat, uniform tempo.",
+      rhythmBars: [0.76, 0.78, 0.75, 0.77, 0.76, 0.79, 0.75, 0.77, 0.76, 0.78],
       spectrum: [0.12, 0.18, 0.86, 0.88, 0.87, 0.85, 0.14, 0.1, 0.68, 0.7, 0.08, 0.06],
-      clue: "Nefes boşluğu neredeyse sıfır, ton mekanik biçimde dümdüz ve üst bantta yapay kesinti var — AI SES KLONU!|Almost zero breath pauses, unnaturally flat pitch and metallic high-band cutoff — AI VOICE CLONE!"
+      clue: "Bu örnek kaydın bilinen kaynağı yapay ses klonudur. Nefes boşluğunun çok az olması, mekanik ritim ve acil para baskısı birlikte şüphe uyandırır; gerçek hayatta telefonu kapatıp bilinen numaradan geri ara.|This sample’s known source is an AI voice clone. Scarce breath pauses, mechanical rhythm, and urgent money pressure raise red flags; in real life, hang up and call back on a known number."
     },
     {
       id: "clone2",
@@ -6433,32 +6536,213 @@ dialog.pop.k13slide{width:min(1000px,94vw)}
       pitchVar: 22,
       breathGap: 18,
       harmonicWarmth: 29,
+      breathTag: "Zayıf nefes|Weak breath",
+      breathCue: "Nefes geçişleri çok kısa (%18) ve aniden kesiliyor.|Breath transitions are brief (18%) and cut off abruptly.",
+      rhythmTag: "Tekdüze ritim|Monotone rhythm",
+      rhythmCue: "Aceleci ama sabit ritim; doğal vurgu iniş-çıkışı zayıf.|Rushed yet rigid cadence with weak natural stress shifts.",
+      rhythmBars: [0.72, 0.74, 0.7, 0.68, 0.73, 0.71, 0.74, 0.69, 0.72, 0.73],
       spectrum: [0.15, 0.22, 0.76, 0.82, 0.84, 0.8, 0.22, 0.16, 0.64, 0.66, 0.1, 0.08],
-      clue: "Tekdüze ritim, robotik yüksek frekans izi ve aşırı aceleci teklif — dolandırıcı ses klonu!|Monotone rhythm, metallic high-band artifact and urgent bait — scam voice clone!"
+      clue: "Bu örnek kaydın bilinen kaynağı yapay ses klonudur. Zayıf nefes araları, tekdüze ritim ve aceleci ödül teklifi şüpheli ipuçlarıdır; kesin karar için kaynağı her zaman ayrıca doğrula.|This sample’s known source is an AI voice clone. Weak breath pauses, monotone rhythm, and an urgent prize offer are warning clues; always verify the source independently."
     }
   ];
 
   var audioCtx = null;
-  function playTone(freq, durSec, waveType) {
+  var activeNodes = [];
+  var activeTimers = [];
+  var playToken = 0;
+  var labMuted = false;
+
+  function isMuted() {
+    return !!labMuted || !!(typeof window !== "undefined" && window.U && window.U.settings && window.U.settings.mute);
+  }
+
+  function setMuted(flag) {
+    labMuted = !!flag;
+    if (labMuted) stopAudio();
+    return labMuted;
+  }
+
+  function getAudioState() {
+    return {
+      activeNodes: activeNodes.length,
+      activeTimers: activeTimers.length,
+      muted: isMuted(),
+      playToken: playToken
+    };
+  }
+
+  function ensureAudioCtx() {
+    if (typeof window === "undefined") return null;
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === "suspended") {
+      try { audioCtx.resume().catch(function () {}); } catch {}
+    }
+    return audioCtx;
+  }
+
+  function stopAudio(suspendCtx) {
+    playToken += 1;
+    while (activeTimers.length) {
+      clearTimeout(activeTimers.pop());
+    }
+    while (activeNodes.length) {
+      var entry = activeNodes.pop();
+      try {
+        if (entry.gain && entry.ctx) {
+          var t = entry.ctx.currentTime;
+          entry.gain.gain.cancelScheduledValues(t);
+          entry.gain.gain.setValueAtTime(0.0001, t);
+        }
+      } catch {}
+      try { entry.osc && entry.osc.stop(); } catch {}
+      try { entry.osc && entry.osc.disconnect(); } catch {}
+      try { entry.gain && entry.gain.disconnect(); } catch {}
+    }
+    if (suspendCtx && audioCtx && audioCtx.state === "running") {
+      try { audioCtx.suspend().catch(function () {}); } catch {}
+    }
+  }
+
+  function startOscillator(ctx, freq, startOffset, durSec, waveType, peakGain) {
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = waveType || "triangle";
+    osc.frequency.value = freq || 330;
+    var now = ctx.currentTime + (startOffset || 0);
+    var dur = durSec || 0.26;
+    var amp = peakGain || 0.14;
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(amp, now + Math.min(0.02, dur * 0.25));
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    var entry = { osc: osc, gain: gain, ctx: ctx };
+    activeNodes.push(entry);
+    osc.onended = function () {
+      var idx = activeNodes.indexOf(entry);
+      if (idx !== -1) activeNodes.splice(idx, 1);
+      try { osc.disconnect(); } catch {}
+      try { gain.disconnect(); } catch {}
+    };
+    osc.start(now);
+    osc.stop(now + dur + 0.02);
+    return entry;
+  }
+
+  function playTone(freq, durSec, waveType, opts) {
+    var keep = opts && opts.keepExisting;
+    if (!keep) stopAudio();
+    if (isMuted()) return false;
     try {
-      if (typeof window !== "undefined" && window.U && window.U.settings && window.U.settings.mute) return;
-      var Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return;
-      if (!audioCtx) audioCtx = new Ctx();
-      if (audioCtx.state === "suspended") audioCtx.resume().catch(function () {});
-      var osc = audioCtx.createOscillator();
-      var gain = audioCtx.createGain();
-      osc.type = waveType || "triangle";
-      osc.frequency.value = freq || 330;
-      var now = audioCtx.currentTime;
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.14, now + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + (durSec || 0.26));
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + (durSec || 0.26) + 0.02);
-    } catch {}
+      var ctx = ensureAudioCtx();
+      if (!ctx) return false;
+      startOscillator(ctx, freq, 0, durSec || 0.26, waveType || "triangle", (opts && opts.gain) || 0.14);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function playSequence(steps, onDone) {
+    stopAudio();
+    var token = playToken;
+    var list = Array.isArray(steps) ? steps : [];
+    list.forEach(function (step, idx) {
+      var id = setTimeout(function () {
+        var pos = activeTimers.indexOf(id);
+        if (pos !== -1) activeTimers.splice(pos, 1);
+        if (token !== playToken) return;
+        if (typeof step.onStep === "function") step.onStep(idx);
+        if (!isMuted()) {
+          try {
+            var ctx = ensureAudioCtx();
+            if (ctx) {
+              while (activeNodes.length) {
+                var prev = activeNodes.pop();
+                try { prev.osc && prev.osc.stop(); } catch {}
+                try { prev.osc && prev.osc.disconnect(); } catch {}
+                try { prev.gain && prev.gain.disconnect(); } catch {}
+              }
+              startOscillator(ctx, step.freq, 0, step.dur || 0.22, step.wave || "triangle", 0.13);
+            }
+          } catch {}
+        }
+        if (idx === list.length - 1 && typeof onDone === "function") {
+          var endId = setTimeout(function () {
+            var ep = activeTimers.indexOf(endId);
+            if (ep !== -1) activeTimers.splice(ep, 1);
+            if (token === playToken) onDone();
+          }, Math.round((step.dur || 0.22) * 1000) + 40);
+          activeTimers.push(endId);
+        }
+      }, step.delayMs || 0);
+      activeTimers.push(id);
+    });
+    return token;
+  }
+
+  function playFilterSample(lowCut, highCut, isRaw) {
+    stopAudio();
+    if (isMuted()) return false;
+    try {
+      var ctx = ensureAudioCtx();
+      if (!ctx) return false;
+      var lo = isRaw ? 0 : Math.max(0, Math.min(11, lowCut || 0));
+      var hi = isRaw ? 11 : Math.max(lo, Math.min(11, highCut !== undefined ? highCut : 11));
+      var rumblePassed = 0;
+      for (var r = 0; r <= 2; r++) if (r >= lo && r <= hi) rumblePassed++;
+      var hissPassed = 0;
+      for (var h = 9; h <= 11; h++) if (h >= lo && h <= hi) hissPassed++;
+      var melodyNotes = [
+        { freq: 329.6, band: 4, offset: 0.0 },
+        { freq: 392.0, band: 6, offset: 0.24 },
+        { freq: 440.0, band: 7, offset: 0.48 }
+      ];
+      melodyNotes.forEach(function (n) {
+        var inBand = n.band >= lo && n.band <= hi;
+        startOscillator(ctx, n.freq, n.offset, 0.22, "triangle", inBand ? 0.13 : 0.015);
+      });
+      if (rumblePassed > 0) {
+        var rAmp = 0.04 + (rumblePassed / 3) * 0.09;
+        startOscillator(ctx, 88, 0, 0.72, "sawtooth", rAmp);
+        startOscillator(ctx, 124, 0, 0.72, "sine", rAmp * 0.8);
+      }
+      if (hissPassed > 0) {
+        var hAmp = 0.02 + (hissPassed / 3) * 0.065;
+        startOscillator(ctx, 2680, 0, 0.72, "square", hAmp * 0.5);
+        startOscillator(ctx, 3520, 0, 0.72, "sawtooth", hAmp * 0.45);
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function getRegionEnergies(spectrum) {
+    var vals = Array.isArray(spectrum) && spectrum.length === 12 ? spectrum : new Array(12).fill(0);
+    var low = 0, mid = 0, high = 0;
+    var peakIdx = 0, peakVal = -1;
+    for (var i = 0; i < 12; i++) {
+      var v = vals[i] || 0;
+      if (i < 4) low += v;
+      else if (i < 8) mid += v;
+      else high += v;
+      if (v > peakVal) {
+        peakVal = v;
+        peakIdx = i;
+      }
+    }
+    var peakRegion = peakIdx < 4 ? "low" : peakIdx < 8 ? "mid" : "high";
+    return {
+      low: Math.round((low / 4) * 100),
+      mid: Math.round((mid / 4) * 100),
+      high: Math.round((high / 4) * 100),
+      peakIdx: peakIdx,
+      peakBand: peakIdx + 1,
+      peakRegion: peakRegion
+    };
   }
 
   function makeBandSpectrum(centerBand, harmonicStrength, noiseAmt, lowCut, highCut, seed) {
@@ -6620,39 +6904,39 @@ dialog.pop.k13slide{width:min(1000px,94vw)}
   var SND_MISSIONS = [
     [
       "Ses dağı|Sound mountain",
-      "En az 3 farklı ses kaynağını çal (Bas Davul, Piyano, Flüt, Kuş) ve pes ile tiz seslerin 3B spektrogram dağını nasıl değiştirdiğini keşfet.|Play at least 3 sound sources and see how low vs high pitches move peaks across the 3D spectrogram mountain.",
-      "Kalın (pes) bir davul sesi ile ince (tiz) bir kuş cıvıltısı 3B dağın hangi taraflarını yükseltti?|Which sides of the 3D mountain rose for a low drum vs a high bird chirp?",
-      "Enstrüman düğmelerine tek tek bas ve 3B çubukların soldan sağa nasıl kaydığını izle.|Tap each instrument button and watch the 3D crystal columns shift from left to right."
+      "Bas Davul, Piyano ve Flüt çalıp frekans dağılımında kalın, orta ve ince bölgelerin nasıl değiştiğini keşfet.|Play Bass Drum, Piano and Flute to see how low, mid and high regions shift on the frequency distribution.",
+      "Bas Davul, Piyano ve Flüt için en yüksek sütun hangi bölgede yükseldi?|For Bass Drum, Piano and Flute, which region held the tallest bar?",
+      "Bas Davul, Piyano ve Flüt düğmelerine tek tek basıp kalın, orta ve ince bölgeleri karşılaştır.|Tap Bass Drum, Piano and Flute and compare the low, mid and high regions."
     ],
     [
       "Komut tanı|Voice command",
-      "Asistana 'Başla!', 'Dur!' ve 'Zıpla!' komutlarını öğret, sonra eğitimde hiç görmediği 6 yeni test kaydında en az %80 test doğruluğuna ulaş.|Teach all 3 commands ('Start!', 'Stop!', 'Jump!'), then achieve at least 80% accuracy on 6 unseen test recordings.",
+      "Asistana 'Başla!', 'Dur!' ve 'Zıpla!' komutlarını öğret, sonra 6 yeni test kaydında beklenen ile tanınan komutu eşleştirip en az 5/6 doğruya ulaş.|Teach 'Start!', 'Stop!' and 'Jump!', then match expected vs recognized commands across 6 unseen clips to reach at least 5/6.",
       "Modelin tek bir kayıttaki güven puanı ile 6 yeni kayıttaki test doğruluğu neden aynı şey değildir?|Why is single-clip confidence not the same as overall accuracy across 6 unseen test clips?",
-      "Önce 3 komutu da öğret, ortam gürültüsünü incele ve '6 Yeni Test Kaydını Sına' düğmesiyle görmediği örnekleri test et.|First train all 3 commands, inspect the noise slider, then run 'Evaluate 6 Unseen Clips'."
+      "Önce 3 komutta da 'Öğretildi' işaretini gör, sonra '6 Yeni Test Kaydını Sına' ile beklenen ve tanınan komutları karşılaştır.|Ensure all 3 commands show 'Trained', then run 'Evaluate 6 Unseen Clips' and compare expected vs recognized."
     ],
     [
       "Gürültü filtresi|Noise filter",
-      "Rüzgâr uğultusu ve tiz cızırtı arasına saklanmış melodiyi kurtar! 3B bant filtresini ayarlayıp netliği %90+ yap.|Rescue the melody buried in low rumble and high hiss! Adjust the 3D band filter until clarity reaches 90%+.",
+      "Uğultu ve cızırtı arasına saklanmış melodiyi kurtar! 'Uğultuyu azalt' ve 'Cızırtıyı azalt' kaydırıcılarıyla netliği %90+ yap, aynı örneği önce/sonra dinle.|Rescue the melody from rumble and hiss! Use 'Reduce rumble' and 'Reduce hiss' to reach 90%+ clarity and compare before/after.",
       "Filtre penceresini aşırı daraltırsak gürültüyle birlikte neyi de kaybederiz?|If we narrow the filter window too much, what else do we accidentally erase besides noise?",
-      "Sol ve sağ kesim perdelerini dış gürültü bantlarını kesecek ama orta melodi bantlarını koruyacak biçimde dengele.|Balance the low and high filter curtains so outer noise bands drop while the middle melody stays intact."
+      "'Uğultuyu azalt' ve 'Cızırtıyı azalt' kaydırıcılarını orta bantları (4–9) koruyacak biçimde dengele.|Balance 'Reduce rumble' and 'Reduce hiss' so middle melody bands (4–9) stay intact."
     ],
     [
       "AI besteci|AI composer",
-      "Notalara basarak en az 6 notalık kendi örneğini ver, Markov zinciriyle AI besteciyi eğit ve yeni bir melodi bestelet!|Click at least 6 notes to teach the Markov AI composer, then let it compose a brand-new melody!",
-      "AI besteci senin hiç çalmadığın bir notadan sonra ne çalacağını nasıl tahmin etti?|How did the AI composer choose which note to play next?",
-      "Do-Re-Mi-Sol notalarına en az 6 kez bas, sonra 'AI Bestelesin!' düğmesine tıkla.|Tap at least 6 notes, then click 'Let AI Compose!'."
+      "Notalara basarak 6 notalık kendi dizini gir, 'Önceki notadan sonra hangi nota gelmiş?' tablosuna bak ve AI besteciden yeni devam üret!|Enter 6 notes for your own sequence, inspect 'Which note came after the previous note?' and let the AI compose a continuation!",
+      "AI besteci önceki notadan sonra hangi notayı seçeceğine nasıl karar verdi?|How did the AI composer choose which note follows the previous note?",
+      "6 nota sayacı dolana kadar en az 2 farklı notaya bas, sonra 'AI Bestelesin!' düğmesine tıkla.|Fill the 6-note counter using at least 2 different notes, then click 'Let AI Compose!'."
     ],
     [
       "Ses klonu|Voice clone",
-      "3 ses kaydının 3B frekans izlerini ve nefes boşluklarını incele; gerçek insan sesi ile AI ses klonu dolandırıcılığını ayırt et!|Inspect the 3D spectrum and breath gaps of 3 clips to separate a real human from AI voice-clone scams!",
-      "Bir ses klonunu şüpheli kılan en önemli ipuçları nelerdir?|What clues help expose a suspicious voice-clone scam?",
-      "Her 3 kaydı da inceleyip 'Gerçek' veya 'AI Klon' kararını ver.|Inspect all 3 clips and classify each as Real or AI Clone."
+      "3 örnek kayıtta nefes ve ritim ipuçlarını incele; tek bir ipucunun kesin kanıt olmadığını akılda tutarak her örnek için karar ver!|Inspect breath and rhythm clues in 3 sample clips and decide while remembering a single clue is never definitive proof!",
+      "Nefes ve ritim ipuçları neden tek başına kesin kanıt sayılmaz?|Why are breath and rhythm clues alone not definitive proof?",
+      "Her 3 örnekte nefes ve ritim ipuçlarını inceleyip kararını ver; yanıtın bu örnek kaydın bilinen kaynağı için geçerli olduğunu unutma.|Check breath and rhythm clues in all 3 clips and remember the answer applies only to each sample’s known source."
     ],
     [
-      "Akort düellosu|Noise duel",
-      "Aynı sesli komutu Temiz Oda ile Gürültülü Sınıf 3B spektrogramlarında yan yana yarıştır ve soruyu yanıtla.|Compare the same voice command side-by-side in a Quiet Room vs Noisy Classroom in 3D and answer the question.",
-      "Arka plan gürültüsü sesli asistanın güven puanını neden düşürdü?|Why did background classroom noise drop the assistant’s confidence score?",
-      "'İki ortamı 3B karşılaştır'a bas ve alttaki soruyu yanıtla.|Click 'Compare both in 3D' and answer the reflection question."
+      "Gürültü komutu değiştirir mi?|Does noise change the command?",
+      "Aynı 6 kaydı Sessiz Oda ile Gürültülü Sınıf ortamında yan yana eşleştir, hangi komutların değiştiğini incele ve soruyu yanıtla.|Match the same 6 clips side by side in a Quiet Room vs Noisy Classroom, inspect which commands changed, and answer the question.",
+      "Arka plan gürültüsü aynı 6 kayıtta bazı komutların tanınmasını neden değiştirdi?|Why did background noise change the recognized command on some of the same 6 clips?",
+      "'İki ortamı karşılaştır'a bas, değişen komutları incele ve alttaki soruyu yanıtla.|Click 'Compare both', inspect the changed commands, and answer the question below."
     ]
   ];
 
@@ -6756,7 +7040,7 @@ dialog.pop.k13slide{width:min(1000px,94vw)}
       "Gürültü filtresinde alt/üst kesim kaydırıcılarıyla melodiyi %90+ netliğe çıkarttırın.|Have students clean the noisy melody above 90% clarity with the band-pass sliders.",
       "AI bestecide öğrencilerin kendi 6+ notalık melodileriyle Markov geçişlerini üretmelerini sağlayın.|Let learners feed 6+ notes into the Markov AI composer and listen to its new tune.",
       "Ses klonunda 3 kaydı inceletip 'Acil para isteyen tanıdık ses' senaryosunda güvenli davranışı konuşun.|Inspect all 3 voice clips and discuss family safety rules against voice-clone scams.",
-      "Akort düellosunda temiz vs gürültülü sınıf farkını karşılaştırın.|Compare Quiet Room vs Noisy Classroom in Noise duel.",
+      "Gürültü komutu değiştirir mi? bölümünde aynı 6 kaydın temiz vs gürültülü sınıf sonuçlarını karşılaştırın.|Compare the same 6 clips in Quiet Room vs Noisy Classroom in 'Does noise change the command?'.",
       "Defter notu ve 12 soruluk kısa testle dersi kapatın.|Wrap up with journal notes and the 12-question quiz."
     ],
     variable: "Frekans bandı kesimi ve ortam gürültüsü düzeyi|Frequency filter cutoffs and background noise level",
@@ -6792,6 +7076,13 @@ dialog.pop.k13slide{width:min(1000px,94vw)}
     TEST_UTTERANCES: TEST_UTTERANCES,
     VOICE_CLONE_CASES: VOICE_CLONE_CASES,
     playTone: playTone,
+    stopAudio: stopAudio,
+    playSequence: playSequence,
+    playFilterSample: playFilterSample,
+    isMuted: isMuted,
+    setMuted: setMuted,
+    getAudioState: getAudioState,
+    getRegionEnergies: getRegionEnergies,
     makeBandSpectrum: makeBandSpectrum,
     applyAcousticNoise: applyAcousticNoise,
     evaluateDenoise: evaluateDenoise,
@@ -10295,7 +10586,7 @@ var Academy = (() => {
 })();
 
 /* academy:end */
-var rf=Academy.legacyTabs,af=[[`Temel deney|Core lab`,`Fotoğraf stüdyosu|Photo studio`,`Fabrika görevleri|Factory missions`,`Model ligi|Model league`],[`Tabela rotası|Sign route`,`Açık şehir|Open city`,`Okul servisi|School bus`,`Kod blokları|Code blocks`,`Olay tekrarı|Incident replay`],[`Temel deney|Core lab`,`Mini model|Mini model`,`İstem ve RAG|Prompts & RAG`,`Haber dedektifi|News detective`,`Dikkat haritası|Attention map`],[`Akışım|My feed`,`Süre deneyi|Watch time`,`Filtre balonu|Filter bubble`,`Algoritmam|My rules`,`A/B testi|A/B test`,`Dijital izler|Footprints`],[`İlk labirent|First maze`,`Keşif oranı|Explore rate`,`Ödül tuzağı|Reward trap`,`Haritam|My map`,`Ajan düellosu|Agent duel`,`Q-Tablosu|Q-Table`],[`İlk nöron|First neuron`,`Gizli katman|Hidden layer`,`Geri yayılım|Backprop`,`Aşırı öğrenme|Overfitting`,`Kendi verim|My data`,`Ağ düellosu|Net duel`],[`Mıknatıs oyunu|Magnet game`,`Doğru K avı|Find right K`,`Anlam uzayı|Meaning space`,`Anomali radarı|Anomaly radar`,`Kendi galaksim|My galaxy`,`Başlangıç tuzağı|Start trap`],[`Ses dalgası|Sound wave`,`Komut dinle|Voice cmd`,`Gürültü sil|Denoise`,`AI Besteci|AI Composer`,`Ses klonu|Voice clone`,`Ses düellosu|Audio duel`],[`Gürültüden şekle|Noise to shape`,`Kavram uzayı|Concept space`,`Tarife bağlılık|Prompt guidance`,`Başlangıç numarası|Starting number`,`Kendi görselimi oluşturuyorum|Create my own image`,`Adım düellosu|Step duel`],[`Gölge avı|Shadow physics`,`Ayna testi|Mirror test`,`Filigran tara|C2PA scan`,`Bot dedektifi|Bot swarm`,`Büyük sınav|Case exam`,`Dedektif düellosu|Forensic duel`],[`Geçmiş önyargı|Historical bias`,`Işık adaleti|Lighting bias`,`Gizli ipucu|Proxy leak`,`Gizlilik kalkanı|Privacy shield`,`İnsan onayı|Human loop`,`Adalet düellosu|Fairness duel`],[`Sürü kuralları|Boids rules`,`Fırtınadan kaç|Storm avoid`,`Ada kurtarma|Island rescue`,`12 hafta final|Capstone`,`Sürü ölçeği|Swarm scale`,`Final düellosu|Grand duel`]],of=[`training/photo`,`city/town`,`llm/mini`,`social/feed`,`rl/arena`,`brain/studio`,`galaxy/cluster`,`sound/wave`,`diff/denoise`,`detective/shadow`,`fair/bias`,`swarm/boids`],sf=[`Nesneleri fotoğrafla, robotunu eğit ve bir arkadaşının modeliyle yarıştır.|Photograph objects, train your robot and compete with a friend’s model.`,`3B şehirde yönünü seç, sensörleri izle ve okul servisini bloklarla programla.|Explore a 3D city, watch sensors and program a school bus with blocks.`,`Kendi modelini eğit, sözcüklerin oluşumunu izle ve haberleri belgelerle doğrula.|Train a model, watch words appear and fact-check stories against sources.`,`Klipleri izle, önerilerin nasıl değiştiğini keşfet ve kendi akışını tasarla.|Watch clips, find out why your recommendations change and build your own feed.`,`Ödül ve ceza ile öğrenen bir robotu eğit, keşif oranını sına ve kendi parkurunu tasarla.|Train a robot with rewards and penalties, test exploration and design your own arena.`,`3B sinir ağında nöronları, geri yayılım dalgalarını ve bükülen karar yüzeyini canlı keşfet.|Explore 3D neurons, backpropagation waves and a bending 3D decision landscape live.`,`Etiketsiz yıldızları 3B mıknatıslarla grupla, kelime vektörlerini gez ve 3B radarla aykırıları yakala.|Group unlabeled stars with 3D magnets, explore word vectors and catch anomalies with a 3D radar.`,`3B ses dalgalarını dinle, yapay zekâya komut öğret, gürültüyü filtrele ve AI ile melodi bestele.|Hear 3D sound waves, teach voice commands, filter noise and compose melodies with AI.`,`Saf 3B gürültü bulutundan adım adım şekiller çıkar, kavramları karıştır ve CFG ayarını keşfet.|Denoise 3D point clouds into shapes, blend latent concepts and tune prompt CFG live.`,`3B güneş gölgelerini, ayna yansımalarını, C2PA filigranını ve bot sürülerini inceleyip sahteleri yakala.|Inspect 3D shadow physics, mirrors, C2PA watermarks and bot swarms to spot fakes.`,`3B Adalet Terazisi’nde önyargılı veriyi düzelt, gizli ipuçlarını bul ve kişisel verileri kalkanla koru.|Fix biased datasets on a 3D Justice Scale, catch proxy leaks and guard private data.`,`3B Eko-Ada üzerinde 14 Koda kurtarma dronunu Boids kurallarıyla yönet ve 12 haftalık final sistemini kur!|Command 14 Koda drones over a 3D Eco-Island with Boids rules and build your 12-week capstone!`],cf={photo:`Aynı nesneyi farklı bir zeminde çekince hangi benzerlik puanı değişti? Neden?|What similarity score changed when you photographed the same object on a different background? Why?`,factory:`Ortalama başarı yüksek olsa bile robotun ihmal ettiği bir malzeme var mı? Sınıf oranlarını karşılaştır.|Can a material be missed even with high overall accuracy? Compare recall across classes.`,league:`İki modelin yarışabilmesi için hangi koşulları aynı tuttuk? Sonucu değiştiren tek ayarı yaz.|Which conditions were shared to make the race fair? Identify one setting that changed the result.`,town:`Sisli havada sensör menzili nasıl değişti? Aynı kavşağı açık havada tekrar dene.|How did fog change the detection range? Repeat the same junction in clear weather.`,bus:`Servis kaç kez acil fren yaptı? Bir kural değiştirip eski sonuçla karşılaştır.|How many emergency stops occurred? Change one rule and compare with your previous run.`,code:`Her zaman bloğunu en üste aldığında hangi durumları kaçırdın? Karar ağacından bir örnek ver.|Which cases were missed with Always at the top? Give one example from the tree.`,replay:`Fren anından iki kare önce ne görüyorsun? Hangi nesne tehlikeyi oluşturdu?|What do you see two frames before braking? Which object created the risk?`,mini:`Bir eğitim cümlesini üç kez tekrarla. Aynı başlangıçta sonraki kelimenin olasılığı nasıl değişti?|Repeat one training sentence three times. What changed in the next-word probabilities for the same start?`,rag:`Hangi belgeyi çıkarınca yanıtın dayanağı kayboldu? İki istemin arasındaki farkı yaz.|Which document did you remove to lose the evidence? Describe the difference between the prompts.`,news:`Bir çelişki ve bir belgesiz ekleme bul. Kararını destekleyen iki farklı belge numarası yaz.|Find one contradiction and one unsupported addition. Give a different source ID for each.`,attention:`Gelecek maskesi açıkken ilk sözcük nereye bakabilir? Maskeyi kaldırıp karşılaştır.|What can the first token see with a causal mask? Remove the mask and compare.`},lf=[[`Akışı değiştir|Reshape the feed`,`Üç klipte karar ver. En az birini beğen, birini kaydet ve birini geç.|React to three clips. Like one, save one and skip one.`,`İlk beğeninden sonra sıraya hangi konu gelir?|Which topic will rise after your first like?`,`Kalp ve kaydet düğmelerini dene. Sonraki ile kararı işle. Geç düğmesi klibi hemen değiştirir.|Try the heart and bookmark buttons. Next commits your choices. Skip changes the clip immediately.`],[`Sürenin etkisi|Watch time`,`Aynı klipte yalnızca izleme süresini değiştir. Daha yüksek ilgi puanını tahmin et ve deneyi çalıştır.|Change only watch time for the same clip. Predict the higher interest score and run the experiment.`,`Bir videoyu sonuna kadar izleyen herkes onu sever mi?|Does everyone who finishes a clip like it?`,`A ve B aynı klibi görür. Sürelerini farklı tut. İşaretler eşit kalır.|A and B see the same clip. Give them different watch times and keep the other signals equal.`],[`Balonu kır|Break the bubble`,`En az 6 tur ilerle. İki akışı karşılaştırıp daha çok konu göstereni seç.|Advance at least 6 rounds. Compare both feeds and select the one with more topics.`,`Sevdiğin bir konuyu sık izlersen diğer konulara ne olur?|What happens to other topics when you often watch a favourite?`,`Sekiz kartın renklerini say. Her renk ayrı bir konudur.|Count different colours among the eight cards. Each colour is one topic.`],[`Kendi algoritman|Design a recommender`,`Kendi sıralamanı iki profilde sına. Dört hedefi karşıla ve akışına uygula.|Test your ranking on two profiles. Meet all four targets and apply it.`,`İlgiyle çeşitliliği nasıl dengelersin?|How would you balance interest and variety?`,`İlgiye ağırlık ver. Çeşitliliği 60 yapmayı veya konu başına en fazla iki kart göstermeyi dene.|Give interest some weight. Try variety at 60 or a cap of two cards per topic.`],[`A/B testi|A/B test`,`İki farklı sıralamayı aynı profil ve içeriklerle karşılaştır. Ortak klip sayısını bul.|Compare two rankers using the same profile and pool. Find the number of shared clips.`,`İki listenin konu sayısı eşitse klipleri de aynı mıdır?|If two lists cover the same number of topics, are the clips the same?`,`İki listede de görünen kartları bir kez say. Klip numaraları sana yardımcı olur.|Count each clip appearing on both sides once. Use the clip numbers.`],[`Dijital izlerim|Digital footprints`,`Geçmişten bir kararı çıkarıp akışı yeniden hesapla. İzleme verisinin sınırını belirle.|Remove a decision in a copy, recalculate the feed and identify a limit of watch data.`,`Birinin ne düşündüğünü yalnızca izleme kaydından öğrenebilir misin?|Can a viewing log tell you what someone thinks?`,`Akışta birkaç karar ver veya örnek geçmişi kullan. Bir satır seçerek o kararın olmadığı akışı incele.|Use a sample history or react to clips. Select a row to see the feed without that decision.`]],uf={target:`Öğrenci, izleme süresinin sıralamayı nasıl etkilediğini iki ölçümle açıklar ve konu çeşitliliğini artıran bir kural tasarlar.|Explain how watch time affects ranking with two measurements and design a rule that increases topic variety.`,prep:`Çiftler hâlinde çalışın. Biri seçim yaparken diğeri değişimi kaydetsin. Gerçek hesap ve kişisel bilgi kullanmayın.|Work in pairs. One chooses while one records changes. Avoid real accounts and personal information.`,hook:`Yan yana iki ekran neden farklı videolar gösterir?|Why might two screens show different videos?`,plan:[`İki öğrenciye ilk sırada ne görmeyi beklediğini sorun. Deftere bir tahmin yazdırın.|Ask two learners which clip they expect first. Record a prediction.`,`Akışta üç karar verdirin. Beğeni, kaydetme ve geçme sonrasında ilk sıraya gelen konuyu kaydedin.|Make three decisions. Record the first topic after a like, save and skip.`,`Süre deneyinde aynı klibi %20 ve %90 izleyin. Sabit kalan ayarları ve iki puanı karşılaştırın.|Compare the same clip watched to 20% and 90%. Note fixed settings and both scores.`,`Bir klibin sevmeden de izlenebileceği bir neden isteyin.|Ask for a reason someone might watch a clip without liking it.`,`Rolleri değiştirin. Balon deneyinde 0. ve 8. turdaki farklı konu sayılarını tahmin ettirin.|Swap roles. Predict the topic counts in rounds 0 and 8.`,`İki akışı karşılaştırın. Aynı türde içerik önerilmesinin bir yararını ve bir sakıncasını tartışın.|Compare both feeds. Discuss a benefit and a risk of similar recommendations.`,`Kendi kuralınızda konu sınırını ve çeşitliliği ayrı ayrı değiştirin. İki örnek profilde sınayın.|Change the topic cap and variety one at a time. Test both profiles.`,`Dijital izlerde bir kararı çıkarın. Çıkış sorusunu ve kısa testi yanıtlayın.|Remove one event from a copy. Answer the exit question and quiz.`],variable:`İzlenen oran|Portion watched`,control:`Klip, beğeni, kaydetme ve başlangıç profili|Clip, like, save and initial profile`,rows:[`A · %20|A · 20%`,`B · %90|B · 90%`],cols:[`İzleme puanı|Watch points`,`İlgi puanı|Interest score`,`İlk konu|Top topic`],why:`İzleme süresi dışında neyi sabit tuttun? Bu neden önemli?|What did you hold constant apart from watch time? Why?`,challenge:`Sekiz öneride en az beş konu göster. En sevilen konunun ilk sırada kalmasını sağla. İki profilde sına.|Show five topics in eight picks while keeping the favourite first. Test two profiles.`,exit:`Neden uzun izleme her zaman beğeni anlamına gelmez?|Why does a long view not always mean someone liked the clip?`,answer:`Başlangıç ilgisi 40. Diğer sinyaller kapalıyken %20 izleme 38, %90 izleme 57 verir. Süre tek başına niyeti açıklayamaz.|Interest starts at 40. Without other signals, 20% gives 38 and 90% gives 57. Watch time alone cannot reveal intent.`,pitfall:`İlgi puanı kişinin gerçek kimliği ya da bir olasılık değildir. Bu kurgu modeldeki bir tahmindir.|An interest score is an estimate in this model. It cannot establish identity or probability.`,lower:`İki kartı renkleriyle karşılaştırın. Her renkten kaç kart olduğunu saydırın.|Compare two cards by colour. Count the cards for each colour.`,upper:`Aynı içerik havuzunda yalnızca çeşitlilik ağırlığını değiştirin. İki profilde ilk sekizin en büyük konu payını karşılaştırın.|Change only the variety weight and compare the largest topic share in the top eight for both profiles.`},df=[[`Hangi davranış bu modelde doğrudan olumlu işarettir?|Which action is a direct positive signal here?`,`Kaydetme|Saving`,`Hemen geçme|Skipping at once`,`Daha az gösterme|Show less`,`Kaydetme ilgiye 24 puan ekler.|Saving adds 24 interest points.`],[`Süre etkisini sınamak için neyi değiştirmelisin?|What should change in a watch-time test?`,`Yalnızca izlenen oranı|Only the fraction watched`,`Konu ve süreyi birlikte|Topic and duration together`,`Hem beğeniyi hem kaydı|Both likes and saves`,`Tek ayarı değiştirmek sonucu yorumlamayı kolaylaştırır.|One variable makes the result easier to interpret.`],[`Filtre balonunun işareti hangisidir?|What suggests a filter bubble?`,`Benzer konuların diğerlerini dışarıda bırakması|Similar topics crowd others out`,`Sesin kısılması|Quieter audio`,`Ekranın kararması|A dimmed screen`,`Tekrarlanan seçimler karşılaşılan konuları daraltabilir.|Repeated choices can narrow what you encounter.`],[`Çeşitlilik ağırlığı ne yapar?|What does variety weight do?`,`Tekrarlanan konunun puanını azaltır.|Reduces the score for repeated topics.`,`Her klibi siler.|Deletes all clips.`,`Süreyi uzatır.|Makes videos longer.`,`Bu kural bir liste içinde aynı konuda gelen yeni karta kesinti uygular.|A later card of the same topic gets a penalty in this list.`],[`İki algoritmayı adil karşılaştırmak için ne sabit tutulmalı?|What should stay fixed to compare rankers fairly?`,`Profil ve aday klipler|Profile and candidate clips`,`Her iki sıralama kuralı|Both ranking rules`,`İlk sıranın sonucu|The result at rank one`,`Aynı girdilerle sıralama kuralının etkisi gözlenir.|Identical inputs isolate the ranking rule.`],[`İzleme kaydından hangisi doğrudan bilinebilir?|What does a viewing log establish directly?`,`İzlenen süre|Watch time`,`Öğrencinin duygusu|The viewer’s feeling`,`Gelecekteki bütün tercihleri|All future choices`,`Süre ölçülebilir. Duygu ayrıca sorulmalıdır.|Duration is measurable. Feelings require asking.`],[`Bir spor klibine yanlışlıkla kalp bıraktın. Ne olabilir?|You accidentally like a sports clip. What might happen?`,`Spor önerileri artabilir.|Sports suggestions may increase.`,`Sporcu olduğun kanıtlanır.|It proves you play sports.`,`Akışın sonsuza kadar sabit kalır.|Your feed stays fixed forever.`,`Sistem tıklamanın yanlışlıkla yapıldığını bilmez.|The system cannot detect the accidental intent.`],[`10 saniyenin 8 saniyesini izledin. İzlenen oran nedir?|You watch 8 seconds of a 10-second clip. What fraction is that?`,`%80|80%`,`%8|8%`,`%20|20%`,`8 ÷ 10 = 0,8. Geçilen kısımlar izleme sayılmaz.|8 ÷ 10 = 0.8. Skipped sections do not count.`],[`Sekiz klibin altısı müzikse en büyük konu payı nedir?|Six of eight clips are music. What is its share?`,`%75|75%`,`%60|60%`,`%25|25%`,`6 ÷ 8 = 0,75.|6 ÷ 8 = 0.75.`],[`8 kartta konu sınırı 2 ise en az kaç konu gerekir?|With a cap of 2 per topic, how many topics fill 8 slots at minimum?`,`4`,`2`,`8`,`Her konu en çok iki yer alır. 8 ÷ 2 = 4.|Each topic takes at most two slots. 8 ÷ 2 = 4.`],[`A ve B listelerinin ilk üç klibi 1, 4, 8 ve 4, 8, 9. Kaç ortak klip var?|Top three IDs are 1, 4, 8 and 4, 8, 9. How many overlap?`,`2`,`1`,`3`,`4 ve 8 iki listede de var.|4 and 8 appear on both sides.`],[`Bir öğrenci şaşırdığı için bir klibi sonuna kadar izledi. Doğru yorum hangisi?|Someone watches a surprising clip to the end. What can we conclude?`,`İlgisini tahmin edebiliriz, sebebi kesin bilemeyiz.|Interest can be estimated but the reason is uncertain.`,`Kesinlikle sevdi.|They definitely liked it.`,`Herkes bu içeriği sevecek.|Everyone will enjoy it.`,`Aynı davranış merak ya da kafa karışıklığından kaynaklanabilir.|The same behaviour can reflect curiosity or confusion.`]],ff=Academy.slugs,pf=[[`Model Atölyesi|Model Studio`,`Makine öğrenmesi|Machine learning`,`Bir geri dönüşüm robotuna dört farklı malzemeyi ayırmayı öğret.|Teach a recycling robot to recognise four materials.`,`5–7`,`Veri bilimci|Data scientist`],[`Otonom Şehir|Autonomous City`,`Bilgisayarlı görü|Computer vision`,`Aracını eğit. Sis ve yağmurda hangi tabelaları karıştırdığını bul.|Train a car and see which signs confuse it in rain and fog.`,`6–8`,`Şehir mühendisi|City engineer`],[`Dil Modelinin İçinde|Inside an LLM`,`Dil modelleri|Language models`,`Bir cümlenin nasıl oluştuğunu keşfet ve iddiaları kanıtlarla sına.|Build a sentence one token at a time and check claims against evidence.`,`7–8`,`Kanıt avcısı|Evidence hunter`],[`Sosyal Medya Algoritması|Social Media Algorithm`,`Öneri sistemleri|Recommenders`,`Akışını değiştir ve kendi öneri algoritmanı tasarla.|Shape a feed and design your own ranking algorithm.`,`5–8`,`Akış tasarımcısı|Feed designer`],[`Oyun Zekâsı Arenası|Game AI Arena`,`Pekiştirmeli öğrenme|Reinforcement learning`,`Bir ajana deneme-yanılma ile ödülleri toplayıp hedefe ulaşmayı öğret.|Teach an agent to reach the goal through trial, error and rewards.`,`5–8`,`Ajan tasarımcısı|Agent designer`],[`Yapay Beyin Stüdyosu|Neural Brain Studio`,`Derin öğrenme|Deep learning`,`3B sinir ağı kur, geri yayılımı canlı izle ve karar yüzeyini bükerek karmaşık desenleri çöz.|Build a 3D neural net, watch backpropagation live and bend decision surfaces to solve complex patterns.`,`5–8`,`Sinir ağı mimarı|Neural architect`],[`Anlam Galaksisi|Meaning Galaxy`,`Gözetimsiz öğrenme|Unsupervised learning`,`Etiket olmadan 3B yıldızları grupla, kelime yakınlıklarını keşfet ve aykırı verileri radarla yakala.|Group 3D stars without labels, explore word vectors and catch outliers with a 3D radar.`,`5–8`,`Galaksi kaşifi|Galaxy explorer`],[`Ses Dalgası & Müzik AI|Sound Wave & Music AI`,`Ses ve müzik zekâsı|Audio & music AI`,`3B spektrogramda ses dalgalarını gör, komut sınıflandır, gürültüyü sil ve Markov AI ile melodi üret.|See 3D spectrograms, classify voice commands, denoise audio and compose melodies with AI.`,`5–8`,`Ses mühendisi|Sound engineer`],[`Hayalden Görsele|Prompt to Visual 3D`,`Difüzyon ve üretken sanat|Diffusion & generative art`,`Gürültüden 3B şekiller üreten difüzyon modelini yönet, latent uzayda kavram birleştir ve CFG gücünü test et.|Guide a 3D diffusion model from noise to shape, morph latent concepts and test CFG scale.`,`5–8`,`Hayal mimarı|Dream architect`],[`Gerçek mi, Yapay mı?|Real or AI? Detective`,`Deepfake ve doğrulama|Deepfake & verification`,`3B ışık/gölge fiziği, ayna testi, C2PA filigran tarayıcısı ve bot sürüsü analiziyle yapay sahteciliği yakala.|Catch AI fakes using 3D shadow physics, mirror checks, C2PA watermarks and bot analysis.`,`5–8`,`Gerçeklik dedektifi|Truth detective`],[`Adil Yapay Zekâ Mahkemesi|Fair AI Courtroom`,`Etik, adalet ve gizlilik|Ethics, fairness & privacy`,`3B Adalet Terazisi’nde veri önyargısını ve gizli proxy sızıntılarını düzelt, gizlilik kalkanıyla verileri koru.|Balance a 3D Justice Scale by fixing dataset & proxy bias and protecting private info.`,`5–8`,`Etik koruyucu|Ethics guardian`],[`Akıllı Sistem Mucidi|Smart System Inventor`,`Sürü zekâsı & Büyük Final|Swarm AI & Grand Finale`,`3B Eko-Ada’da 14 kurtarma dronunu Boids kurallarıyla yönet ve 12 haftalık yapay zekâ akademisini tamamla!|Lead 14 rescue drones over a 3D Eco-Island using Boids rules and complete the 12-week academy!`,`5–8`,`Akademi mucidi|Academy inventor`]],mf=[`Başlangıç|Beginner`,`Orta|Intermediate`,`İleri|Advanced`],hf=[[[`İlk model|First model`,`Dengeli veriyi eğit. Test bandında üç farklı nesnenin sonucunu gör.|Train on balanced data. Run three different items on the test belt.`,`Dört sınıfta eşit örnek olması neden yararlı olabilir?|Why might equal numbers of examples help?`,`Dengeli paketi seç. Modeli eğit, sonra Test bandı bölümünde üç nesneyi sırala.|Select Balanced. Train, then sort three items in the Test belt.`],[`Etiket hatası|Label errors`,`Hatalı paketi önce olduğu gibi eğit. Yanlış etiketleri düzeltip tekrar eğit.|Train the noisy set as it is. Fix the wrong labels and retrain.`,`Plastik şişelere cam dersek robot ne öğrenir?|What happens if we label plastic bottles as glass?`,`Etiket kontrolünü aç. Çerçeveli örnekleri tek tek seç ve doğru sınıfa taşı. Önceki modelin ayarlarını koru.|Run the label check. Select each marked item and move it to the right class. Keep the model settings the same.`],[`Denge deneyi|Balance test`,`Dengesiz paketi eğit. Aynı ayarlarla dengeli veriyi dene ve sonuçları karşılaştır.|Train an imbalanced set, then a balanced set with the same settings and compare.`,`En az örneği olan sınıf en çok hata yapılan sınıf mı olacak?|Will the rarest class have the most errors?`,`Dengesiz paketi eğit. Dengeli pakete geç, yeniden eğit. Karşılaştır bölümünde iki sürümü seç.|Train Imbalanced, then Balanced. Choose those versions in Compare.`],[`Kendi modelin|Your model`,`Dört malzemenin her birinden en az bir yeni örnek etiketle. Eğitip bir hatayı veya başarıyı incele.|Label at least one new item per class. Train and inspect a mistake or success.`,`Sadece dış şekli kullanmak hangi iki malzemeyi karıştırabilir?|Which two materials might look alike in silhouette?`,`Temiz bir paketle başla. Dört farklı malzemeyi elle doğru etiketle. Eğit ve test tablosunda dolu bir hücreyi aç.|Start from a clean set. Add four correctly labelled material types. Train and open a populated cell of the test matrix.`],[`Kamera mı sensör mü?|Camera or sensor?`,`Aynı veriyi hem siluetle hem sensörle eğit. Girdilerin etkisini karşılaştır.|Train on the same data with both silhouette and sensor inputs. Compare.`,`Renk göz ardı edilse neler kaybolur?|What information disappears if colour is ignored?`,`Girdi türünü değiştir. Etiketler, tur sayısı ve ağ yapısı aynı kalsın.|Change the input type only. Keep labels, epochs and network unchanged.`],[`Deney ustası|Lab expert`,`Bir eğitimde duraklat, ağırlıkları incele ve kaldığın yerden devam et.|Pause training, inspect the weights and resume.`,`Bir model kaç turda öğrenir?|How many passes does a model need?`,`Eğitim sırasında duraklat. Ağ görünümünde bir bağlantının ne yaptığını oku, sonra devam et.|Pause a run. Explore one link in the network view, then continue.`]],[[`İlk sürüş|First drive`,`Tabela modelini eğit. Aracı ilk kontrol noktasına kadar sür.|Train the sign model and drive to the first checkpoint.`,`Araba bir tabelayı nasıl tanıyabilir?|How can the car recognise a sign?`,`Eğit ve araca yükle düğmesini kullan. Sürüşü başlat. Karar kaydını açarak sonucu gör.|Train and deploy. Start the drive. Open the decision log.`],[`Sis deneyi|Fog test`,`Önce siste dene. Sis örnekleri ekle, yeniden eğit ve bir sonraki tabelayı siste oku.|Test in fog, add fog samples, retrain and read another sign in fog.`,`Güneşli örnekler sis için yeterli mi?|Are sunny examples enough for fog?`,`Sis seç. Bir tabela okunduktan sonra sisli örnekleri ekle. Aynı havada modeli güncelle ve devam et.|Choose fog. After a reading, add fog samples. Retrain in fog, then continue.`],[`Yaya güvenliği|Crossing safety`,`Güven eşiğini değiştir. Bir yaya levhasında karar kaydını incele.|Change the confidence threshold. Inspect a crossing decision.`,`Yüksek bir eşik ne zaman gereksiz duruşa yol açar?|When might a high threshold cause an unnecessary stop?`,`Yaya levhası ilk olarak 3. rotada gelir. Eşiği değiştirip sür ve yaya olayını aç.|Route 3 begins with a crossing sign. Adjust the threshold, drive and open that event.`],[`Son durak|Finish line`,`198 metrelik sürüşü bitir. Sonuç raporundan bir kararı yeniden incele.|Complete all 198 metres. Revisit a decision in the final report.`,`Doğru bir tahminde araç neden durabilir?|Why could a correct prediction still lead to a stop?`,`Duruşlarda devam et. Kırmızı ışıkta araç yeşili bekler. Bitişte sekiz olaydan birini seç.|Resume after stops. The car waits for green. Select one of eight events at the finish.`],[`Hava raporu|Weather report`,`Dört hava durumunu aynı modelle karşılaştır. En zor koşulu bul.|Compare four conditions with one model. Identify the hardest.`,`En çok hangi koşulda hata oluşur?|Which weather will cause the most errors?`,`Kontrol laboratuvarında dört hava testini çalıştır. En düşük doğruluğu işaretle.|Run the weather benchmark in the test lab. Pick the lowest accuracy.`],[`Güvenlik freni|Safety brake`,`Bir hatayı veya düşük güvenli kararı yakala ve kamera örneğini incele.|Find a mistake or an uncertain decision and inspect the crop.`,`Güven ve doğruluk aynı şey mi?|Are confidence and accuracy the same?`,`Eşiği %100 yapıp yeni bir kontrol noktasında dur. Kaydı seç.|Set the threshold to 100% and reach a new checkpoint. Review the event.`]],[[`Parça avı|Token hunt`,`İki farklı metni parçala. Birine en az bir rakam veya noktalama işareti ekle.|Inspect two texts. Include a digit or punctuation in one.`,`2026 tek sayı olsa da hep tek parça mıdır?|Is 2026 always a single token?`,`İlk metni incele, sonra 2026 ekle. Bir kez daha incele ve parça sayısına bak.|Inspect a sentence, append 2026 and inspect again.`],[`Olasılıklar|Probabilities`,`Aynı başlangıçla iki farklı sıcaklıkta birer örnek üret. Sonuçları karşılaştır.|Sample twice from the same prefix at two temperatures. Compare the results.`,`En olası kelime, doğru bilgi verdiğimizi gösterir mi?|Does the likeliest word make a claim true?`,`Model bir kelime seçsin. Aynı başlangıçla iki sıcaklığı karşılaştır.|Let the model pick a word. Compare two temperatures on the same start.`],[`İddia avı|Claim check`,`Üç farklı iddia için dayanak kartını incele ve doğru kararı ver.|Review the reference card and correctly judge three different claims.`,`Kaynak bir şeyden söz etmiyorsa o şey yanlış mıdır?|If a source omits a detail, does that make it false?`,`İddia ile belgeyi yan yana oku. Çelişki bulamamak, iddiayı kanıtlamaz.|Read the claim next to the document. No contradiction does not prove the claim.`],[`Kanıtlı yanıt|Grounded answers`,`İki farklı soruyu doğru belgeyle eşleştir. Kanıt olmayan bir soruyu ayırt et.|Match two questions to the right documents and flag a question with no evidence.`,`Bir arama sonucu sorunun tamamını yanıtlar mı?|Does finding a document always answer the question?`,`Hazır sorularda anahtar sözcük ara, belgeyi aç ve karar ver. En az bir belirsiz soruyu da dene.|Search keywords in the challenges, inspect the text and decide. Try an unanswerable one too.`],[`Bağlam|Context`,`Pencereyi kısaltıp uzatarak aynı metinde iki farklı tahmin dağılımı gör.|Change the window and find two distributions for one text.`,`Tek kelimeyi hatırlamak yeterli mi?|Is remembering one word enough?`,`Bağlam deneyinde kısa ve uzun pencereyle adayları karşılaştır.|Compare the candidates with short and long windows in the context lab.`],[`Örnek cümle koleksiyonum|My example sentences`,`Kendi örnek cümlelerini ekle. Modelin yeni bir sözcük tahmin etmesini sağla.|Add your own example sentences. Get the model to predict a new word.`,`Aynı cümleyi tekrarlarsan sonuç nasıl etkilenir?|What if the same sentence is repeated?`,`En az iki örnek yaz. Ortak başlangıcı kullanarak adayları incele.|Add two examples, then inspect candidates for their common prefix.`]],lf,window.__KODERA_RL__.RL_MISSIONS,window.__KODERA_NN__.NN_MISSIONS,window.__KODERA_GAL__.GAL_MISSIONS,window.__KODERA_SND__.SND_MISSIONS,window.__KODERA_DIFF__.DIFF_MISSIONS,window.__KODERA_DET__.DET_MISSIONS,window.__KODERA_FAIR__.FAIR_MISSIONS,window.__KODERA_SWARM__.SWARM_MISSIONS],gf=Academy.done,_f=Academy.count,vf=Academy.xp,J=[`Plastik|Plastic`,`Metal|Metal`,`Kağıt|Paper`,`Cam|Glass`],yf=[`Dengeli|Balanced`,`Hatalı|Noisy`,`Dengesiz|Imbalanced`,`Boş|Empty`];function bf(e,t,n){return Academy.workspace(t,e,n)}var xf=`samples/art-16.webp`,Sf=`samples/art-17.webp`,Cf=[`samples/art-18.webp`,`samples/art-19.webp`,`samples/art-20.webp`,`samples/art-21.webp`,window.__KODERA_RL__.RL_COVER_SVG,window.__KODERA_NN__.NN_COVER_SVG,window.__KODERA_GAL__.GAL_COVER_SVG,window.__KODERA_SND__.SND_COVER_SVG,window.__KODERA_DIFF__.DIFF_COVER_SVG,window.__KODERA_DET__.DET_COVER_SVG,window.__KODERA_FAIR__.FAIR_COVER_SVG,window.__KODERA_SWARM__.SWARM_COVER_SVG],wf=[_e,et,yi,fa,mr,B,ca,hn,ys,ss,vo,gc];function Tf({happy:e=!1,alt:t=``,size:n=64}){return W.jsx(`img`,{draggable:!1,width:n,height:n,style:{"--k-size":n+`px`},className:`koda`,src:e?Sf:xf,alt:t})}function Ef({close:e}){let{redraw:t,change:n}=pd(),[r,i]=x.useState(``),[a,o]=x.useState(U.users[U.who].group),s=Eu(r.trim())&&!U.users[r.trim()];return W.jsxs(Sd,{close:e,title:`Öğrenci seç|Choose a learner`,children:[W.jsx(q,{icon:br,children:`Bu cihazdaki profiller arasında geçiş yapabilirsin. Gerçek ad yerine takma ad kullan.|Switch between profiles on this device. Use a nickname, never a real name.`}),W.jsx(`div`,{className:`picks`,children:Object.entries(U.users).filter(([,e])=>!U.groups[e.group].archived).map(([t,r])=>W.jsxs(`button`,{className:U.who===t?`chosen`:``,onClick:()=>{n(t),e()},children:[W.jsx(`span`,{className:`initial`,children:t[0].toLocaleUpperCase(`tr`)}),W.jsx(`b`,{children:t}),W.jsx(`small`,{children:r.group}),W.jsx(`span`,{className:`push`}),r.labs.reduce((e,t)=>e+vf(t),0),` XP`,U.who===t?W.jsx(H,{}):W.jsx(dt,{})]},t))}),W.jsxs(`form`,{onSubmit:function(t){t.preventDefault(),s&&(U.users[r.trim()]=vu(a),n(r.trim()),e())},children:[W.jsx(`h3`,{children:G(`Yeni profil|New profile`)}),W.jsxs(`div`,{className:`line gapTop`,children:[W.jsx(`input`,{className:`growFlex`,"aria-label":G(`Takma ad|Nickname`),placeholder:G(`Takma ad|Nickname`),maxLength:24,value:r,onChange:e=>i(e.target.value)}),W.jsx(`select`,{value:a,"aria-label":G(`Sınıf|Class`),onChange:e=>o(e.target.value),children:Object.entries(U.groups).filter(([,e])=>!e.archived).map(([e])=>W.jsx(`option`,{children:e},e))}),W.jsxs(`button`,{disabled:!s,className:`primary`,children:[W.jsx(Sa,{}),G(`Oluştur|Create`)]})]}),r&&!s&&W.jsx(`p`,{children:G(`Benzersiz bir takma ad seç. Harf veya rakamla başla.|Choose a unique nickname starting with a number or letter.`)})]})]})}// The class task is independent from the next uncompleted curriculum mission.
+var rf=Academy.legacyTabs,af=[[`Temel deney|Core lab`,`Fotoğraf stüdyosu|Photo studio`,`Fabrika görevleri|Factory missions`,`Model ligi|Model league`],[`Tabela rotası|Sign route`,`Açık şehir|Open city`,`Okul servisi|School bus`,`Kod blokları|Code blocks`,`Olay tekrarı|Incident replay`],[`Temel deney|Core lab`,`Mini model|Mini model`,`İstem ve RAG|Prompts & RAG`,`Haber dedektifi|News detective`,`Dikkat haritası|Attention map`],[`Akışım|My feed`,`Süre deneyi|Watch time`,`Filtre balonu|Filter bubble`,`Algoritmam|My rules`,`A/B testi|A/B test`,`Dijital izler|Footprints`],[`İlk labirent|First maze`,`Keşif oranı|Explore rate`,`Ödül tuzağı|Reward trap`,`Haritam|My map`,`Ajan düellosu|Agent duel`,`Q-Tablosu|Q-Table`],[`İlk nöron|First neuron`,`Gizli katman|Hidden layer`,`Geri yayılım|Backprop`,`Aşırı öğrenme|Overfitting`,`Kendi verim|My data`,`Ağ düellosu|Net duel`],[`Mıknatıs oyunu|Magnet game`,`Doğru K avı|Find right K`,`Anlam uzayı|Meaning space`,`Anomali radarı|Anomaly radar`,`Kendi galaksim|My galaxy`,`Başlangıç tuzağı|Start trap`],[`Ses dağı|Sound mountain`,`Komut tanı|Voice cmd`,`Gürültü filtresi|Denoise`,`AI Besteci|AI Composer`,`Ses klonu|Voice clone`,`Gürültü komutu değiştirir mi?|Does noise change the command?`],[`Gürültüden şekle|Noise to shape`,`Kavram uzayı|Concept space`,`Tarife bağlılık|Prompt guidance`,`Başlangıç numarası|Starting number`,`Kendi görselimi oluşturuyorum|Create my own image`,`Adım düellosu|Step duel`],[`Gölge avı|Shadow physics`,`Ayna testi|Mirror test`,`Filigran tara|C2PA scan`,`Bot dedektifi|Bot swarm`,`Büyük sınav|Case exam`,`Dedektif düellosu|Forensic duel`],[`Geçmiş önyargı|Historical bias`,`Işık adaleti|Lighting bias`,`Gizli ipucu|Proxy leak`,`Gizlilik kalkanı|Privacy shield`,`İnsan onayı|Human loop`,`Adalet düellosu|Fairness duel`],[`Sürü kuralları|Boids rules`,`Fırtınadan kaç|Storm avoid`,`Ada kurtarma|Island rescue`,`12 hafta final|Capstone`,`Sürü ölçeği|Swarm scale`,`Final düellosu|Grand duel`]],of=[`training/photo`,`city/town`,`llm/mini`,`social/feed`,`rl/arena`,`brain/studio`,`galaxy/cluster`,`sound/wave`,`diff/denoise`,`detective/shadow`,`fair/bias`,`swarm/boids`],sf=[`Nesneleri fotoğrafla, robotunu eğit ve bir arkadaşının modeliyle yarıştır.|Photograph objects, train your robot and compete with a friend’s model.`,`3B şehirde yönünü seç, sensörleri izle ve okul servisini bloklarla programla.|Explore a 3D city, watch sensors and program a school bus with blocks.`,`Kendi modelini eğit, sözcüklerin oluşumunu izle ve haberleri belgelerle doğrula.|Train a model, watch words appear and fact-check stories against sources.`,`Klipleri izle, önerilerin nasıl değiştiğini keşfet ve kendi akışını tasarla.|Watch clips, find out why your recommendations change and build your own feed.`,`Ödül ve ceza ile öğrenen bir robotu eğit, keşif oranını sına ve kendi parkurunu tasarla.|Train a robot with rewards and penalties, test exploration and design your own arena.`,`3B sinir ağında nöronları, geri yayılım dalgalarını ve bükülen karar yüzeyini canlı keşfet.|Explore 3D neurons, backpropagation waves and a bending 3D decision landscape live.`,`Etiketsiz yıldızları 3B mıknatıslarla grupla, kelime vektörlerini gez ve 3B radarla aykırıları yakala.|Group unlabeled stars with 3D magnets, explore word vectors and catch anomalies with a 3D radar.`,`3B ses dalgalarını dinle, yapay zekâya komut öğret, gürültüyü filtrele ve AI ile melodi bestele.|Hear 3D sound waves, teach voice commands, filter noise and compose melodies with AI.`,`Saf 3B gürültü bulutundan adım adım şekiller çıkar, kavramları karıştır ve CFG ayarını keşfet.|Denoise 3D point clouds into shapes, blend latent concepts and tune prompt CFG live.`,`3B güneş gölgelerini, ayna yansımalarını, C2PA filigranını ve bot sürülerini inceleyip sahteleri yakala.|Inspect 3D shadow physics, mirrors, C2PA watermarks and bot swarms to spot fakes.`,`3B Adalet Terazisi’nde önyargılı veriyi düzelt, gizli ipuçlarını bul ve kişisel verileri kalkanla koru.|Fix biased datasets on a 3D Justice Scale, catch proxy leaks and guard private data.`,`3B Eko-Ada üzerinde 14 Koda kurtarma dronunu Boids kurallarıyla yönet ve 12 haftalık final sistemini kur!|Command 14 Koda drones over a 3D Eco-Island with Boids rules and build your 12-week capstone!`],cf={photo:`Aynı nesneyi farklı bir zeminde çekince hangi benzerlik puanı değişti? Neden?|What similarity score changed when you photographed the same object on a different background? Why?`,factory:`Ortalama başarı yüksek olsa bile robotun ihmal ettiği bir malzeme var mı? Sınıf oranlarını karşılaştır.|Can a material be missed even with high overall accuracy? Compare recall across classes.`,league:`İki modelin yarışabilmesi için hangi koşulları aynı tuttuk? Sonucu değiştiren tek ayarı yaz.|Which conditions were shared to make the race fair? Identify one setting that changed the result.`,town:`Sisli havada sensör menzili nasıl değişti? Aynı kavşağı açık havada tekrar dene.|How did fog change the detection range? Repeat the same junction in clear weather.`,bus:`Servis kaç kez acil fren yaptı? Bir kural değiştirip eski sonuçla karşılaştır.|How many emergency stops occurred? Change one rule and compare with your previous run.`,code:`Her zaman bloğunu en üste aldığında hangi durumları kaçırdın? Karar ağacından bir örnek ver.|Which cases were missed with Always at the top? Give one example from the tree.`,replay:`Fren anından iki kare önce ne görüyorsun? Hangi nesne tehlikeyi oluşturdu?|What do you see two frames before braking? Which object created the risk?`,mini:`Bir eğitim cümlesini üç kez tekrarla. Aynı başlangıçta sonraki kelimenin olasılığı nasıl değişti?|Repeat one training sentence three times. What changed in the next-word probabilities for the same start?`,rag:`Hangi belgeyi çıkarınca yanıtın dayanağı kayboldu? İki istemin arasındaki farkı yaz.|Which document did you remove to lose the evidence? Describe the difference between the prompts.`,news:`Bir çelişki ve bir belgesiz ekleme bul. Kararını destekleyen iki farklı belge numarası yaz.|Find one contradiction and one unsupported addition. Give a different source ID for each.`,attention:`Gelecek maskesi açıkken ilk sözcük nereye bakabilir? Maskeyi kaldırıp karşılaştır.|What can the first token see with a causal mask? Remove the mask and compare.`},lf=[[`Akışı değiştir|Reshape the feed`,`Üç klipte karar ver. En az birini beğen, birini kaydet ve birini geç.|React to three clips. Like one, save one and skip one.`,`İlk beğeninden sonra sıraya hangi konu gelir?|Which topic will rise after your first like?`,`Kalp ve kaydet düğmelerini dene. Sonraki ile kararı işle. Geç düğmesi klibi hemen değiştirir.|Try the heart and bookmark buttons. Next commits your choices. Skip changes the clip immediately.`],[`Sürenin etkisi|Watch time`,`Aynı klipte yalnızca izleme süresini değiştir. Daha yüksek ilgi puanını tahmin et ve deneyi çalıştır.|Change only watch time for the same clip. Predict the higher interest score and run the experiment.`,`Bir videoyu sonuna kadar izleyen herkes onu sever mi?|Does everyone who finishes a clip like it?`,`A ve B aynı klibi görür. Sürelerini farklı tut. İşaretler eşit kalır.|A and B see the same clip. Give them different watch times and keep the other signals equal.`],[`Balonu kır|Break the bubble`,`En az 6 tur ilerle. İki akışı karşılaştırıp daha çok konu göstereni seç.|Advance at least 6 rounds. Compare both feeds and select the one with more topics.`,`Sevdiğin bir konuyu sık izlersen diğer konulara ne olur?|What happens to other topics when you often watch a favourite?`,`Sekiz kartın renklerini say. Her renk ayrı bir konudur.|Count different colours among the eight cards. Each colour is one topic.`],[`Kendi algoritman|Design a recommender`,`Kendi sıralamanı iki profilde sına. Dört hedefi karşıla ve akışına uygula.|Test your ranking on two profiles. Meet all four targets and apply it.`,`İlgiyle çeşitliliği nasıl dengelersin?|How would you balance interest and variety?`,`İlgiye ağırlık ver. Çeşitliliği 60 yapmayı veya konu başına en fazla iki kart göstermeyi dene.|Give interest some weight. Try variety at 60 or a cap of two cards per topic.`],[`A/B testi|A/B test`,`İki farklı sıralamayı aynı profil ve içeriklerle karşılaştır. Ortak klip sayısını bul.|Compare two rankers using the same profile and pool. Find the number of shared clips.`,`İki listenin konu sayısı eşitse klipleri de aynı mıdır?|If two lists cover the same number of topics, are the clips the same?`,`İki listede de görünen kartları bir kez say. Klip numaraları sana yardımcı olur.|Count each clip appearing on both sides once. Use the clip numbers.`],[`Dijital izlerim|Digital footprints`,`Geçmişten bir kararı çıkarıp akışı yeniden hesapla. İzleme verisinin sınırını belirle.|Remove a decision in a copy, recalculate the feed and identify a limit of watch data.`,`Birinin ne düşündüğünü yalnızca izleme kaydından öğrenebilir misin?|Can a viewing log tell you what someone thinks?`,`Akışta birkaç karar ver veya örnek geçmişi kullan. Bir satır seçerek o kararın olmadığı akışı incele.|Use a sample history or react to clips. Select a row to see the feed without that decision.`]],uf={target:`Öğrenci, izleme süresinin sıralamayı nasıl etkilediğini iki ölçümle açıklar ve konu çeşitliliğini artıran bir kural tasarlar.|Explain how watch time affects ranking with two measurements and design a rule that increases topic variety.`,prep:`Çiftler hâlinde çalışın. Biri seçim yaparken diğeri değişimi kaydetsin. Gerçek hesap ve kişisel bilgi kullanmayın.|Work in pairs. One chooses while one records changes. Avoid real accounts and personal information.`,hook:`Yan yana iki ekran neden farklı videolar gösterir?|Why might two screens show different videos?`,plan:[`İki öğrenciye ilk sırada ne görmeyi beklediğini sorun. Deftere bir tahmin yazdırın.|Ask two learners which clip they expect first. Record a prediction.`,`Akışta üç karar verdirin. Beğeni, kaydetme ve geçme sonrasında ilk sıraya gelen konuyu kaydedin.|Make three decisions. Record the first topic after a like, save and skip.`,`Süre deneyinde aynı klibi %20 ve %90 izleyin. Sabit kalan ayarları ve iki puanı karşılaştırın.|Compare the same clip watched to 20% and 90%. Note fixed settings and both scores.`,`Bir klibin sevmeden de izlenebileceği bir neden isteyin.|Ask for a reason someone might watch a clip without liking it.`,`Rolleri değiştirin. Balon deneyinde 0. ve 8. turdaki farklı konu sayılarını tahmin ettirin.|Swap roles. Predict the topic counts in rounds 0 and 8.`,`İki akışı karşılaştırın. Aynı türde içerik önerilmesinin bir yararını ve bir sakıncasını tartışın.|Compare both feeds. Discuss a benefit and a risk of similar recommendations.`,`Kendi kuralınızda konu sınırını ve çeşitliliği ayrı ayrı değiştirin. İki örnek profilde sınayın.|Change the topic cap and variety one at a time. Test both profiles.`,`Dijital izlerde bir kararı çıkarın. Çıkış sorusunu ve kısa testi yanıtlayın.|Remove one event from a copy. Answer the exit question and quiz.`],variable:`İzlenen oran|Portion watched`,control:`Klip, beğeni, kaydetme ve başlangıç profili|Clip, like, save and initial profile`,rows:[`A · %20|A · 20%`,`B · %90|B · 90%`],cols:[`İzleme puanı|Watch points`,`İlgi puanı|Interest score`,`İlk konu|Top topic`],why:`İzleme süresi dışında neyi sabit tuttun? Bu neden önemli?|What did you hold constant apart from watch time? Why?`,challenge:`Sekiz öneride en az beş konu göster. En sevilen konunun ilk sırada kalmasını sağla. İki profilde sına.|Show five topics in eight picks while keeping the favourite first. Test two profiles.`,exit:`Neden uzun izleme her zaman beğeni anlamına gelmez?|Why does a long view not always mean someone liked the clip?`,answer:`Başlangıç ilgisi 40. Diğer sinyaller kapalıyken %20 izleme 38, %90 izleme 57 verir. Süre tek başına niyeti açıklayamaz.|Interest starts at 40. Without other signals, 20% gives 38 and 90% gives 57. Watch time alone cannot reveal intent.`,pitfall:`İlgi puanı kişinin gerçek kimliği ya da bir olasılık değildir. Bu kurgu modeldeki bir tahmindir.|An interest score is an estimate in this model. It cannot establish identity or probability.`,lower:`İki kartı renkleriyle karşılaştırın. Her renkten kaç kart olduğunu saydırın.|Compare two cards by colour. Count the cards for each colour.`,upper:`Aynı içerik havuzunda yalnızca çeşitlilik ağırlığını değiştirin. İki profilde ilk sekizin en büyük konu payını karşılaştırın.|Change only the variety weight and compare the largest topic share in the top eight for both profiles.`},df=[[`Hangi davranış bu modelde doğrudan olumlu işarettir?|Which action is a direct positive signal here?`,`Kaydetme|Saving`,`Hemen geçme|Skipping at once`,`Daha az gösterme|Show less`,`Kaydetme ilgiye 24 puan ekler.|Saving adds 24 interest points.`],[`Süre etkisini sınamak için neyi değiştirmelisin?|What should change in a watch-time test?`,`Yalnızca izlenen oranı|Only the fraction watched`,`Konu ve süreyi birlikte|Topic and duration together`,`Hem beğeniyi hem kaydı|Both likes and saves`,`Tek ayarı değiştirmek sonucu yorumlamayı kolaylaştırır.|One variable makes the result easier to interpret.`],[`Filtre balonunun işareti hangisidir?|What suggests a filter bubble?`,`Benzer konuların diğerlerini dışarıda bırakması|Similar topics crowd others out`,`Sesin kısılması|Quieter audio`,`Ekranın kararması|A dimmed screen`,`Tekrarlanan seçimler karşılaşılan konuları daraltabilir.|Repeated choices can narrow what you encounter.`],[`Çeşitlilik ağırlığı ne yapar?|What does variety weight do?`,`Tekrarlanan konunun puanını azaltır.|Reduces the score for repeated topics.`,`Her klibi siler.|Deletes all clips.`,`Süreyi uzatır.|Makes videos longer.`,`Bu kural bir liste içinde aynı konuda gelen yeni karta kesinti uygular.|A later card of the same topic gets a penalty in this list.`],[`İki algoritmayı adil karşılaştırmak için ne sabit tutulmalı?|What should stay fixed to compare rankers fairly?`,`Profil ve aday klipler|Profile and candidate clips`,`Her iki sıralama kuralı|Both ranking rules`,`İlk sıranın sonucu|The result at rank one`,`Aynı girdilerle sıralama kuralının etkisi gözlenir.|Identical inputs isolate the ranking rule.`],[`İzleme kaydından hangisi doğrudan bilinebilir?|What does a viewing log establish directly?`,`İzlenen süre|Watch time`,`Öğrencinin duygusu|The viewer’s feeling`,`Gelecekteki bütün tercihleri|All future choices`,`Süre ölçülebilir. Duygu ayrıca sorulmalıdır.|Duration is measurable. Feelings require asking.`],[`Bir spor klibine yanlışlıkla kalp bıraktın. Ne olabilir?|You accidentally like a sports clip. What might happen?`,`Spor önerileri artabilir.|Sports suggestions may increase.`,`Sporcu olduğun kanıtlanır.|It proves you play sports.`,`Akışın sonsuza kadar sabit kalır.|Your feed stays fixed forever.`,`Sistem tıklamanın yanlışlıkla yapıldığını bilmez.|The system cannot detect the accidental intent.`],[`10 saniyenin 8 saniyesini izledin. İzlenen oran nedir?|You watch 8 seconds of a 10-second clip. What fraction is that?`,`%80|80%`,`%8|8%`,`%20|20%`,`8 ÷ 10 = 0,8. Geçilen kısımlar izleme sayılmaz.|8 ÷ 10 = 0.8. Skipped sections do not count.`],[`Sekiz klibin altısı müzikse en büyük konu payı nedir?|Six of eight clips are music. What is its share?`,`%75|75%`,`%60|60%`,`%25|25%`,`6 ÷ 8 = 0,75.|6 ÷ 8 = 0.75.`],[`8 kartta konu sınırı 2 ise en az kaç konu gerekir?|With a cap of 2 per topic, how many topics fill 8 slots at minimum?`,`4`,`2`,`8`,`Her konu en çok iki yer alır. 8 ÷ 2 = 4.|Each topic takes at most two slots. 8 ÷ 2 = 4.`],[`A ve B listelerinin ilk üç klibi 1, 4, 8 ve 4, 8, 9. Kaç ortak klip var?|Top three IDs are 1, 4, 8 and 4, 8, 9. How many overlap?`,`2`,`1`,`3`,`4 ve 8 iki listede de var.|4 and 8 appear on both sides.`],[`Bir öğrenci şaşırdığı için bir klibi sonuna kadar izledi. Doğru yorum hangisi?|Someone watches a surprising clip to the end. What can we conclude?`,`İlgisini tahmin edebiliriz, sebebi kesin bilemeyiz.|Interest can be estimated but the reason is uncertain.`,`Kesinlikle sevdi.|They definitely liked it.`,`Herkes bu içeriği sevecek.|Everyone will enjoy it.`,`Aynı davranış merak ya da kafa karışıklığından kaynaklanabilir.|The same behaviour can reflect curiosity or confusion.`]],ff=Academy.slugs,pf=[[`Model Atölyesi|Model Studio`,`Makine öğrenmesi|Machine learning`,`Bir geri dönüşüm robotuna dört farklı malzemeyi ayırmayı öğret.|Teach a recycling robot to recognise four materials.`,`5–7`,`Veri bilimci|Data scientist`],[`Otonom Şehir|Autonomous City`,`Bilgisayarlı görü|Computer vision`,`Aracını eğit. Sis ve yağmurda hangi tabelaları karıştırdığını bul.|Train a car and see which signs confuse it in rain and fog.`,`6–8`,`Şehir mühendisi|City engineer`],[`Dil Modelinin İçinde|Inside an LLM`,`Dil modelleri|Language models`,`Bir cümlenin nasıl oluştuğunu keşfet ve iddiaları kanıtlarla sına.|Build a sentence one token at a time and check claims against evidence.`,`7–8`,`Kanıt avcısı|Evidence hunter`],[`Sosyal Medya Algoritması|Social Media Algorithm`,`Öneri sistemleri|Recommenders`,`Akışını değiştir ve kendi öneri algoritmanı tasarla.|Shape a feed and design your own ranking algorithm.`,`5–8`,`Akış tasarımcısı|Feed designer`],[`Oyun Zekâsı Arenası|Game AI Arena`,`Pekiştirmeli öğrenme|Reinforcement learning`,`Bir ajana deneme-yanılma ile ödülleri toplayıp hedefe ulaşmayı öğret.|Teach an agent to reach the goal through trial, error and rewards.`,`5–8`,`Ajan tasarımcısı|Agent designer`],[`Yapay Beyin Stüdyosu|Neural Brain Studio`,`Derin öğrenme|Deep learning`,`3B sinir ağı kur, geri yayılımı canlı izle ve karar yüzeyini bükerek karmaşık desenleri çöz.|Build a 3D neural net, watch backpropagation live and bend decision surfaces to solve complex patterns.`,`5–8`,`Sinir ağı mimarı|Neural architect`],[`Anlam Galaksisi|Meaning Galaxy`,`Gözetimsiz öğrenme|Unsupervised learning`,`Etiket olmadan 3B yıldızları grupla, kelime yakınlıklarını keşfet ve aykırı verileri radarla yakala.|Group 3D stars without labels, explore word vectors and catch outliers with a 3D radar.`,`5–8`,`Galaksi kaşifi|Galaxy explorer`],[`Ses Dalgası & Müzik AI|Sound Wave & Music AI`,`Ses ve müzik zekâsı|Audio & music AI`,`3B spektrogramda ses dalgalarını gör, komut sınıflandır, gürültüyü sil ve Markov AI ile melodi üret.|See 3D spectrograms, classify voice commands, denoise audio and compose melodies with AI.`,`5–8`,`Ses mühendisi|Sound engineer`],[`Hayalden Görsele|Prompt to Visual 3D`,`Difüzyon ve üretken sanat|Diffusion & generative art`,`Gürültüden 3B şekiller üreten difüzyon modelini yönet, latent uzayda kavram birleştir ve CFG gücünü test et.|Guide a 3D diffusion model from noise to shape, morph latent concepts and test CFG scale.`,`5–8`,`Hayal mimarı|Dream architect`],[`Gerçek mi, Yapay mı?|Real or AI? Detective`,`Deepfake ve doğrulama|Deepfake & verification`,`3B ışık/gölge fiziği, ayna testi, C2PA filigran tarayıcısı ve bot sürüsü analiziyle yapay sahteciliği yakala.|Catch AI fakes using 3D shadow physics, mirror checks, C2PA watermarks and bot analysis.`,`5–8`,`Gerçeklik dedektifi|Truth detective`],[`Adil Yapay Zekâ Mahkemesi|Fair AI Courtroom`,`Etik, adalet ve gizlilik|Ethics, fairness & privacy`,`3B Adalet Terazisi’nde veri önyargısını ve gizli proxy sızıntılarını düzelt, gizlilik kalkanıyla verileri koru.|Balance a 3D Justice Scale by fixing dataset & proxy bias and protecting private info.`,`5–8`,`Etik koruyucu|Ethics guardian`],[`Akıllı Sistem Mucidi|Smart System Inventor`,`Sürü zekâsı & Büyük Final|Swarm AI & Grand Finale`,`3B Eko-Ada’da 14 kurtarma dronunu Boids kurallarıyla yönet ve 12 haftalık yapay zekâ akademisini tamamla!|Lead 14 rescue drones over a 3D Eco-Island using Boids rules and complete the 12-week academy!`,`5–8`,`Akademi mucidi|Academy inventor`]],mf=[`Başlangıç|Beginner`,`Orta|Intermediate`,`İleri|Advanced`],hf=[[[`İlk model|First model`,`Dengeli veriyi eğit. Test bandında üç farklı nesnenin sonucunu gör.|Train on balanced data. Run three different items on the test belt.`,`Dört sınıfta eşit örnek olması neden yararlı olabilir?|Why might equal numbers of examples help?`,`Dengeli paketi seç. Modeli eğit, sonra Test bandı bölümünde üç nesneyi sırala.|Select Balanced. Train, then sort three items in the Test belt.`],[`Etiket hatası|Label errors`,`Hatalı paketi önce olduğu gibi eğit. Yanlış etiketleri düzeltip tekrar eğit.|Train the noisy set as it is. Fix the wrong labels and retrain.`,`Plastik şişelere cam dersek robot ne öğrenir?|What happens if we label plastic bottles as glass?`,`Etiket kontrolünü aç. Çerçeveli örnekleri tek tek seç ve doğru sınıfa taşı. Önceki modelin ayarlarını koru.|Run the label check. Select each marked item and move it to the right class. Keep the model settings the same.`],[`Denge deneyi|Balance test`,`Dengesiz paketi eğit. Aynı ayarlarla dengeli veriyi dene ve sonuçları karşılaştır.|Train an imbalanced set, then a balanced set with the same settings and compare.`,`En az örneği olan sınıf en çok hata yapılan sınıf mı olacak?|Will the rarest class have the most errors?`,`Dengesiz paketi eğit. Dengeli pakete geç, yeniden eğit. Karşılaştır bölümünde iki sürümü seç.|Train Imbalanced, then Balanced. Choose those versions in Compare.`],[`Kendi modelin|Your model`,`Dört malzemenin her birinden en az bir yeni örnek etiketle. Eğitip bir hatayı veya başarıyı incele.|Label at least one new item per class. Train and inspect a mistake or success.`,`Sadece dış şekli kullanmak hangi iki malzemeyi karıştırabilir?|Which two materials might look alike in silhouette?`,`Temiz bir paketle başla. Dört farklı malzemeyi elle doğru etiketle. Eğit ve test tablosunda dolu bir hücreyi aç.|Start from a clean set. Add four correctly labelled material types. Train and open a populated cell of the test matrix.`],[`Kamera mı sensör mü?|Camera or sensor?`,`Aynı veriyi hem siluetle hem sensörle eğit. Girdilerin etkisini karşılaştır.|Train on the same data with both silhouette and sensor inputs. Compare.`,`Renk göz ardı edilse neler kaybolur?|What information disappears if colour is ignored?`,`Girdi türünü değiştir. Etiketler, tur sayısı ve ağ yapısı aynı kalsın.|Change the input type only. Keep labels, epochs and network unchanged.`],[`Deney ustası|Lab expert`,`Bir eğitimde duraklat, ağırlıkları incele ve kaldığın yerden devam et.|Pause training, inspect the weights and resume.`,`Bir model kaç turda öğrenir?|How many passes does a model need?`,`Eğitim sırasında duraklat. Ağ görünümünde bir bağlantının ne yaptığını oku, sonra devam et.|Pause a run. Explore one link in the network view, then continue.`]],[[`İlk sürüş|First drive`,`Tabela modelini eğit. Aracı ilk kontrol noktasına kadar sür.|Train the sign model and drive to the first checkpoint.`,`Araba bir tabelayı nasıl tanıyabilir?|How can the car recognise a sign?`,`Eğit ve araca yükle düğmesini kullan. Sürüşü başlat. Karar kaydını açarak sonucu gör.|Train and deploy. Start the drive. Open the decision log.`],[`Sis deneyi|Fog test`,`Önce siste dene. Sis örnekleri ekle, yeniden eğit ve bir sonraki tabelayı siste oku.|Test in fog, add fog samples, retrain and read another sign in fog.`,`Güneşli örnekler sis için yeterli mi?|Are sunny examples enough for fog?`,`Sis seç. Bir tabela okunduktan sonra sisli örnekleri ekle. Aynı havada modeli güncelle ve devam et.|Choose fog. After a reading, add fog samples. Retrain in fog, then continue.`],[`Yaya güvenliği|Crossing safety`,`Güven eşiğini değiştir. Bir yaya levhasında karar kaydını incele.|Change the confidence threshold. Inspect a crossing decision.`,`Yüksek bir eşik ne zaman gereksiz duruşa yol açar?|When might a high threshold cause an unnecessary stop?`,`Yaya levhası ilk olarak 3. rotada gelir. Eşiği değiştirip sür ve yaya olayını aç.|Route 3 begins with a crossing sign. Adjust the threshold, drive and open that event.`],[`Son durak|Finish line`,`198 metrelik sürüşü bitir. Sonuç raporundan bir kararı yeniden incele.|Complete all 198 metres. Revisit a decision in the final report.`,`Doğru bir tahminde araç neden durabilir?|Why could a correct prediction still lead to a stop?`,`Duruşlarda devam et. Kırmızı ışıkta araç yeşili bekler. Bitişte sekiz olaydan birini seç.|Resume after stops. The car waits for green. Select one of eight events at the finish.`],[`Hava raporu|Weather report`,`Dört hava durumunu aynı modelle karşılaştır. En zor koşulu bul.|Compare four conditions with one model. Identify the hardest.`,`En çok hangi koşulda hata oluşur?|Which weather will cause the most errors?`,`Kontrol laboratuvarında dört hava testini çalıştır. En düşük doğruluğu işaretle.|Run the weather benchmark in the test lab. Pick the lowest accuracy.`],[`Güvenlik freni|Safety brake`,`Bir hatayı veya düşük güvenli kararı yakala ve kamera örneğini incele.|Find a mistake or an uncertain decision and inspect the crop.`,`Güven ve doğruluk aynı şey mi?|Are confidence and accuracy the same?`,`Eşiği %100 yapıp yeni bir kontrol noktasında dur. Kaydı seç.|Set the threshold to 100% and reach a new checkpoint. Review the event.`]],[[`Parça avı|Token hunt`,`İki farklı metni parçala. Birine en az bir rakam veya noktalama işareti ekle.|Inspect two texts. Include a digit or punctuation in one.`,`2026 tek sayı olsa da hep tek parça mıdır?|Is 2026 always a single token?`,`İlk metni incele, sonra 2026 ekle. Bir kez daha incele ve parça sayısına bak.|Inspect a sentence, append 2026 and inspect again.`],[`Olasılıklar|Probabilities`,`Aynı başlangıçla iki farklı sıcaklıkta birer örnek üret. Sonuçları karşılaştır.|Sample twice from the same prefix at two temperatures. Compare the results.`,`En olası kelime, doğru bilgi verdiğimizi gösterir mi?|Does the likeliest word make a claim true?`,`Model bir kelime seçsin. Aynı başlangıçla iki sıcaklığı karşılaştır.|Let the model pick a word. Compare two temperatures on the same start.`],[`İddia avı|Claim check`,`Üç farklı iddia için dayanak kartını incele ve doğru kararı ver.|Review the reference card and correctly judge three different claims.`,`Kaynak bir şeyden söz etmiyorsa o şey yanlış mıdır?|If a source omits a detail, does that make it false?`,`İddia ile belgeyi yan yana oku. Çelişki bulamamak, iddiayı kanıtlamaz.|Read the claim next to the document. No contradiction does not prove the claim.`],[`Kanıtlı yanıt|Grounded answers`,`İki farklı soruyu doğru belgeyle eşleştir. Kanıt olmayan bir soruyu ayırt et.|Match two questions to the right documents and flag a question with no evidence.`,`Bir arama sonucu sorunun tamamını yanıtlar mı?|Does finding a document always answer the question?`,`Hazır sorularda anahtar sözcük ara, belgeyi aç ve karar ver. En az bir belirsiz soruyu da dene.|Search keywords in the challenges, inspect the text and decide. Try an unanswerable one too.`],[`Bağlam|Context`,`Pencereyi kısaltıp uzatarak aynı metinde iki farklı tahmin dağılımı gör.|Change the window and find two distributions for one text.`,`Tek kelimeyi hatırlamak yeterli mi?|Is remembering one word enough?`,`Bağlam deneyinde kısa ve uzun pencereyle adayları karşılaştır.|Compare the candidates with short and long windows in the context lab.`],[`Örnek cümle koleksiyonum|My example sentences`,`Kendi örnek cümlelerini ekle. Modelin yeni bir sözcük tahmin etmesini sağla.|Add your own example sentences. Get the model to predict a new word.`,`Aynı cümleyi tekrarlarsan sonuç nasıl etkilenir?|What if the same sentence is repeated?`,`En az iki örnek yaz. Ortak başlangıcı kullanarak adayları incele.|Add two examples, then inspect candidates for their common prefix.`]],lf,window.__KODERA_RL__.RL_MISSIONS,window.__KODERA_NN__.NN_MISSIONS,window.__KODERA_GAL__.GAL_MISSIONS,window.__KODERA_SND__.SND_MISSIONS,window.__KODERA_DIFF__.DIFF_MISSIONS,window.__KODERA_DET__.DET_MISSIONS,window.__KODERA_FAIR__.FAIR_MISSIONS,window.__KODERA_SWARM__.SWARM_MISSIONS],gf=Academy.done,_f=Academy.count,vf=Academy.xp,J=[`Plastik|Plastic`,`Metal|Metal`,`Kağıt|Paper`,`Cam|Glass`],yf=[`Dengeli|Balanced`,`Hatalı|Noisy`,`Dengesiz|Imbalanced`,`Boş|Empty`];function bf(e,t,n){return Academy.workspace(t,e,n)}var xf=`samples/art-16.webp`,Sf=`samples/art-17.webp`,Cf=[`samples/art-18.webp`,`samples/art-19.webp`,`samples/art-20.webp`,`samples/art-21.webp`,window.__KODERA_RL__.RL_COVER_SVG,window.__KODERA_NN__.NN_COVER_SVG,window.__KODERA_GAL__.GAL_COVER_SVG,window.__KODERA_SND__.SND_COVER_SVG,window.__KODERA_DIFF__.DIFF_COVER_SVG,window.__KODERA_DET__.DET_COVER_SVG,window.__KODERA_FAIR__.FAIR_COVER_SVG,window.__KODERA_SWARM__.SWARM_COVER_SVG],wf=[_e,et,yi,fa,mr,B,ca,hn,ys,ss,vo,gc];function Tf({happy:e=!1,alt:t=``,size:n=64}){return W.jsx(`img`,{draggable:!1,width:n,height:n,style:{"--k-size":n+`px`},className:`koda`,src:e?Sf:xf,alt:t})}function Ef({close:e}){let{redraw:t,change:n}=pd(),[r,i]=x.useState(``),[a,o]=x.useState(U.users[U.who].group),s=Eu(r.trim())&&!U.users[r.trim()];return W.jsxs(Sd,{close:e,title:`Öğrenci seç|Choose a learner`,children:[W.jsx(q,{icon:br,children:`Bu cihazdaki profiller arasında geçiş yapabilirsin. Gerçek ad yerine takma ad kullan.|Switch between profiles on this device. Use a nickname, never a real name.`}),W.jsx(`div`,{className:`picks`,children:Object.entries(U.users).filter(([,e])=>!U.groups[e.group].archived).map(([t,r])=>W.jsxs(`button`,{className:U.who===t?`chosen`:``,onClick:()=>{n(t),e()},children:[W.jsx(`span`,{className:`initial`,children:t[0].toLocaleUpperCase(`tr`)}),W.jsx(`b`,{children:t}),W.jsx(`small`,{children:r.group}),W.jsx(`span`,{className:`push`}),r.labs.reduce((e,t)=>e+vf(t),0),` XP`,U.who===t?W.jsx(H,{}):W.jsx(dt,{})]},t))}),W.jsxs(`form`,{onSubmit:function(t){t.preventDefault(),s&&(U.users[r.trim()]=vu(a),n(r.trim()),e())},children:[W.jsx(`h3`,{children:G(`Yeni profil|New profile`)}),W.jsxs(`div`,{className:`line gapTop`,children:[W.jsx(`input`,{className:`growFlex`,"aria-label":G(`Takma ad|Nickname`),placeholder:G(`Takma ad|Nickname`),maxLength:24,value:r,onChange:e=>i(e.target.value)}),W.jsx(`select`,{value:a,"aria-label":G(`Sınıf|Class`),onChange:e=>o(e.target.value),children:Object.entries(U.groups).filter(([,e])=>!e.archived).map(([e])=>W.jsx(`option`,{children:e},e))}),W.jsxs(`button`,{disabled:!s,className:`primary`,children:[W.jsx(Sa,{}),G(`Oluştur|Create`)]})]}),r&&!s&&W.jsx(`p`,{children:G(`Benzersiz bir takma ad seç. Harf veya rakamla başla.|Choose a unique nickname starting with a number or letter.`)})]})]})}// The class task is independent from the next uncompleted curriculum mission.
 const k8Lesson = Academy.nextLesson;
 
 const k8CardDesc = [
@@ -23214,6 +23505,8 @@ function snd3DStage({
   lowCut = 0,
   highCut = 11,
   showFilter = !1,
+  hideBands = !1,
+  showHz = !1,
   pulseId = 0,
   compact = !1,
   expanded = !1,
@@ -23525,7 +23818,7 @@ function snd3DStage({
     };
   }, [compact, U.settings.dark, k6quality(), webglFailed]);
 
-  if (webglFailed || k6Flat()) return W.jsx(K6Map,{kind:"snd",spectrum,lowCut,highCut,showFilter,badgeText,storyText});
+  if (webglFailed || k6Flat()) return W.jsx(K6Map,{kind:"snd",spectrum,lowCut,highCut,showFilter,hideBands,badgeText,storyText});
 
   return W.jsxs("div", {
     className: "nnStageWrap",
@@ -23537,16 +23830,16 @@ function snd3DStage({
             ref: mountRef,
             className: "rl3DMount",
             role: "img",
-            "aria-label": G("3B Ses Dalgası Spektrogram Dağı|3D Sound Wave Spectrogram Mountain")
+            "aria-label": G("Frekans dağılımı 3B görünümü|3D Frequency distribution view")
           }),
           !compact &&
             W.jsxs("div", {
               className: "nn3DLabelsLayer",
               "aria-hidden": "true",
               children: [
-                W.jsxs("span", { ref: lblLowRef, className: "nn3DTag", children: [W.jsx("b", { children: G("Pes / Bas|Low / Bass") }), " 100 Hz"] }),
-                W.jsxs("span", { ref: lblMidRef, className: "nn3DTag", children: [W.jsx("b", { children: G("Orta Ses|Mid Pitch") }), " 350 Hz"] }),
-                W.jsxs("span", { ref: lblHighRef, className: "nn3DTag tagOut", children: [W.jsx("b", { children: G("Tiz / İnce|High Pitch") }), " 850 Hz"] })
+                W.jsxs("span", { ref: lblLowRef, className: "nn3DTag", children: [W.jsx("b", { children: G("Kalın|Low") }), showHz ? " 100 Hz" : ""] }),
+                W.jsxs("span", { ref: lblMidRef, className: "nn3DTag", children: [W.jsx("b", { children: G("Orta|Mid") }), showHz ? " 350 Hz" : ""] }),
+                W.jsxs("span", { ref: lblHighRef, className: "nn3DTag tagOut", children: [W.jsx("b", { children: G("İnce|High") }), showHz ? " 850 Hz" : ""] })
               ]
             }),
           W.jsxs("div", {
@@ -23616,14 +23909,25 @@ function snd3DStage({
 }
 /*
  * Kodera AI Lab — Lab 8 UI: Ses Dalgası & Müzik AI (3D Audio AI & Markov Composer)
- * 6 kid-friendly interactive 3D WebGL tabs:
- *   0: Ses dağı (wave)          — Play Bass/Piano/Flute/Bird + live 3D Spectrogram Mountain
- *   1: Komut tanı (command)     — Train 3 voice commands ("Başla!", "Dur!", "Zıpla!") & test
- *   2: Gürültü filtresi (denoise) — 3D Band-Pass Frequency Filter slider (reach 90%+ clarity)
- *   3: AI besteci (compose)     — Click musical notes -> train Markov Chain -> compose new tune!
- *   4: Ses klonu (clone)        — Real human vs AI voice-clone scam acoustic detector
- *   5: Akort düellosu (duel)    — Side-by-side 3D Quiet Room vs Noisy Classroom comparison
+ * 6 kid-friendly interactive tabs:
+ *   0: Ses dağı (wave)                         — Bass Drum, Piano, Flute across low/mid/high frequency distribution
+ *   1: Komut tanı (command)                    — Separate trained marks + 6 unseen clip expected/recognized table (5/6)
+ *   2: Gürültü filtresi (denoise)              — Reduce rumble/hiss, before/after playback, 1–12 band alignment
+ *   3: AI besteci (compose)                    — 6-note counter, separate student/AI sequences, Markov next-note example
+ *   4: Ses klonu (clone)                       — Breath & rhythm clues, uncertainty note, known-source caveat
+ *   5: Gürültü komutu değiştirir mi? (duel)    — Side-by-side 6-clip quiet vs noisy matching with changed commands marked
  */
+
+function sndRegionLabel(region) {
+  if (region === "low") return "Kalın|Low";
+  if (region === "mid") return "Orta|Mid";
+  return "İnce|High";
+}
+
+function sndCmdLabel(SND, id) {
+  let hit = SND.COMMANDS.find(c => c.id === id);
+  return hit ? hit.label : id;
+}
 
 function sndWaveTab({ s, u, go }) {
   let SND = window.__KODERA_SND__;
@@ -23632,10 +23936,14 @@ function sndWaveTab({ s, u, go }) {
   let [obsPick, setObsPick] = x.useState(null);
   let [pulse, setPulse] = x.useState(1);
   let [expanded, setExpanded] = x.useState(!1);
+  let [showDetails, setShowDetails] = x.useState(!1);
 
-  let inst = SND.INSTRUMENTS[instIdx];
+  let primaryInsts = SND.INSTRUMENTS.slice(0, 3);
+  let extraInst = SND.INSTRUMENTS[3];
+  let inst = SND.INSTRUMENTS[instIdx] || primaryInsts[0];
   let spec = SND.makeBandSpectrum(inst.centerBand, inst.harmonic, 0, 0, 11, pulse);
-  let nextInst = SND.INSTRUMENTS.find((_, idx) => !playedSet.has(idx));
+  let regions = SND.getRegionEnergies(spec);
+  let nextInst = primaryInsts.find((_, idx) => !playedSet.has(idx));
   typeof k9UseLive === "function" && k9UseLive("sound", 0, {
     playedCount: playedSet.size,
     nextInst: nextInst ? nextInst.name : ""
@@ -23643,6 +23951,7 @@ function sndWaveTab({ s, u, go }) {
 
   function playInst(idx) {
     let it = SND.INSTRUMENTS[idx];
+    if (!it) return;
     setInstIdx(idx);
     setPulse(p => p + 1);
     SND.playTone(it.freq, 0.34, it.wave);
@@ -23655,14 +23964,27 @@ function sndWaveTab({ s, u, go }) {
   function answerObs(idx) {
     setObsPick(idx);
     let ok = idx === 0;
-    k9Check(s, 0, ok, ok ? "" : "Bas Davul’da soldaki, Flüt veya Kuş sesinde sağdaki sütunlara bak: hangi sesler sağ tarafı yükseltti?|Compare Bass Drum on the left with Flute or Bird on the right: which pitches lift the right-side bars?");
+    k9Check(
+      s,
+      0,
+      ok,
+      ok
+        ? ""
+        : "Flüt çaldığında kalın, orta ve ince bölgelere bak: en yüksek sütun hangi bölgede?|Check the low, mid and high regions when Flute plays: which region has the tallest bar?"
+    );
     if (ok) u({ played: Math.max(s.played || 0, playedSet.size), waveChecked: !0 }, "sndWaveCheck", 0, "high-right");
   }
 
   let obsChoices = [
-    "İnce (tiz) sesler — ör. Flüt veya Kuş|High-pitched sounds — e.g. Flute or Bird",
-    "Kalın (pes) sesler — ör. Bas Davul|Low-pitched sounds — e.g. Bass Drum",
-    "Tüm enstrümanlar hep aynı sütunu yükseltti|Every instrument lifted the exact same bar"
+    "İnce (tiz) bölge — sağ taraf|High (treble) region — right side",
+    "Orta bölge — merkez|Mid region — center",
+    "Kalın (pes) bölge — sol taraf|Low (bass) region — left side"
+  ];
+
+  let regionItems = [
+    { id: "low", label: "Kalın|Low", val: regions.low },
+    { id: "mid", label: "Orta|Mid", val: regions.mid },
+    { id: "high", label: "İnce|High", val: regions.high }
   ];
 
   return W.jsxs(K8Split, {
@@ -23674,21 +23996,42 @@ function sndWaveTab({ s, u, go }) {
           W.jsx(snd3DStage, {
             spectrum: spec,
             pulseId: pulse,
+            hideBands: !showDetails,
+            showHz: showDetails,
             expanded: expanded,
             onToggleExpand: () => setExpanded(v => !v),
-            badgeText: k7LabText(inst.name) + " · " + inst.freq + " Hz",
+            badgeText: k7LabText("Frekans dağılımı|Frequency distribution") + " · " + k7LabText(inst.name) + " (" + k7LabText(sndRegionLabel(regions.peakRegion)) + ")",
             storyText: inst.desc
           }),
           W.jsx("div", {
+            className: "sndZoneBar",
+            role: "group",
+            "aria-label": k7LabText("Frekans dağılımı bölgeleri|Frequency distribution regions"),
+            children: regionItems.map(z =>
+              W.jsxs(
+                "div",
+                {
+                  className: "sndZoneCell" + (regions.peakRegion === z.id ? " isPeak" : ""),
+                  "data-zone": z.id,
+                  children: [
+                    W.jsx("span", { children: k7LabText(z.label) }),
+                    W.jsx("strong", { children: regions.peakRegion === z.id ? k7LabText("En yüksek sütun|Tallest bar") : "%" + z.val })
+                  ]
+                },
+                z.id
+              )
+            )
+          }),
+          W.jsx("div", {
             className: "line wrapLine",
-            children: SND.INSTRUMENTS.map((it, idx) =>
+            children: primaryInsts.map((it, idx) =>
               W.jsxs(
                 "button",
                 {
                   type: "button",
                   className: instIdx === idx ? "accent" : "",
                   onClick: () => playInst(idx),
-                  children: [W.jsx(hn, {}), k7LabText(it.name)]
+                  children: [W.jsx(hn, {}), k7LabText(it.name), playedSet.has(idx) ? " ✓" : ""]
                 },
                 it.id
               )
@@ -23699,10 +24042,10 @@ function sndWaveTab({ s, u, go }) {
       W.jsxs("aside", {
         className: "panel socFlow",
         children: [
-          W.jsx("h3", { children: k7LabText("Ses nasıl 3B sayıya dönüşür?|How sound becomes 3D numbers") }),
+          W.jsx("h3", { children: k7LabText("Frekans dağılımında üç bölge|Three regions in the frequency distribution") }),
           W.jsx("p", {
             children: k7LabText(
-              "Mikrofon havadaki titreşimleri 12 farklı frekans bandına (spektrogram) böler. Farklı enstrümanları çalıp hangi tarafın yükseldiğini karşılaştır!|A microphone splits air vibrations into 12 frequency bands. Play different instruments and compare which side rises!"
+              "Tek anlık sütun grafiğine frekans dağılımı denir. Önce Bas Davul, Piyano ve Flüt çalıp en yüksek sütunun kalın, orta ve ince bölgelerden hangisinde yükseldiğine bak!|A single-instant bar chart is called a frequency distribution. Play Bass Drum, Piano and Flute to see whether the tallest bar rises in the low, mid or high region!"
             )
           }),
           W.jsxs("div", {
@@ -23711,17 +24054,56 @@ function sndWaveTab({ s, u, go }) {
               W.jsxs("div", {
                 className: "rlStatCard",
                 children: [
-                  W.jsx("small", { children: k7LabText("Aktif frekans|Active pitch") }),
-                  W.jsx("strong", { children: inst.freq + " Hz" }),
-                  W.jsx("span", { children: inst.freq < 220 ? k7LabText("Kalın (Pes)|Low pitch") : inst.freq > 480 ? k7LabText("İnce (Tiz)|High pitch") : k7LabText("Orta ton|Mid tone") })
+                  W.jsx("small", { children: k7LabText("En yüksek sütun|Tallest bar") }),
+                  W.jsx("strong", { children: k7LabText(sndRegionLabel(regions.peakRegion)) }),
+                  W.jsx("span", { children: k7LabText(inst.name) })
                 ]
               }),
               W.jsxs("div", {
                 className: "rlStatCard",
                 children: [
-                  W.jsx("small", { children: k7LabText("Denenen sesler|Sounds explored") }),
-                  W.jsx("strong", { children: playedSet.size + " / 4" }),
-                  W.jsx("span", { children: playedSet.size >= 3 ? k7LabText("Gözlemini doğrula|Verify observation") : k7LabText("En az 3 çal|Play at least 3") })
+                  W.jsx("small", { children: k7LabText("Denenen sesler|Sounds tried") }),
+                  W.jsx("strong", { children: Math.min(3, playedSet.size) + " / 3" }),
+                  W.jsx("span", { children: playedSet.size >= 3 ? k7LabText("Soruyu yanıtla|Answer check") : k7LabText("Bas Davul, Piyano, Flüt|Bass Drum, Piano, Flute") })
+                ]
+              })
+            ]
+          }),
+          W.jsxs("details", {
+            className: "sndDetails",
+            onToggle: e => setShowDetails(!!e.currentTarget.open),
+            children: [
+              W.jsx("summary", { children: k7LabText("Ayrıntılar: 12 bant, Hz ve ek ses|Details: 12 bands, Hz & extra sound") }),
+              W.jsxs("div", {
+                className: "sndDetailsBody",
+                children: [
+                  W.jsxs("div", {
+                    className: "sndDetailMeta",
+                    children: [
+                      W.jsx("span", { children: k7LabText("Frekans|Frequency") + ": " + inst.freq + " Hz" }),
+                      W.jsx("span", { children: k7LabText("Tepe bant|Peak band") + ": " + k7LabText("Bant|Band") + " " + regions.peakBand + " / 12" })
+                    ]
+                  }),
+                  W.jsx("div", {
+                    className: "sndBandMiniGrid",
+                    children: spec.map((v, i) =>
+                      W.jsxs(
+                        "span",
+                        {
+                          className: "sndBandChip" + (i === regions.peakIdx ? " isPeak" : ""),
+                          children: [i + 1, ": %", Math.round(v * 100)]
+                        },
+                        i
+                      )
+                    )
+                  }),
+                  extraInst &&
+                    W.jsxs("button", {
+                      type: "button",
+                      className: instIdx === 3 ? "accent" : "",
+                      onClick: () => playInst(3),
+                      children: [W.jsx(hn, {}), k7LabText(extraInst.name), " (", extraInst.freq, " Hz)"]
+                    })
                 ]
               })
             ]
@@ -23731,7 +24113,11 @@ function sndWaveTab({ s, u, go }) {
               className: "socFlow",
               "data-k9-group": "snd-wave-obs",
               children: [
-                W.jsx("b", { children: k7LabText("Gözlem kontrolü: Grafiğin SAĞ tarafındaki çubukları hangi sesler daha çok yükseltti?|Observation check: Which sounds lifted the RIGHT-side bars most?") }),
+                W.jsx("b", {
+                  children: k7LabText(
+                    "Gözlem kontrolü: Flüt çaldığında en yüksek sütun hangi bölgede?|Observation check: When Flute plays, which region has the tallest bar?"
+                  )
+                }),
                 obsChoices.map((c, idx) =>
                   W.jsx(
                     "button",
@@ -23749,8 +24135,8 @@ function sndWaveTab({ s, u, go }) {
                     type: obsPick === 0 ? "good" : "warn",
                     children: k7LabText(
                       obsPick === 0
-                        ? "Doğru gözlem! Sol bantlar kalın (pes), sağ bantlar ince (tiz) frekansları gösterir.|Great observation! Left bands show low bass frequencies and right bands show high treble frequencies."
-                        : "Bas Davul ile Flüt veya Kuş sesini peş peşe çalıp sütunların sağa mı sola mı kaydığına tekrar bak.|Play Bass Drum and Flute or Bird back to back and notice which side lifts."
+                        ? "Doğru gözlem! Bas Davul kalın (sol), Piyano orta, Flüt ince (sağ) bölgede en yüksek sütunu oluşturur.|Great observation! Bass Drum peaks in low (left), Piano in mid, and Flute in high (right)."
+                        : "Bas Davul, Piyano ve Flüt düğmelerine sırayla basıp en yüksek sütunun hangi bölgeye kaydığına tekrar bak.|Replay Bass Drum, Piano and Flute and watch which region holds the tallest bar."
                     )
                   })
               ]
@@ -23807,10 +24193,17 @@ function sndCommandTab({ s, u, go }) {
     setBatch(evalRes);
     setPulse(p => p + 1);
     SND.playTone(SND.TEST_UTTERANCES[activeTestIdx].freq, 0.24, "sine");
-    let solved = trained.length >= 3 && evalRes.testAcc >= 80;
-    if(nextNoisePct===undefined)k9Check(s,1,solved,
-      trained.length<3?'Üç komutu da öğretmeden test yaptın. Eksik komut düğmelerine bak.|Some commands are still missing. Train all three before testing.':'',
-      trained.length<3?'@.k8controls button.wide:not(.activeTab)':'@input[type=range]');
+    let solved = trained.length >= 3 && evalRes.correct >= 5 && evalRes.testAcc >= 80;
+    if (nextNoisePct === undefined)
+      k9Check(
+        s,
+        1,
+        solved,
+        trained.length < 3
+          ? "Üç komutu da öğretmeden test yaptın. Eksik komut düğmelerine bak.|Some commands are still missing. Train all three before testing."
+          : "",
+        trained.length < 3 ? "@.k8controls button.wide:not(.activeTab)" : "@input[type=range]"
+      );
     u({ cmdAcc: Math.max(s.cmdAcc || 0, evalRes.testAcc) }, "sndCmd", solved ? 1 : null, evalRes.correct + "/6 (%" + evalRes.testAcc + ")");
   }
 
@@ -23836,15 +24229,15 @@ function sndCommandTab({ s, u, go }) {
               : k7LabText("Öğretilen|Trained") + ": " + trained.length + "/3",
             storyText:
               trained.length < 3
-                ? "Önce sağ panelden 3 komutu da öğret! Eğitim örnekleri ile test kayıtları birbirinden farklıdır.|First train all 3 commands on the right! Training prototypes and test clips are kept strictly separate."
+                ? "Önce Başla, Dur ve Zıpla komutlarının üçünde de 'Öğretildi' işaretini gör!|First make sure Start, Stop and Jump all show 'Trained'!"
                 : !batch
-                ? "3 komut hazır! Şimdi '6 Yeni Test Kaydını Sına' düğmesine basıp modelin eğitimde görmediği seslerde kaç doğru yaptığını ölç!|All 3 commands trained! Click 'Evaluate 6 Unseen Clips' to measure accuracy on recordings never seen in training!"
-                : "Test doğruluğu %" + batch.testAcc + " (" + batch.correct + "/" + batch.total + ") · Ortalama güven %" + batch.avgConf + "! Gürültüyü artırınca test doğruluğu nasıl değişiyor incele.|Test accuracy " + batch.testAcc + "% (" + batch.correct + "/" + batch.total + ") · Avg confidence " + batch.avgConf + "%! Try sliding background noise to watch accuracy respond."
+                ? "Üç komut da öğretildi! Şimdi '6 Yeni Test Kaydını Sına' düğmesine basıp beklenen ve tanınan komutları eşleştir.|All 3 commands are trained! Now click 'Evaluate 6 Unseen Clips' to match expected vs recognized commands."
+                : "Test sonucu " + batch.correct + "/" + batch.total + " (%" + batch.testAcc + ") · Hedef en az 5/6! Alttaki eşleştirme tablosunda her kaydı incele.|Test result " + batch.correct + "/" + batch.total + " (" + batch.testAcc + "%) · Goal is at least 5/6! Check every clip in the match table below."
           }),
           W.jsxs("div", {
             className: "line wrapLine",
             children: [
-              W.jsx("b", { children: k7LabText("Yeni test kaydını dinle:|Inspect unseen clip:") }),
+              W.jsx("b", { children: k7LabText("Test kaydını incele:|Inspect test clip:") }),
               SND.TEST_UTTERANCES.map((ut, idx) => {
                 let it = batch && batch.items[idx];
                 return W.jsxs(
@@ -23865,7 +24258,24 @@ function sndCommandTab({ s, u, go }) {
       W.jsxs("aside", {
         className: "panel socFlow",
         children: [
-          W.jsx("h3", { children: k7LabText("1. Asistana 3 komutu öğret (Eğitim)|1. Train 3 commands (Training)") }),
+          W.jsx("h3", { children: k7LabText("1. Asistana 3 komutu öğret|1. Teach 3 commands") }),
+          W.jsx("div", {
+            className: "sndTrainStrip",
+            "aria-label": k7LabText("Öğretilen komutlar|Trained commands"),
+            children: SND.COMMANDS.map(c => {
+              let has = trained.indexOf(c.id) !== -1;
+              return W.jsxs(
+                "span",
+                {
+                  className: "sndStatusPill " + (has ? "isTrained" : "isPending"),
+                  "data-cmd": c.id,
+                  "data-trained": has ? "true" : "false",
+                  children: [k7LabText(c.label), " · ", has ? k7LabText("Öğretildi ✓|Trained ✓") : k7LabText("Öğretilmedi|Not trained")]
+                },
+                c.id
+              );
+            })
+          }),
           W.jsx("div", {
             className: "socFlow",
             children: SND.COMMANDS.map(c => {
@@ -23874,9 +24284,12 @@ function sndCommandTab({ s, u, go }) {
                 "button",
                 {
                   type: "button",
-                  className: "wide " + (has ? "activeTab" : ""),
+                  className: "wide sndCmdBtn " + (has ? "activeTab" : ""),
                   onClick: () => trainCmd(c.id, c.freq),
-                  children: [has ? W.jsx(H, {}) : W.jsx(Sa, {}), k7LabText(c.label) + " · " + k7LabText(c.hint)]
+                  children: [
+                    W.jsxs("span", { className: "sndCmdBtnMain", children: [has ? W.jsx(H, {}) : W.jsx(Sa, {}), k7LabText(c.label) + " · " + k7LabText(c.hint)] }),
+                    W.jsx("small", { className: "sndCmdTag " + (has ? "ok" : ""), children: has ? k7LabText("Öğretildi|Trained") : k7LabText("Öğret|Teach") })
+                  ]
                 },
                 c.id
               );
@@ -23901,7 +24314,7 @@ function sndCommandTab({ s, u, go }) {
             children: [W.jsx(ba, {}), k7LabText("6 Yeni Test Kaydını Sına|Evaluate 6 Unseen Clips")]
           }),
           W.jsx("small", {
-            children: k7LabText("Gizlilik: Mikrofon gerekmez, kişisel ses kaydı toplanmaz; tüm testler tarayıcı içi sentetik ses varyasyonlarıyla çalışır.|Privacy: No microphone or personal voice recording needed; all tests run on synthetic in-browser variations.")
+            children: k7LabText("Gizlilik: Mikrofon gerekmez, kişisel ses kaydı toplanmaz; tüm testler tarayıcı içi sentetik seslerle çalışır.|Privacy: No microphone or personal voice recording needed; all tests run on synthetic in-browser tones.")
           }),
           batch &&
             W.jsxs("div", {
@@ -23915,7 +24328,7 @@ function sndCommandTab({ s, u, go }) {
                       children: [
                         W.jsx("small", { children: k7LabText("Test doğruluğu|Test accuracy") }),
                         W.jsx("strong", { children: batch.correct + "/" + batch.total + " (%" + batch.testAcc + ")" }),
-                        W.jsx("span", { children: batch.testAcc >= 80 && trained.length >= 3 ? k7LabText("Hedef %80+ tamam!|80%+ target met!") : k7LabText("Hedef: %80+ (3 komut)|Goal: 80%+ (3 cmds)") })
+                        W.jsx("span", { children: batch.correct >= 5 && trained.length >= 3 ? k7LabText("Hedef 5/6 tamam!|5/6 target met!") : k7LabText("Hedef: en az 5/6|Goal: at least 5/6") })
                       ]
                     }),
                     W.jsxs("div", {
@@ -23928,25 +24341,50 @@ function sndCommandTab({ s, u, go }) {
                     })
                   ]
                 }),
+                W.jsxs("div", {
+                  className: "sndMatchTable",
+                  role: "table",
+                  "aria-label": k7LabText("Beklenen ve tanınan komut eşleştirmesi|Expected vs recognized command matching"),
+                  children: [
+                    W.jsxs("div", {
+                      className: "sndMatchRow sndMatchHead",
+                      role: "row",
+                      children: [
+                        W.jsx("span", { role: "columnheader", children: k7LabText("Kayıt|Clip") }),
+                        W.jsx("span", { role: "columnheader", children: k7LabText("Beklenen|Expected") }),
+                        W.jsx("span", { role: "columnheader", children: k7LabText("Tanınan|Recognized") }),
+                        W.jsx("span", { role: "columnheader", children: k7LabText("Sonuç|Match") })
+                      ]
+                    }),
+                    batch.items.map((it, idx) =>
+                      W.jsxs(
+                        "button",
+                        {
+                          type: "button",
+                          role: "row",
+                          className: "sndMatchRow " + (activeTestIdx === idx ? "isSelected " : "") + (it.ok ? "isOk" : "isMiss"),
+                          onClick: () => inspectClip(idx),
+                          children: [
+                            W.jsx("span", { role: "cell", children: "#" + (idx + 1) }),
+                            W.jsx("span", { role: "cell", children: k7LabText(sndCmdLabel(SND, it.expected)) }),
+                            W.jsx("span", { role: "cell", children: k7LabText(sndCmdLabel(SND, it.predicted)) + " (%" + it.conf + ")" }),
+                            W.jsx("strong", { role: "cell", children: it.ok ? "✓" : "✗" })
+                          ]
+                        },
+                        it.id
+                      )
+                    )
+                  ]
+                }),
                 W.jsx(q, {
-                  type: trained.length >= 3 && batch.testAcc >= 80 ? "good" : "warn",
+                  type: trained.length >= 3 && batch.correct >= 5 ? "good" : "warn",
                   children:
                     trained.length < 3
                       ? k7LabText("Tüm 3 komutu öğretmeden bazı yeni kayıtlar tanınamaz! Eksik komutları yukarıdan öğret.|Teach all 3 commands above so unseen clips for every class can be recognized.")
-                      : batch.testAcc >= 80
-                      ? k7LabText("Harika! Eğitimde görmediği 6 farklı varyasyonda %" + batch.testAcc + " doğruluk aldın! Şimdi gürültüyü artırıp güven ve doğruluğun nasıl ayrıştığını da dene.|Great! Scored " + batch.testAcc + "% on 6 unseen variations! Try raising noise to watch confidence vs accuracy shift.")
-                      : k7LabText("Yüksek ortam gürültüsü (%" + noisePct + ") test doğruluğunu %" + batch.testAcc + "'e düşürdü! Daha temiz bir ortamla tekrar dene.|High background noise (" + noisePct + "%) lowered unseen accuracy to " + batch.testAcc + "%! Lower noise and retest.")
-                }),
-                activeItem &&
-                  W.jsx("div", {
-                    className: "nnDeltaList",
-                    children: [
-                      W.jsxs("small", { children: [k7LabText(activeItem.label), " → ", k7LabText(SND.COMMANDS.find(c => c.id === activeItem.predicted)?.label || activeItem.predicted), " (%", activeItem.conf, ")"] }),
-                      ...activeItem.scores.map(sc =>
-                        W.jsxs("div", { className: "nnDeltaRow", children: [W.jsx("span", { children: k7LabText(sc.label) }), W.jsx("b", { className: "pos", children: "%" + sc.conf })] }, sc.id)
-                      )
-                    ]
-                  })
+                      : batch.correct >= 5
+                      ? k7LabText("Harika! 6 yeni kaydın " + batch.correct + " tanesi doğru eşleşti (%" + batch.testAcc + "). Gürültüyü artırıp beklenen ve tanınan komutların nasıl ayrıştığını da incele.|Great! " + batch.correct + "/6 unseen clips matched (" + batch.testAcc + "%). Try raising noise to watch expected vs recognized split.")
+                      : k7LabText("Yüksek ortam gürültüsü (%" + noisePct + ") doğru sayısını " + batch.correct + "/6'ya düşürdü! 5/6 için gürültüyü azaltıp tekrar sına.|High background noise (" + noisePct + "%) dropped matches to " + batch.correct + "/6! Lower noise and retest for 5/6.")
+                })
               ]
             }),
           gf(s, 1) &&
@@ -23966,11 +24404,15 @@ function sndDenoiseTab({ s, u, go }) {
   let SND = window.__KODERA_SND__;
   let [lowCut, setLowCut] = x.useState(0);
   let [highCut, setHighCut] = x.useState(11);
+  let [compareMode, setCompareMode] = x.useState("filtered");
   let [pulse, setPulse] = x.useState(1);
   let [expanded, setExpanded] = x.useState(!1);
 
   let evalD = SND.evaluateDenoise(lowCut, highCut);
-  let spec = SND.makeBandSpectrum(5.5, 0.45, 0.85, lowCut, highCut, pulse);
+  let rawSpec = SND.makeBandSpectrum(5.5, 0.45, 0.85, 0, 11, 1);
+  let filteredSpec = SND.makeBandSpectrum(5.5, 0.45, 0.85, lowCut, highCut, 1);
+  let showingRaw = compareMode === "raw";
+  let spec = showingRaw ? rawSpec : filteredSpec;
   typeof k9UseLive === "function" && k9UseLive("sound", 2, {
     lowCut: lowCut,
     highCut: highCut,
@@ -23983,11 +24425,19 @@ function sndDenoiseTab({ s, u, go }) {
     let nHi = Math.max(lo, hi);
     setLowCut(nLo);
     setHighCut(nHi);
+    setCompareMode("filtered");
     setPulse(p => p + 1);
     let ev = SND.evaluateDenoise(nLo, nHi);
     if (ev.solved) {
       u({ clarity: ev.clarity }, "sndDenoise", 2, "%" + ev.clarity);
     }
+  }
+
+  function playSample(mode) {
+    let raw = mode === "raw";
+    setCompareMode(raw ? "raw" : "filtered");
+    setPulse(p => p + 1);
+    SND.playFilterSample(lowCut, highCut, raw);
   }
 
   return W.jsxs(K8Split, {
@@ -23998,39 +24448,85 @@ function sndDenoiseTab({ s, u, go }) {
         children: [
           W.jsx(snd3DStage, {
             spectrum: spec,
-            lowCut: lowCut,
-            highCut: highCut,
+            lowCut: showingRaw ? 0 : lowCut,
+            highCut: showingRaw ? 11 : highCut,
             showFilter: !0,
             pulseId: pulse,
             expanded: expanded,
             onToggleExpand: () => setExpanded(v => !v),
-            badgeText: k7LabText("Netlik|Clarity") + ": %" + evalD.clarity,
-            storyText: evalD.solved
-              ? "Tertemiz! Yeşil 3B filtre perdeleri sol uğultuyu ve sağ cızırtıyı kesip ortadaki melodiyi kurtardı!|Crystal clear! The green 3D filter curtains sliced off rumble & hiss while preserving the melody!"
-              : "En soldaki (0–2) rüzgâr uğultusu ve en sağdaki (9–11) cızırtı! Yeşil 3B filtre perdelerini ortaya yaklaştır!|Bands 0–2 are wind rumble and 9–11 are static hiss! Bring the green 3D filter curtains inward!"
+            badgeText:
+              (showingRaw ? k7LabText("Önce (Ham)|Before (Raw)") : k7LabText("Sonra (Filtreli)|After (Filtered)")) +
+              " · " +
+              k7LabText("Bant|Band") +
+              " " +
+              (showingRaw ? "1–12" : (lowCut + 1) + "–" + (highCut + 1)),
+            storyText: showingRaw
+              ? "Önce (Ham): 1–3. bantlarda uğultu ve 10–12. bantlarda cızırtı açık. 'Sonra (Filtreli)' ile aynı örneği karşılaştır!|Before (Raw): rumble on bands 1–3 and hiss on bands 10–12 are still present. Compare with 'After (Filtered)'!"
+              : evalD.solved
+              ? "Tertemiz! Bant " + (lowCut + 1) + "–" + (highCut + 1) + " geçerken uğultu ve cızırtı azaldı, orta melodi korundu!|Crystal clear! Passing bands " + (lowCut + 1) + "–" + (highCut + 1) + " reduced rumble and hiss while keeping the melody!"
+              : "1–3. bantlar uğultu, 10–12. bantlar cızırtı, 4–9. bantlar melodi! İki kaydırıcıyı ayarlayıp aynı örneği önce/sonra karşılaştır.|Bands 1–3 are rumble, 10–12 are hiss, and 4–9 are melody! Adjust both sliders and compare the same clip before/after."
+          }),
+          W.jsxs("div", {
+            className: "sndBandStrip",
+            "aria-label": k7LabText("Bant numaraları 1–12|Band numbers 1–12"),
+            children: Array.from({ length: 12 }, (_, idx) => {
+              let kept = showingRaw ? !0 : idx >= lowCut && idx <= highCut;
+              let role = idx < 3 ? "rumble" : idx > 8 ? "hiss" : "melody";
+              return W.jsx(
+                "span",
+                {
+                  className: "sndBandCell " + role + (kept ? " isKept" : " isCut"),
+                  title: k7LabText("Bant|Band") + " " + (idx + 1),
+                  children: idx + 1
+                },
+                idx
+              );
+            })
+          }),
+          W.jsxs("div", {
+            className: "line wrapLine",
+            children: [
+              W.jsxs("button", {
+                type: "button",
+                className: showingRaw ? "accent" : "",
+                onClick: () => playSample("raw"),
+                children: [W.jsx(hn, {}), k7LabText("Önce (Ham) dinle|Listen Before (Raw)")]
+              }),
+              W.jsxs("button", {
+                type: "button",
+                className: !showingRaw ? "accent" : "",
+                onClick: () => playSample("filtered"),
+                children: [W.jsx(hn, {}), k7LabText("Sonra (Filtreli) dinle|Listen After (Filtered)")]
+              })
+            ]
           })
         ]
       }),
       W.jsxs("aside", {
         className: "panel socFlow",
         children: [
-          W.jsx("h3", { children: k7LabText("3B Gürültü Filtresi (Band-Pass)|3D Noise Filter") }),
+          W.jsx("h3", { children: k7LabText("Gürültü Filtresi|Noise Filter") }),
+          W.jsx("small", {
+            children: k7LabText(
+              "Geçirilen aralık: Bant " + (lowCut + 1) + "–" + (highCut + 1) + " · Melodi: Bant 4–9|Pass band: Band " + (lowCut + 1) + "–" + (highCut + 1) + " · Melody: Band 4–9"
+            )
+          }),
           W.jsx(bd, {
-            label: "Sol Kesim (Uğultuyu kes)|Low Cut (Cut rumble)",
+            label: "Uğultuyu azalt|Reduce rumble",
             value: lowCut,
             min: 0,
             max: 7,
             step: 1,
-            format: v => k7LabText("Bant|Band") + " " + v,
+            format: v => k7LabText("Bant|Band") + " " + (v + 1),
             set: v => updateFilter(v, highCut)
           }),
           W.jsx(bd, {
-            label: "Sağ Kesim (Cızırtıyı kes)|High Cut (Cut hiss)",
+            label: "Cızırtıyı azalt|Reduce hiss",
             value: highCut,
             min: 4,
             max: 11,
             step: 1,
-            format: v => k7LabText("Bant|Band") + " " + v,
+            format: v => k7LabText("Bant|Band") + " " + (v + 1),
             set: v => updateFilter(lowCut, v)
           }),
           W.jsxs("div", {
@@ -24041,23 +24537,32 @@ function sndDenoiseTab({ s, u, go }) {
                 children: [
                   W.jsx("small", { children: k7LabText("Korunan melodi|Melody kept") }),
                   W.jsx("strong", { children: "%" + evalD.sigPct }),
-                  W.jsx("span", { children: k7LabText("Orta bantlar 3–8|Mid bands 3–8") })
+                  W.jsx("div", { className: "sndMeter", children: W.jsx("i", { style: { width: evalD.sigPct + "%" } }) }),
+                  W.jsx("span", { children: k7LabText("Orta bantlar 4–9|Mid bands 4–9") })
                 ]
               }),
               W.jsxs("div", {
                 className: "rlStatCard",
                 children: [
-                  W.jsx("small", { children: k7LabText("Ses netliği|Audio clarity") }),
+                  W.jsx("small", { children: k7LabText("Netlik|Clarity") }),
                   W.jsx("strong", { children: "%" + evalD.clarity }),
-                  W.jsx("span", { children: evalD.solved ? k7LabText("Hedef %90+ tamam!|90%+ solved!") : k7LabText("Hedef: %90+|Goal: 90%+") })
+                  W.jsx("div", { className: "sndMeter isClarity", children: W.jsx("i", { style: { width: evalD.clarity + "%" } }) }),
+                  W.jsx("span", { children: evalD.solved ? k7LabText("Hedef %90+ tamam!|90%+ solved!") : k7LabText("Temizlenen gürültü %|Noise cut ") + evalD.cleanPct + (U.settings.lang ? "%" : "") + " · " + k7LabText("Hedef %90+|Goal 90%+") })
                 ]
               })
             ]
           }),
+          evalD.sigPct < 100 &&
+            W.jsx(q, {
+              type: "warn",
+              children: k7LabText(
+                "Filtre orta melodi bantlarından (4–9) bir kısmını kesti; korunan melodi %" + evalD.sigPct + "'e düştü.|The filter cut into the middle melody bands (4–9); melody kept dropped to " + evalD.sigPct + "%."
+              )
+            }),
           evalD.solved &&
             W.jsx(q, {
               type: "good",
-              children: k7LabText("Harika! Gürültü engelleyici kulaklıkların mantığını 3B olarak uyguladın!|Awesome! You applied the principle behind noise-cancelling headphones in 3D!")
+              children: k7LabText("Harika! Melodiyi koruyup uğultu ve cızırtıyı temizledin. Aynı örneği Önce/Sonra düğmeleriyle karşılaştır!|Awesome! You kept the melody while trimming rumble and hiss. Compare Before/After on the same sample!")
             }),
           gf(s, 2) &&
             W.jsxs("button", {
@@ -24077,8 +24582,13 @@ function sndComposeTab({ s, u, go }) {
   let [userNotes, setUserNotes] = x.useState(() => ["do", "mi", "sol", "mi"]);
   let [aiMelody, setAiMelody] = x.useState([]);
   let [activeNote, setActiveNote] = x.useState(SND.NOTES[0]);
+  let [playingIdx, setPlayingIdx] = x.useState(-1);
   let [pulse, setPulse] = x.useState(1);
   let [expanded, setExpanded] = x.useState(!1);
+
+  x.useEffect(() => () => {
+    SND.stopAudio();
+  }, []);
 
   let spec = SND.makeBandSpectrum(activeNote.band, 0.5, 0, 0, 11, pulse);
   let distinctCount = new Set(userNotes).size;
@@ -24090,7 +24600,26 @@ function sndComposeTab({ s, u, go }) {
     composed: aiMelody.length > 0
   });
 
+  function playMelodyList(seq) {
+    let steps = seq.map((id, idx) => {
+      let nObj = SND.NOTES.find(n => n.id === id) || SND.NOTES[0];
+      return {
+        freq: nObj.freq,
+        dur: 0.22,
+        wave: "triangle",
+        delayMs: idx * 240,
+        onStep: () => {
+          setPlayingIdx(idx);
+          setActiveNote(nObj);
+          setPulse(p => p + 1);
+        }
+      };
+    });
+    SND.playSequence(steps, () => setPlayingIdx(-1));
+  }
+
   function addNote(note) {
+    setPlayingIdx(-1);
     setActiveNote(note);
     setPulse(p => p + 1);
     SND.playTone(note.freq, 0.24, "triangle");
@@ -24100,16 +24629,9 @@ function sndComposeTab({ s, u, go }) {
   function runCompose() {
     if (!canCompose) return;
     let matrix = SND.trainMarkov(userNotes);
-    let created = SND.composeMarkov(matrix, userNotes[0], 8, 50 + userNotes.length * 13);
+    let created = SND.composeMarkov(matrix, userNotes[userNotes.length - 1] || userNotes[0], 8, 50 + userNotes.length * 13);
     setAiMelody(created);
-    created.forEach((id, idx) => {
-      let nObj = SND.NOTES.find(n => n.id === id) || SND.NOTES[0];
-      setTimeout(() => {
-        setActiveNote(nObj);
-        setPulse(p => p + 1);
-        SND.playTone(nObj.freq, 0.22, "triangle");
-      }, idx * 240);
-    });
+    playMelodyList(created);
     u({ composed: (s.composed || 0) + 1 }, "sndCompose", 3, created.join("-"));
   }
 
@@ -24121,10 +24643,12 @@ function sndComposeTab({ s, u, go }) {
     Object.keys(row).forEach(toId => {
       let fn = SND.NOTES.find(n => n.id === fromId)?.name || fromId;
       let tn = SND.NOTES.find(n => n.id === toId)?.name || toId;
-      topPairs.push({ label: fn + " → " + tn, pct: Math.round((row[toId] / tot) * 100), cnt: row[toId] });
+      topPairs.push({ from: fn, to: tn, label: fn + " → " + tn, pct: Math.round((row[toId] / tot) * 100), cnt: row[toId], tot: tot });
     });
   });
-  topPairs.sort((a, b) => b.cnt - a.cnt);
+  topPairs.sort((a, b) => b.cnt - a.cnt || b.pct - a.pct);
+  let leadExample = topPairs[0];
+  let filledSlots = Math.min(6, userNotes.length);
 
   return W.jsxs(K8Split, {
     className: "nnMainGrid" + (expanded ? " expanded" : ""),
@@ -24137,10 +24661,45 @@ function sndComposeTab({ s, u, go }) {
             pulseId: pulse,
             expanded: expanded,
             onToggleExpand: () => setExpanded(v => !v),
-            badgeText: k7LabText("Nota|Note") + ": " + activeNote.name + " · " + userNotes.length + " " + k7LabText("örnek|notes"),
+            badgeText: k7LabText("Nota|Note") + ": " + activeNote.name + " · " + filledSlots + "/6",
             storyText: aiMelody.length
-              ? "AI Besteci senin nota geçiş olasılıklarını (Markov Zinciri) öğrenip 8 notalık melodi üretti! (Duygu değil istatistiksel geçiş olasılıkları kullanılır.)|The AI Composer learned your note transition probabilities (Markov Chain) and generated an 8-note tune!"
-              : "En az 2 farklı notadan toplam 6+ notalık örnek gir, sonra 'AI Bestelesin!'e tıkla!|Click at least 6 notes (using 2+ distinct notes) to teach transitions, then press 'Let AI Compose!'!"
+              ? "AI Besteci önceki notadan sonra hangi notanın geldiğini sayıp 8 notalık yeni devam üretti.|The AI Composer counted which note followed each previous note to generate an 8-note continuation."
+              : "6 nota sayacı dolana kadar (en az 2 farklı nota) notalara bas, sonra 'AI Bestelesin!'e tıkla!|Click notes until the 6-note counter is full (at least 2 distinct notes), then press 'Let AI Compose!'!"
+          }),
+          W.jsxs("div", {
+            className: "sndNoteCounter",
+            "aria-live": "polite",
+            children: [
+              W.jsxs("div", {
+                className: "sndNoteCounterHead",
+                children: [
+                  W.jsx("b", { children: k7LabText("6 nota sayacı|6-note counter") + ": " + filledSlots + " / 6" + (userNotes.length > 6 ? " (+" + (userNotes.length - 6) + ")" : "") }),
+                  W.jsx("span", {
+                    children: canCompose
+                      ? k7LabText("Hazır ✓|Ready ✓")
+                      : userNotes.length >= 6
+                      ? k7LabText("En az 2 farklı nota seç|Pick at least 2 distinct notes")
+                      : k7LabText((6 - userNotes.length) + " nota daha ekle|Add " + (6 - userNotes.length) + " more note(s)")
+                  })
+                ]
+              }),
+              W.jsx("div", {
+                className: "sndNoteSlots",
+                children: Array.from({ length: 6 }, (_, idx) => {
+                  let nId = userNotes[idx];
+                  let nObj = nId ? SND.NOTES.find(n => n.id === nId) : null;
+                  return W.jsx(
+                    "span",
+                    {
+                      className: "sndNoteSlot" + (nObj ? " filled" : ""),
+                      style: nObj ? { borderColor: nObj.color } : undefined,
+                      children: nObj ? nObj.name : idx + 1
+                    },
+                    idx
+                  );
+                })
+              })
+            ]
           }),
           W.jsx("div", {
             className: "galChipList",
@@ -24165,11 +24724,22 @@ function sndComposeTab({ s, u, go }) {
                 className: "accent",
                 disabled: !canCompose,
                 onClick: runCompose,
-                children: [W.jsx(ys, {}), k7LabText("AI Bestelesin! (Markov)|Let AI Compose!")]
+                children: [W.jsx(ys, {}), k7LabText("AI Bestelesin!|Let AI Compose!")]
               }),
+              aiMelody.length > 0 &&
+                W.jsxs("button", {
+                  type: "button",
+                  onClick: () => playMelodyList(aiMelody),
+                  children: [W.jsx(hn, {}), k7LabText("Devamı tekrar çal|Replay continuation")]
+                }),
               W.jsx("button", {
                 type: "button",
-                onClick: () => { setUserNotes([]); setAiMelody([]); },
+                onClick: () => {
+                  SND.stopAudio();
+                  setPlayingIdx(-1);
+                  setUserNotes([]);
+                  setAiMelody([]);
+                },
                 children: k7LabText("Temizle|Clear")
               })
             ]
@@ -24179,25 +24749,83 @@ function sndComposeTab({ s, u, go }) {
       W.jsxs("aside", {
         className: "panel socFlow",
         children: [
-          W.jsx("h3", { children: k7LabText("AI Bestecinin Öğrendiği Geçişler|Learned Note Transitions") }),
+          W.jsx("h3", { children: k7LabText("Önceki notadan sonra hangi nota gelmiş?|Which note came after the previous note?") }),
+          W.jsx("p", {
+            children: leadExample
+              ? k7LabText(
+                  "Örnek: Senin dizinde " +
+                    leadExample.from +
+                    " notasından sonra " +
+                    leadExample.cnt +
+                    " kez " +
+                    leadExample.to +
+                    " (%" +
+                    leadExample.pct +
+                    ") gelmiş. Markov yöntemi yeni devamı bu geçiş sıklıklarına göre seçer.|Example: In your sequence, " +
+                    leadExample.to +
+                    " followed " +
+                    leadExample.from +
+                    " " +
+                    leadExample.cnt +
+                    " time(s) (" +
+                    leadExample.pct +
+                    "%). A Markov model picks the continuation using these transition counts."
+                )
+              : k7LabText(
+                  "En az iki nota girdiğinde, her notadan sonra hangi notanın geldiği burada sayılır.|Once you enter at least two notes, this table counts which note followed each previous note."
+                )
+          }),
           W.jsxs("div", {
-            className: "nnFormulaBox",
+            className: "sndSeqBox",
             children: [
-              W.jsx("small", { children: k7LabText("Senin eğitim notaların (" + userNotes.length + "/6+, " + distinctCount + " farklı)|Your training notes (" + userNotes.length + "/6+, " + distinctCount + " unique)") }),
-              W.jsx("code", { children: userNotes.map(id => SND.NOTES.find(n => n.id === id)?.name || id).join(" · ") || "—" })
+              W.jsx("small", { children: k7LabText("Senin dizin (" + userNotes.length + " nota)|Your sequence (" + userNotes.length + " notes)") }),
+              W.jsx("div", {
+                className: "sndSeqChips",
+                children: userNotes.length
+                  ? userNotes.map((id, idx) => {
+                      let nObj = SND.NOTES.find(n => n.id === id) || SND.NOTES[0];
+                      return W.jsx("span", { className: "sndSeqChip", style: { borderColor: nObj.color }, children: nObj.name }, "u-" + idx);
+                    })
+                  : W.jsx("span", { className: "sndSeqEmpty", children: "—" })
+              })
+            ]
+          }),
+          W.jsxs("div", {
+            className: "sndSeqBox isAi",
+            children: [
+              W.jsx("small", { children: k7LabText("Üretilen devam (AI · 8 nota)|Generated continuation (AI · 8 notes)") }),
+              W.jsx("div", {
+                className: "sndSeqChips",
+                children: aiMelody.length
+                  ? aiMelody.map((id, idx) => {
+                      let nObj = SND.NOTES.find(n => n.id === id) || SND.NOTES[0];
+                      return W.jsx(
+                        "span",
+                        {
+                          className: "sndSeqChip isAi" + (playingIdx === idx ? " isPlaying" : ""),
+                          style: { borderColor: nObj.color },
+                          children: nObj.name
+                        },
+                        "a-" + idx
+                      );
+                    })
+                  : W.jsx("span", { className: "sndSeqEmpty", children: k7LabText("6 nota girip 'AI Bestelesin!'e bas.|Enter 6 notes and press 'Let AI Compose!'.") })
+              })
             ]
           }),
           topPairs.length > 0 &&
             W.jsx("div", {
               className: "nnDeltaList",
               children: topPairs.slice(0, 4).map((p, idx) =>
-                W.jsxs("div", { className: "nnDeltaRow", children: [W.jsx("span", { children: p.label }), W.jsx("b", { className: "pos", children: "%" + p.pct })] }, idx)
+                W.jsxs(
+                  "div",
+                  {
+                    className: "nnDeltaRow",
+                    children: [W.jsx("span", { children: p.label + " (" + p.cnt + "/" + p.tot + ")" }), W.jsx("b", { className: "pos", children: "%" + p.pct })]
+                  },
+                  idx
+                )
               )
-            }),
-          aiMelody.length > 0 &&
-            W.jsx(q, {
-              type: "good",
-              children: k7LabText("AI'nın yeni bestesi: |AI’s new melody: ") + aiMelody.map(id => SND.NOTES.find(n => n.id === id)?.name || id).join(" – ")
             }),
           gf(s, 3) &&
             W.jsxs("button", {
@@ -24233,7 +24861,7 @@ function sndCloneTab({ s, u }) {
     setVerdicts(next);
     setPulse(p => p + 1);
     SND.playTone(cur.isClone ? 210 : 340, 0.25, cur.isClone ? "sawtooth" : "triangle");
-    k9Check(s,4,isCloneGuess===cur.isClone);
+    k9Check(s, 4, isCloneGuess === cur.isClone);
     let okCnt = SND.VOICE_CLONE_CASES.filter(c => next[c.id] === c.isClone).length;
     if (okCnt === SND.VOICE_CLONE_CASES.length) {
       u({ clonesSolved: !0 }, "sndClone", 4, "3/3");
@@ -24254,8 +24882,11 @@ function sndCloneTab({ s, u }) {
                 {
                   type: "button",
                   className: caseIdx === idx ? "activeTab" : "",
-                  onClick: () => { setCaseIdx(idx); setPulse(p => p + 1); },
-                  children: k7LabText(c.title)
+                  onClick: () => {
+                    setCaseIdx(idx);
+                    setPulse(p => p + 1);
+                  },
+                  children: k7LabText(c.title) + (verdicts[c.id] === c.isClone ? " ✓" : "")
                 },
                 c.id
               )
@@ -24267,7 +24898,36 @@ function sndCloneTab({ s, u }) {
             expanded: expanded,
             onToggleExpand: () => setExpanded(v => !v),
             badgeText: k7LabText("Çözülen|Solved") + ": " + correctCount + "/3",
-            storyText: verdicts[cur.id] !== undefined ? cur.clue : "3B ses dağına, nefes boşluğuna ve ton canlılığına bak: Bu ses gerçek insan mı, AI ses klonu mu?|Check the 3D spectrum, breath pauses and pitch warmth: Real human or AI Voice Clone?"
+            storyText: verdicts[cur.id] !== undefined
+              ? cur.clue
+              : "Nefes boşlukları ve ritim ipuçlarına birlikte bak; tek bir ipucunun kesin kanıt olmadığını unutma.|Check both breath pauses and rhythm clues together; remember a single clue is never definitive proof."
+          }),
+          W.jsxs("div", {
+            className: "sndRhythmBox",
+            children: [
+              W.jsxs("div", {
+                className: "sndRhythmHead",
+                children: [
+                  W.jsx("small", { children: k7LabText("Nefes & ritim izi (görsel)|Breath & rhythm trace (visual)") }),
+                  W.jsx("span", { children: k7LabText(cur.breathTag) + " · " + k7LabText(cur.rhythmTag) })
+                ]
+              }),
+              W.jsx("div", {
+                className: "sndRhythmBars",
+                "aria-label": k7LabText("Nefes ve ritim çubukları|Breath and rhythm bars"),
+                children: (cur.rhythmBars || []).map((v, i) =>
+                  W.jsx(
+                    "span",
+                    {
+                      className: "sndRhythmBar" + (v < 0.2 ? " isBreath" : ""),
+                      style: { height: Math.max(10, Math.round(v * 100)) + "%" },
+                      title: v < 0.2 ? k7LabText("Nefes boşluğu|Breath gap") : k7LabText("Konuşma vurgusu|Speech beat")
+                    },
+                    i
+                  )
+                )
+              })
+            ]
           })
         ]
       }),
@@ -24276,11 +24936,41 @@ function sndCloneTab({ s, u }) {
         children: [
           W.jsx("h3", { children: k7LabText(cur.title) }),
           W.jsxs("div", {
-            className: "rlStatsRow",
+            className: "sndClueList",
             children: [
-              W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: k7LabText("Ton canlılığı|Pitch life") }), W.jsx("strong", { children: "%" + cur.pitchVar }), W.jsx("span", { children: cur.pitchVar > 50 ? k7LabText("Doğal iniş-çıkış|Natural flow") : k7LabText("Mekanik düz!|Too flat!") })] }),
-              W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: k7LabText("Nefes boşluğu|Breath gaps") }), W.jsx("strong", { children: "%" + cur.breathGap }), W.jsx("span", { children: cur.breathGap > 50 ? k7LabText("Doğal nefes|Natural breath") : k7LabText("Nefessiz!|No breath!") })] })
+              W.jsxs("div", {
+                className: "sndClueCard",
+                children: [
+                  W.jsxs("div", {
+                    className: "sndClueHead",
+                    children: [
+                      W.jsx("b", { children: k7LabText("Nefes ipucu|Breath clue") }),
+                      W.jsx("span", { className: "sndClueBadge " + (cur.breathGap > 50 ? "ok" : "warn"), children: k7LabText(cur.breathTag) + " · %" + cur.breathGap })
+                    ]
+                  }),
+                  W.jsx("small", { children: k7LabText(cur.breathCue) })
+                ]
+              }),
+              W.jsxs("div", {
+                className: "sndClueCard",
+                children: [
+                  W.jsxs("div", {
+                    className: "sndClueHead",
+                    children: [
+                      W.jsx("b", { children: k7LabText("Ritim ipucu|Rhythm clue") }),
+                      W.jsx("span", { className: "sndClueBadge " + (cur.pitchVar > 50 ? "ok" : "warn"), children: k7LabText(cur.rhythmTag) + " · %" + cur.pitchVar })
+                    ]
+                  }),
+                  W.jsx("small", { children: k7LabText(cur.rhythmCue) })
+                ]
+              })
             ]
+          }),
+          W.jsx(q, {
+            type: "warn",
+            children: k7LabText(
+              "Tek bir ipucu kesin kanıt değildir: Gerçek bir insan da heyecanlıyken az nefesli konuşabilir, gelişmiş bir yapay ses de nefes taklit edebilir. Şüpheli aramada telefonu kapatıp kişiyi bilinen numarasından geri ara.|A single clue is not definitive proof: A real person can speak rapidly when stressed, and modern AI voices can imitate breaths. For suspicious calls, hang up and call back on a known number."
+            )
           }),
           W.jsxs("div", {
             className: "line wrapLine",
@@ -24289,6 +24979,12 @@ function sndCloneTab({ s, u }) {
               W.jsx("button", { type: "button", className: verdicts[cur.id] === !1 ? "accent" : "", onClick: () => vote(!1), children: k7LabText("Gerçek İnsan Sesi|Real Human Voice") }),
               W.jsx("button", { type: "button", className: verdicts[cur.id] === !0 ? "accent" : "", onClick: () => vote(!0), children: k7LabText("AI Ses Klonu (Sahte!)|AI Voice Clone (Fake!)") })
             ]
+          }),
+          W.jsx("small", {
+            className: "sndSourceNote",
+            children: k7LabText(
+              "Not: Buradaki doğru yanıt yalnızca bu örnek kaydın bilinen kaynağı için geçerlidir.|Note: The answer key here applies only to this sample clip’s known source."
+            )
           }),
           verdicts[cur.id] !== undefined &&
             W.jsx(q, {
@@ -24304,6 +25000,7 @@ function sndCloneTab({ s, u }) {
 function sndDuelTab({ s, u }) {
   let SND = window.__KODERA_SND__;
   let [duelRes, setDuelRes] = x.useState(null);
+  let [selectedClip, setSelectedClip] = x.useState(0);
   let [ans, setAns] = x.useState(-1);
   let [pulse, setPulse] = x.useState(1);
   typeof k9UseLive === "function" && k9UseLive("sound", 5, {
@@ -24312,17 +25009,33 @@ function sndDuelTab({ s, u }) {
     noisyAcc: duelRes ? duelRes.noisy.testAcc : null
   });
 
-  let cleanSpec = duelRes ? duelRes.quiet.items[2].spec : SND.TEST_UTTERANCES[2].pattern;
-  let noisySpec = duelRes ? duelRes.noisy.items[2].spec : SND.applyAcousticNoise(SND.TEST_UTTERANCES[2].pattern, 0.58, 13);
+  let cleanSpec = duelRes
+    ? duelRes.quiet.items[selectedClip].spec
+    : SND.applyAcousticNoise(SND.TEST_UTTERANCES[selectedClip].pattern, 0.06, selectedClip + 11);
+  let noisySpec = duelRes
+    ? duelRes.noisy.items[selectedClip].spec
+    : SND.applyAcousticNoise(SND.TEST_UTTERANCES[selectedClip].pattern, 0.58, selectedClip + 11);
+
+  let changedCount = duelRes
+    ? duelRes.quiet.items.filter((qi, idx) => qi.predicted !== duelRes.noisy.items[idx].predicted).length
+    : 0;
 
   function runDuel() {
     let allIds = ["basla", "dur", "zipla"];
     let quiet = SND.evaluateCommandBatch(SND.TEST_UTTERANCES, allIds, 0.06);
     let noisy = SND.evaluateCommandBatch(SND.TEST_UTTERANCES, allIds, 0.58);
+    let firstChanged = quiet.items.findIndex((qi, idx) => qi.predicted !== noisy.items[idx].predicted);
     setDuelRes({ quiet: quiet, noisy: noisy });
+    if (firstChanged >= 0) setSelectedClip(firstChanged);
     setPulse(p => p + 1);
-    SND.playTone(370, 0.25, "triangle");
+    SND.playTone(SND.TEST_UTTERANCES[firstChanged >= 0 ? firstChanged : 0].freq, 0.25, "triangle");
     u({ duelDone: !0 }, "sndDuel", null, "quiet %" + quiet.testAcc + " vs noisy %" + noisy.testAcc);
+  }
+
+  function pickClip(idx) {
+    setSelectedClip(idx);
+    setPulse(p => p + 1);
+    SND.playTone(SND.TEST_UTTERANCES[idx].freq, 0.22, "sine");
   }
 
   return W.jsxs(K8Split, {
@@ -24331,8 +25044,14 @@ function sndDuelTab({ s, u }) {
       W.jsxs("div", {
         className: "panel line spread wrapLine",
         children: [
-          W.jsx("b", { children: k7LabText("Aynı 6 test kaydı, iki farklı ortamda canlı hesaplanır!|Same 6 unseen clips, computed live in two environments!") }),
-          W.jsxs("button", { type: "button", className: "accent", onClick: runDuel, children: [W.jsx(ba, {}), k7LabText("İki ortamı 3B karşılaştır|Compare both in 3D")] })
+          W.jsxs("div", {
+            className: "sndDuelLead",
+            children: [
+              W.jsx("h3", { children: k7LabText("Gürültü komutu değiştirir mi?|Does noise change the command?") }),
+              W.jsx("small", { children: k7LabText("Aynı 6 test kaydı sessiz ve gürültülü ortamda yan yana eşleştirilir.|The same 6 test clips are matched side by side in quiet and noisy rooms.") })
+            ]
+          }),
+          W.jsxs("button", { type: "button", className: "accent", onClick: runDuel, children: [W.jsx(ba, {}), k7LabText("İki ortamı karşılaştır|Compare both")] })
         ]
       }),
       W.jsxs("div", {
@@ -24344,11 +25063,20 @@ function sndDuelTab({ s, u }) {
               W.jsxs("div", {
                 className: "line spread",
                 children: [
-                  W.jsx("h3", { children: k7LabText("A · Temiz Oda (%6 gürültü)|A · Quiet Room (6% noise)") }),
-                  W.jsx("span", { className: "tag good", children: duelRes ? k7LabText("Doğruluk|Acc") + " %" + duelRes.quiet.testAcc + " · " + k7LabText("Güven|Conf") + " %" + duelRes.quiet.avgConf : k7LabText("Hazır|Ready") })
+                  W.jsx("h3", { children: k7LabText("A · Sessiz Oda (%6 gürültü)|A · Quiet Room (6% noise)") }),
+                  W.jsx("span", { className: "tag good", children: duelRes ? duelRes.quiet.correct + "/6 (%" + duelRes.quiet.testAcc + ")" : k7LabText("Hazır|Ready") })
                 ]
               }),
-              W.jsx(snd3DStage, { spectrum: cleanSpec, pulseId: pulse, compact: !0, badgeText: k7LabText("Temiz|Quiet") + (duelRes ? " · " + duelRes.quiet.correct + "/6 (%" + duelRes.quiet.testAcc + ")" : "") })
+              W.jsx(snd3DStage, {
+                spectrum: cleanSpec,
+                pulseId: pulse,
+                compact: !0,
+                badgeText:
+                  "#" +
+                  (selectedClip + 1) +
+                  " · " +
+                  (duelRes ? k7LabText(sndCmdLabel(SND, duelRes.quiet.items[selectedClip].predicted)) : k7LabText("Sessiz|Quiet"))
+              })
             ]
           }),
           W.jsxs("section", {
@@ -24358,10 +25086,19 @@ function sndDuelTab({ s, u }) {
                 className: "line spread",
                 children: [
                   W.jsx("h3", { children: k7LabText("B · Gürültülü Sınıf (%58 gürültü)|B · Noisy Class (58% noise)") }),
-                  W.jsx("span", { className: "tag warn", children: duelRes ? k7LabText("Doğruluk|Acc") + " %" + duelRes.noisy.testAcc + " · " + k7LabText("Güven|Conf") + " %" + duelRes.noisy.avgConf : k7LabText("Hazır|Ready") })
+                  W.jsx("span", { className: "tag warn", children: duelRes ? duelRes.noisy.correct + "/6 (%" + duelRes.noisy.testAcc + ")" : k7LabText("Hazır|Ready") })
                 ]
               }),
-              W.jsx(snd3DStage, { spectrum: noisySpec, pulseId: pulse, compact: !0, badgeText: k7LabText("Gürültülü|Noisy") + (duelRes ? " · " + duelRes.noisy.correct + "/6 (%" + duelRes.noisy.testAcc + ")" : "") })
+              W.jsx(snd3DStage, {
+                spectrum: noisySpec,
+                pulseId: pulse,
+                compact: !0,
+                badgeText:
+                  "#" +
+                  (selectedClip + 1) +
+                  " · " +
+                  (duelRes ? k7LabText(sndCmdLabel(SND, duelRes.noisy.items[selectedClip].predicted)) : k7LabText("Gürültülü|Noisy"))
+              })
             ]
           })
         ]
@@ -24370,25 +25107,71 @@ function sndDuelTab({ s, u }) {
         W.jsxs("section", {
           className: "panel socFlow",
           children: [
+            W.jsxs("div", {
+              className: "line spread wrapLine",
+              children: [
+                W.jsx("h3", { children: k7LabText("Aynı 6 kaydın eşleştirmesi|Matching the same 6 clips") }),
+                W.jsx("span", {
+                  className: "tag warn",
+                  children: k7LabText(changedCount + "/6 komut gürültüde değişti|" + changedCount + "/6 commands changed in noise")
+                })
+              ]
+            }),
+            W.jsxs("div", {
+              className: "sndDuelTable",
+              role: "table",
+              "aria-label": k7LabText("Sessiz ve gürültülü 6 kayıt karşılaştırması|Quiet vs noisy 6-clip comparison"),
+              children: [
+                W.jsxs("div", {
+                  className: "sndDuelRow sndMatchHead",
+                  role: "row",
+                  children: [
+                    W.jsx("span", { role: "columnheader", children: k7LabText("Kayıt|Clip") }),
+                    W.jsx("span", { role: "columnheader", children: k7LabText("Beklenen|Expected") }),
+                    W.jsx("span", { role: "columnheader", children: k7LabText("Sessiz|Quiet") }),
+                    W.jsx("span", { role: "columnheader", children: k7LabText("Gürültülü|Noisy") }),
+                    W.jsx("span", { role: "columnheader", children: k7LabText("Durum|Status") })
+                  ]
+                }),
+                duelRes.quiet.items.map((qi, idx) => {
+                  let ni = duelRes.noisy.items[idx];
+                  let changed = qi.predicted !== ni.predicted;
+                  return W.jsxs(
+                    "button",
+                    {
+                      type: "button",
+                      role: "row",
+                      className: "sndDuelRow " + (selectedClip === idx ? "isSelected " : "") + (changed ? "isChanged" : "isSame"),
+                      "data-changed": changed ? "true" : "false",
+                      onClick: () => pickClip(idx),
+                      children: [
+                        W.jsx("span", { role: "cell", children: "#" + (idx + 1) }),
+                        W.jsx("span", { role: "cell", children: k7LabText(sndCmdLabel(SND, qi.expected)) }),
+                        W.jsx("span", { role: "cell", children: k7LabText(sndCmdLabel(SND, qi.predicted)) + " (%" + qi.conf + ")" }),
+                        W.jsx("span", { role: "cell", children: k7LabText(sndCmdLabel(SND, ni.predicted)) + " (%" + ni.conf + ")" }),
+                        W.jsx("strong", { role: "cell", children: changed ? k7LabText("Değişti|Changed") : k7LabText("Aynı|Same") })
+                      ]
+                    },
+                    qi.id
+                  );
+                })
+              ]
+            }),
             W.jsx("h3", { children: k7LabText("Karşılaştırma sorusu|Comparison question") }),
             W.jsx("p", {
               children: k7LabText(
-                "Gürültülü sınıfta test doğruluğu %" +
+                "Gürültülü sınıfta " +
+                  changedCount +
+                  "/6 komut değişip doğruluk %" +
                   duelRes.quiet.testAcc +
                   "'ten %" +
                   duelRes.noisy.testAcc +
-                  "'e, güven ise %" +
-                  duelRes.quiet.avgConf +
-                  "'ten %" +
-                  duelRes.noisy.avgConf +
-                  "'e neden düştü?|Why did unseen accuracy drop from " +
+                  "'e neden düştü?|Why did " +
+                  changedCount +
+                  "/6 commands change and accuracy drop from " +
                   duelRes.quiet.testAcc +
                   "% to " +
                   duelRes.noisy.testAcc +
-                  "% and confidence from " +
-                  duelRes.quiet.avgConf +
-                  "% to " +
-                  duelRes.noisy.avgConf +
                   "% in the noisy room?"
               )
             }),
@@ -24407,7 +25190,7 @@ function sndDuelTab({ s, u }) {
                     className: ans === idx ? (idx === 1 ? "accent" : "activeTab") : "",
                     onClick: () => {
                       setAns(idx);
-                      k9Check(s,5,idx===1);
+                      k9Check(s, 5, idx === 1);
                       if (idx === 1) u({ duelDone: !0 }, "sndDuel", 5, "correct");
                     },
                     children: k7LabText(lbl)
@@ -24416,7 +25199,18 @@ function sndDuelTab({ s, u }) {
                 )
               )
             }),
-            ans >= 0 && W.jsx(q, { type: ans === 1 ? "good" : "warn", children: ans === 1 ? k7LabText("Doğru! Arka plan gürültüsü diğer frekans sütunlarını da yükseltip komutun akustik parmak izini bulanıklaştırır.|Correct! Background noise lifts extra frequency columns and blurs the acoustic fingerprint.") : k7LabText("İki 3B dağın sütunlarına tekrar bak: B’de gürültü enerjisi dış ve orta bantlara dolup komut şeklini değiştiriyor.|Compare both 3D spectra again: noise energy in B floods extra bands and distorts the command shape.") })
+            ans >= 0 &&
+              W.jsx(q, {
+                type: ans === 1 ? "good" : "warn",
+                children:
+                  ans === 1
+                    ? k7LabText(
+                        "Doğru! Arka plan gürültüsü diğer frekans sütunlarını da yükseltip komutun frekans dağılımını bozar.|Correct! Background noise lifts extra frequency columns and distorts the command’s frequency distribution."
+                      )
+                    : k7LabText(
+                        "Değişen satırlara tıklayıp iki grafiği yan yana karşılaştır: B’de gürültü enerjisi diğer bantlara dolup komut şeklini değiştiriyor.|Click a changed row to compare both charts side by side: noise energy in B floods extra bands and alters the command shape."
+                      )
+              })
           ]
         })
     ]
@@ -24424,6 +25218,23 @@ function sndDuelTab({ s, u }) {
 }
 
 function sndScene({ s: e, u: t, k: n, go: r, openJournal: i }) {
+  let SND = window.__KODERA_SND__;
+  let [muted, setMutedState] = x.useState(() => (SND && SND.isMuted ? SND.isMuted() : !1));
+
+  x.useEffect(() => () => {
+    window.__KODERA_SND__?.stopAudio?.(true);
+  }, []);
+
+  x.useEffect(() => () => {
+    window.__KODERA_SND__?.stopAudio?.();
+  }, [n]);
+
+  function toggleMute() {
+    let next = !muted;
+    SND && SND.setMuted && SND.setMuted(next);
+    setMutedState(next);
+  }
+
   let Tab = [sndWaveTab, sndCommandTab, sndDenoiseTab, sndComposeTab, sndCloneTab, sndDuelTab][n] || sndWaveTab;
   let icons = [al, tl, hs, hn, ss, vr];
   return W.jsxs("div", {
@@ -24435,15 +25246,43 @@ function sndScene({ s: e, u: t, k: n, go: r, openJournal: i }) {
         "aria-label": k7LabText("Ses yapay zekâsı deneyleri|Audio AI experiments"),
         children: af[7].map((lbl, idx) => {
           let Icon = icons[idx] || al;
-          return W.jsxs("button", { type: "button", "aria-pressed": idx === n, onClick: () => r(idx), children: [W.jsx(Icon, {}), k7LabText(lbl), gf(e, idx) && W.jsx(H, { className: "markOk" })] }, idx);
+          return W.jsxs(
+            "button",
+            {
+              type: "button",
+              "aria-pressed": idx === n,
+              onClick: () => r(idx),
+              children: [W.jsx(Icon, {}), k7LabText(lbl), gf(e, idx) && W.jsx(H, { className: "markOk" })]
+            },
+            idx
+          );
         })
+      }),
+      W.jsxs("div", {
+        className: "sndAudioBar",
+        children: [
+          W.jsxs("button", {
+            type: "button",
+            className: "sndMuteBtn" + (muted ? " isMuted" : ""),
+            "aria-pressed": muted,
+            onClick: toggleMute,
+            children: [W.jsx(tl, {}), k7LabText(muted ? "Ses kapalı (Görsel mod)|Sound off (Visual mode)" : "Ses açık · Kapat|Sound on · Mute")]
+          }),
+          W.jsx("small", {
+            children: k7LabText(
+              muted
+                ? "Ses kapalıyken tüm adımları frekans dağılımı ve görsel göstergelerle tamamlayabilirsin.|With sound off, you can complete every step using the frequency distribution and visual indicators."
+                : "Sesleri hem dinleyerek hem frekans dağılımında görerek karşılaştır.|Compare sounds both by listening and by watching the frequency distribution."
+            )
+          })
+        ]
       }),
       W.jsx(Tab, { s: e, u: t, go: r }, n),
       W.jsxs("div", {
         className: "line panel socialFooter",
         children: [
           W.jsx("span", { className: "socLogo", children: W.jsx(hn, {}) }),
-          W.jsx("small", { className: "growFlex", children: k7LabText("Gerçek Web Audio sentezi, 12 bantlı 3B spektrogram ve Markov bestecisi çevrim dışı çalışır.|Real Web Audio synthesis, 12-band 3D spectrogram and Markov composer run offline.") }),
+          W.jsx("small", { className: "growFlex", children: k7LabText("Gerçek Web Audio sentezi, frekans dağılımı ve Markov bestecisi çevrim dışı çalışır.|Real Web Audio synthesis, frequency distribution and Markov composer run offline.") }),
           W.jsxs("button", { type: "button", onClick: i, children: [W.jsx(z, {}), k7LabText("Gözlem yaz|Record an observation")] }),
           gf(e, n) && n < 5 && W.jsxs("button", { type: "button", className: "accent", onClick: () => r(n + 1), children: [k7LabText(af[7][n + 1]), W.jsx(F, {})] })
         ]
@@ -30635,33 +31474,33 @@ const koderaStartGuides = {
   ],
   sound: [
     [
-      "“Bas Davul”u çal. Grafiğin hangi tarafı yükseldi?|Play the bass drum. Which side of the graph rises?",
-      "Piyanoyu ve flütü de çal. En az 3 farklı sesi karşılaştır.|Play the piano and flute too. Compare at least 3 different sounds.",
-      "3 sesi dinledikten sonra gözlem sorusunu doğru yanıtla.|After listening to 3 sounds, answer the observation check correctly."
+      "“Bas Davul”u çal. Frekans dağılımında en yüksek sütun hangi bölgede?|Play the bass drum. Which region holds the tallest bar in the frequency distribution?",
+      "Piyanoyu ve flütü de çal. Kalın, orta ve ince bölgeleri karşılaştır.|Play the piano and flute too. Compare the low, mid and high regions.",
+      "3 sesi dinledikten sonra “En yüksek sütun hangi bölgede?” sorusunu yanıtla.|After trying 3 sounds, answer “Which region has the tallest bar?”."
     ],
     [
-      "“Başla”, “Dur” ve “Zıpla” komutlarını tek tek öğret.|Teach the start, stop and jump commands one at a time.",
-      "“6 Yeni Test Kaydını Sına”ya bas.|Test the 6 new recordings.",
+      "“Başla”, “Dur” ve “Zıpla” komutlarını öğret; her birinde Öğretildi işaretini gör.|Teach start, stop and jump; check the Trained badge on each.",
+      "“6 Yeni Test Kaydını Sına”ya bas. Beklenen ve tanınan komutları eşleştir.|Test the 6 unseen recordings and match expected vs recognized commands.",
       "6 kaydın en az 5’i doğru tanınsın. Gerekirse gürültüyü azaltıp yeniden sına.|Get at least 5 of 6 right. Reduce noise and retry if needed."
     ],
     [
-      "“Sol Kesim”i kaydır. Uğultunun nasıl değiştiğine bak.|Move the low cut and watch the rumble change.",
-      "“Sağ Kesim”le cızırtıyı azalt. Ortadaki melodiyi koru.|Reduce hiss with the high cut while keeping the middle melody.",
-      "Ses netliğini en az %90’a çıkar.|Reach at least 90% clarity."
+      "“Uğultuyu azalt”ı kaydır. Aynı örneği Önce/Sonra dinleyip farkı gör.|Move “Reduce rumble” and compare the same clip Before/After.",
+      "“Cızırtıyı azalt”la cızırtıyı düşür. Orta melodi bantlarını (4–9) koru.|Lower hiss with “Reduce hiss” while keeping middle melody bands (4–9).",
+      "Korunan melodi ile netliği ayrı izle ve netliği en az %90’a çıkar.|Track melody kept and clarity separately and reach at least 90% clarity."
     ],
     [
-      "Notalara sırayla bas. En az 6 nota gir.|Play a sequence of at least 6 notes.",
-      "“AI Bestelesin!”e bas.|Press “Let AI Compose!”.",
-      "Yeni melodiyi dinle. Kendi dizinle karşılaştır.|Listen to the new melody and compare it with yours."
+      "6 nota sayacı dolana kadar notalara bas (en az 2 farklı nota).|Click notes until the 6-note counter fills (at least 2 distinct notes).",
+      "“Önceki notadan sonra hangi nota gelmiş?” örneğine bakıp “AI Bestelesin!”e bas.|Check “Which note came after the previous note?” and press “Let AI Compose!”.",
+      "Senin dizin ile üretilen devamı karşılaştır.|Compare your sequence with the generated continuation."
     ],
     [
-      "İlk kaydı seç. Ses izine ve nefes aralarına bak.|Select the first sample. Look at the sound pattern and pauses.",
-      "Bu örnekteki ipuçlarına göre karar ver. Diğer kayıtlara geç.|Use the clues in this example to decide. Check the other samples.",
+      "İlk kaydı seç. Nefes ve ritim ipuçlarını birlikte incele.|Select the first sample and inspect both breath and rhythm clues.",
+      "Tek bir ipucunun kesin kanıt olmadığını unutma; örnek kaydın bilinen kaynağına göre karar ver.|Remember a single clue is not proof; decide for each sample’s known source.",
       "Üç örneği de doğru sınıflandır. Sayaç 3/3 olsun.|Classify all 3 examples correctly to reach 3/3."
     ],
     [
-      "“İki ortamı 3B karşılaştır”a bas.|Compare both environments.",
-      "Aynı komutun sessiz ve gürültülü ortamdaki sonuçlarına bak.|Compare results for the same command in quiet and noisy rooms.",
+      "“İki ortamı karşılaştır”a bas.|Press “Compare both”.",
+      "Aynı 6 kayıtta sessiz ve gürültülü sonuçları eşleştir; değişen komutları gör.|Match all 6 clips across quiet and noisy rooms and spot changed commands.",
       "Gürültünün etkisiyle ilgili soruyu doğru yanıtla.|Answer the question about noise correctly."
     ]
   ],
@@ -30925,12 +31764,12 @@ function koderaHint(lab, m) {
     'galaxy-3':'Eşiği değiştirirken yanlış alarmları ve kaçırılan yıldızları birlikte izle.|Watch false alarms and missed stars together as you adjust the threshold.',
     'galaxy-4':'Yıldızlarını birkaç ayrı bölgede topla. “Galaksimi grupla” sonrası mıknatıs sayısına göre renkler nasıl ayrılıyor?|Place stars in separate areas and see how colours group after pressing “Cluster my galaxy”.',
     'galaxy-5':'Yıldızlar ve grup sayısı aynı. Sadece mıknatısların ilk yerleri değişince uzaklık puanı nasıl değişti?|Both sides have identical stars and K; compare how starting magnet positions changed the total distance.',
-    'sound-0':'En az üç farklı enstrüman çal; kalın (pes) ve ince (tiz) seslerde hangi tarafın yükseldiğini karşılaştırıp alttaki gözlem sorusunu yanıtla.|Play at least three instruments, compare which side rises for low vs. high pitches, and answer the observation check.',
-    'sound-1':'Üç komutun da öğretildiğini kontrol et; yeni test kayıtlarında gürültü düzeyi değiştikçe doğruluk ve güven nasıl etkileniyor bak.|Make sure all three commands are taught, then watch how background noise affects accuracy and confidence on unseen clips.',
-    'sound-2':'Sol ve sağ kesimleri dış gürültü bantlarını azaltırken ortadaki melodi bantlarını koruyacak biçimde karşılaştır.|Balance low and high cuts to trim outer noise bands while preserving the middle melody bands.',
-    'sound-3':'En az 2 farklı notayla toplam 6 notalık dizi oluşturunca öğrenilen geçiş tablosunda hangi notadan sonra hangisinin geldiğine bak.|Once you enter at least 6 notes across 2+ pitches, check the learned transitions table before composing.',
-    'sound-4':'Her kayıtta ton canlılığı ve nefes boşluğu değerlerine birlikte bak: hangi ipuçları insan sesiyle yapay klonu ayırıyor?|Compare pitch life and breath gaps in each clip: which clues distinguish a human voice from an AI clone?',
-    'sound-5':'Aynı 6 kaydın temiz ve gürültülü ortamdaki doğruluk ve güven farklarına bak; frekans çubukları nasıl değişti?|Compare accuracy, confidence, and frequency bars for the same 6 clips in quiet vs. noisy rooms.',
+    'sound-0':'Bas Davul, Piyano ve Flüt çal; frekans dağılımında en yüksek sütunun kalın, orta ve ince bölgelerden hangisinde yükseldiğine bak.|Play Bass Drum, Piano and Flute; check whether the tallest bar rises in the low, mid or high region of the frequency distribution.',
+    'sound-1':'Üç komutta da Öğretildi işaretini kontrol et; 6 yeni kayıtta beklenen ve tanınan komutları eşleştirip en az 5/6 doğruya ulaş.|Verify all three commands show Trained, then match expected vs recognized across 6 unseen clips to reach at least 5/6.',
+    'sound-2':'“Uğultuyu azalt” ve “Cızırtıyı azalt” kaydırıcılarını orta melodi bantlarını (4–9) koruyacak biçimde ayarla; aynı örneği Önce/Sonra dinle.|Tune “Reduce rumble” and “Reduce hiss” to preserve middle melody bands (4–9), and compare the same clip Before/After.',
+    'sound-3':'6 nota sayacını en az 2 farklı notayla doldur; “Önceki notadan sonra hangi nota gelmiş?” örneğine bakıp kendi dizin ile üretilen devamı karşılaştır.|Fill the 6-note counter with 2+ distinct notes, check “Which note came after the previous note?”, and compare your sequence with the continuation.',
+    'sound-4':'Her kayıtta nefes ve ritim ipuçlarına birlikte bak; tek bir ipucunun kesin kanıt olmadığını ve yanıtın bu örneğin bilinen kaynağı için geçerli olduğunu unutma.|Inspect both breath and rhythm clues in each clip; remember a single clue is not proof and the answer applies only to the sample’s known source.',
+    'sound-5':'Aynı 6 kaydın sessiz ve gürültülü ortamdaki eşleştirmesine bak; hangi komutların değiştiğini incele.|Match the same 6 clips across quiet and noisy rooms and inspect which commands changed.',
     'diff-0':'20’deki dağınık noktalar 10’da ne kadar yaklaştı? 0’da hangi şekil ortaya çıktı?|How close were the dots at 10 compared to 20? What shape appeared at 0?',
     'diff-1':'İki uç sabit. Ortadaki şeklin rengine ve dış çizgisine bak.|The ends stay fixed. Look at the color and outline in the middle.',
     'diff-2':'3’te uyumu, 16’da doğallığı incele. İkisini de 8 ile karşılaştır.|Check fit at 3 and naturalness at 16. Compare both with 8.',
@@ -31077,8 +31916,8 @@ function k7MapStory(p){
     if(p.onTerrainClick)return G('Renk seç. X ve Y değerlerini değiştirip “Nokta ekle”ye bas.|Choose a color, set X and Y and press “Add point”.');
     if(/tepe|vadi|[3]B|[3]D|dağ/.test(value))return G('Sarı halkalar yanlış tahminleri gösterir. Eğitimden sonra doğruluk oranını ve halkaların sayısını karşılaştır.|Yellow rings mark mistakes. Compare accuracy and ring counts after training.');
   }
-  if(p.kind==='snd'&&p.showFilter)return G('Gri bantlar filtrelendi. İki kesim değerini değiştirip netlik puanına bak.|Gray bars are filtered out. Adjust both cutoffs and check clarity.');
-  if(p.kind==='snd'&&/dağ|mountain/i.test(value))return G('Soldaki sütunlar pes, sağdakiler tiz sesleri gösterir. En yüksek sütunu bul.|Lower pitches are on the left and higher pitches on the right. Find the tallest bar.');
+  if(p.kind==='snd'&&p.showFilter)return G('Gri bantlar filtrelendi. “Uğultuyu azalt” ve “Cızırtıyı azalt” kaydırıcılarını ayarlayıp korunan melodi ile netliğe bak.|Gray bars are filtered out. Adjust “Reduce rumble” and “Reduce hiss” and compare melody kept vs clarity.');
+  if(p.kind==='snd'&&/dağ|mountain/i.test(value))return G('Frekans dağılımında sol kalın, orta merkez, sağ ince bölgedir. En yüksek sütunun hangi bölgede olduğuna bak.|In the frequency distribution, left is low, center is mid, and right is high. Find which region holds the tallest bar.');
   return G(k7FlatCopy(value));
 }
 function k7GuideSteps(guide,mission){
@@ -31745,8 +32584,8 @@ function k9ResolveGuide(slug,n,s,done,live){
     if(n===0){
       const played=L?L.playedCount:0, nextI=L?.nextInst||'Bas Davul|Bass Drum', rem=Math.max(1,3-played);
       steps=[
-        mk('play',played>=3?played+' farklı enstrüman çaldın.|You played '+played+' different instruments.':played===0?'“Bas Davul”u çalıp grafiğin hangi tarafının yükseldiğine bak.|Play “Bass Drum” and watch which side rises.':rem+' farklı enstrüman daha çal ('+played+'/3): “'+G(nextI)+'”.|Play '+rem+' more instrument(s) ('+played+'/3): “'+G(nextI)+'”.',played>=3,nextI),
-        mk('obs','Alttaki gözlem kontrolü sorusunu yanıtla.|Answer the observation check below.',done,'@[data-k9-group="snd-wave-obs"]')
+        mk('play',played>=3?played+' farklı ses çaldın.|You played '+played+' different sounds.':played===0?'“Bas Davul”u çalıp frekans dağılımında hangi bölgenin yükseldiğine bak.|Play “Bass Drum” and watch which region rises in the frequency distribution.':rem+' ses daha çal ('+played+'/3): “'+G(nextI)+'”.|Play '+rem+' more sound(s) ('+played+'/3): “'+G(nextI)+'”.',played>=3,nextI),
+        mk('obs','Alttaki “En yüksek sütun hangi bölgede?” sorusunu yanıtla.|Answer the “Which region has the tallest bar?” check below.',done,'@[data-k9-group="snd-wave-obs"]')
       ];
       progress=Math.min(3,played)+'/3 '+G('ses|sounds');
     }else if(n===1){
@@ -31759,8 +32598,8 @@ function k9ResolveGuide(slug,n,s,done,live){
     }else if(n===2){
       const lo=L?L.lowCut:0, hi=L?L.highCut:11, clar=L?L.clarity:0;
       steps=[
-        mk('low',lo>=3?'Sol kesimle uğultuyu azalttın.|You trimmed low-end rumble with Low Cut.':'“Sol Kesim”i kaydırarak soldaki uğultuyu azalt (Netlik %'+clar+').|Move “Low Cut” to trim left-side rumble (Clarity '+clar+'%).',lo>=3,'Sol Kesim|Low Cut'),
-        mk('high','“Sağ Kesim”i kaydırarak sağdaki cızırtıyı azalt (Netlik %'+clar+').|Move “High Cut” to trim right-side hiss (Clarity '+clar+'%).',done,'Sağ Kesim|High Cut')
+        mk('low',lo>=3?'“Uğultuyu azalt” ile alt gürültüyü azalttın.|You trimmed low-end rumble with “Reduce rumble”.':'“Uğultuyu azalt”ı kaydırarak soldaki uğultuyu azalt (Netlik %'+clar+').|Move “Reduce rumble” to trim left-side rumble (Clarity '+clar+'%).',lo>=3,'Uğultuyu azalt|Reduce rumble'),
+        mk('high','“Cızırtıyı azalt”ı kaydırarak sağdaki cızırtıyı azalt (Netlik %'+clar+').|Move “Reduce hiss” to trim right-side hiss (Clarity '+clar+'%).',done,'Cızırtıyı azalt|Reduce hiss')
       ];
       if(L)progress=G('Netlik|Clarity')+' %'+clar;
     }else if(n===3){
@@ -31773,14 +32612,14 @@ function k9ResolveGuide(slug,n,s,done,live){
     }else if(n===4){
       const solved=L?L.solvedCount:0, curOk=L?L.curSolved:false, nextL=L?.nextLabel||'Kayıt A|Clip A';
       steps=[
-        mk('clone',curOk?'Doğru! Sıradaki kayda geç ('+solved+'/3): “'+G(nextL)+'”.|Correct! Switch to the next clip ('+solved+'/3): “'+G(nextL)+'”.':'Ton canlılığı ve nefes boşluğuna bakıp karar ver ('+solved+'/3).|Check pitch life and breath gaps, then decide ('+solved+'/3).',done,curOk?nextL:'@[data-k9-group="snd-clone-vote"]')
+        mk('clone',curOk?'Doğru! Sıradaki kayda geç ('+solved+'/3): “'+G(nextL)+'”.|Correct! Switch to the next clip ('+solved+'/3): “'+G(nextL)+'”.':'Nefes ve ritim ipuçlarına birlikte bakıp karar ver ('+solved+'/3).|Check both breath and rhythm clues, then decide ('+solved+'/3).',done,curOk?nextL:'@[data-k9-group="snd-clone-vote"]')
       ];
       progress=solved+'/3 '+G('kayıt|clips');
     }else if(n===5){
       const ran=L?L.ran:false;
       steps=[
-        mk('cmp','“İki ortamı 3B karşılaştır”a bas.|Press “Compare both in 3D”.',ran,'İki ortamı|Compare both'),
-        mk('quiz','Sessiz ve gürültülü sonuçları karşılaştırıp soruyu yanıtla.|Compare quiet vs noisy results and answer below.',done,'@[data-k9-group="snd-duel-quiz"]')
+        mk('cmp','“İki ortamı karşılaştır”a bas.|Press “Compare both”.',ran,'İki ortamı|Compare both'),
+        mk('quiz','Aynı 6 kayıtta değişen komutları inceleyip soruyu yanıtla.|Inspect changed commands across the 6 clips and answer below.',done,'@[data-k9-group="snd-duel-quiz"]')
       ];
     }
   }else if(slug==='diff'){
@@ -32624,9 +33463,9 @@ function k9RenderSummary(slug,n,snap,card){
         :G('Yeni kayıtlarda tanıma başarısı %'+snap.testAcc+' olarak ölçüldü.|Recognition on unseen clips reached '+snap.testAcc+'%.');
       why=G('Üç komutun da ses izini öğrenen model, temiz ortamda yeni kayıtları eşleştirebildi.|Learning all three sound patterns let the model match unseen clips in low noise.');
     }else if(n===2&&snap.clarity>0){
-      did=G('Sol ve sağ kesim kaydırıcılarıyla uğultuyu ve cızırtıyı temizledin.|You used the low and high cut sliders to trim rumble and hiss.');
+      did=G('“Uğultuyu azalt” ve “Cızırtıyı azalt” kaydırıcılarıyla gürültüyü temizledin.|You used “Reduce rumble” and “Reduce hiss” sliders to trim noise.');
       changed=G('Ses netliği %'+snap.clarity+' düzeyine çıktı.|Audio clarity reached '+snap.clarity+'%.');
-      why=G('Gürültülü uç bantları kesip melodinin bulunduğu orta bantları korumak sesi netleştirdi.|Cutting outer noise bands while keeping the middle melody bands cleared the sound.');
+      why=G('Gürültülü uç bantları kesip melodinin bulunduğu orta bantları (4–9) korumak sesi netleştirdi.|Cutting outer noise bands while keeping middle melody bands (4–9) cleared the sound.');
     }else if(n===3){
       did=G('Kendi nota dizini girip yapay besteciyi çalıştırdın.|You entered your note sequence and ran the AI composer.');
       changed=G('Besteci senin geçiş sıklıklarına göre yeni bir 8 notalık melodi üretti.|The composer generated a new 8-note melody from your transitions.');
@@ -44660,7 +45499,7 @@ function K6Map(p){
     els.push(h('rect',{x:20,y:22,width:106,height:146,fill:'#dbeafe',fillOpacity:.45}));
     els.push(h('rect',{x:126,y:22,width:108,height:146,fill:'#dcfce7',fillOpacity:.45}));
     els.push(h('rect',{x:234,y:22,width:106,height:146,fill:'#fae8ff',fillOpacity:.45}));
-    txt(73,16,g('Pes|Bass'),'#1d4ed8',10);txt(180,16,g('Orta|Mid'),'#047857',10);txt(287,16,g('Tiz|Treble'),'#a21caf',10);
+    txt(73,16,g('Kalın (Pes)|Low (Bass)'),'#1d4ed8',9.5);txt(180,16,g('Orta|Mid'),'#047857',9.5);txt(287,16,g('İnce (Tiz)|High (Treble)'),'#a21caf',9.5);
     if(p.showFilter){
       const fx=20+p.lowCut*w,fw=Math.max(w,(p.highCut-p.lowCut+1)*w);
       els.push(h('rect',{x:fx,y:22,width:fw,height:146,fill:'none',stroke:'#059669',strokeWidth:2,strokeDasharray:'4 3'}));
@@ -44669,9 +45508,19 @@ function K6Map(p){
       const bx=20+i*w,cut=p.showFilter&&(i<p.lowCut||i>p.highCut);
       const fill=cut?'#94a3b8':i<4?colors[0]:i<8?colors[3]:colors[2];
       els.push(h('rect',{x:bx+3,y:168-v*1.32,width:w-6,height:Math.max(2,v*1.32),rx:3,fill,fillOpacity:cut?.45:.92}));
-      txt(bx+w/2,162-v*1.32,v,'#122e52',9.5);txt(bx+w/2,186,i+1,'#475569',10);
+      if(!p.hideBands){
+        txt(bx+w/2,162-v*1.32,v,'#122e52',9.5);txt(bx+w/2,186,i+1,'#475569',10);
+      }
     });
-    label=g('Frekans bantları|Frequency bands')+' (%) · '+vals.join(', ');
+    if(p.hideBands){
+      txt(73,186,g('Kalın bölge|Low region'),'#1d4ed8',9.5);
+      txt(180,186,g('Orta bölge|Mid region'),'#047857',9.5);
+      txt(287,186,g('İnce bölge|High region'),'#a21caf',9.5);
+      label=g('Frekans dağılımı|Frequency distribution')+(p.badgeText?' · '+p.badgeText:'');
+    }else{
+      const rangeTxt=p.showFilter?' · '+g('Bant|Band')+' '+(p.lowCut+1)+'–'+(p.highCut+1):'';
+      label=g('Frekans dağılımı|Frequency distribution')+rangeTxt+' (%) · '+vals.join(', ');
+    }
   }else if(p.kind==='fair'){
     const rA=Number(p.rateA)||0,rB=Number(p.rateB)||0,gap=Math.abs(rA-rB);
     const tilt=Math.max(-18,Math.min(18,(rB-rA)*0.45));

@@ -30,7 +30,7 @@ export const ACADEMY12_PATCHES = [
     target: "`Kendi galaksim|My galaxy`,`Başlangıç tuzağı|Start trap`]],of=[",
     replacement:
       "`Kendi galaksim|My galaxy`,`Başlangıç tuzağı|Start trap`]," +
-      "[`Ses dalgası|Sound wave`,`Komut dinle|Voice cmd`,`Gürültü sil|Denoise`,`AI Besteci|AI Composer`,`Ses klonu|Voice clone`,`Ses düellosu|Audio duel`]," +
+      "[`Ses dağı|Sound mountain`,`Komut tanı|Voice cmd`,`Gürültü filtresi|Denoise`,`AI Besteci|AI Composer`,`Ses klonu|Voice clone`,`Gürültü komutu değiştirir mi?|Does noise change the command?`]," +
       "[`Gürültüden şekle|Noise to shape`,`Kavram uzayı|Concept space`,`Tarife bağlılık|Prompt guidance`,`Başlangıç numarası|Starting number`,`Kendi görselimi oluşturuyorum|Create my own image`,`Adım düellosu|Step duel`]," +
       "[`Gölge avı|Shadow physics`,`Ayna testi|Mirror test`,`Filigran tara|C2PA scan`,`Bot dedektifi|Bot swarm`,`Büyük sınav|Case exam`,`Dedektif düellosu|Forensic duel`]," +
       "[`Geçmiş önyargı|Historical bias`,`Işık adaleti|Lighting bias`,`Gizli ipucu|Proxy leak`,`Gizlilik kalkanı|Privacy shield`,`İnsan onayı|Human loop`,`Adalet düellosu|Fairness duel`]," +

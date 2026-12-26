@@ -226,33 +226,33 @@ const koderaStartGuides = {
   ],
   sound: [
     [
-      "“Bas Davul”u çal. Grafiğin hangi tarafı yükseldi?|Play the bass drum. Which side of the graph rises?",
-      "Piyanoyu ve flütü de çal. En az 3 farklı sesi karşılaştır.|Play the piano and flute too. Compare at least 3 different sounds.",
-      "3 sesi dinledikten sonra gözlem sorusunu doğru yanıtla.|After listening to 3 sounds, answer the observation check correctly."
+      "“Bas Davul”u çal. Frekans dağılımında en yüksek sütun hangi bölgede?|Play the bass drum. Which region holds the tallest bar in the frequency distribution?",
+      "Piyanoyu ve flütü de çal. Kalın, orta ve ince bölgeleri karşılaştır.|Play the piano and flute too. Compare the low, mid and high regions.",
+      "3 sesi dinledikten sonra “En yüksek sütun hangi bölgede?” sorusunu yanıtla.|After trying 3 sounds, answer “Which region has the tallest bar?”."
     ],
     [
-      "“Başla”, “Dur” ve “Zıpla” komutlarını tek tek öğret.|Teach the start, stop and jump commands one at a time.",
-      "“6 Yeni Test Kaydını Sına”ya bas.|Test the 6 new recordings.",
+      "“Başla”, “Dur” ve “Zıpla” komutlarını öğret; her birinde Öğretildi işaretini gör.|Teach start, stop and jump; check the Trained badge on each.",
+      "“6 Yeni Test Kaydını Sına”ya bas. Beklenen ve tanınan komutları eşleştir.|Test the 6 unseen recordings and match expected vs recognized commands.",
       "6 kaydın en az 5’i doğru tanınsın. Gerekirse gürültüyü azaltıp yeniden sına.|Get at least 5 of 6 right. Reduce noise and retry if needed."
     ],
     [
-      "“Sol Kesim”i kaydır. Uğultunun nasıl değiştiğine bak.|Move the low cut and watch the rumble change.",
-      "“Sağ Kesim”le cızırtıyı azalt. Ortadaki melodiyi koru.|Reduce hiss with the high cut while keeping the middle melody.",
-      "Ses netliğini en az %90’a çıkar.|Reach at least 90% clarity."
+      "“Uğultuyu azalt”ı kaydır. Aynı örneği Önce/Sonra dinleyip farkı gör.|Move “Reduce rumble” and compare the same clip Before/After.",
+      "“Cızırtıyı azalt”la cızırtıyı düşür. Orta melodi bantlarını (4–9) koru.|Lower hiss with “Reduce hiss” while keeping middle melody bands (4–9).",
+      "Korunan melodi ile netliği ayrı izle ve netliği en az %90’a çıkar.|Track melody kept and clarity separately and reach at least 90% clarity."
     ],
     [
-      "Notalara sırayla bas. En az 6 nota gir.|Play a sequence of at least 6 notes.",
-      "“AI Bestelesin!”e bas.|Press “Let AI Compose!”.",
-      "Yeni melodiyi dinle. Kendi dizinle karşılaştır.|Listen to the new melody and compare it with yours."
+      "6 nota sayacı dolana kadar notalara bas (en az 2 farklı nota).|Click notes until the 6-note counter fills (at least 2 distinct notes).",
+      "“Önceki notadan sonra hangi nota gelmiş?” örneğine bakıp “AI Bestelesin!”e bas.|Check “Which note came after the previous note?” and press “Let AI Compose!”.",
+      "Senin dizin ile üretilen devamı karşılaştır.|Compare your sequence with the generated continuation."
     ],
     [
-      "İlk kaydı seç. Ses izine ve nefes aralarına bak.|Select the first sample. Look at the sound pattern and pauses.",
-      "Bu örnekteki ipuçlarına göre karar ver. Diğer kayıtlara geç.|Use the clues in this example to decide. Check the other samples.",
+      "İlk kaydı seç. Nefes ve ritim ipuçlarını birlikte incele.|Select the first sample and inspect both breath and rhythm clues.",
+      "Tek bir ipucunun kesin kanıt olmadığını unutma; örnek kaydın bilinen kaynağına göre karar ver.|Remember a single clue is not proof; decide for each sample’s known source.",
       "Üç örneği de doğru sınıflandır. Sayaç 3/3 olsun.|Classify all 3 examples correctly to reach 3/3."
     ],
     [
-      "“İki ortamı 3B karşılaştır”a bas.|Compare both environments.",
-      "Aynı komutun sessiz ve gürültülü ortamdaki sonuçlarına bak.|Compare results for the same command in quiet and noisy rooms.",
+      "“İki ortamı karşılaştır”a bas.|Press “Compare both”.",
+      "Aynı 6 kayıtta sessiz ve gürültülü sonuçları eşleştir; değişen komutları gör.|Match all 6 clips across quiet and noisy rooms and spot changed commands.",
       "Gürültünün etkisiyle ilgili soruyu doğru yanıtla.|Answer the question about noise correctly."
     ]
   ],
@@ -516,12 +516,12 @@ function koderaHint(lab, m) {
     'galaxy-3':'Eşiği değiştirirken yanlış alarmları ve kaçırılan yıldızları birlikte izle.|Watch false alarms and missed stars together as you adjust the threshold.',
     'galaxy-4':'Yıldızlarını birkaç ayrı bölgede topla. “Galaksimi grupla” sonrası mıknatıs sayısına göre renkler nasıl ayrılıyor?|Place stars in separate areas and see how colours group after pressing “Cluster my galaxy”.',
     'galaxy-5':'Yıldızlar ve grup sayısı aynı. Sadece mıknatısların ilk yerleri değişince uzaklık puanı nasıl değişti?|Both sides have identical stars and K; compare how starting magnet positions changed the total distance.',
-    'sound-0':'En az üç farklı enstrüman çal; kalın (pes) ve ince (tiz) seslerde hangi tarafın yükseldiğini karşılaştırıp alttaki gözlem sorusunu yanıtla.|Play at least three instruments, compare which side rises for low vs. high pitches, and answer the observation check.',
-    'sound-1':'Üç komutun da öğretildiğini kontrol et; yeni test kayıtlarında gürültü düzeyi değiştikçe doğruluk ve güven nasıl etkileniyor bak.|Make sure all three commands are taught, then watch how background noise affects accuracy and confidence on unseen clips.',
-    'sound-2':'Sol ve sağ kesimleri dış gürültü bantlarını azaltırken ortadaki melodi bantlarını koruyacak biçimde karşılaştır.|Balance low and high cuts to trim outer noise bands while preserving the middle melody bands.',
-    'sound-3':'En az 2 farklı notayla toplam 6 notalık dizi oluşturunca öğrenilen geçiş tablosunda hangi notadan sonra hangisinin geldiğine bak.|Once you enter at least 6 notes across 2+ pitches, check the learned transitions table before composing.',
-    'sound-4':'Her kayıtta ton canlılığı ve nefes boşluğu değerlerine birlikte bak: hangi ipuçları insan sesiyle yapay klonu ayırıyor?|Compare pitch life and breath gaps in each clip: which clues distinguish a human voice from an AI clone?',
-    'sound-5':'Aynı 6 kaydın temiz ve gürültülü ortamdaki doğruluk ve güven farklarına bak; frekans çubukları nasıl değişti?|Compare accuracy, confidence, and frequency bars for the same 6 clips in quiet vs. noisy rooms.',
+    'sound-0':'Bas Davul, Piyano ve Flüt çal; frekans dağılımında en yüksek sütunun kalın, orta ve ince bölgelerden hangisinde yükseldiğine bak.|Play Bass Drum, Piano and Flute; check whether the tallest bar rises in the low, mid or high region of the frequency distribution.',
+    'sound-1':'Üç komutta da Öğretildi işaretini kontrol et; 6 yeni kayıtta beklenen ve tanınan komutları eşleştirip en az 5/6 doğruya ulaş.|Verify all three commands show Trained, then match expected vs recognized across 6 unseen clips to reach at least 5/6.',
+    'sound-2':'“Uğultuyu azalt” ve “Cızırtıyı azalt” kaydırıcılarını orta melodi bantlarını (4–9) koruyacak biçimde ayarla; aynı örneği Önce/Sonra dinle.|Tune “Reduce rumble” and “Reduce hiss” to preserve middle melody bands (4–9), and compare the same clip Before/After.',
+    'sound-3':'6 nota sayacını en az 2 farklı notayla doldur; “Önceki notadan sonra hangi nota gelmiş?” örneğine bakıp kendi dizin ile üretilen devamı karşılaştır.|Fill the 6-note counter with 2+ distinct notes, check “Which note came after the previous note?”, and compare your sequence with the continuation.',
+    'sound-4':'Her kayıtta nefes ve ritim ipuçlarına birlikte bak; tek bir ipucunun kesin kanıt olmadığını ve yanıtın bu örneğin bilinen kaynağı için geçerli olduğunu unutma.|Inspect both breath and rhythm clues in each clip; remember a single clue is not proof and the answer applies only to the sample’s known source.',
+    'sound-5':'Aynı 6 kaydın sessiz ve gürültülü ortamdaki eşleştirmesine bak; hangi komutların değiştiğini incele.|Match the same 6 clips across quiet and noisy rooms and inspect which commands changed.',
     'diff-0':'20’deki dağınık noktalar 10’da ne kadar yaklaştı? 0’da hangi şekil ortaya çıktı?|How close were the dots at 10 compared to 20? What shape appeared at 0?',
     'diff-1':'İki uç sabit. Ortadaki şeklin rengine ve dış çizgisine bak.|The ends stay fixed. Look at the color and outline in the middle.',
     'diff-2':'3’te uyumu, 16’da doğallığı incele. İkisini de 8 ile karşılaştır.|Check fit at 3 and naturalness at 16. Compare both with 8.',

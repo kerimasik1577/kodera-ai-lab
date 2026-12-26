@@ -258,7 +258,7 @@ function K6Map(p){
     els.push(h('rect',{x:20,y:22,width:106,height:146,fill:'#dbeafe',fillOpacity:.45}));
     els.push(h('rect',{x:126,y:22,width:108,height:146,fill:'#dcfce7',fillOpacity:.45}));
     els.push(h('rect',{x:234,y:22,width:106,height:146,fill:'#fae8ff',fillOpacity:.45}));
-    txt(73,16,g('Pes|Bass'),'#1d4ed8',10);txt(180,16,g('Orta|Mid'),'#047857',10);txt(287,16,g('Tiz|Treble'),'#a21caf',10);
+    txt(73,16,g('Kalın (Pes)|Low (Bass)'),'#1d4ed8',9.5);txt(180,16,g('Orta|Mid'),'#047857',9.5);txt(287,16,g('İnce (Tiz)|High (Treble)'),'#a21caf',9.5);
     if(p.showFilter){
       const fx=20+p.lowCut*w,fw=Math.max(w,(p.highCut-p.lowCut+1)*w);
       els.push(h('rect',{x:fx,y:22,width:fw,height:146,fill:'none',stroke:'#059669',strokeWidth:2,strokeDasharray:'4 3'}));
@@ -267,9 +267,19 @@ function K6Map(p){
       const bx=20+i*w,cut=p.showFilter&&(i<p.lowCut||i>p.highCut);
       const fill=cut?'#94a3b8':i<4?colors[0]:i<8?colors[3]:colors[2];
       els.push(h('rect',{x:bx+3,y:168-v*1.32,width:w-6,height:Math.max(2,v*1.32),rx:3,fill,fillOpacity:cut?.45:.92}));
-      txt(bx+w/2,162-v*1.32,v,'#122e52',9.5);txt(bx+w/2,186,i+1,'#475569',10);
+      if(!p.hideBands){
+        txt(bx+w/2,162-v*1.32,v,'#122e52',9.5);txt(bx+w/2,186,i+1,'#475569',10);
+      }
     });
-    label=g('Frekans bantları|Frequency bands')+' (%) · '+vals.join(', ');
+    if(p.hideBands){
+      txt(73,186,g('Kalın bölge|Low region'),'#1d4ed8',9.5);
+      txt(180,186,g('Orta bölge|Mid region'),'#047857',9.5);
+      txt(287,186,g('İnce bölge|High region'),'#a21caf',9.5);
+      label=g('Frekans dağılımı|Frequency distribution')+(p.badgeText?' · '+p.badgeText:'');
+    }else{
+      const rangeTxt=p.showFilter?' · '+g('Bant|Band')+' '+(p.lowCut+1)+'–'+(p.highCut+1):'';
+      label=g('Frekans dağılımı|Frequency distribution')+rangeTxt+' (%) · '+vals.join(', ');
+    }
   }else if(p.kind==='fair'){
     const rA=Number(p.rateA)||0,rB=Number(p.rateB)||0,gap=Math.abs(rA-rB);
     const tilt=Math.max(-18,Math.min(18,(rB-rA)*0.45));

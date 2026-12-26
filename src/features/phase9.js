@@ -520,8 +520,8 @@ function k9ResolveGuide(slug,n,s,done,live){
     if(n===0){
       const played=L?L.playedCount:0, nextI=L?.nextInst||'Bas Davul|Bass Drum', rem=Math.max(1,3-played);
       steps=[
-        mk('play',played>=3?played+' farklı enstrüman çaldın.|You played '+played+' different instruments.':played===0?'“Bas Davul”u çalıp grafiğin hangi tarafının yükseldiğine bak.|Play “Bass Drum” and watch which side rises.':rem+' farklı enstrüman daha çal ('+played+'/3): “'+G(nextI)+'”.|Play '+rem+' more instrument(s) ('+played+'/3): “'+G(nextI)+'”.',played>=3,nextI),
-        mk('obs','Alttaki gözlem kontrolü sorusunu yanıtla.|Answer the observation check below.',done,'@[data-k9-group="snd-wave-obs"]')
+        mk('play',played>=3?played+' farklı ses çaldın.|You played '+played+' different sounds.':played===0?'“Bas Davul”u çalıp frekans dağılımında hangi bölgenin yükseldiğine bak.|Play “Bass Drum” and watch which region rises in the frequency distribution.':rem+' ses daha çal ('+played+'/3): “'+G(nextI)+'”.|Play '+rem+' more sound(s) ('+played+'/3): “'+G(nextI)+'”.',played>=3,nextI),
+        mk('obs','Alttaki “En yüksek sütun hangi bölgede?” sorusunu yanıtla.|Answer the “Which region has the tallest bar?” check below.',done,'@[data-k9-group="snd-wave-obs"]')
       ];
       progress=Math.min(3,played)+'/3 '+G('ses|sounds');
     }else if(n===1){
@@ -534,8 +534,8 @@ function k9ResolveGuide(slug,n,s,done,live){
     }else if(n===2){
       const lo=L?L.lowCut:0, hi=L?L.highCut:11, clar=L?L.clarity:0;
       steps=[
-        mk('low',lo>=3?'Sol kesimle uğultuyu azalttın.|You trimmed low-end rumble with Low Cut.':'“Sol Kesim”i kaydırarak soldaki uğultuyu azalt (Netlik %'+clar+').|Move “Low Cut” to trim left-side rumble (Clarity '+clar+'%).',lo>=3,'Sol Kesim|Low Cut'),
-        mk('high','“Sağ Kesim”i kaydırarak sağdaki cızırtıyı azalt (Netlik %'+clar+').|Move “High Cut” to trim right-side hiss (Clarity '+clar+'%).',done,'Sağ Kesim|High Cut')
+        mk('low',lo>=3?'“Uğultuyu azalt” ile alt gürültüyü azalttın.|You trimmed low-end rumble with “Reduce rumble”.':'“Uğultuyu azalt”ı kaydırarak soldaki uğultuyu azalt (Netlik %'+clar+').|Move “Reduce rumble” to trim left-side rumble (Clarity '+clar+'%).',lo>=3,'Uğultuyu azalt|Reduce rumble'),
+        mk('high','“Cızırtıyı azalt”ı kaydırarak sağdaki cızırtıyı azalt (Netlik %'+clar+').|Move “Reduce hiss” to trim right-side hiss (Clarity '+clar+'%).',done,'Cızırtıyı azalt|Reduce hiss')
       ];
       if(L)progress=G('Netlik|Clarity')+' %'+clar;
     }else if(n===3){
@@ -548,14 +548,14 @@ function k9ResolveGuide(slug,n,s,done,live){
     }else if(n===4){
       const solved=L?L.solvedCount:0, curOk=L?L.curSolved:false, nextL=L?.nextLabel||'Kayıt A|Clip A';
       steps=[
-        mk('clone',curOk?'Doğru! Sıradaki kayda geç ('+solved+'/3): “'+G(nextL)+'”.|Correct! Switch to the next clip ('+solved+'/3): “'+G(nextL)+'”.':'Ton canlılığı ve nefes boşluğuna bakıp karar ver ('+solved+'/3).|Check pitch life and breath gaps, then decide ('+solved+'/3).',done,curOk?nextL:'@[data-k9-group="snd-clone-vote"]')
+        mk('clone',curOk?'Doğru! Sıradaki kayda geç ('+solved+'/3): “'+G(nextL)+'”.|Correct! Switch to the next clip ('+solved+'/3): “'+G(nextL)+'”.':'Nefes ve ritim ipuçlarına birlikte bakıp karar ver ('+solved+'/3).|Check both breath and rhythm clues, then decide ('+solved+'/3).',done,curOk?nextL:'@[data-k9-group="snd-clone-vote"]')
       ];
       progress=solved+'/3 '+G('kayıt|clips');
     }else if(n===5){
       const ran=L?L.ran:false;
       steps=[
-        mk('cmp','“İki ortamı 3B karşılaştır”a bas.|Press “Compare both in 3D”.',ran,'İki ortamı|Compare both'),
-        mk('quiz','Sessiz ve gürültülü sonuçları karşılaştırıp soruyu yanıtla.|Compare quiet vs noisy results and answer below.',done,'@[data-k9-group="snd-duel-quiz"]')
+        mk('cmp','“İki ortamı karşılaştır”a bas.|Press “Compare both”.',ran,'İki ortamı|Compare both'),
+        mk('quiz','Aynı 6 kayıtta değişen komutları inceleyip soruyu yanıtla.|Inspect changed commands across the 6 clips and answer below.',done,'@[data-k9-group="snd-duel-quiz"]')
       ];
     }
   }else if(slug==='diff'){
@@ -1399,9 +1399,9 @@ function k9RenderSummary(slug,n,snap,card){
         :G('Yeni kayıtlarda tanıma başarısı %'+snap.testAcc+' olarak ölçüldü.|Recognition on unseen clips reached '+snap.testAcc+'%.');
       why=G('Üç komutun da ses izini öğrenen model, temiz ortamda yeni kayıtları eşleştirebildi.|Learning all three sound patterns let the model match unseen clips in low noise.');
     }else if(n===2&&snap.clarity>0){
-      did=G('Sol ve sağ kesim kaydırıcılarıyla uğultuyu ve cızırtıyı temizledin.|You used the low and high cut sliders to trim rumble and hiss.');
+      did=G('“Uğultuyu azalt” ve “Cızırtıyı azalt” kaydırıcılarıyla gürültüyü temizledin.|You used “Reduce rumble” and “Reduce hiss” sliders to trim noise.');
       changed=G('Ses netliği %'+snap.clarity+' düzeyine çıktı.|Audio clarity reached '+snap.clarity+'%.');
-      why=G('Gürültülü uç bantları kesip melodinin bulunduğu orta bantları korumak sesi netleştirdi.|Cutting outer noise bands while keeping the middle melody bands cleared the sound.');
+      why=G('Gürültülü uç bantları kesip melodinin bulunduğu orta bantları (4–9) korumak sesi netleştirdi.|Cutting outer noise bands while keeping middle melody bands (4–9) cleared the sound.');
     }else if(n===3){
       did=G('Kendi nota dizini girip yapay besteciyi çalıştırdın.|You entered your note sequence and ran the AI composer.');
       changed=G('Besteci senin geçiş sıklıklarına göre yeni bir 8 notalık melodi üretti.|The composer generated a new 8-note melody from your transitions.');

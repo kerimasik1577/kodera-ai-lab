@@ -22,10 +22,10 @@
   ];
 
   var INSTRUMENTS = [
-    { id: "drum", name: "Bas Davul (Pes)|Bass Drum (Low)", freq: 115, centerBand: 1.2, harmonic: 0.25, wave: "sine", desc: "Kalın (pes) sesler 3B dağın SOL (düşük frekans) tarafını yükseltir!|Low-pitched sounds lift the LEFT (low frequency) side of the 3D mountain!" },
-    { id: "piano", name: "Piyano (Orta)|Piano (Mid)", freq: 294, centerBand: 4.5, harmonic: 0.55, wave: "triangle", desc: "Orta tonlu piyano sesleri hem merkezde hem harmonik tepelerde parlar!|Mid-range piano notes glow in the center plus harmonic peaks!" },
-    { id: "flute", name: "Flüt (Parlak)|Flute (Bright)", freq: 523, centerBand: 7.5, harmonic: 0.3, wave: "sine", desc: "İnce (tiz) flüt sesi 3B dağın SAĞ (yüksek frekans) tarafında yükselir!|High-pitched flute notes rise on the RIGHT (high frequency) side!" },
-    { id: "bird", name: "Kuş Cıvıltısı (Çok Tiz)|Bird Chirp (High)", freq: 840, centerBand: 10.0, harmonic: 0.2, wave: "sine", desc: "En tiz sesler 3B spektrogramın en sağ sütunlarını ışıldatır!|The highest pitches light up the rightmost columns of the 3D spectrogram!" }
+    { id: "drum", name: "Bas Davul|Bass Drum", region: "low", freq: 115, centerBand: 1.2, harmonic: 0.25, wave: "sine", desc: "Bas Davul kalın ses üretir; frekans dağılımında en yüksek sütun KALIN (sol) bölgededir.|Bass Drum makes a low sound; the tallest bar sits in the LOW (left) region of the frequency distribution." },
+    { id: "piano", name: "Piyano|Piano", region: "mid", freq: 294, centerBand: 5.2, harmonic: 0.32, wave: "triangle", desc: "Piyano orta tondadır; frekans dağılımında en yüksek sütun ORTA bölgede yükselir.|Piano sits in the middle pitch range; the tallest bar rises in the MID region." },
+    { id: "flute", name: "Flüt|Flute", region: "high", freq: 523, centerBand: 8.8, harmonic: 0.24, wave: "sine", desc: "Flüt ince ses üretir; frekans dağılımında en yüksek sütun İNCE (sağ) bölgededir.|Flute makes a high sound; the tallest bar rises in the HIGH (right) region." },
+    { id: "bird", name: "Kuş Cıvıltısı (Ek)|Bird Chirp (Extra)", region: "high", freq: 840, centerBand: 10.2, harmonic: 0.2, wave: "sine", desc: "Çok ince kuş cıvıltısı İNCE (sağ) bölgenin en sağ sütunlarını yükseltir.|A very high bird chirp lifts the rightmost bars in the HIGH region." }
   ];
 
   var COMMANDS = [
@@ -42,8 +42,13 @@
       pitchVar: 84,
       breathGap: 90,
       harmonicWarmth: 88,
+      breathTag: "Doğal nefes|Natural breath",
+      breathCue: "Cümle aralarında kısa nefes boşlukları (%90) görünüyor.|Short natural breath pauses (90%) appear between phrases.",
+      rhythmTag: "Esnek ritim|Varied rhythm",
+      rhythmCue: "Konuşma hızı ve vurgusu sözcüklere göre doğal biçimde değişiyor.|Pace and stress vary naturally across words.",
+      rhythmBars: [0.68, 0.86, 0.42, 0.08, 0.78, 0.54, 0.92, 0.1, 0.64, 0.48],
       spectrum: [0.35, 0.62, 0.78, 0.85, 0.64, 0.52, 0.44, 0.38, 0.28, 0.22, 0.16, 0.12],
-      clue: "Doğal nefes aralıkları, canlı ton iniş-çıkışı ve sıcak harmonikler var — gerçek insan sesi!|Natural breath pauses, lively pitch variation and warm harmonics — real human voice!"
+      clue: "Bu örnek kaydın bilinen kaynağı gerçek insan konuşmasıdır. Doğal nefes araları ve esnek ritim birlikte bu sonucu destekliyor; yine de tek bir ipucu kesin kanıt değildir.|This sample’s known source is a real human voice. Natural breath pauses and varied rhythm support that here, though a single clue is never definitive proof."
     },
     {
       id: "clone1",
@@ -52,8 +57,13 @@
       pitchVar: 16,
       breathGap: 12,
       harmonicWarmth: 24,
+      breathTag: "Nefes çok az|Minimal breath",
+      breathCue: "Nefes boşluğu neredeyse yok (%12); sözcükler ara vermeden akıyor.|Almost no breath pauses (12%); words stream without natural breaks.",
+      rhythmTag: "Mekanik ritim|Mechanical rhythm",
+      rhythmCue: "Heceler neredeyse aynı aralıkla, tekdüze tempoda ilerliyor.|Syllables move in a flat, uniform tempo.",
+      rhythmBars: [0.76, 0.78, 0.75, 0.77, 0.76, 0.79, 0.75, 0.77, 0.76, 0.78],
       spectrum: [0.12, 0.18, 0.86, 0.88, 0.87, 0.85, 0.14, 0.1, 0.68, 0.7, 0.08, 0.06],
-      clue: "Nefes boşluğu neredeyse sıfır, ton mekanik biçimde dümdüz ve üst bantta yapay kesinti var — AI SES KLONU!|Almost zero breath pauses, unnaturally flat pitch and metallic high-band cutoff — AI VOICE CLONE!"
+      clue: "Bu örnek kaydın bilinen kaynağı yapay ses klonudur. Nefes boşluğunun çok az olması, mekanik ritim ve acil para baskısı birlikte şüphe uyandırır; gerçek hayatta telefonu kapatıp bilinen numaradan geri ara.|This sample’s known source is an AI voice clone. Scarce breath pauses, mechanical rhythm, and urgent money pressure raise red flags; in real life, hang up and call back on a known number."
     },
     {
       id: "clone2",
@@ -62,32 +72,213 @@
       pitchVar: 22,
       breathGap: 18,
       harmonicWarmth: 29,
+      breathTag: "Zayıf nefes|Weak breath",
+      breathCue: "Nefes geçişleri çok kısa (%18) ve aniden kesiliyor.|Breath transitions are brief (18%) and cut off abruptly.",
+      rhythmTag: "Tekdüze ritim|Monotone rhythm",
+      rhythmCue: "Aceleci ama sabit ritim; doğal vurgu iniş-çıkışı zayıf.|Rushed yet rigid cadence with weak natural stress shifts.",
+      rhythmBars: [0.72, 0.74, 0.7, 0.68, 0.73, 0.71, 0.74, 0.69, 0.72, 0.73],
       spectrum: [0.15, 0.22, 0.76, 0.82, 0.84, 0.8, 0.22, 0.16, 0.64, 0.66, 0.1, 0.08],
-      clue: "Tekdüze ritim, robotik yüksek frekans izi ve aşırı aceleci teklif — dolandırıcı ses klonu!|Monotone rhythm, metallic high-band artifact and urgent bait — scam voice clone!"
+      clue: "Bu örnek kaydın bilinen kaynağı yapay ses klonudur. Zayıf nefes araları, tekdüze ritim ve aceleci ödül teklifi şüpheli ipuçlarıdır; kesin karar için kaynağı her zaman ayrıca doğrula.|This sample’s known source is an AI voice clone. Weak breath pauses, monotone rhythm, and an urgent prize offer are warning clues; always verify the source independently."
     }
   ];
 
   var audioCtx = null;
-  function playTone(freq, durSec, waveType) {
+  var activeNodes = [];
+  var activeTimers = [];
+  var playToken = 0;
+  var labMuted = false;
+
+  function isMuted() {
+    return !!labMuted || !!(typeof window !== "undefined" && window.U && window.U.settings && window.U.settings.mute);
+  }
+
+  function setMuted(flag) {
+    labMuted = !!flag;
+    if (labMuted) stopAudio();
+    return labMuted;
+  }
+
+  function getAudioState() {
+    return {
+      activeNodes: activeNodes.length,
+      activeTimers: activeTimers.length,
+      muted: isMuted(),
+      playToken: playToken
+    };
+  }
+
+  function ensureAudioCtx() {
+    if (typeof window === "undefined") return null;
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === "suspended") {
+      try { audioCtx.resume().catch(function () {}); } catch {}
+    }
+    return audioCtx;
+  }
+
+  function stopAudio(suspendCtx) {
+    playToken += 1;
+    while (activeTimers.length) {
+      clearTimeout(activeTimers.pop());
+    }
+    while (activeNodes.length) {
+      var entry = activeNodes.pop();
+      try {
+        if (entry.gain && entry.ctx) {
+          var t = entry.ctx.currentTime;
+          entry.gain.gain.cancelScheduledValues(t);
+          entry.gain.gain.setValueAtTime(0.0001, t);
+        }
+      } catch {}
+      try { entry.osc && entry.osc.stop(); } catch {}
+      try { entry.osc && entry.osc.disconnect(); } catch {}
+      try { entry.gain && entry.gain.disconnect(); } catch {}
+    }
+    if (suspendCtx && audioCtx && audioCtx.state === "running") {
+      try { audioCtx.suspend().catch(function () {}); } catch {}
+    }
+  }
+
+  function startOscillator(ctx, freq, startOffset, durSec, waveType, peakGain) {
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = waveType || "triangle";
+    osc.frequency.value = freq || 330;
+    var now = ctx.currentTime + (startOffset || 0);
+    var dur = durSec || 0.26;
+    var amp = peakGain || 0.14;
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(amp, now + Math.min(0.02, dur * 0.25));
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    var entry = { osc: osc, gain: gain, ctx: ctx };
+    activeNodes.push(entry);
+    osc.onended = function () {
+      var idx = activeNodes.indexOf(entry);
+      if (idx !== -1) activeNodes.splice(idx, 1);
+      try { osc.disconnect(); } catch {}
+      try { gain.disconnect(); } catch {}
+    };
+    osc.start(now);
+    osc.stop(now + dur + 0.02);
+    return entry;
+  }
+
+  function playTone(freq, durSec, waveType, opts) {
+    var keep = opts && opts.keepExisting;
+    if (!keep) stopAudio();
+    if (isMuted()) return false;
     try {
-      if (typeof window !== "undefined" && window.U && window.U.settings && window.U.settings.mute) return;
-      var Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return;
-      if (!audioCtx) audioCtx = new Ctx();
-      if (audioCtx.state === "suspended") audioCtx.resume().catch(function () {});
-      var osc = audioCtx.createOscillator();
-      var gain = audioCtx.createGain();
-      osc.type = waveType || "triangle";
-      osc.frequency.value = freq || 330;
-      var now = audioCtx.currentTime;
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.14, now + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + (durSec || 0.26));
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + (durSec || 0.26) + 0.02);
-    } catch {}
+      var ctx = ensureAudioCtx();
+      if (!ctx) return false;
+      startOscillator(ctx, freq, 0, durSec || 0.26, waveType || "triangle", (opts && opts.gain) || 0.14);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function playSequence(steps, onDone) {
+    stopAudio();
+    var token = playToken;
+    var list = Array.isArray(steps) ? steps : [];
+    list.forEach(function (step, idx) {
+      var id = setTimeout(function () {
+        var pos = activeTimers.indexOf(id);
+        if (pos !== -1) activeTimers.splice(pos, 1);
+        if (token !== playToken) return;
+        if (typeof step.onStep === "function") step.onStep(idx);
+        if (!isMuted()) {
+          try {
+            var ctx = ensureAudioCtx();
+            if (ctx) {
+              while (activeNodes.length) {
+                var prev = activeNodes.pop();
+                try { prev.osc && prev.osc.stop(); } catch {}
+                try { prev.osc && prev.osc.disconnect(); } catch {}
+                try { prev.gain && prev.gain.disconnect(); } catch {}
+              }
+              startOscillator(ctx, step.freq, 0, step.dur || 0.22, step.wave || "triangle", 0.13);
+            }
+          } catch {}
+        }
+        if (idx === list.length - 1 && typeof onDone === "function") {
+          var endId = setTimeout(function () {
+            var ep = activeTimers.indexOf(endId);
+            if (ep !== -1) activeTimers.splice(ep, 1);
+            if (token === playToken) onDone();
+          }, Math.round((step.dur || 0.22) * 1000) + 40);
+          activeTimers.push(endId);
+        }
+      }, step.delayMs || 0);
+      activeTimers.push(id);
+    });
+    return token;
+  }
+
+  function playFilterSample(lowCut, highCut, isRaw) {
+    stopAudio();
+    if (isMuted()) return false;
+    try {
+      var ctx = ensureAudioCtx();
+      if (!ctx) return false;
+      var lo = isRaw ? 0 : Math.max(0, Math.min(11, lowCut || 0));
+      var hi = isRaw ? 11 : Math.max(lo, Math.min(11, highCut !== undefined ? highCut : 11));
+      var rumblePassed = 0;
+      for (var r = 0; r <= 2; r++) if (r >= lo && r <= hi) rumblePassed++;
+      var hissPassed = 0;
+      for (var h = 9; h <= 11; h++) if (h >= lo && h <= hi) hissPassed++;
+      var melodyNotes = [
+        { freq: 329.6, band: 4, offset: 0.0 },
+        { freq: 392.0, band: 6, offset: 0.24 },
+        { freq: 440.0, band: 7, offset: 0.48 }
+      ];
+      melodyNotes.forEach(function (n) {
+        var inBand = n.band >= lo && n.band <= hi;
+        startOscillator(ctx, n.freq, n.offset, 0.22, "triangle", inBand ? 0.13 : 0.015);
+      });
+      if (rumblePassed > 0) {
+        var rAmp = 0.04 + (rumblePassed / 3) * 0.09;
+        startOscillator(ctx, 88, 0, 0.72, "sawtooth", rAmp);
+        startOscillator(ctx, 124, 0, 0.72, "sine", rAmp * 0.8);
+      }
+      if (hissPassed > 0) {
+        var hAmp = 0.02 + (hissPassed / 3) * 0.065;
+        startOscillator(ctx, 2680, 0, 0.72, "square", hAmp * 0.5);
+        startOscillator(ctx, 3520, 0, 0.72, "sawtooth", hAmp * 0.45);
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function getRegionEnergies(spectrum) {
+    var vals = Array.isArray(spectrum) && spectrum.length === 12 ? spectrum : new Array(12).fill(0);
+    var low = 0, mid = 0, high = 0;
+    var peakIdx = 0, peakVal = -1;
+    for (var i = 0; i < 12; i++) {
+      var v = vals[i] || 0;
+      if (i < 4) low += v;
+      else if (i < 8) mid += v;
+      else high += v;
+      if (v > peakVal) {
+        peakVal = v;
+        peakIdx = i;
+      }
+    }
+    var peakRegion = peakIdx < 4 ? "low" : peakIdx < 8 ? "mid" : "high";
+    return {
+      low: Math.round((low / 4) * 100),
+      mid: Math.round((mid / 4) * 100),
+      high: Math.round((high / 4) * 100),
+      peakIdx: peakIdx,
+      peakBand: peakIdx + 1,
+      peakRegion: peakRegion
+    };
   }
 
   function makeBandSpectrum(centerBand, harmonicStrength, noiseAmt, lowCut, highCut, seed) {
@@ -249,39 +440,39 @@
   var SND_MISSIONS = [
     [
       "Ses dağı|Sound mountain",
-      "En az 3 farklı ses kaynağını çal (Bas Davul, Piyano, Flüt, Kuş) ve pes ile tiz seslerin 3B spektrogram dağını nasıl değiştirdiğini keşfet.|Play at least 3 sound sources and see how low vs high pitches move peaks across the 3D spectrogram mountain.",
-      "Kalın (pes) bir davul sesi ile ince (tiz) bir kuş cıvıltısı 3B dağın hangi taraflarını yükseltti?|Which sides of the 3D mountain rose for a low drum vs a high bird chirp?",
-      "Enstrüman düğmelerine tek tek bas ve 3B çubukların soldan sağa nasıl kaydığını izle.|Tap each instrument button and watch the 3D crystal columns shift from left to right."
+      "Bas Davul, Piyano ve Flüt çalıp frekans dağılımında kalın, orta ve ince bölgelerin nasıl değiştiğini keşfet.|Play Bass Drum, Piano and Flute to see how low, mid and high regions shift on the frequency distribution.",
+      "Bas Davul, Piyano ve Flüt için en yüksek sütun hangi bölgede yükseldi?|For Bass Drum, Piano and Flute, which region held the tallest bar?",
+      "Bas Davul, Piyano ve Flüt düğmelerine tek tek basıp kalın, orta ve ince bölgeleri karşılaştır.|Tap Bass Drum, Piano and Flute and compare the low, mid and high regions."
     ],
     [
       "Komut tanı|Voice command",
-      "Asistana 'Başla!', 'Dur!' ve 'Zıpla!' komutlarını öğret, sonra eğitimde hiç görmediği 6 yeni test kaydında en az %80 test doğruluğuna ulaş.|Teach all 3 commands ('Start!', 'Stop!', 'Jump!'), then achieve at least 80% accuracy on 6 unseen test recordings.",
+      "Asistana 'Başla!', 'Dur!' ve 'Zıpla!' komutlarını öğret, sonra 6 yeni test kaydında beklenen ile tanınan komutu eşleştirip en az 5/6 doğruya ulaş.|Teach 'Start!', 'Stop!' and 'Jump!', then match expected vs recognized commands across 6 unseen clips to reach at least 5/6.",
       "Modelin tek bir kayıttaki güven puanı ile 6 yeni kayıttaki test doğruluğu neden aynı şey değildir?|Why is single-clip confidence not the same as overall accuracy across 6 unseen test clips?",
-      "Önce 3 komutu da öğret, ortam gürültüsünü incele ve '6 Yeni Test Kaydını Sına' düğmesiyle görmediği örnekleri test et.|First train all 3 commands, inspect the noise slider, then run 'Evaluate 6 Unseen Clips'."
+      "Önce 3 komutta da 'Öğretildi' işaretini gör, sonra '6 Yeni Test Kaydını Sına' ile beklenen ve tanınan komutları karşılaştır.|Ensure all 3 commands show 'Trained', then run 'Evaluate 6 Unseen Clips' and compare expected vs recognized."
     ],
     [
       "Gürültü filtresi|Noise filter",
-      "Rüzgâr uğultusu ve tiz cızırtı arasına saklanmış melodiyi kurtar! 3B bant filtresini ayarlayıp netliği %90+ yap.|Rescue the melody buried in low rumble and high hiss! Adjust the 3D band filter until clarity reaches 90%+.",
+      "Uğultu ve cızırtı arasına saklanmış melodiyi kurtar! 'Uğultuyu azalt' ve 'Cızırtıyı azalt' kaydırıcılarıyla netliği %90+ yap, aynı örneği önce/sonra dinle.|Rescue the melody from rumble and hiss! Use 'Reduce rumble' and 'Reduce hiss' to reach 90%+ clarity and compare before/after.",
       "Filtre penceresini aşırı daraltırsak gürültüyle birlikte neyi de kaybederiz?|If we narrow the filter window too much, what else do we accidentally erase besides noise?",
-      "Sol ve sağ kesim perdelerini dış gürültü bantlarını kesecek ama orta melodi bantlarını koruyacak biçimde dengele.|Balance the low and high filter curtains so outer noise bands drop while the middle melody stays intact."
+      "'Uğultuyu azalt' ve 'Cızırtıyı azalt' kaydırıcılarını orta bantları (4–9) koruyacak biçimde dengele.|Balance 'Reduce rumble' and 'Reduce hiss' so middle melody bands (4–9) stay intact."
     ],
     [
       "AI besteci|AI composer",
-      "Notalara basarak en az 6 notalık kendi örneğini ver, Markov zinciriyle AI besteciyi eğit ve yeni bir melodi bestelet!|Click at least 6 notes to teach the Markov AI composer, then let it compose a brand-new melody!",
-      "AI besteci senin hiç çalmadığın bir notadan sonra ne çalacağını nasıl tahmin etti?|How did the AI composer choose which note to play next?",
-      "Do-Re-Mi-Sol notalarına en az 6 kez bas, sonra 'AI Bestelesin!' düğmesine tıkla.|Tap at least 6 notes, then click 'Let AI Compose!'."
+      "Notalara basarak 6 notalık kendi dizini gir, 'Önceki notadan sonra hangi nota gelmiş?' tablosuna bak ve AI besteciden yeni devam üret!|Enter 6 notes for your own sequence, inspect 'Which note came after the previous note?' and let the AI compose a continuation!",
+      "AI besteci önceki notadan sonra hangi notayı seçeceğine nasıl karar verdi?|How did the AI composer choose which note follows the previous note?",
+      "6 nota sayacı dolana kadar en az 2 farklı notaya bas, sonra 'AI Bestelesin!' düğmesine tıkla.|Fill the 6-note counter using at least 2 different notes, then click 'Let AI Compose!'."
     ],
     [
       "Ses klonu|Voice clone",
-      "3 ses kaydının 3B frekans izlerini ve nefes boşluklarını incele; gerçek insan sesi ile AI ses klonu dolandırıcılığını ayırt et!|Inspect the 3D spectrum and breath gaps of 3 clips to separate a real human from AI voice-clone scams!",
-      "Bir ses klonunu şüpheli kılan en önemli ipuçları nelerdir?|What clues help expose a suspicious voice-clone scam?",
-      "Her 3 kaydı da inceleyip 'Gerçek' veya 'AI Klon' kararını ver.|Inspect all 3 clips and classify each as Real or AI Clone."
+      "3 örnek kayıtta nefes ve ritim ipuçlarını incele; tek bir ipucunun kesin kanıt olmadığını akılda tutarak her örnek için karar ver!|Inspect breath and rhythm clues in 3 sample clips and decide while remembering a single clue is never definitive proof!",
+      "Nefes ve ritim ipuçları neden tek başına kesin kanıt sayılmaz?|Why are breath and rhythm clues alone not definitive proof?",
+      "Her 3 örnekte nefes ve ritim ipuçlarını inceleyip kararını ver; yanıtın bu örnek kaydın bilinen kaynağı için geçerli olduğunu unutma.|Check breath and rhythm clues in all 3 clips and remember the answer applies only to each sample’s known source."
     ],
     [
-      "Akort düellosu|Noise duel",
-      "Aynı sesli komutu Temiz Oda ile Gürültülü Sınıf 3B spektrogramlarında yan yana yarıştır ve soruyu yanıtla.|Compare the same voice command side-by-side in a Quiet Room vs Noisy Classroom in 3D and answer the question.",
-      "Arka plan gürültüsü sesli asistanın güven puanını neden düşürdü?|Why did background classroom noise drop the assistant’s confidence score?",
-      "'İki ortamı 3B karşılaştır'a bas ve alttaki soruyu yanıtla.|Click 'Compare both in 3D' and answer the reflection question."
+      "Gürültü komutu değiştirir mi?|Does noise change the command?",
+      "Aynı 6 kaydı Sessiz Oda ile Gürültülü Sınıf ortamında yan yana eşleştir, hangi komutların değiştiğini incele ve soruyu yanıtla.|Match the same 6 clips side by side in a Quiet Room vs Noisy Classroom, inspect which commands changed, and answer the question.",
+      "Arka plan gürültüsü aynı 6 kayıtta bazı komutların tanınmasını neden değiştirdi?|Why did background noise change the recognized command on some of the same 6 clips?",
+      "'İki ortamı karşılaştır'a bas, değişen komutları incele ve alttaki soruyu yanıtla.|Click 'Compare both', inspect the changed commands, and answer the question below."
     ]
   ];
 
@@ -385,7 +576,7 @@
       "Gürültü filtresinde alt/üst kesim kaydırıcılarıyla melodiyi %90+ netliğe çıkarttırın.|Have students clean the noisy melody above 90% clarity with the band-pass sliders.",
       "AI bestecide öğrencilerin kendi 6+ notalık melodileriyle Markov geçişlerini üretmelerini sağlayın.|Let learners feed 6+ notes into the Markov AI composer and listen to its new tune.",
       "Ses klonunda 3 kaydı inceletip 'Acil para isteyen tanıdık ses' senaryosunda güvenli davranışı konuşun.|Inspect all 3 voice clips and discuss family safety rules against voice-clone scams.",
-      "Akort düellosunda temiz vs gürültülü sınıf farkını karşılaştırın.|Compare Quiet Room vs Noisy Classroom in Noise duel.",
+      "Gürültü komutu değiştirir mi? bölümünde aynı 6 kaydın temiz vs gürültülü sınıf sonuçlarını karşılaştırın.|Compare the same 6 clips in Quiet Room vs Noisy Classroom in 'Does noise change the command?'.",
       "Defter notu ve 12 soruluk kısa testle dersi kapatın.|Wrap up with journal notes and the 12-question quiz."
     ],
     variable: "Frekans bandı kesimi ve ortam gürültüsü düzeyi|Frequency filter cutoffs and background noise level",
@@ -421,6 +612,13 @@
     TEST_UTTERANCES: TEST_UTTERANCES,
     VOICE_CLONE_CASES: VOICE_CLONE_CASES,
     playTone: playTone,
+    stopAudio: stopAudio,
+    playSequence: playSequence,
+    playFilterSample: playFilterSample,
+    isMuted: isMuted,
+    setMuted: setMuted,
+    getAudioState: getAudioState,
+    getRegionEnergies: getRegionEnergies,
     makeBandSpectrum: makeBandSpectrum,
     applyAcousticNoise: applyAcousticNoise,
     evaluateDenoise: evaluateDenoise,
