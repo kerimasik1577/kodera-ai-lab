@@ -4285,7 +4285,7 @@ dialog.pop.k13slide{width:min(1000px,94vw)}
       },
       xor: {
         id: "xor",
-        name: "Çapraz XOR|Cross XOR",
+        name: "Çapraz renkler|Diagonal colours",
         desc: "Düz çizgiyle çözülemez! Gizli katman şarttır.|Impossible with one line! Requires a hidden layer.",
         data: xor
       },
@@ -4628,7 +4628,7 @@ dialog.pop.k13slide{width:min(1000px,94vw)}
     ],
     [
       "Gizli katman|Hidden layer",
-      "Aynı veri üzerinde önce tek çizgiyi (0 gizli katman), sonra yardımcı katmanlı ağı eğitip %90+ doğruluğa ulaş.|Train the single line (0 hidden layers) first, then the helper-layer network on the same data to reach 90%+ accuracy.",
+      "Aynı topları önce tek çizgiyle, sonra yardımcılarla ayır. En az %90 doğruluğa ulaş.|Sort the same balls with one line, then with helpers. Reach at least 90% accuracy.",
       "Tek çizgi nerede yetmedi?|Where did one straight line fall short?",
       "Önce tahminini seç, tek çizgiyi eğit; sonra yardımcı katmanlı ağı eğitip farklı karar verilen mor halkalı noktaları incele.|Pick your prediction, train the single line, then train the helper-layer net and inspect the purple-ringed disagreed points."
     ],
@@ -4640,21 +4640,21 @@ dialog.pop.k13slide{width:min(1000px,94vw)}
     ],
     [
       "Aşırı öğrenme|Overfitting",
-      "Gürültülü sınavda dev ağın (8+8) çalışma ve gerçek sınav (test) puanlarını karşılaştır. Ardından ağı sadeleştirerek (3 nöron) veya L2 açarak testte %90+ al.|Compare study vs unseen test scores on the noisy exam for the Huge net (8+8), then simplify to 3 neurons or enable L2 to reach 90%+ on test.",
-      "Çalışma puanı yüksek ama gerçek sınav puanı düşük kalan bir yapay beyin ne yapmış olabilir?|What happens when a neural net scores high on study examples yet drops on the real unseen exam?",
-      "Önce Dev beyin (8+8) ile eğitip çalışma ve test puanları arasındaki farkı gör; sonra 'Sade beyin (3 nöron)' seç veya 'Tepeyi yumuşat (L2)' açıp tekrar eğit.|Train the Huge net (8+8) first to inspect the train-vs-test gap, then switch to 'Simple (3)' or enable 'Smooth (L2)' and retrain."
+      "İki modeli aynı sınavda karşılaştır. Yeni toplarda en az %90 doğruluğa ulaş.|Compare two models on the same test. Reach at least 90% accuracy on unseen balls.",
+      "Yeni toplarda hangi model daha başarılı oldu?|Which model did better on new balls?",
+      "Dev beyni ve sade beyni sırayla eğit. Yeni toplarda doğru sayılarını karşılaştır.|Train Huge and Simple in turn. Compare correct counts on new balls."
     ],
     [
       "Kendi verim|My data",
-      "3B yüzeye tıklayarak kendi Mavi ve Mercan veri noktalarını yerleştir, katman mimarini seç ve özel yapay beynini %85+ doğruluğa eğit.|Click the 3D surface to plant your own Cyan and Coral data spheres, choose an architecture and train past 85% accuracy.",
-      "Kendi çizdiğin karmaşık bir desende gizli katman sayısını artırmak neyi değiştirdi?|How did adding hidden layers change learning on your own custom pattern?",
-      "En az 4 yeni nokta ekle (Mavi/Mercan fırçasıyla 3B yüzeye tıkla), sonra '60 adım eğit'e bas.|Place at least 4 custom points on the 3D surface, then press 'Train 60 epochs'."
+      "En az dört nokta ekle. İki renk de olsun. Eğit ve en az %85 doğruluğa ulaş.|Add at least four points. Include both colours. Train to at least 85% accuracy.",
+      "Noktaların yeri robotun kararını nasıl etkiledi?|How did the positions affect the robot’s decision?",
+      "Renk seçip nokta ekle, sonra “90 adım eğit”e bas.|Choose a colour, add points and press “Train 90 steps”."
     ],
     [
       "Ağ düellosu|Net duel",
-      "Aynı zorlu veri setinde Sığ (0 gizli katman) ve Derin (6+4 nöron) iki yapay beyni yan yana 3B yarıştır ve soruyu yanıtla.|Race a Shallow (0 hidden) vs Deep (6+4 neurons) neural network side-by-side in 3D on the same dataset and answer the question.",
-      "Aynı veri setinde katman derinliği kayıp eğrisini ve 3B karar dağını nasıl değiştirdi?|How did network depth change the loss curve and 3D decision mountain on the same dataset?",
-      "Veri setini (Halka veya Sarmal) seç, '120 adım yarıştır'a bas ve alttaki karşılaştırma sorusunu yanıtla.|Choose Ring or Spiral, press 'Race 120 epochs' and answer the comparison question below."
+      "İki robotu aynı toplarla yarıştır ve soruyu yanıtla.|Race two robots on the same balls and answer the question.",
+      "İki robotun çizdiği sınırlar nasıl farklıydı?|How did the robots’ boundaries differ?",
+      "Halka veya sarmal seç, yarışı başlat ve sonuçları karşılaştır.|Choose ring or spiral, start the race and compare results."
     ]
   ];
 
@@ -16795,7 +16795,6 @@ function nn3DStage({
   let NN = window.__KODERA_NN__;
   let probePt = sampleIdx >= 0 && data[sampleIdx] ? data[sampleIdx] : { x1: 0.45, x2: 0.35 };
   let liveOutPct = net && NN ? Math.round(NN.forward(net, probePt.x1, probePt.x2).prob * 100) : 50;
-  let hiddenCount = net && net.sizes.length > 2 ? net.sizes.slice(1, -1).reduce((a, b) => a + b, 0) : 0;
 
   x.useEffect(() => {
     let container = mountRef.current;
@@ -17319,6 +17318,7 @@ function nn3DStage({
           let wrong = (pred >= 0.5 ? 1 : 0) !== pt.y;
 
           let sp = new E3(sphereGeo, pt.y === 1 ? cyanPtMat : coralPtMat);
+          if (pt.student) sp.scale.setScalar(1.35);
           sp.position.set(wx, wy, wz);
           sp.castShadow = !0;
           pointsRoot.add(sp);
@@ -17719,18 +17719,12 @@ function nn3DStage({
                 W.jsxs("span", {
                   ref: labelHidRef,
                   className: "nn3DTag tagHid",
-                  children: [
-                    W.jsx("b", { children: G("2. Gizli Beyin|2. Hidden Brain") }),
-                    " ",
-                    hiddenCount,
-                    " ",
-                    G("nöron|neurons")
-                  ]
+                  children: G("2. Yardımcılar|2. Helpers")
                 }),
                 W.jsxs("span", {
                   ref: labelOutRef,
                   className: "nn3DTag tagOut",
-                  children: [W.jsx("b", { children: G("Karar|Decision") }), " %", liveOutPct]
+                  children: [W.jsx("b", { children: G("Mavi|Blue") }), " ", nnPct(liveOutPct)]
                 }),
                 W.jsxs("span", {
                   ref: labelHillRef,
@@ -17950,6 +17944,35 @@ function nnVisualGuide({ showPrev = !1, showDiff = !1 } = {}) {
 }
 
 // Tab 0 · İlk nöron (Core Mission 1: Clean First View + Dashed Previous Line + Collapsible Math)
+function nnDetails(content, title = "Teknik ayrıntılar|Technical details") {
+  return x.createElement("details", { className: "nnHowDetails" },
+    x.createElement("summary", null, k7LabText(title)),
+    x.createElement("div", { className: "socFlow nnHowBody" }, ...content));
+}
+
+function nnColour(y) {
+  return k7LabText(y ? "Mavi|Blue" : "Mercan|Coral");
+}
+
+function nnPct(p) {
+  return k7LabText("%" + p + "|" + p + "%");
+}
+
+function nnProbabilityChange({ trueY, probBefore, probAfter }) {
+  if (trueY == null || probBefore == null || probAfter == null) return "";
+  const a = trueY ? probBefore : 100 - probBefore;
+  const b = trueY ? probAfter : 100 - probAfter;
+  const change = b > a ? "arttı|increased" : b < a ? "azaldı|decreased" : "aynı görünüyor|looks unchanged";
+  return nnColour(trueY) + k7LabText(" olasılığı | probability ") + k7LabText(change) + " · " + nnPct(a) + " → " + nnPct(b);
+}
+
+function nnFirstScores({ initCorrect, manualCorrect, trainedCorrect, total }) {
+  return [["Başlangıç|Initial", initCorrect], ["Elle ayardan sonra|After manual changes", manualCorrect],
+    ["Eğitimden sonra|After training", trainedCorrect]].map(([label, value]) =>
+      k7LabText(label) + " · " + (value == null ? "—" : value + "/" + total + " (" + nnPct(Math.round(value * 100 / total)) + ")")
+  );
+}
+
 function nnFirstTab({ s, u, go }) {
   let NN = window.__KODERA_NN__;
   let data = NN.DATASETS.linear.data;
@@ -17964,8 +17987,8 @@ function nnFirstTab({ s, u, go }) {
 
   let [net, setNet] = x.useState(makeInitialNet);
   let [prevNet, setPrevNet] = x.useState(null);
-  let [prevCorrect, setPrevCorrect] = x.useState(null);
   let [wave, setWave] = x.useState({ id: 0, kind: "forward" });
+  const [manualCorrect, setManualCorrect] = x.useState(null);
   let [touched, setTouched] = x.useState(!1);
   let [sessionSteps, setSessionSteps] = x.useState(0);
   let [viewChanged, setViewChanged] = x.useState(!1);
@@ -17974,13 +17997,13 @@ function nnFirstTab({ s, u, go }) {
   let evalNow = NN.evaluate(net, data);
   let wrongCount = evalNow.total - evalNow.correct;
   let initCorrect = x.useMemo(() => NN.evaluate(makeInitialNet(), data).correct, []);
+  const scores = { initCorrect, total: evalNow.total, manualCorrect, trainedCorrect: sessionSteps ? evalNow.correct : null };
   typeof k9UseLive === "function" && k9UseLive("brain", 0, {
     epochs: net.epoch,
     sessionSteps: sessionSteps,
     acc: evalNow.acc,
     correct: evalNow.correct,
-    total: evalNow.total,
-    initCorrect: initCorrect,
+    ...scores,
     touched: touched
   });
   let w1 = net.layers[0].W[0][0];
@@ -17993,6 +18016,9 @@ function nnFirstTab({ s, u, go }) {
     cloned.layers[0].W[0][1] = Math.max(-4, Math.min(4, +nextW2.toFixed(2)));
     cloned.layers[0].b[0] = Math.max(-3, Math.min(3, +nextB.toFixed(2)));
     let ev = NN.evaluate(cloned, data);
+    setManualCorrect(ev.correct);
+    setSessionSteps(0);
+    setPrevNet(null);
     setNet(cloned);
     setTouched(!0);
     setWave(w => ({ id: w.id + 1, kind: "forward" }));
@@ -18020,7 +18046,6 @@ function nnFirstTab({ s, u, go }) {
   function runTrain(steps) {
     let beforeEv = NN.evaluate(net, data);
     setPrevNet(NN.cloneNetwork(net));
-    setPrevCorrect(beforeEv.correct);
     let res = NN.trainEpochs(net, data, steps, { lr: 0.12 });
     setNet(res.net);
     setTouched(!0);
@@ -18037,8 +18062,8 @@ function nnFirstTab({ s, u, go }) {
 
   function resetNeuron() {
     setNet(makeInitialNet());
+    setManualCorrect(null);
     setPrevNet(null);
-    setPrevCorrect(null);
     setTouched(!1);
     setSessionSteps(0);
   }
@@ -18147,16 +18172,10 @@ function nnFirstTab({ s, u, go }) {
                   W.jsx("button", { type: "button", onClick: () => nudgeLine("down"), children: k7LabText("↓ Aşağı kaydır|↓ Shift down") })
                 ]
               }),
-              prevNet &&
-                W.jsx(q, {
-                  type: evalNow.acc >= 90 ? "good" : "warn",
-                  children: k7LabText(
-                    "Kesik çizgi önceki çizgiyi gösteriyor. Robot hatalara bakarak çizgiyi kaydırdı: " +
-                      prevCorrect + "/" + evalNow.total + " → " + evalNow.correct + "/" + evalNow.total + " (%" + evalNow.acc + ").|" +
-                      "The dashed line shows the previous boundary. Looking at its errors, the robot moved the line: " +
-                      prevCorrect + "/" + evalNow.total + " → " + evalNow.correct + "/" + evalNow.total + " (" + evalNow.acc + "%)."
-                  )
-                }),
+              W.jsx("div", {
+                className: "socFlow", "aria-live": "polite",
+                children: nnFirstScores(scores).map((text, i) => W.jsx("b", { children: text }, i))
+              }),
               W.jsxs("details", {
                 className: "nnHowDetails",
                 children: [
@@ -18273,9 +18292,9 @@ function nnLayersTab({ s, u, go }) {
   let [expanded, setExpanded] = x.useState(!1);
 
   let archDefs = [
-    { label: "Tek çizgi (0 gizli katman) [2→1]|Single line (0 hidden) [2→1]", sizes: [2, 1] },
-    { label: "Yardımcı katman (1 gizli katman · 6 nöron) [2→6→1]|Helper layer (1 hidden · 6 neurons) [2→6→1]", sizes: [2, 6, 1] },
-    { label: "2 yardımcı katman (Derin ağ) [2→6→4→1]|2 helper layers (Deep) [2→6→4→1]", sizes: [2, 6, 4, 1] }
+    { label: "Tek çizgiyle ayır|Separate with one line", sizes: [2, 1] },
+    { label: "Yardımcılarla ayır|Separate with helpers", sizes: [2, 6, 1] },
+    { label: "Daha fazla yardımcı kullan|Use more helpers", sizes: [2, 6, 4, 1] }
   ];
 
   let [net, setNet] = x.useState(() => NN.createNetwork([2, 1], "tanh", 22));
@@ -18290,6 +18309,7 @@ function nnLayersTab({ s, u, go }) {
   let data = NN.DATASETS[dsKey].data;
   let evalNow = NN.evaluate(net, data);
   typeof k9UseLive === "function" && k9UseLive("brain", 1, {
+    trained: net.epoch > 0,
     predicted: predict !== null,
     archIdx: archIdx,
     flatBest: flatBest,
@@ -18310,8 +18330,8 @@ function nnLayersTab({ s, u, go }) {
         out.push({
           idx: i,
           pt: pt,
-          flatPct: Math.round(pF * 100),
-          deepPct: Math.round(pD * 100),
+          flatY: cF,
+          deepY: cD,
           flatOk: cF === pt.y,
           deepOk: cD === pt.y
         });
@@ -18329,6 +18349,7 @@ function nnLayersTab({ s, u, go }) {
     setArchIdx(idx);
     if (nextDs && nextDs !== dsKey) {
       setDsKey(nextDs);
+      setPredict(null);
       setFlatNet(null);
       setDeepNet(null);
       setFlatBest(null);
@@ -18348,7 +18369,7 @@ function nnLayersTab({ s, u, go }) {
       setFlatBest(res.train.acc);
       setFlatNet(res.net);
     } else {
-      setDeepBest(prev => Math.max(prev || 0, res.train.acc));
+      setDeepBest(res.train.acc);
       setDeepNet(res.net);
       setFocusPos(0);
     }
@@ -18365,12 +18386,12 @@ function nnLayersTab({ s, u, go }) {
 
   let story =
     archIdx === 0
-      ? "Tek çizgi (0 gizli katman) bükülemez — aynı veride önce tek çizgiyi eğitip nerede tıkandığını gör!|A single line (0 hidden) cannot bend — train it first on this data to see where it stalls!"
+      ? "Tek çizgiyi eğit. İki rengi ayırabildi mi?|Train the single line. Could it separate the two colours?"
       : diffPoints.length
       ? "Mor halkalı " + diffPoints.length + " noktada tek çizgi ile yardımcı katman farklı karar verdi; kesik çizgi tek çizginin yetmediği yeri gösteriyor!|" + diffPoints.length + " purple-ringed points got different calls from the single line vs helper layer; the dashed line marks where one line fell short!"
       : evalNow.acc >= 90
       ? "Yardımcı katman yüzeyi bükerek %" + evalNow.acc + " doğruluğa ulaştı! Tek çizgiyi de aynı veride eğitip farklı karar noktalarını kıyaslayabilirsin.|The helper layer bent the boundary to " + evalNow.acc + "%! Train the single line on this same data too to compare disagreed points."
-      : "Şimdi '100 adım eğit'e bas ve yardımcı katmanın aynı veriyi nasıl ayırdığını izle!|Now press 'Train 100 steps' and watch the helper layer separate the same data!";
+      : "Yardımcıları eğit. Aynı topları nasıl ayırdıklarını izle.|Train the helpers. Watch how they sort the same balls.";
 
   return W.jsxs(K8Split, {
     className: "nnMainGrid" + (expanded ? " expanded" : ""),
@@ -18462,14 +18483,14 @@ function nnLayersTab({ s, u, go }) {
                             W.jsx("span", {
                               children:
                                 k7LabText("Top #|Ball #") + (focusedDiff.idx + 1) + " · " +
-                                (focusedDiff.pt.y === 1 ? k7LabText("Gerçek: Mavi|True: Cyan") : k7LabText("Gerçek: Mercan|True: Coral"))
+                                (focusedDiff.pt.y === 1 ? k7LabText("Gerçek: Mavi|True: Blue") : k7LabText("Gerçek: Mercan|True: Coral"))
                             }),
                             W.jsx("span", {
                               children:
-                                k7LabText("Tek çizgi|1 line") + ": " + (focusedDiff.flatOk ? k7LabText("Doğru|Right") : k7LabText("Yanlış|Wrong")) +
-                                " (%" + focusedDiff.flatPct + ") · " +
-                                k7LabText("Yardımcı katman|Helper") + ": " + (focusedDiff.deepOk ? k7LabText("Doğru|Right") : k7LabText("Yanlış|Wrong")) +
-                                " (%" + focusedDiff.deepPct + ")"
+                                k7LabText("Tek çizginin tahmini|Line prediction") + ": " + nnColour(focusedDiff.flatY) +
+                                (focusedDiff.flatOk ? k7LabText(" (doğru)| (right)") : k7LabText(" (yanlış)| (wrong)")) + " · " +
+                                k7LabText("Yardımcıların tahmini|Helpers predict") + ": " + nnColour(focusedDiff.deepY) +
+                                (focusedDiff.deepOk ? k7LabText(" (doğru)| (right)") : k7LabText(" (yanlış)| (wrong)"))
                             })
                           ]
                         }),
@@ -18508,6 +18529,7 @@ function nnLayersTab({ s, u, go }) {
           W.jsx("h3", { children: k7LabText("1. Önce tahmin et|1. Make a guess") }),
           W.jsx("p", {
             children: k7LabText(
+              dsKey === "ring" ? "Ortadaki topları çevresindeki halkadan tek düz çizgiyle ayırabilir misin?|Can a single straight line separate the centre from the outer ring?" :
               "Tek bir düz çizgi çizerek çapraz duran Mavi ve Mercan köşeleri ayırabilir misin?|Can you separate opposite Cyan and Coral corners using only one straight line?"
             )
           }),
@@ -18548,28 +18570,29 @@ function nnLayersTab({ s, u, go }) {
               )
             )
           }),
+          nnDetails([k7LabText("Ağ yapısı|Network shape") + ": " + archDefs[archIdx].sizes.join(" → ")]),
           W.jsxs("button", {
             type: "button",
             className: "accent wide",
             onClick: trainCurrent,
-            children: [W.jsx(ba, {}), k7LabText("100 adım eğit|Train 100 steps")]
+            children: [W.jsx(ba, {}), k7LabText(archIdx === 2 ? "120 adım eğit|Train 120 steps" : "100 adım eğit|Train 100 steps")]
           }),
           archIdx === 0 &&
             flatBest !== null &&
             W.jsx(q, {
               type: "warn",
               children: k7LabText(
-                "Tek çizgi %" + flatBest + "'de kaldı! Şimdi 'Yardımcı katman (1 gizli katman · 6 nöron)' seçeneğine geçip aynı veride tekrar eğit.|Single line stalled at " + flatBest + "%! Now pick 'Helper layer (1 hidden · 6 neurons)' and train on the same data."
+                "Tek çizgi %" + flatBest + " doğru ayırdı. Şimdi “Yardımcılarla ayır”ı seç ve tekrar eğit.|One line scored " + flatBest + "%. Choose “Separate with helpers” and train again."
               )
             }),
-          deepBest !== null &&
-            deepBest >= 90 &&
+          archIdx > 0 && net.epoch > 0 &&
+            evalNow.acc >= 90 &&
             W.jsx(q, {
               type: "good",
               children: k7LabText(
-                "Harika! Yardımcı katman aynı veride %" + deepBest + " doğruluğa ulaştı." +
+                "Harika! Yardımcı katman aynı veride %" + evalNow.acc + " doğruluğa ulaştı." +
                   (diffPoints.length ? " Mor halkalı " + diffPoints.length + " noktada tek çizginin yetmediği yeri görebilirsin." : "") +
-                  "|Awesome! The helper layer reached " + deepBest + "% on the same data." +
+                  "|Awesome! The helper layer reached " + evalNow.acc + "% on the same data." +
                   (diffPoints.length ? " Check the " + diffPoints.length + " purple-ringed points where one line fell short." : "")
               )
             }),
@@ -18607,6 +18630,7 @@ function nnBackpropTab({ s, u, go }) {
   let activeReport = report && report.sampleIdx === sampleIdx ? report : null;
 
   typeof k9UseLive === "function" && k9UseLive("brain", 2, {
+    trueY: sample.y,
     stage: stage,
     bpCount: bpCount,
     lossBefore: report ? report.lossBefore : null,
@@ -18650,7 +18674,7 @@ function nnBackpropTab({ s, u, go }) {
     let nextCount = bpCount + 1;
     setBpCount(nextCount);
     setCycles(prev => [
-      ...prev.slice(-3),
+      ...prev.slice(-1),
       {
         num: nextCount,
         sampleIdx: sampleIdx,
@@ -18690,9 +18714,11 @@ function nnBackpropTab({ s, u, go }) {
     stage === "backprop" && activeReport && activeReport.worsened
       ? "Büyük düzeltme adımı dengeyi bozdu! Adım çok büyük olduğunda tahminler savrulup genel hata artabilir.|That large step upset the balance! When a step is too big, predictions overshoot and overall error can worsen."
       : stage === "backprop"
-      ? "Hata geriye aktı ve bağlantılar güncellendi! Aynı topta 'Tahmin et → Hatayı düzelt' döngüsünü bir kez daha tekrarla.|The error flowed backward and updated the links! Repeat the 'Predict → Fix error' cycle once more."
+      ? bpCount < 2
+        ? "Bir kez daha tahmin et ve hatayı düzelt.|Predict and fix the error once more."
+        : "İki döngü tamamlandı. Gerçek rengin olasılığı nasıl değişti?|Two cycles complete. How did the probability of the true colour change?"
       : stage === "forward"
-      ? "Tahmin yapıldı (%" + livePct + " Mavi)! Şimdi '2. Geri yayılım (Hatayı düzelt)' düğmesine bas ve yeni tahmini yan yana karşılaştır.|Prediction made (" + livePct + "% Cyan)! Now click '2. Backprop (Fix error)' and compare the new guess side by side."
+      ? "Tahmin hazır. Şimdi “Hatayı düzelt”e bas.|Prediction ready. Press “Fix error”."
       : "Aynı top için 'Tahmin et → Hatayı düzelt' döngüsünü iki kez çalıştır; gerçek renk, önceki ve yeni tahmini yan yana izle!|Run the 'Predict → Fix error' loop twice on the same ball and compare true colour, previous guess and new guess side by side!";
 
   return W.jsxs(K8Split, {
@@ -18713,7 +18739,7 @@ function nnBackpropTab({ s, u, go }) {
               stage === "backprop"
                 ? k7LabText("Hatayı düzelt · Döngü #|Fix error · Cycle #") + bpCount
                 : stage === "forward"
-                ? k7LabText("Tahmin et · %|Predict · ") + livePct + (U.settings.lang ? "%" : "")
+                ? nnColour(sample.y) + " " + nnPct(sample.y ? livePct : 100 - livePct)
                 : k7LabText("Seçili top #|Selected ball #") + (sampleIdx + 1),
             storyText: story,
             onPointClick: idx => {
@@ -18735,6 +18761,7 @@ function nnBackpropTab({ s, u, go }) {
               W.jsxs("button", {
                 type: "button",
                 className: "accent",
+                disabled: stage !== "forward",
                 onClick: doBackprop,
                 children: [W.jsx(N, {}), k7LabText("2. Geri yayılım (Hatayı düzelt)|2. Backprop (Fix error)")]
               }),
@@ -18768,54 +18795,21 @@ function nnBackpropTab({ s, u, go }) {
             ]
           }),
           W.jsxs("div", {
-            className: "nnCompare3",
+            className: "nnCompare3 nnProbabilities", "aria-live": "polite",
             children: [
-              W.jsxs("div", {
-                className: "rlStatCard",
-                children: [
-                  W.jsx("small", { children: k7LabText("Gerçek renk|True colour") }),
-                  W.jsxs("strong", {
-                    children: [
-                      W.jsx("i", { className: "rlDot " + (sample.y === 1 ? "dotCyan" : "dotCoral") }),
-                      " ",
-                      sample.y === 1 ? k7LabText("Mavi|Cyan") : k7LabText("Mercan|Coral")
-                    ]
-                  }),
-                  W.jsx("span", { children: k7LabText("Hedef|Goal") + ": %" + (sample.y === 1 ? "100" : "0") + " " + k7LabText("Mavi|Cyan") })
-                ]
-              }),
-              W.jsxs("div", {
-                className: "rlStatCard",
-                children: [
-                  W.jsx("small", { children: k7LabText("Önceki tahmin|Previous guess") }),
-                  W.jsx("strong", {
-                    children: "%" + (activeReport ? activeReport.probBefore : livePct) + " " + k7LabText("Mavi|Cyan")
-                  }),
-                  W.jsx("span", {
-                    children: activeReport
-                      ? k7LabText("Hata|Error") + ": " + activeReport.lossBefore
-                      : stage === "forward"
-                      ? k7LabText("Tahmin hazır|Guess ready")
-                      : k7LabText("Başlangıç|Start")
-                  })
-                ]
-              }),
-              W.jsxs("div", {
-                className: "rlStatCard",
-                children: [
-                  W.jsx("small", { children: k7LabText("Yeni tahmin|New guess") }),
-                  W.jsx("strong", {
-                    children: activeReport ? "%" + activeReport.probAfter + " " + k7LabText("Mavi|Cyan") : "—"
-                  }),
-                  W.jsx("span", {
-                    children: activeReport
-                      ? k7LabText("Hata|Error") + ": " + activeReport.lossAfter
-                      : k7LabText("Düzeltmeye bas|Press Fix error")
-                  })
-                ]
-              })
+              W.jsxs("div", { className: "rlStatCard", children: [
+                W.jsx("small", { children: k7LabText("Gerçek renk|True colour") }),
+                W.jsx("strong", { children: nnColour(sample.y) })
+              ] }),
+              ...[activeReport ? activeReport.probBefore : livePct, activeReport?.probAfter].map((blue, i) =>
+                x.createElement("div", { className: "rlStatCard", key: i },
+                  x.createElement("small", null, k7LabText(i ? "Yeni tahmin|New guess" : "Önceki tahmin|Previous guess")),
+                  ...[1, 0].map(y => x.createElement(y === sample.y ? "b" : "span", { key: y },
+                    nnColour(y) + " " + (blue == null ? "—" : nnPct(y ? blue : 100 - blue)))))
+              )
             ]
           }),
+          W.jsx("small", { children: k7LabText("Bu yüzdeler tek bir topun renk olasılıkları. Doğruluk ise tüm toplarda doğru tahminlerin oranı.|These are colour probabilities for one ball. Accuracy is the share of correct guesses across all balls.") }),
           W.jsx("h3", { children: k7LabText("Tahmin et → Hatayı düzelt (2 döngü)|Predict → Fix error (2 cycles)") }),
           W.jsx("div", {
             className: "nnCycleGrid",
@@ -18829,10 +18823,10 @@ function nnBackpropTab({ s, u, go }) {
                     W.jsxs("div", {
                       className: "line spread",
                       children: [
-                        W.jsx("b", { children: (idx + 1) + ". " + k7LabText("Döngü|Cycle") }),
+                        W.jsx("b", { children: (cy?.num ?? idx + 1) + ". " + k7LabText("Döngü|Cycle") }),
                         W.jsx("small", {
                           children: cy
-                            ? (cy.worsened ? k7LabText("Kötüleşti!|Worsened!") : k7LabText("Tamam|Done"))
+                            ? k7LabText("Top #|Ball #") + (cy.sampleIdx + 1)
                             : idx === cycles.length
                             ? (stage === "forward" ? k7LabText("Şimdi düzelt|Fix now") : k7LabText("Tahmin et|Predict"))
                             : k7LabText("Bekliyor|Waiting")
@@ -18841,9 +18835,7 @@ function nnBackpropTab({ s, u, go }) {
                     }),
                     cy
                       ? W.jsx("small", {
-                          children:
-                            "%" + cy.probBefore + " → %" + cy.probAfter + " · " +
-                            k7LabText("Hata|Error") + " " + cy.lossBefore + " → " + cy.lossAfter
+                          children: nnProbabilityChange(cy)
                         })
                       : W.jsx("small", { children: k7LabText("1. Tahmin et → 2. Hatayı düzelt|1. Predict → 2. Fix error") })
                   ]
@@ -18879,55 +18871,36 @@ function nnBackpropTab({ s, u, go }) {
                 children: [
                   W.jsx(q, {
                     type: activeReport.worsened ? "warn" : "good",
-                    children: activeReport.sampleWorse
-                      ? k7LabText(
-                          "Büyük adım hedefi aştı ve tahmin kötüleşti! Bu topta hata " +
-                            activeReport.lossBefore + " → " + activeReport.lossAfter +
-                            " yükseldi. Daha küçük bir düzeltme adımı dene.|The big step overshot and worsened the prediction! Error on this ball rose " +
-                            activeReport.lossBefore + " → " + activeReport.lossAfter +
-                            ". Try a smaller step."
-                        )
-                      : activeReport.worsened
-                      ? k7LabText(
-                          "Büyük adım dengeyi bozdu! Bu top %" + activeReport.probBefore + " → %" + activeReport.probAfter +
-                            " yaklaşsa da diğer toplarda genel hata kötüleşti (" +
-                            activeReport.overallLossBefore.toFixed(2) + " → " + activeReport.overallLossAfter.toFixed(2) +
-                            ", genel doğru: %" + activeReport.overallAccBefore + " → %" + activeReport.overallAccAfter +
-                            "). Daha dengeli bir düzeltme adımı seç!|That large step hurt overall accuracy! Even though this ball moved " +
-                            activeReport.probBefore + "% → " + activeReport.probAfter + "%, overall error worsened (" +
-                            activeReport.overallLossBefore.toFixed(2) + " → " + activeReport.overallLossAfter.toFixed(2) +
-                            "). Pick a steadier step!"
-                        )
-                      : k7LabText(
-                          "Düzeltme işe yaradı! Bu topun tahmini %" + activeReport.probBefore + " → %" + activeReport.probAfter +
-                            " oldu, hata " + activeReport.lossBefore + " → " + activeReport.lossAfter +
-                            " düştü.|Fix worked! Prediction moved " + activeReport.probBefore + "% → " + activeReport.probAfter +
-                            "% and error dropped " + activeReport.lossBefore + " → " + activeReport.lossAfter + "."
-                        )
+                    children: nnProbabilityChange(activeReport) + (activeReport.worsened
+                      ? k7LabText(". Daha küçük bir adım dene. Büyük adımlar diğer toplardaki tahminleri bozabilir.|. Try a smaller step. Large steps may hurt predictions on other balls.") : "")
                   }),
-                  W.jsx("small", { children: k7LabText("En çok güncellenen bağlantılar:|Most updated connections:") }),
-                  W.jsx("div", {
-                    className: "nnDeltaList",
-                    children: activeReport.topChanges.map((ch, idx) =>
-                      W.jsxs(
-                        "div",
-                        {
-                          className: "nnDeltaRow",
-                          children: [
-                            W.jsx("span", {
-                              children:
-                                k7LabText("Katman|Layer") + " " + (ch.layer + 1) + " · N" + (ch.from + 1) + "→N" + (ch.to + 1)
-                            }),
-                            W.jsx("b", {
-                              className: ch.delta >= 0 ? "pos" : "neg",
-                              children: ch.before + " → " + ch.after + " (" + (ch.delta >= 0 ? "+" : "") + ch.delta + ")"
-                            })
-                          ]
-                        },
-                        idx
+                  nnDetails([
+                    W.jsx("small", { children: k7LabText("Bu topun kaybı|Loss on this ball") + ": " + activeReport.lossBefore + " → " + activeReport.lossAfter }),
+                    W.jsx("small", { children: k7LabText("Genel kayıp|Overall loss") + ": " + activeReport.overallLossBefore.toFixed(2) + " → " + activeReport.overallLossAfter.toFixed(2) }),
+                    W.jsx("small", { children: k7LabText("En çok güncellenen bağlantılar:|Most updated connections:") }),
+                    W.jsx("div", {
+                      className: "nnDeltaList",
+                      children: activeReport.topChanges.map((ch, idx) =>
+                        W.jsxs(
+                          "div",
+                          {
+                            className: "nnDeltaRow",
+                            children: [
+                              W.jsx("span", {
+                                children:
+                                  k7LabText("Katman|Layer") + " " + (ch.layer + 1) + " · N" + (ch.from + 1) + "→N" + (ch.to + 1)
+                              }),
+                              W.jsx("b", {
+                                className: ch.delta >= 0 ? "pos" : "neg",
+                                children: ch.before + " → " + ch.after + " (" + (ch.delta >= 0 ? "+" : "") + ch.delta + ")"
+                              })
+                            ]
+                          },
+                          idx
+                        )
                       )
-                    )
-                  })
+                    })
+                  ])
                 ]
               })
             : W.jsx(q, {
@@ -18965,15 +18938,17 @@ function nnOverfitTab({ s, u, go }) {
   let [viewSet, setViewSet] = x.useState("both"); // "train" | "test" | "both"
   let [net, setNet] = x.useState(() => NN.createNetwork([2, 8, 8, 1], "tanh", 55));
   let [wave, setWave] = x.useState({ id: 0, kind: "forward" });
-  let [res, setRes] = x.useState(null);
-  let [compareRuns, setCompareRuns] = x.useState({ huge: null, small: null });
-  let [seenModes, setSeenModes] = x.useState(() => new Set());
+  const [compareRuns, setCompareRuns] = x.useState([]);
+  const res = compareRuns.at(-1);
+  const compared = compareRuns.length === 2;
   let [sawGap, setSawGap] = x.useState(!1);
   let [expanded, setExpanded] = x.useState(!1);
   typeof k9UseLive === "function" && k9UseLive("brain", 3, {
+    lastModel: res?.modelSize, lastL2: res?.l2On, sawGap,
+    pending: !!res && (res.modelSize !== modelSize || res.l2On !== l2On),
     modelSize: modelSize,
     l2On: l2On,
-    seenCount: seenModes.size,
+    seenCount: compareRuns.length,
     lastTrainAcc: res ? res.train.acc : null,
     lastTestAcc: res ? res.test.acc : null,
     testCorrect: res ? res.test.correct : null,
@@ -18990,9 +18965,8 @@ function nnOverfitTab({ s, u, go }) {
   }
 
   function runLabel(key, l2) {
-    if (key === "huge") return l2 ? k7LabText("8+8 ağ (L2 yumuşatma)|8+8 net (L2 smooth)") : k7LabText("8+8 ağ|8+8 net");
-    if (key === "simple") return k7LabText("Küçük ağ (3 nöron)|Small net (3 neurons)") + (l2 ? " + L2" : "");
-    return k7LabText("Küçük ağ (Tek nöron)|Small net (1 neuron)") + (l2 ? " + L2" : "");
+    const name = key === "huge" ? "Dev beyin|Huge" : key === "simple" ? "Sade beyin|Simple" : "Tek nöron|Single";
+    return k7LabText(name) + (l2 ? k7LabText(" (yumuşatılmış)| (smoothed)") : "");
   }
 
   function runExperiment() {
@@ -19003,48 +18977,34 @@ function nnOverfitTab({ s, u, go }) {
       testData: testData
     });
     setNet(trained.net);
-    setRes(trained);
     setWave(w => ({ id: w.id + 1, kind: "backprop" }));
 
-    let entry = {
-      label: runLabel(modelSize, l2On),
-      train: trained.train,
-      test: trained.test
-    };
-    setCompareRuns(prev => ({
-      huge: modelSize === "huge" && !l2On ? entry : prev.huge,
-      small: modelSize !== "huge" || l2On ? entry : prev.small
-    }));
-
-    let cfgKey = modelSize + (l2On ? "_l2" : "_raw");
-    let nextSeen = new Set(seenModes);
-    nextSeen.add(cfgKey);
-    setSeenModes(nextSeen);
+    const key = modelSize + (l2On ? "_l2" : "_raw");
+    const entry = { key, modelSize, l2On, train: trained.train, test: trained.test };
+    const nextRuns = [...compareRuns.filter(run => run.key !== key).slice(-1), entry];
+    setCompareRuns(nextRuns);
     let hasGap = trained.train.acc - trained.test.acc >= 10 || trained.test.acc < 90;
     let nextSawGap = sawGap || hasGap;
     setSawGap(nextSawGap);
 
-    let solved = trained.test.acc >= 90 && (nextSeen.size >= 2 || nextSawGap);
+    let solved = trained.test.acc >= 90 && (nextRuns.length >= 2 || nextSawGap);
     let patch = {
       epochs: (s.epochs || 0) + 260,
       testAcc: Math.max(s.testAcc || 0, trained.test.acc)
     };
     if (solved) patch.overfitFixed = !0;
-    if (nextSeen.size > 1) k9Check(s, 3, solved);
+    if (nextRuns.length > 1) k9Check(s, 3, solved);
     u(patch, "nnOverfit", solved ? 3 : null, "train %" + trained.train.acc + " / test %" + trained.test.acc);
   }
 
-  let story = !res
-    ? "Aynı veri ayrımında 32 çalıştığı örnek (8'i hatalı etiketli) ve 32 ilk kez gördüğü örnek var. Önce 8+8 ağı, sonra küçük ağı eğitip karşılaştır!|Same split: 32 studied examples (8 mislabeled) and 32 seen for the first time. Train the 8+8 net first, then the small net!"
-    : res.test.acc >= 90 && seenModes.size >= 2
-    ? "Öğrendi! İlk kez gördüklerinde " + res.test.correct + "/" + res.test.total + " (%" + res.test.acc + ") doğru yaptı!|It learned the real rule! Scored " + res.test.correct + "/" + res.test.total + " (" + res.test.acc + "%) on examples seen for the first time!"
-    : res.test.acc >= 90
-    ? "İlk kez gördüklerinde %" + res.test.acc + " aldı! Kıyaslamak için bir de Dev beyin (8+8) ile aynı ayrımı çalıştır.|Scored " + res.test.acc + "% on unseen examples! Now also run Huge (8+8) on the same split to compare."
-    : "Ezberledi! Çalıştığı örneklerde " +
-      res.train.correct + "/" + res.train.total + " (%" + res.train.acc + ") alırken ilk kez gördüklerinde " +
-      res.test.correct + "/" + res.test.total + " (%" + res.test.acc + ")'e düştü!|Memorised! Scored " +
-      res.train.correct + "/" + res.train.total + " (" + res.train.acc + "%) on studied examples, yet dropped to " +
-      res.test.correct + "/" + res.test.total + " (" + res.test.acc + "%) on unseen ones!";
+  const story = !res
+    ? "İki model de aynı 32 topla çalışacak. Sınavda 32 yeni top görecekler. Sence hangisi daha başarılı olacak?|Both models study the same 32 balls and take a test with 32 new balls. Which will do better?"
+    : compared
+    ? "İki modelin yeni toplardaki doğru sayılarını karşılaştır.|Compare the number of correct guesses on new balls."
+    : "İlk sonuç hazır. Başka bir model seç ve aynı sınavı uygula.|First result ready. Pick another model and run the same test.";
+  const [first, second] = compareRuns;
+  const winner = compared && first.test.correct !== second.test.correct
+    ? (first.test.correct > second.test.correct ? first : second) : null;
 
   return W.jsxs(K8Split, {
     className: "nnMainGrid" + (expanded ? " expanded" : ""),
@@ -19115,12 +19075,12 @@ function nnOverfitTab({ s, u, go }) {
                   children: [
                     W.jsx("small", { children: k7LabText("İlk kez gördükleri|Seen for the first time") }),
                     W.jsx("strong", { children: res.test.correct + "/" + res.test.total + " (%" + res.test.acc + ")" }),
-                    W.jsx("span", { children: res.test.acc >= 90 ? k7LabText("Kuralı öğrendi!|Learned the rule!") : k7LabText("Ezberleme belirtisi!|Sign of memorisation!") })
+                    W.jsx("span", { children: k7LabText("Sınav puanı|Test score") })
                   ]
                 })
               ]
             }),
-          (compareRuns.huge || compareRuns.small) &&
+          res &&
             W.jsxs("div", {
               className: "nnOverfitTable",
               children: [
@@ -19139,22 +19099,16 @@ function nnOverfitTab({ s, u, go }) {
                         W.jsx("span", { children: k7LabText("İlk kez gördükleri|Unseen") })
                       ]
                     }),
-                    W.jsxs("div", {
+                    ...compareRuns.map(run => W.jsxs("div", {
                       className: "nnCompareRow",
                       children: [
-                        W.jsx("b", { children: k7LabText("8+8 ağ|8+8 net") }),
-                        W.jsx("span", { children: compareRuns.huge ? compareRuns.huge.train.correct + "/32 (%" + compareRuns.huge.train.acc + ")" : "—" }),
-                        W.jsx("span", { className: compareRuns.huge && compareRuns.huge.test.acc < 90 ? "isWarnTxt" : "", children: compareRuns.huge ? compareRuns.huge.test.correct + "/32 (%" + compareRuns.huge.test.acc + ")" : "—" })
+                        W.jsx("b", { children: runLabel(run.modelSize, run.l2On) }),
+                        ...[run.train, run.test].map((r, i) => W.jsx("span", {
+                          className: i && run === winner ? "isGoodTxt" : "",
+                          children: r.correct + "/" + r.total + " (" + nnPct(r.acc) + ")"
+                        }, i))
                       ]
-                    }),
-                    W.jsxs("div", {
-                      className: "nnCompareRow",
-                      children: [
-                        W.jsx("b", { children: compareRuns.small ? compareRuns.small.label : k7LabText("Küçük ağ|Small net") }),
-                        W.jsx("span", { children: compareRuns.small ? compareRuns.small.train.correct + "/32 (%" + compareRuns.small.train.acc + ")" : "—" }),
-                        W.jsx("span", { className: compareRuns.small && compareRuns.small.test.acc >= 90 ? "isGoodTxt" : "", children: compareRuns.small ? compareRuns.small.test.correct + "/32 (%" + compareRuns.small.test.acc + ")" : "—" })
-                      ]
-                    })
+                    }, run.key))
                   ]
                 })
               ]
@@ -19164,12 +19118,10 @@ function nnOverfitTab({ s, u, go }) {
       W.jsxs("aside", {
         className: "panel socFlow",
         children: [
-          W.jsx("h3", { children: k7LabText("Ezberledi mi, öğrendi mi?|Did it memorise or learn?") }),
-          W.jsx("p", {
-            children: k7LabText(
-              "8+8 ağ ve küçük ağı aynı eğitim/test ayrımıyla kıyasla: büyük ağ çalıştığı hatalı örnekleri ezberlerken küçük ağ ilk kez gördüklerinde daha iyi sonuç verir.|Compare the 8+8 net and a small net on the same train/test split: the large net memorises noisy studied points while the small net scores higher on unseen ones."
-            )
-          }),
+          W.jsx("h3", { children: k7LabText(compared ? "Sınav sonuçlarını karşılaştır|Compare test results" : "Yeni toplarda hangi model daha başarılı olur?|Which model will do better on new balls?") }),
+          W.jsx("p", { children: res
+            ? k7LabText("Son sınav|Last test") + " · " + runLabel(res.modelSize, res.l2On) + " · " + nnPct(res.test.acc)
+            : k7LabText("Tahminini yap, sonra iki modeli aynı sınavda dene. Yanlış tahmin puan kaybettirmez.|Make a guess, then try two models on the same test. Wrong guesses cost no points.") }),
           W.jsx("div", {
             className: "line wrapLine",
             children: [
@@ -19190,13 +19142,6 @@ function nnOverfitTab({ s, u, go }) {
               )
             )
           }),
-          W.jsxs("label", {
-            className: "rlToggle",
-            children: [
-              W.jsx("input", { type: "checkbox", checked: l2On, onChange: ev => setL2On(ev.target.checked) }),
-              W.jsx("span", { children: k7LabText("Sınırı yumuşat (L2 düzenlileştirme aç)|Smooth boundary (Enable L2)") })
-            ]
-          }),
           W.jsxs("button", {
             type: "button",
             className: "accent wide",
@@ -19206,43 +19151,30 @@ function nnOverfitTab({ s, u, go }) {
           W.jsx("div", {
             className: "checkpoints",
             children: [
-              [k7LabText("8+8 ve küçük ağı kıyasla|Compare 8+8 & small net") + " (" + Math.min(2, seenModes.size) + "/2)", seenModes.size >= 2],
+              [k7LabText("İki ayarı kıyasla|Compare two setups") + " (" + Math.min(2, compareRuns.length) + "/2)", compareRuns.length >= 2],
               [k7LabText("İlk kez gördüklerinde %90+|90%+ on unseen examples"), !!res && res.test.acc >= 90]
             ].map(([lbl, ok], idx) => W.jsxs("span", { className: ok ? "done" : "", children: [ok && W.jsx(H, {}), lbl] }, idx))
           }),
-          res &&
-            W.jsx(q, {
-              type: res.test.acc >= 90 ? "good" : "warn",
-              children:
-                res.test.acc >= 90
-                  ? seenModes.size >= 2
-                    ? k7LabText(
-                        "Harika! Aynı ayrımda iki ağı kıyasladın ve ilk kez gördüklerinde %" +
-                          res.test.acc +
-                          " başarı kazandın!|Solved! You compared both models on the same split and hit " +
-                          res.test.acc +
-                          "% on unseen examples!"
-                      )
-                    : k7LabText(
-                        "İlk kez gördüklerinde %" +
-                          res.test.acc +
-                          " aldı! Kıyaslamayı tamamlamak için bir kez de Dev beyin (8+8, L2 kapalı) ile çalıştır.|Scored " +
-                          res.test.acc +
-                          "% on unseen examples! Run Huge (8+8, L2 off) once to finish the comparison."
-                      )
-                  : k7LabText(
-                      "Ezberleme yakalandı: Çalıştığı örneklerde " +
-                        res.train.correct + "/" + res.train.total + " (%" + res.train.acc + ") aldı ama ilk kez gördüklerinde " +
-                        res.test.correct + "/" + res.test.total + " (%" + res.test.acc + ")'e düştü! Şimdi küçük ağı ('Sade beyin (3 nöron)') seç veya L2 açıp tekrar dene.|Overfitting caught: " +
-                        res.train.correct + "/" + res.train.total + " (" + res.train.acc + "%) on studied examples, but " +
-                        res.test.correct + "/" + res.test.total + " (" + res.test.acc + "%) on unseen ones! Pick 'Simple (3)' or enable L2 and retrain."
-                    )
+          compared ? W.jsx(q, {
+            children: (winner
+              ? runLabel(winner.modelSize, winner.l2On) + k7LabText(" bu sınavda daha çok topu doğru ayırdı.| got more balls right on this test.")
+              : k7LabText("İki ayar bu sınavda eşit puan aldı.|Both settings tied on this test.")) +
+              k7LabText(" Çalışma puanı yüksekken sınav puanının düşmesi, modelin örnekleri ezberlediğine işaret edebilir. Küçük model her zaman daha iyi değildir. Karar vermek için yeni örneklerdeki sonuçları karşılaştır.|A high study score and a lower test score can signal memorisation. Smaller models are not always better. Compare results on unseen examples to decide.")
+          }) : res && W.jsx(q, { children: k7LabText(story) }),
+          nnDetails([
+            W.jsxs("label", {
+              className: "rlToggle",
+              children: [
+                W.jsx("input", { type: "checkbox", checked: l2On, onChange: ev => setL2On(ev.target.checked) }),
+                W.jsx("span", { children: k7LabText("Sınırı yumuşat (L2 düzenlileştirme aç)|Smooth boundary (Enable L2)") })
+              ]
             }),
-          W.jsx(nnLossChart, {
-            lossHistory: net.lossHistory,
-            accHistory: net.accHistory,
-            testAccHistory: net.testAccHistory
-          }),
+            W.jsx(nnLossChart, {
+              lossHistory: net.lossHistory,
+              accHistory: net.accHistory,
+              testAccHistory: net.testAccHistory
+            })
+          ]),
           gf(s, 3) &&
             W.jsxs("button", {
               type: "button",
@@ -19267,7 +19199,8 @@ function nnSandboxTab({ s, u }) {
     { x1: -0.52, x2: 0.52, y: 1 },
     { x1: 0.52, x2: -0.52, y: 1 }
   ]);
-  let [addedCount, setAddedCount] = x.useState(0);
+  const addedCount = points.filter(p => p.student).length;
+  const [trainedPoints, setTrainedPoints] = x.useState(null);
   let [brush, setBrush] = x.useState(1);
   let [kbX, setKbX] = x.useState(-0.4);
   let [kbY, setKbY] = x.useState(0.4);
@@ -19288,7 +19221,7 @@ function nnSandboxTab({ s, u }) {
     let set = new Set();
     for (let i = 0; i < points.length; i++) {
       for (let j = i + 1; j < points.length; j++) {
-        if (points[i].y !== points[j].y && Math.hypot(points[i].x1 - points[j].x1, points[i].x2 - points[j].x2) < 0.34) {
+        if (points[i].y !== points[j].y && points[i].x1 === points[j].x1 && points[i].x2 === points[j].x2) {
           set.add(i);
           set.add(j);
         }
@@ -19298,6 +19231,8 @@ function nnSandboxTab({ s, u }) {
   }, [points]);
 
   typeof k9UseLive === "function" && k9UseLive("brain", 4, {
+    conflicts: overlapSet.size,
+    trained: trainedPoints === points,
     addedCount: addedCount,
     hasCyan: hasCyan,
     hasCoral: hasCoral,
@@ -19318,6 +19253,7 @@ function nnSandboxTab({ s, u }) {
     setLayers(lc);
     setNeurons(nc);
     setAct(ac);
+    setTrainedPoints(null);
     setNet(NN.createNetwork(buildSizes(lc, nc), ac, 88));
   }
 
@@ -19325,13 +19261,13 @@ function nnSandboxTab({ s, u }) {
     let cx = Math.max(-0.95, Math.min(0.95, +Number(x1).toFixed(2)));
     let cy = Math.max(-0.95, Math.min(0.95, +Number(x2).toFixed(2)));
     if (!Number.isFinite(cx) || !Number.isFinite(cy)) return;
-    setPoints(prev => [...prev.slice(-59), { x1: cx, x2: cy, y: brush }]);
-    setAddedCount(c => c + 1);
+    setPoints(prev => [...prev.slice(-59), { x1: cx, x2: cy, y: brush, student: true }]);
   }
 
   function trainCustom() {
     if (points.length < 4) return;
     let res = NN.trainEpochs(net, points, 90, { lr: 0.085 });
+    setTrainedPoints(points);
     setNet(res.net);
     setWave(w => ({ id: w.id + 1, kind: "backprop" }));
     let ok = addedCount >= 4 && hasCyan && hasCoral && res.train.acc >= 85;
@@ -19375,7 +19311,6 @@ function nnSandboxTab({ s, u }) {
                 type: "button",
                 onClick: () => {
                   setPoints([]);
-                  setAddedCount(0);
                 },
                 children: k7LabText("Temizle|Clear")
               })
@@ -19384,14 +19319,14 @@ function nnSandboxTab({ s, u }) {
           W.jsx(nn3DStage, {
             net: net,
             data: points,
-            highlightIndices: net.epoch > 0 && evalNow.acc < 85 && overlapSet.size ? overlapSet : null,
+            highlightIndices: overlapSet,
             waveSignal: wave,
             initialView: 2,
             paintMode: !0,
             expanded: expanded,
             onToggleExpand: () => setExpanded(v => !v),
             badgeText: k7LabText("Kendi verim|My data") + " · " + points.length + " " + k7LabText("nokta|points"),
-            storyText: "Renk seçip sahneye tıklayarak veya alttaki X–Y konum girişiyle nokta koy; iki renkten toplam en az 4 yeni nokta ekleyip eğit!|Pick a colour and click the stage or enter X–Y coordinates below; add at least 4 new points across both colours and train!",
+            storyText: "Renk seçip sahneye tıklayarak veya X–Y konum girişiyle nokta koy; iki renkten toplam en az 4 yeni nokta ekleyip eğit!|Pick a colour and click the stage or enter X–Y coordinates below; add at least 4 new points across both colours and train!",
             onTerrainClick: addPoint
           }),
           !k7FlatView() &&
@@ -19453,7 +19388,6 @@ function nnSandboxTab({ s, u }) {
                 type: "button",
                 onClick: () => {
                   setPoints(NN.DATASETS.ring.data.slice(0, 24));
-                  setAddedCount(c => Math.max(c, 4));
                 },
                 children: k7LabText("Halka şablonu|Ring preset")
               }),
@@ -19461,7 +19395,6 @@ function nnSandboxTab({ s, u }) {
                 type: "button",
                 onClick: () => {
                   setPoints(NN.DATASETS.spiral.data.slice(0, 30));
-                  setAddedCount(c => Math.max(c, 4));
                 },
                 children: k7LabText("Sarmal şablonu|Spiral preset")
               })
@@ -19482,70 +19415,66 @@ function nnSandboxTab({ s, u }) {
               })
             ]
           }),
-          W.jsx(q, {
-            type: addedCount >= 4 && hasCyan && hasCoral ? "good" : "",
-            children: k7LabText(
-              "Koşul: İki renkten toplam en az 4 yeni nokta ekle (" +
-                Math.min(4, addedCount) + "/4 · Mavi: " + cyanCount + ", Mercan: " + coralCount + ").|" +
-                "Rule: Add at least 4 new points across both colours (" +
-                Math.min(4, addedCount) + "/4 · Cyan: " + cyanCount + ", Coral: " + coralCount + ")."
-            )
-          }),
-          net.epoch > 0 &&
-            evalNow.acc < 85 &&
-            W.jsx(q, {
-              type: "warn",
-              children: k7LabText(
-                "Doğruluk %85 altında (%" + evalNow.acc + "). Farklı renklerden üst üste binen veya çakışan noktaları incele" +
-                  (overlapSet.size ? " (" + overlapSet.size + " çakışan nokta mor halkayla işaretlendi)" : "") +
-                  "; gerekirse noktaları ayrı bölgelere koyup yeniden eğit ya da gizli katman ekle.|" +
-                  "Accuracy is below 85% (" + evalNow.acc + "%). Inspect any overlapping opposite-colour points" +
-                  (overlapSet.size ? " (" + overlapSet.size + " overlapping points are marked in purple)" : "") +
-                  "; separate them and retrain, or add a hidden layer."
+          W.jsx("b", { children: k7LabText("Hazır noktalar|Preset points") + ": " + (points.length - addedCount) +
+            " · " + k7LabText("Senin eklediklerin|Your points") + ": " + addedCount }),
+          W.jsx("small", { children: k7LabText("Büyük işaretler senin eklediğin noktalar.|Larger markers are your points.") }),
+          W.jsx("small", { children: nnColour(1) + ": " + cyanCount + " · " + nnColour(0) + ": " + coralCount }),
+          overlapSet.size > 0 ? W.jsxs("div", {
+            className: "socFlow nnConflict", role: "status", children: [
+              W.jsx(q, { type: "warn", children: k7LabText("Mor halkalı noktalar aynı yerde ama farklı renkte. Robot yalnızca konuma bakarak onları ayıramaz. Bir noktayı silip başka yere ekle veya hatalı rengini düzelt. İkisi de doğruysa robotun boyut gibi ek bir bilgiye ihtiyacı var.|Purple rings mark different colours at the same position. Position alone cannot distinguish them. Remove a point and place it elsewhere or correct its colour. If both are right, the robot needs another clue such as size.") }),
+              ...Array.from(overlapSet, i => x.createElement("div", { className: "line wrapLine", key: i },
+                "#" + (i + 1) + " " + k7LabText(points[i].student ? "Senin|Yours" : "Hazır|Preset") + " · " + nnColour(points[i].y),
+                x.createElement("button", { type: "button", onClick: () => setPoints(prev => prev.filter((_, j) => j !== i)) },
+                  k7LabText("Sil|Remove") + " #" + (i + 1)),
+                x.createElement("button", { type: "button", onClick: () => setPoints(prev => prev.map((p, j) => j === i ? { ...p, y: 1 - p.y } : p)) },
+                  "#" + (i + 1) + " → " + nnColour(1 - points[i].y))))
+            ]
+          }) : trainedPoints === points && evalNow.acc < 85 && W.jsx(q, { type: "warn",
+            children: k7LabText("Sarı halkaları incele. Hatalı bir renk varsa düzelt veya yeni örnekler ekleyip tekrar eğit.|Check the yellow rings. Correct mislabeled colours or add examples and train again.") }),
+          nnDetails([
+            W.jsx("small", { children: k7LabText("Gizli katman sayısı|Hidden layers") }),
+            W.jsx("div", {
+              className: "line wrapLine",
+              children: [0, 1, 2].map(cnt =>
+                W.jsx(
+                  "button",
+                  {
+                    type: "button",
+                    className: layers === cnt ? "activeTab" : "",
+                    onClick: () => rebuildNet(cnt, neurons, act),
+                    children: cnt + " " + k7LabText("katman|layers")
+                  },
+                  cnt
+                )
               )
             }),
-          W.jsx("small", { children: k7LabText("Gizli katman sayısı|Hidden layers") }),
-          W.jsx("div", {
-            className: "line wrapLine",
-            children: [0, 1, 2].map(cnt =>
-              W.jsx(
-                "button",
-                {
-                  type: "button",
-                  className: layers === cnt ? "activeTab" : "",
-                  onClick: () => rebuildNet(cnt, neurons, act),
-                  children: cnt + " " + k7LabText("katman|layers")
-                },
-                cnt
+            layers > 0 &&
+              W.jsx(bd, {
+                label: "Katman başına nöron|Neurons per layer",
+                value: neurons,
+                min: 2,
+                max: 8,
+                step: 1,
+                format: v => String(v),
+                set: v => rebuildNet(layers, v, act)
+              }),
+            W.jsx("small", { children: k7LabText("Bükülme şekli (Aktivasyon)|Curve shape (Activation)") }),
+            W.jsx("div", {
+              className: "line wrapLine",
+              children: ["tanh", "relu", "sigmoid"].map(fn =>
+                W.jsx(
+                  "button",
+                  {
+                    type: "button",
+                    className: act === fn ? "activeTab" : "",
+                    onClick: () => rebuildNet(layers, neurons, fn),
+                    children: fn.toUpperCase()
+                  },
+                  fn
+                )
               )
-            )
-          }),
-          layers > 0 &&
-            W.jsx(bd, {
-              label: "Katman başına nöron|Neurons per layer",
-              value: neurons,
-              min: 2,
-              max: 8,
-              step: 1,
-              format: v => String(v),
-              set: v => rebuildNet(layers, v, act)
             }),
-          W.jsx("small", { children: k7LabText("Bükülme şekli (Aktivasyon)|Curve shape (Activation)") }),
-          W.jsx("div", {
-            className: "line wrapLine",
-            children: ["tanh", "relu", "sigmoid"].map(fn =>
-              W.jsx(
-                "button",
-                {
-                  type: "button",
-                  className: act === fn ? "activeTab" : "",
-                  onClick: () => rebuildNet(layers, neurons, fn),
-                  children: fn.toUpperCase()
-                },
-                fn
-              )
-            )
-          }),
+          ], "Gelişmiş ayarlar|Advanced settings"),
           W.jsx("div", {
             className: "line checkpoints",
             children: [
@@ -19554,12 +19483,12 @@ function nnSandboxTab({ s, u }) {
               [k7LabText("%85+ doğru|85%+ accuracy"), evalNow.acc >= 85]
             ].map(([lbl, ok], idx) => W.jsxs("span", { className: ok ? "done" : "", children: [ok && W.jsx(H, {}), lbl] }, idx))
           }),
-          W.jsx(nnLossChart, {
+          nnDetails([W.jsx(nnLossChart, {
             lossHistory: net.lossHistory,
             accHistory: net.accHistory,
             currentAcc: evalNow.acc,
             currentLoss: evalNow.loss
-          })
+          })])
         ]
       })
     ]
@@ -19579,7 +19508,10 @@ function nnDuelTab({ s, u }) {
   let [ans, setAns] = x.useState(-1);
 
   let data = NN.DATASETS[dsKey].data;
+  const secondWon = resA && resB && resB.train.correct > resA.train.correct;
+  const tie = resA && resB && resA.train.correct === resB.train.correct;
   typeof k9UseLive === "function" && k9UseLive("brain", 5, {
+    answered: ans === 1,
     ran: !!resA,
     accA: resA ? resA.train.acc : null,
     accB: resB ? resB.train.acc : null
@@ -19598,8 +19530,6 @@ function nnDuelTab({ s, u }) {
         out.push({
           idx: i,
           pt: pt,
-          pA: Math.round(pA * 100),
-          pB: Math.round(pB * 100),
           okA: cA === pt.y,
           okB: cB === pt.y
         });
@@ -19612,6 +19542,7 @@ function nnDuelTab({ s, u }) {
   let spotlight = diffItems.length ? diffItems[spotlightPos % diffItems.length] : null;
 
   function switchDs(key) {
+    setAns(-1);
     setDsKey(key);
     let deepSizes = key === "spiral" ? [2, 8, 6, 1] : [2, 6, 4, 1];
     setNetA(NN.createNetwork([2, 1], "tanh", key === "spiral" ? 44 : 33));
@@ -19622,6 +19553,7 @@ function nnDuelTab({ s, u }) {
   }
 
   function runDuel() {
+    setAns(-1);
     let epochs = dsKey === "spiral" ? 180 : 120;
     let lr = dsKey === "spiral" ? 0.07 : 0.085;
     let deepSizes = dsKey === "spiral" ? [2, 8, 6, 1] : [2, 6, 4, 1];
@@ -19690,7 +19622,7 @@ function nnDuelTab({ s, u }) {
               W.jsxs("div", {
                 className: "line spread",
                 children: [
-                  W.jsx("h3", { children: k7LabText("A · Sığ ağ (0 gizli) [2→1]|A · Shallow (0 hidden) [2→1]") }),
+                  W.jsx("h3", { children: k7LabText("A · İlk robot|A · First robot") }),
                   W.jsx("span", {
                     className: "tag warn",
                     children: resA ? resA.train.correct + "/" + resA.train.total + " (%" + resA.train.acc + ")" : k7LabText("Hazır|Ready")
@@ -19703,9 +19635,9 @@ function nnDuelTab({ s, u }) {
                 sampleIdx: spotlight ? spotlight.idx : -1,
                 waveSignal: wave,
                 compact: !0,
-                badgeText: k7LabText("Sığ|Shallow") + (resA ? " · %" + resA.train.acc : "")
+                badgeText: k7LabText("İlk robot|First robot") + (resA ? " · %" + resA.train.acc : "")
               }),
-              W.jsx(nnLossChart, { lossHistory: netA.lossHistory, accHistory: netA.accHistory })
+              nnDetails([netA.sizes.join(" → "), W.jsx(nnLossChart, { lossHistory: netA.lossHistory, accHistory: netA.accHistory })])
             ]
           }),
           W.jsxs("section", {
@@ -19714,12 +19646,7 @@ function nnDuelTab({ s, u }) {
               W.jsxs("div", {
                 className: "line spread",
                 children: [
-                  W.jsx("h3", {
-                    children:
-                      dsKey === "spiral"
-                        ? k7LabText("B · Derin ağ [2→8→6→1]|B · Deep net [2→8→6→1]")
-                        : k7LabText("B · Derin ağ [2→6→4→1]|B · Deep net [2→6→4→1]")
-                  }),
+                  W.jsx("h3", { children: k7LabText("B · İkinci robot|B · Second robot") }),
                   W.jsx("span", {
                     className: "tag good",
                     children: resB ? resB.train.correct + "/" + resB.train.total + " (%" + resB.train.acc + ")" : k7LabText("Hazır|Ready")
@@ -19732,9 +19659,9 @@ function nnDuelTab({ s, u }) {
                 sampleIdx: spotlight ? spotlight.idx : -1,
                 waveSignal: wave,
                 compact: !0,
-                badgeText: k7LabText("Derin|Deep") + (resB ? " · %" + resB.train.acc : "")
+                badgeText: k7LabText("İkinci robot|Second robot") + (resB ? " · %" + resB.train.acc : "")
               }),
-              W.jsx(nnLossChart, { lossHistory: netB.lossHistory, accHistory: netB.accHistory })
+              nnDetails([netB.sizes.join(" → "), W.jsx(nnLossChart, { lossHistory: netB.lossHistory, accHistory: netB.accHistory })])
             ]
           })
         ]
@@ -19804,23 +19731,23 @@ function nnDuelTab({ s, u }) {
                             spotlight.pt.y === 1 ? k7LabText("Mavi|Cyan") : k7LabText("Mercan|Coral")
                           ]
                         }),
-                        W.jsx("span", { children: "x₁=" + spotlight.pt.x1.toFixed(2) + ", x₂=" + spotlight.pt.x2.toFixed(2) })
+                        nnDetails(["x₁=" + spotlight.pt.x1.toFixed(2) + ", x₂=" + spotlight.pt.x2.toFixed(2)])
                       ]
                     }),
                     W.jsxs("div", {
                       className: "rlStatCard",
                       children: [
-                        W.jsx("small", { children: k7LabText("A · Sığ ağ kararı|A · Shallow call") }),
-                        W.jsx("strong", { children: "%" + spotlight.pA + " " + k7LabText("Mavi|Cyan") }),
-                        W.jsx("span", { className: spotlight.okA ? "isGoodTxt" : "isWarnTxt", children: spotlight.okA ? k7LabText("Doğru|Correct") : k7LabText("Yanlış (tek çizgi yetmedi)|Wrong (line couldn’t bend)") })
+                        W.jsx("small", { children: k7LabText("İlk robot|First robot") }),
+                        W.jsx("strong", { children: nnColour(spotlight.okA ? spotlight.pt.y : 1 - spotlight.pt.y) }),
+                        W.jsx("span", { className: spotlight.okA ? "isGoodTxt" : "isWarnTxt", children: spotlight.okA ? k7LabText("Doğru|Correct") : k7LabText("Yanlış|Wrong") })
                       ]
                     }),
                     W.jsxs("div", {
                       className: "rlStatCard",
                       children: [
-                        W.jsx("small", { children: k7LabText("B · Derin ağ kararı|B · Deep call") }),
-                        W.jsx("strong", { children: "%" + spotlight.pB + " " + k7LabText("Mavi|Cyan") }),
-                        W.jsx("span", { className: spotlight.okB ? "isGoodTxt" : "isWarnTxt", children: spotlight.okB ? k7LabText("Doğru (eğri sınır ayırdı)|Correct (curved boundary)") : k7LabText("Yanlış|Wrong") })
+                        W.jsx("small", { children: k7LabText("İkinci robot|Second robot") }),
+                        W.jsx("strong", { children: nnColour(spotlight.okB ? spotlight.pt.y : 1 - spotlight.pt.y) }),
+                        W.jsx("span", { className: spotlight.okB ? "isGoodTxt" : "isWarnTxt", children: spotlight.okB ? k7LabText("Doğru|Correct") : k7LabText("Yanlış|Wrong") })
                       ]
                     })
                   ]
@@ -19836,17 +19763,19 @@ function nnDuelTab({ s, u }) {
           children: [
             W.jsx("h3", { children: k7LabText("Yarış yorumu|Duel question") }),
             W.jsx("p", {
-              children: k7LabText(
-                "İki ağı karşılaştır! B'nin yüzeyi halka/sarmal gibi büküp çok daha yüksek doğruluğa çıkmasını sağlayan temel fark nedir?|Compare both networks! What let Net B bend around the ring/spiral to achieve much higher accuracy?"
-              )
+              children: k7LabText(secondWon
+                ? "İkinci robot neden daha fazla topu doğru ayırabildi?|Why could the second robot sort more balls correctly?"
+                : tie
+                ? "Robotlar eşit puan aldı. İkinci robotun hangi özelliği farklı?|The robots tied. What is different about the second robot?"
+                : "İlk robot daha çok topu doğru ayırdı. İkinci robotun hangi özelliği farklı?|The first robot got more right. What is different about the second robot?")
             }),
             W.jsx("div", {
               className: "line wrapLine",
               "data-k9-group": "nn-duel-quiz",
               children: [
-                "Sığ ağın eğitim sırasında ağırlıklarını hiç güncellememesi|Shallow networks never updating weights during training",
-                "Gizli katmanların basit şekilleri birleştirip 3B eğriler oluşturması|Hidden layers combining simple shapes into 3D curves",
-                "Derin ağın sadece tek bir doğrusal sınır çizmesi|Deep networks drawing only one flat linear boundary"
+                secondWon ? "A) Daha fazla top gördüğü için.|A) It saw more balls." : "A) Daha fazla top gördü.|A) It saw more balls.",
+                secondWon ? "B) Eğri bir sınır oluşturabildiği için.|B) It could make a curved boundary." : "B) Eğri bir sınır oluşturabilir.|B) It can make a curved boundary.",
+                secondWon ? "C) Topların rengini değiştirdiği için.|C) It changed the colours." : "C) Topların rengini değiştirdi.|C) It changed the colours."
               ].map((lbl, idx) =>
                 W.jsx(
                   "button",
@@ -19866,10 +19795,10 @@ function nnDuelTab({ s, u }) {
                 children:
                   ans === 1
                     ? k7LabText(
-                        "Doğru! Gizli katmanlar birleşerek sınırı kubbe ya da sarmal gibi büküp zor şekilleri çözer.|Correct! Hidden layers combine to bend the boundary into domes or spirals to solve hard shapes."
+                        "Doğru! İlk robot düz bir çizgi çizer. İkinci robot sınırı bükebilir. Bu özellik her desende daha yüksek puan getirmez.|Correct! The first robot draws a straight line. The second can bend its boundary. This does not guarantee a higher score on every pattern."
                       )
                     : k7LabText(
-                        "İki sahneye tekrar bak: Sığ ağ düz çizgide kalırken, derin ağ sınırı halka/sarmal gibi büktü.|Look at both stages again: shallow stays flat, while deep bends into a ring/spiral."
+                        "İkisi de aynı topları gördü. Renkler değişmedi. Sınırların şekline bakıp tekrar dene.|Both saw the same balls. Their colours stayed the same. Look at the boundaries and try again."
                       )
               })
           ]
@@ -29527,8 +29456,8 @@ const koderaStartGuides = {
       "Doğruluk en az %90 olsun.|Reach at least 90% accuracy."
     ],
     [
-      "Tahminini seç. Aynı veride önce tek çizgiyi (0 gizli katman) eğit.|Make a prediction. Train the single line (0 hidden) on this data first.",
-      "Yardımcı katmanlı (1 gizli katman) ağı aynı veride eğitip farklı karar noktalarına bak.|Train the helper-layer network on the same data and inspect disagreed points.",
+      "Tahminini seç. Önce “Tek çizgiyle ayır”ı dene.|Make a prediction. Try “Separate with one line” first.",
+      "“Yardımcılarla ayır”ı seç, eğit ve farklı kararları incele.|Select “Separate with helpers”, train and inspect different decisions.",
       "İki sonucu karşılaştır. Yardımcı katmanla en az %90 doğruluğa ulaş.|Compare the results. Reach at least 90% with a hidden layer."
     ],
     [
@@ -29543,7 +29472,7 @@ const koderaStartGuides = {
     ],
     [
       "Renk seçip sahneye tıklayarak veya X–Y girerek iki renkten toplam en az 4 yeni nokta ekle.|Pick a colour and add at least 4 new points across both colours by clicking or typing X–Y.",
-      "Bir ağ seç. “90 adım eğit”e bas.|Choose a network. Train for 90 steps.",
+      "“90 adım eğit”e bas.|Press “Train 90 steps”.",
       "En az %85 doğruluğa ulaş. Altındaysa çakışan noktaları incele.|Reach at least 85% accuracy. If below, inspect overlapping points."
     ],
     [
@@ -30057,6 +29986,22 @@ function k7Missions(idx){
 }
 
 // Keep one controller for each simulation. Only the surrounding panels change.
+function K8BrainResult({s,n,target}){
+  const h=x.createElement;
+  const live=x.useSyncExternalStore(fn=>{
+    k9LiveSubs.add(fn);
+    return ()=>k9LiveSubs.delete(fn);
+  },()=>k9ReadLive('brain',n),()=>null);
+  const passed=k9LivePasses('brain',n,live);
+  const current=live && k9CompletedLive.get(s)?.get(n)===k9TrialSig('brain',n,live);
+  const score=live && (n===0||n===1||n===4)
+    ? G('Doğruluk |Accuracy ')+nnPct(live.acc)
+    : k9DescribeNewTrial('brain',n,live);
+  return h('section',{className:'k8goal'+(passed?' isDone':''),'aria-live':'polite'},
+    h('strong',null,h(passed?H:oc,{}),G(current&&passed?'Hedefe ulaştın|Goal achieved':'Önceki denemende hedefe ulaştın.|You reached the goal in a previous attempt.')),
+    h('p',null,G(target)),
+    h('b',null,G('Şu anki denemen: |Current experiment: '),score||G('Henüz sonuç yok.|No result yet.')));
+}
 // [first control (or @selector), worked analogy, takeaway, feedback on a checked attempt?]
 // Illustrative numbers describe another run. Only the lab controller can award progress.
 const k9Cards={
@@ -30102,9 +30047,9 @@ const k9Cards={
   ],
   brain:[
     ['Robotu 30 adım eğit|Train robot 30 steps','20 noktadan 2’si yanlışsa 18’i doğrudur. 18 ÷ 20 = %90. Eğitimden sonra sarı halkaları yeniden say.|2 mistakes among 20 points leave 18 correct. 18 ÷ 20 = 90%. Recount the rings after training.','Bir nöron hatalarına bakarak ayırma çizgisini değiştirir.|A neuron shifts its dividing line by learning from its mistakes.'],
-    ['Evet, tek çizgi|Yes, one line','Bir karenin karşılıklı köşelerini aynı renge boya. Tek çizgi iki rengi ayıramaz. Bükülen bir sınır iki köşeyi birlikte sarabilir.|Colour opposite corners alike. A straight line cannot separate the colours. A bent boundary can wrap around both corners.','Gizli katmanlar ağın karmaşık karar sınırları öğrenmesini sağlar.|Hidden layers let networks learn complex boundaries.','Gizli katmanlı ağın doğruluğu %90’a ulaşmadı. Başka bir gizli katman seçip yeniden eğit.|Accuracy is below 90%. Try another hidden layer layout and retrain.'],
-    ['@.k6map select,canvas.nn3DCanvas','Hedef 1, ilk tahmin 0,4 olsun. Fark 0,6’dır. Güncellemeden sonra 0,7 tahminiyle fark 0,3’e iner.|With target 1 and prediction 0.4, the gap is 0.6. After an update, 0.7 brings it down to 0.3.','Geri yayılım, hatanın ağırlıklara nasıl bağlı olduğunu hesaplar.|Backpropagation computes how the error depends on weights.'],
-    ['Dev beyin|Huge (8+8)','Bir ağ eğitimde %100, testte %70 alıyor. Diğeri %94 ve %92 alıyor. Yeni örneklerde ikinci ağ daha başarılı.|One network scores 100% on training and 70% on tests. Another scores 94% and 92%. The latter handles new examples better.','Eğitim başarısı yüksekken yeni örneklerde zorlanmak aşırı öğrenmenin işareti olabilir.|A high training score paired with a poor test score may signal overfitting.','Yeni örneklerin test puanına bak. Ağı küçültmeyi veya yumuşatmayı dene ve tekrar sına.|Check performance on unseen samples. Try a smaller network or smoothing and retest.'],
+    ['Evet, tek çizgi|Yes, one line','Bir karenin karşılıklı köşelerini aynı renge boya. Tek çizgi iki rengi ayıramaz. Bükülen bir sınır iki köşeyi birlikte sarabilir.|Colour opposite corners alike. A straight line cannot separate the colours. A bent boundary can wrap around both corners.','Gizli katmanlar ağın karmaşık karar sınırları öğrenmesini sağlar.|Hidden layers let networks learn complex boundaries.','Doğruluk %90’ın altında. “Daha fazla yardımcı kullan”ı seçip yeniden eğit.|Accuracy is below 90%. Select “Use more helpers” and train again.'],
+    ['@.k6map select,canvas.nn3DCanvas','Gerçek renk Mercan ise Mercan satırını izle. Düzeltmeden sonra olasılık arttı mı?|If the true colour is Coral, watch the Coral row. Did its probability increase after the fix?','Geri yayılım, hatanın ağırlıklara nasıl bağlı olduğunu hesaplar.|Backpropagation computes how the error depends on weights.'],
+    ['Dev beyin|Huge (8+8)','Bir sınavda aynı soruları, diğerinde yeni soruları çözdüğünü düşün. Hangisi öğrendiğini daha iyi gösterir?|Imagine repeating familiar questions and then trying new ones. Which test tells you more about your learning?','Eğitim başarısı yüksekken yeni örneklerde zorlanmak aşırı öğrenmenin işareti olabilir.|A high training score paired with a poor test score may signal overfitting.','Yeni örneklerin test puanına bak. Ağı küçültmeyi veya yumuşatmayı dene ve tekrar sına.|Check performance on unseen samples. Try a smaller network or smoothing and retest.'],
     ['@.k6map input,canvas.nn3DCanvas','İki mavi noktayı sola, iki mercanı sağa ekle. Dördünü ayıran bir sınır düşünebiliyorsan ağı eğit.|Place two cyan points on the left and two coral points on the right. Imagine a separating line and train.','Noktaların konumu ve etiketleri, ağın öğrendiği sınırı etkiler.|Positions and labels shape the learned boundary.','Kendi eklediğin en az dört noktada iki renk de olmalı. Renkler üst üste geliyorsa ayırıp tekrar eğit.|Add at least four points of your own with both colours present. Separate overlapping colours and retrain.'],
     ['İki beyni|Race both','Ortadaki renkli adayı tek bir doğru çevreleyemez. Çember biçimli bir sınır adayı dışarıdaki renkten ayırabilir.|A straight line cannot surround a central island. A circular boundary can separate it from the outside colour.','Gizli katmanların öğrendiği eğri sınırlar, halka ve sarmal desenleri ayırmaya yardımcı olabilir.|Curved boundaries learned with hidden layers can separate rings and spirals.','İki ağ aynı veriyi gördü. Hangi ağın sınırı kıvrılıyor? Katmanlarını karşılaştır.|Both networks saw the same data. Which one bends its boundary? Compare layers.']
   ],
@@ -30575,9 +30520,9 @@ function k9ResolveGuide(slug,n,s,done,live){
       const pred=L?L.predicted:false, arch=L?L.archIdx:0, flatDone=L?L.flatBest!==null:false;
       steps=[
         mk('predict','Önce tahminini seç.|Choose your prediction first.',pred,'@[data-k9-group="nn-layers-predict"]'),
-        mk('train-flat','0 gizli katmanla “100 adım eğit”e bas.|Train with 0 hidden layers first.',flatDone,'100 adım eğit|Train 100 steps'),
-        mk('pick-hidden','Gizli katmanlı bir ağ seç.|Choose a network with a hidden layer.',arch>0,'1 gizli katman|1 hidden'),
-        mk('train-hidden','Gizli katmanlı ağı “100 adım eğit” ile eğit.|Train the hidden-layer network.',done,'100 adım eğit|Train 100 steps')
+        mk('train-flat',arch&&!flatDone?'“Tek çizgiyle ayır”ı seç.|Select “Separate with one line”.':'Tek çizgiyle “100 adım eğit”e bas.|Train one line for 100 steps.',flatDone,arch&&!flatDone?'Tek çizgiyle ayır|Separate with one line':'100 adım eğit|Train 100 steps'),
+        mk('pick-hidden','“Yardımcılarla ayır”ı seç.|Select “Separate with helpers”.',arch>0,'Yardımcılarla ayır|Separate with helpers'),
+        mk('train-hidden','Yardımcılarla tekrar eğit.|Train again with helpers.',done,arch===2?'120 adım eğit|Train 120 steps':'100 adım eğit|Train 100 steps')
       ];
     }else if(n===2){
       const st=L?L.stage:'idle', bpCnt=L?L.bpCount:(s?.backpropSteps||0);
@@ -30588,10 +30533,11 @@ function k9ResolveGuide(slug,n,s,done,live){
       ];
       progress=Math.min(2,bpCnt)+'/2 '+G('düzeltme|fixes');
     }else if(n===3){
-      const mSize=L?L.modelSize:'huge', l2=L?L.l2On:false, seen=L?L.seenCount:0, tAcc=L?L.lastTestAcc:null;
+      const seen=L?.seenCount||0, previous=L?.lastModel||'huge';
+      const changed=L?.modelSize!==previous || L?.l2On!==L?.lastL2;
       steps=[
-        mk('first-run',mSize!=='huge'?'Önce “Dev beyin (8+8)” seçeneğini seç.|First select “Huge (8+8)”.':'“260 adım eğit ve sınav yap”a bas.|Press “Train 260 & run exam”.',seen>=1,mSize!=='huge'?'Dev beyin|Huge (8+8)':'260 adım eğit|Train 260'),
-        mk('switch-setup',tAcc!=null&&tAcc>=90?'Karşılaştırma için “Dev beyin (8+8)”i de dene.|Also try “Huge (8+8)” to compare.':'“Sade beyin (3 nöron)” seç veya yumuşatmayı aç.|Select “Simple (3)” or enable smoothing.',seen>=1&&((tAcc!=null&&tAcc>=90)?mSize==='huge':(mSize!=='huge'||l2)),tAcc!=null&&tAcc>=90?'Dev beyin|Huge (8+8)':'Sade beyin|Simple (3)'),
+        mk('first-run','Tahminini düşün, sonra “260 adım eğit ve sınav yap”a bas.|Make a prediction, then press “Train 260 & run exam”.',seen>=1,'260 adım eğit|Train 260'),
+        mk('switch-setup',previous==='huge'?'“Sade beyin”i seç.|Choose “Simple”.':'Karşılaştırmak için “Dev beyin”i seç.|Choose “Huge” to compare.',seen>=1&&changed,previous==='huge'?'Sade beyin|Simple (3)':'Dev beyin|Huge (8+8)'),
         mk('second-run','Yeni ayarı sınamak için “260 adım eğit ve sınav yap”a bas.|Press “Train 260 & run exam” to compare.',done,'260 adım eğit|Train 260')
       ];
       if(seen>0)progress=Math.min(2,seen)+'/2 '+G('ayar|setups');
@@ -30607,6 +30553,7 @@ function k9ResolveGuide(slug,n,s,done,live){
           ?rem+' yeni nokta daha ekle (“Nokta ekle” · '+added+'/4).|Add '+rem+' more point(s) (“Add point” · '+added+'/4).'
           :rem+' yeni top daha ekle ('+added+'/4).|Add '+rem+' more sphere(s) ('+added+'/4).';
       steps=[
+        ...(L?.conflicts?[mk('conflict','Mor halkada iki renk aynı konumda. Rengi düzelt veya noktayı silip başka yere ekle.|Two colours share a position. Correct the colour or move a point by removing and adding it elsewhere.',false,'@.nnConflict button')]:[]),
         mk('drop',!both?'İki renkten de nokta olacak şekilde ekle.|Make sure both colours are present.':dropTxt,dropDone,'@.k6map input,canvas.nn3DCanvas'),
         mk('train','“90 adım eğit”e bas.|Press “Train 90 steps”.',done,'90 adım eğit|Train 90 steps')
       ];
@@ -31043,11 +30990,11 @@ function k9LivePasses(slug,n,L){
   if(!L)return false;
   if(slug==='brain'){
     if(n===0)return L.acc>=90&&(L.touched||L.sessionSteps>0);
-    if(n===1)return L.deepBest!=null&&L.deepBest>=90;
+    if(n===1)return L.archIdx>0&&L.trained&&L.acc>=90;
     if(n===2)return L.bpCount>=2;
-    if(n===3)return L.lastTestAcc!=null&&L.seenCount>=2;
-    if(n===4)return L.addedCount>=4&&L.acc>=80;
-    if(n===5)return !!L.ran;
+    if(n===3)return !L.pending&&L.lastTestAcc>=90&&(L.seenCount>=2||L.sawGap);
+    if(n===4)return L.trained&&L.addedCount>=4&&L.hasCyan&&L.hasCoral&&L.acc>=85;
+    if(n===5)return !!L.ran&&L.answered;
   }
   if(slug==='rl'){
     if(n===0)return L.episodes>=40&&L.greedyStatus==='goal';
@@ -31163,14 +31110,14 @@ function k9ExtractSnapshot(slug,n,s,L){
       if(!L||k9Num(L.total)==null||k9Num(L.correct)==null||k9Num(L.acc)==null)return null;
       const stepsCnt=k9Num(L.sessionSteps)||0;
       const initC=k9Num(L.initCorrect);
-      return {steps:stepsCnt,total:L.total,correct:L.correct,acc:L.acc,...(initC!=null?{initCorrect:initC}:{})};
+      return {steps:stepsCnt,manualCorrect:k9Num(L.manualCorrect),trainedCorrect:k9Num(L.trainedCorrect),total:L.total,correct:L.correct,acc:L.acc,...(initC!=null?{initCorrect:initC}:{})};
     }
     if(n===1&&L)return {...(k9Num(L.flatBest)!=null?{flatBest:L.flatBest}:{}),...(k9Num(L.deepBest)!=null?{deepBest:L.deepBest}:{}),done:true};
-    if(n===2&&L)return {...(L.lossBefore!=null&&L.lossAfter!=null?{lossBefore:L.lossBefore,lossAfter:L.lossAfter,probBefore:L.probBefore,probAfter:L.probAfter}:{}),bpCount:k9Num(L.bpCount)||2};
+    if(n===2&&L)return {...(L.lossBefore!=null&&L.lossAfter!=null?{lossBefore:L.lossBefore,lossAfter:L.lossAfter,trueY:L.trueY,probBefore:L.probBefore,probAfter:L.probAfter}:{}),bpCount:k9Num(L.bpCount)||2};
     if(n===3&&(L?.lastTestAcc!=null||s?.testAcc!=null)){
-      return {...(k9Num(L?.lastTrainAcc)!=null?{trainAcc:L.lastTrainAcc}:{}),testAcc:k9Num(L?.lastTestAcc)??s.testAcc};
+      return {compared:L?.seenCount>=2,...(k9Num(L?.lastTrainAcc)!=null?{trainAcc:L.lastTrainAcc}:{}),testAcc:k9Num(L?.lastTestAcc)??s.testAcc};
     }
-    if(n===4&&L?.pointsLen)return {pointsLen:L.pointsLen,acc:L.acc};
+    if(n===4&&L?.pointsLen)return {pointsLen:L.pointsLen,addedCount:L.addedCount,conflicts:L.conflicts,acc:L.acc};
     if(n===5)return {duel:true};
     return null;
   }
@@ -31283,12 +31230,14 @@ function k9DescribeNewTrial(slug,n,L){
   if(!L)return '';
   if(slug==='brain'){
     if(n===0&&(L.touched||L.sessionSteps>0)){
+      if(L.manualCorrect!=null&&L.total>0)return nnFirstScores(L).join(' · ');
       return L.sessionSteps>0
         ?G(L.sessionSteps+' adım · '+L.correct+'/'+L.total+' (%'+L.acc+')|'+L.sessionSteps+' steps · '+L.correct+'/'+L.total+' ('+L.acc+'%)')
         :G('Elle ayar · '+L.correct+'/'+L.total+' (%'+L.acc+')|Manual tuning · '+L.correct+'/'+L.total+' ('+L.acc+'%)');
     }
     if(n===1&&(L.flatBest!=null||L.deepBest!=null))return G('Doğruluk %'+L.acc+'|Accuracy '+L.acc+'%');
-    if(n===2&&L.bpCount>0&&L.lossAfter!=null)return G('Hata '+L.lossBefore+' → '+L.lossAfter+'|Error '+L.lossBefore+' → '+L.lossAfter);
+    if(n===2&&L.bpCount>0)return nnProbabilityChange(L)||Math.min(2,L.bpCount)+'/2';
+    if(n===3&&L.pending)return G('Yeni ayarı sınamak için tekrar eğit.|Train again to test the new setting.');
     if(n===3&&L.lastTestAcc!=null)return G('Sınav %'+L.lastTestAcc+' (çalışma %'+L.lastTrainAcc+')|Exam '+L.lastTestAcc+'% (study '+L.lastTrainAcc+'%)');
     if(n===4&&L.addedCount>0)return G(L.pointsLen+' top · %'+L.acc+'|'+L.pointsLen+' balls · '+L.acc+'%');
     if(n===5&&L.ran&&L.accA!=null)return G('A %'+L.accA+' · B %'+L.accB+'|A '+L.accA+'% · B '+L.accB+'%');
@@ -31456,29 +31405,33 @@ function k9RenderSummary(slug,n,snap,card){
       }else{
         changed=G('Robotun doğru ayırma oranı %'+snap.acc+' düzeyine çıktı.|The robot’s sorting accuracy reached '+snap.acc+'%.');
       }
-      why=G('Robot, hatalarına bakarak ayırma çizgisini değiştirdi.|The robot shifted its dividing line based on its mistakes.');
+      if(snap.manualCorrect!=null && snap.total>0){
+        changed=nnFirstScores(snap).join(' · ');
+      }else if(snap.steps>0){
+        changed+=G(' Elle ayar kaydı yok.|No manual adjustment recorded.');
+      }
+      why=snap.steps>0?G('Robot, hatalarına bakarak ayırma çizgisini değiştirdi.|The robot shifted its dividing line based on its mistakes.'):G('Çizgiyi kaydırınca iki tarafta kalan toplar değişti.|Moving the line changed which balls were on each side.');
     }else if(n===1){
-      did=G('Önce düz tek katmanla, sonra gizli katmanlı ağla aynı şekli eğittin.|You trained the same pattern first without, then with a hidden layer.');
+      did=G(snap.flatBest!=null?'Aynı deseni tek çizgiyle ve yardımcılarla denedin.|You tried the same pattern with one line and with helpers.':'Deseni yardımcılarla ayırdın.|You sorted the pattern with helpers.');
       changed=snap.flatBest!=null&&snap.deepBest!=null
-        ?G('Doğruluk %'+snap.flatBest+' → %'+snap.deepBest+' düzeyine yükseldi.|Accuracy jumped from '+snap.flatBest+'% to '+snap.deepBest+'%.')
+        ?G('Tek çizgi %'+snap.flatBest+' · Yardımcılar %'+snap.deepBest+'|One line '+snap.flatBest+'% · Helpers '+snap.deepBest+'%')
         :G('Gizli katman eklenince çapraz renkler %90+ doğrulukla ayrıldı.|Adding a hidden layer separated the diagonal colours at 90%+ accuracy.');
       why=G('Tek düz çizgi bükülemez; ara katman sayesinde ayırma çizgisi kıvrılıp köşeleri ayırabildi.|A single straight line cannot bend; an extra layer let the line curve around the corners.');
     }else if(n===2){
       did=G('Örnek bir top için tahmin yaptırıp hatayı adım adım düzelttirdin.|You ran a prediction on a ball and stepped through error correction.');
-      changed=snap.lossBefore!=null&&snap.lossAfter!=null
-        ?G('Hata '+snap.lossBefore+' → '+snap.lossAfter+' düzeyine düştü (tahmin %'+snap.probBefore+' → %'+snap.probAfter+').|Error dropped from '+snap.lossBefore+' to '+snap.lossAfter+' (guess '+snap.probBefore+'% → '+snap.probAfter+'%).')
-        :G('Her düzeltme adımında o top için yapılan hata küçüldü.|Each correction step shrank the error on that example.');
-      why=G('Yanlış tahmine en çok yol açan bağlantılar küçük adımlarla düzeltildi.|The connections that caused the mistake were nudged in the right direction.');
+      changed=nnProbabilityChange(snap)||G('İki düzeltme döngüsünü tamamladın.|You completed two correction cycles.');
+      why=G('Robot gerçek renk ile tahminini karşılaştırıp bağlantılarını ayarladı.|The robot compared its guess with the actual colour and adjusted its connections.');
     }else if(n===3&&snap.testAcc!=null){
-      did=G('Büyük ağı ve daha sade / yumuşatılmış ağı aynı sınavda karşılaştırdın.|You compared the huge model against a simpler or smoothed model on the exam.');
+      did=G(snap.compared?'İki farklı ayarı aynı sınavda karşılaştırdın.|You compared two setups on the same test.':'Modeli yeni örneklerle sınadın.|You tested the model on new examples.');
       changed=snap.trainAcc!=null
         ?G('Yeni sınavda doğruluk %'+snap.testAcc+' oldu (çalışma puanı %'+snap.trainAcc+').|Unseen exam accuracy reached '+snap.testAcc+'% (study score '+snap.trainAcc+'%).')
         :G('Görmediği sınav örneklerinde doğruluk %'+snap.testAcc+' oldu.|Unseen exam accuracy reached '+snap.testAcc+'%.');
-      why=G('Çok büyük model hatalı örnekleri ezberler; daha sade model ana kuralı öğrenip sınavda daha iyi çalışır.|An oversized model memorises noisy errors; a simpler model learns the main rule.');
+      why=G(snap.compared?'Küçük model her zaman daha iyi değildir. Modelleri görmedikleri örneklerle değerlendirmeliyiz.|Smaller models are not always better. Evaluate models on unseen examples.':'Başka bir ayarla aynı sınavı tekrarla ve iki sonucu karşılaştır.|Repeat the test with another setup and compare.');
     }else if(n===4&&snap.pointsLen){
-      did=G('Kendi '+snap.pointsLen+' topunu ekleyip modeli 90 adım eğittin.|You placed your own '+snap.pointsLen+' balls and trained for 90 steps.');
+      did=G('Toplam '+snap.pointsLen+' topla 90 adım eğitim yaptın.|You trained for 90 steps on '+snap.pointsLen+' balls in total.');
       changed=G('Model senin toplarında %'+snap.acc+' doğru ayırma sağladı.|The model sorted '+snap.acc+'% of your balls correctly.');
-      why=G('Eklediğin topların yeri ve rengi, modelin çizdiği ayırma şeklini doğrudan belirledi.|The spots and colours you placed directly shaped how the model divided the space.');
+      why=snap.conflicts?G('Aynı yerdeki farklı renkleri yalnızca konumla ayırmak mümkün değil.|Position alone cannot distinguish different colours at the same spot.'):
+        G('Topların yeri ve rengi, modelin çizdiği sınırı etkiledi.|The positions and colours of the balls shaped the boundary.');
     }
   }else if(slug==='galaxy'){
     if(n===0){
@@ -31885,7 +31838,7 @@ function K9Coach({n,steps,mission,show,paused,initialHint,select}){
             h('div',null,h('dt',null,G('Ne değişti?|What changed?')),h('dd',null,debrief.changed)),
             h('div',null,h('dt',null,G('Neden olabilir?|Why might that happen?')),h('dd',null,debrief.why))),
           debrief.newTrial&&h('div',{className:'k9newTrial'},
-            h('b',null,G('Yeni deneme (canlı)|New experiment (live)')),
+            h('b',null,G(slug==='brain'?'Yeni deneme · Şu anki denemen:|New experiment · Current attempt:':'Yeni deneme (canlı)|New experiment (live)')),
             h('span',null,debrief.newTrial,' · ',G('Kayıtlı sonucun korundu.|Your saved result is kept.'))),
           h('small',{className:'k9honest'},debrief.honestNote)),
         !done&&level>0&&h('div',{className:'k9bubble'},
@@ -32381,15 +32334,15 @@ const k10Missions = {
     ],
     [
       'cause', 'analiz', 'L5-O2',
-      'Gizli katman (XOR)|Hidden layers & non-linearity',
-      'İki renk çapraz köşelere yerleştiğinde tek bir düz çizgi neden yetmez?|Why does a single straight line fail when two colors sit in opposite corners (XOR)?',
-      'Gizli katmansız tek nöron ile gizli katmanlı ağı XOR deseninde karşılaştırırsan ne beklersin?|Comparing 0 hidden layers vs. a hidden layer on the XOR pattern, what should happen?',
+      'Çapraz renkler|Diagonal colours',
+      'Çapraz köşelere yerleşen renkleri tek bir düz çizgiyle ayırabilir misin?|Can one straight line separate colours in opposite corners?',
+      'Tek çizgiyi ve yardımcıları aynı toplarda denersen ne bekliyorsun?|What do you expect when you try one line and helpers on the same balls?',
       [
         'Tek nöron takılır; gizli katmanlı ağ sınırı büküp yüksek doğruluğa ulaşır|Single neuron stalls; a hidden layer bends the boundary to succeed',
-        'Tek nöron 100 adım daha eğitilirse XOR’u rahatça çözer|Training a single neuron longer easily solves XOR',
+        'Tek çizgi biraz daha eğitimle tüm topları ayırır|One line separates every ball with more training',
         'Gizli katman doğruluğu her zaman düşürür|Adding a hidden layer always lowers accuracy'
       ],
-      'Sınayalım! Önce gizli katmansız eğit, sonra gizli katman ekleyip iki sonucu karşılaştır.|Let’s test! Train without hidden layers first, then switch to a hidden layer and compare.',
+      'Önce tek çizgiyi, sonra yardımcıları eğitip iki sonucu karşılaştır.|Train one line first, then the helpers and compare.',
       'Gizli katmanlar birden fazla basit sınırı birleştirerek kıvrımlı ve karmaşık desenleri çözmeyi sağlar.|Hidden layers combine simple boundaries so a network can learn curved and non-linear patterns.'
     ],
     [
@@ -32408,33 +32361,33 @@ const k10Missions = {
     [
       'diagnose', 'degerlendir', 'L5-O4',
       'Aşırı öğrenme (Overfitting)|Overfitting & generalization',
-      'Çalışma sorularında çok yüksek puan alan bir ağ, sınavda neden beklenmedik biçimde düşebilir?|Why can a network score very high on training data yet stumble on an unseen test set?',
-      'Gürültülü veride çok büyük bir ağı (8+8) düzenlileştirme olmadan eğitirsen eğitim ve test puanları nasıl olur?|If you train a huge (8+8) network on noisy data with no regularization, what happens to train vs. test scores?',
+      'Çalıştığın sorularla sınav soruları farklıysa sonucunu nasıl ölçersin?|How do you judge your progress if the test questions are new?',
+      'Sence hangi model ilk kez gördüğü topları daha iyi ayıracak?|Which model will sort unseen balls better?',
       [
-        'Eğitim puanı test puanından yüksek kalır çünkü ağ gürültüyü ezberler|Train exceeds test because the huge network memorizes noise',
-        'Daha büyük ağ her zaman hem eğitimde hem testte en iyisidir|A bigger network always wins on both training and test sets',
-        'Test puanı her zaman eğitim puanından yüksek çıkar|Test accuracy always beats training accuracy'
+        'Dev beyin|Huge',
+        'Sade beyin|Simple',
+        'İkisi de aynı puanı alacak|They will tie'
       ],
-      'Kanıtlayalım! Önce Dev beyni sına, sonra daha sade bir ağ veya yumuşatma ile iki sınav puanını karşılaştır.|Let’s check! Test the huge network first, then simplify or smooth it and compare both test scores.',
-      'Daha büyük ağ her zaman daha iyi değildir; gürültüyü ezberleyen model yeni veride başarısız olur (aşırı öğrenme).|Bigger networks aren’t always better—memorizing noise hurts unseen performance (overfitting).'
+      'İki modeli aynı yeni toplarla sına ve tahmininle karşılaştır.|Test both models on the same new balls and compare with your prediction.',
+      'Bir konuyu anlayıp anlamadığını yeni sorularla sınayabilirsin. Modelleri de görmedikleri örneklerle değerlendiririz.|Try new questions to check your understanding. We also test models on unseen examples.'
     ],
     [
       'challenge', 'yarat', 'L5-O2',
       'Özel veri tasarımı|Custom dataset design',
-      'Kendi noktalarını yerleştirdiğinde veri düzeninin zorluğu seçmen gereken ağı nasıl etkiler?|When you place your own colored points, how does their layout affect which network architecture succeeds?',
-      'İki rengi iç içe veya çapraz yerleştirirsen hangi ağ daha kolay %85+ doğruluğa ulaşır?|If you place two colors in a criss-cross or nested layout, which network reaches 85%+ more easily?',
+      'Noktaların yerini ve rengini değiştirirsen robotun tahmini nasıl değişir?|How will moving and recolouring points affect the robot’s guess?',
+      'Aynı yere farklı renkte iki nokta koyarsan ne olur?|What happens if you put different colours in the same spot?',
       [
-        'Gizli katmanlı ağ karmaşık düzenlere daha iyi uyum sağlar|A network with hidden layers adapts better to complex layouts',
-        'Noktalar nasıl konursa konsun tek nöron hep %100 alır|A single neuron always hits 100% regardless of layout',
-        'Ağ seçimi kendi verinde hiç fark yaratmaz|Architecture choice makes no difference on custom data'
+        'Robot ikisi için aynı tahmini yapar|The robot makes the same guess for both',
+        'Robot ikisini de doğru ayırır|The robot gets both right',
+        'Noktalar kendiliğinden yer değiştirir|The points move on their own'
       ],
-      'Oluşturalım! İki renkten en az 4 yeni nokta ekle, bir ağ seç ve 90 adım eğitip sonucu gör.|Let’s create! Add at least 4 points across both colors, pick a network, and train for 90 steps.',
-      'Verinin geometrisi model seçimini belirler: basit ayrımlar sade ağla, kıvrımlı desenler gizli katmanla çözülür.|Data geometry guides architecture choice: simple splits need simple models; curved regions need hidden layers.'
+      'Dört nokta ekle ve 90 adım eğit. Hata halkalarına bak.|Add four points and train for 90 steps. Look for error rings.',
+      'Bir robot sadece konumu biliyorsa aynı yerdeki iki farklı rengi ayıramaz.|A robot that only knows position cannot tell two different colours at the same spot apart.'
     ],
     [
       'evaluate', 'degerlendir', 'L5-O4',
-      'Mimari karşılaştırması|Architecture duel',
-      'Aynı zor veri kümesinde (halka veya sarmal) tek katmanlı ve çok katmanlı ağları yan yana yarıştırırsak ne olur?|What happens when you race a shallow and a deeper network side by side on a ring or spiral dataset?',
+      'İki robotu karşılaştır|Compare two robots',
+      'İki robot aynı topları nasıl ayırır?|How will two robots sort the same balls?',
       'İki ağı aynı veride yarıştırdığında karar sınırlarında nasıl bir fark gözlemlemeyi beklersin?|When racing both networks on the same dataset, what difference do you expect in their boundaries?',
       [
         'Gizli katmanlı ağ sınırı desenin kıvrımlarına göre şekillendirir|The hidden-layer network bends its boundary to follow the pattern',
@@ -34115,7 +34068,7 @@ const k12LabVisuals = {
       ['●', '#1d57d6', '#005a94', 'Mavi sınıf (1)|Blue class (1)'],
       ['▲', '#e11d48', '#b34900', 'Mercan sınıf (0)|Coral class (0)'],
       ['◎', '#d97706', '#663c7a', 'Yanlış tahmin halkası|Error ring'],
-      ['▬', '#059669', '#006752', 'Sinaps ağırlığı|Synapse weight']
+      ['▬', '#059669', '#006752', 'Bağlantı gücü|Connection strength']
     ]
   },
   galaxy: {
@@ -34660,6 +34613,7 @@ function K8Goal({guide,mission}){
   const passed=guide&&guide!==ff[idx]?!!s.extras?.[guide]:gf(s,n);
   const target=k7GuideSteps(key,n)?.[2];
   if(!target)return null;
+  if(key==='brain'&&passed)return h(K8BrainResult,{s,n,target});
   return h('section',{className:'k8goal'+(passed?' isDone':'')},
     h('strong',null,h(passed?H:oc,{}),G(passed?'Hedefe ulaştın|Goal achieved':'Hedef|Goal')),
     h('p',null,G(target)));
@@ -41475,7 +41429,7 @@ function K6Map(p){
       const isTest=nn&&i>=trainCount;
       let [cx,cy]=coord(pt),v=list[i],id=nn?v.y:p.assignments[i],chosen=nn?(!isTest&&i===p.sampleIdx):v.id===p.selectedWordId;
       if(p.centroids?.[id]){let c=p.centroids[id];line(cx,cy,...coord([c.x,c.y]),colors[id%5]||'#94aecd',1.2,'2 2')}
-      shape(nn?(isTest?2:(id?0:1)):(id>=0?id%4:0),cx,cy,nn?(id?colors[0]:colors[1]):colors[id%5]||'#47638a',chosen?9:5.5);
+      shape(nn?(isTest?2:(id?0:1)):(id>=0?id%4:0),cx,cy,nn?(id?colors[0]:colors[1]):colors[id%5]||'#47638a',chosen?9:nn&&v.student?7.5:5.5);
       if(nn&&p.net&&(!isTest||p.showTestErrors)){
         const pred=window.__KODERA_NN__.forward(p.net,v.x1,v.x2).prob>=.5?1:0;
         if(pred!==Number(id))els.push(h('circle',{cx,cy,r:chosen?13:9,stroke:'#d97706',strokeWidth:2.2,fill:'none'}));

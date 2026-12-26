@@ -66,7 +66,7 @@ const k12LabVisuals = {
       ['●', '#1d57d6', '#005a94', 'Mavi sınıf (1)|Blue class (1)'],
       ['▲', '#e11d48', '#b34900', 'Mercan sınıf (0)|Coral class (0)'],
       ['◎', '#d97706', '#663c7a', 'Yanlış tahmin halkası|Error ring'],
-      ['▬', '#059669', '#006752', 'Sinaps ağırlığı|Synapse weight']
+      ['▬', '#059669', '#006752', 'Bağlantı gücü|Connection strength']
     ]
   },
   galaxy: {

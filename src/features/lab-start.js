@@ -167,8 +167,8 @@ const koderaStartGuides = {
       "Doğruluk en az %90 olsun.|Reach at least 90% accuracy."
     ],
     [
-      "Tahminini seç. Aynı veride önce tek çizgiyi (0 gizli katman) eğit.|Make a prediction. Train the single line (0 hidden) on this data first.",
-      "Yardımcı katmanlı (1 gizli katman) ağı aynı veride eğitip farklı karar noktalarına bak.|Train the helper-layer network on the same data and inspect disagreed points.",
+      "Tahminini seç. Önce “Tek çizgiyle ayır”ı dene.|Make a prediction. Try “Separate with one line” first.",
+      "“Yardımcılarla ayır”ı seç, eğit ve farklı kararları incele.|Select “Separate with helpers”, train and inspect different decisions.",
       "İki sonucu karşılaştır. Yardımcı katmanla en az %90 doğruluğa ulaş.|Compare the results. Reach at least 90% with a hidden layer."
     ],
     [
@@ -183,7 +183,7 @@ const koderaStartGuides = {
     ],
     [
       "Renk seçip sahneye tıklayarak veya X–Y girerek iki renkten toplam en az 4 yeni nokta ekle.|Pick a colour and add at least 4 new points across both colours by clicking or typing X–Y.",
-      "Bir ağ seç. “90 adım eğit”e bas.|Choose a network. Train for 90 steps.",
+      "“90 adım eğit”e bas.|Press “Train 90 steps”.",
       "En az %85 doğruluğa ulaş. Altındaysa çakışan noktaları incele.|Reach at least 85% accuracy. If below, inspect overlapping points."
     ],
     [

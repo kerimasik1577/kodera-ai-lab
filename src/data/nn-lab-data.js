@@ -144,7 +144,7 @@
       },
       xor: {
         id: "xor",
-        name: "Çapraz XOR|Cross XOR",
+        name: "Çapraz renkler|Diagonal colours",
         desc: "Düz çizgiyle çözülemez! Gizli katman şarttır.|Impossible with one line! Requires a hidden layer.",
         data: xor
       },
@@ -487,7 +487,7 @@
     ],
     [
       "Gizli katman|Hidden layer",
-      "Aynı veri üzerinde önce tek çizgiyi (0 gizli katman), sonra yardımcı katmanlı ağı eğitip %90+ doğruluğa ulaş.|Train the single line (0 hidden layers) first, then the helper-layer network on the same data to reach 90%+ accuracy.",
+      "Aynı topları önce tek çizgiyle, sonra yardımcılarla ayır. En az %90 doğruluğa ulaş.|Sort the same balls with one line, then with helpers. Reach at least 90% accuracy.",
       "Tek çizgi nerede yetmedi?|Where did one straight line fall short?",
       "Önce tahminini seç, tek çizgiyi eğit; sonra yardımcı katmanlı ağı eğitip farklı karar verilen mor halkalı noktaları incele.|Pick your prediction, train the single line, then train the helper-layer net and inspect the purple-ringed disagreed points."
     ],
@@ -499,21 +499,21 @@
     ],
     [
       "Aşırı öğrenme|Overfitting",
-      "Gürültülü sınavda dev ağın (8+8) çalışma ve gerçek sınav (test) puanlarını karşılaştır. Ardından ağı sadeleştirerek (3 nöron) veya L2 açarak testte %90+ al.|Compare study vs unseen test scores on the noisy exam for the Huge net (8+8), then simplify to 3 neurons or enable L2 to reach 90%+ on test.",
-      "Çalışma puanı yüksek ama gerçek sınav puanı düşük kalan bir yapay beyin ne yapmış olabilir?|What happens when a neural net scores high on study examples yet drops on the real unseen exam?",
-      "Önce Dev beyin (8+8) ile eğitip çalışma ve test puanları arasındaki farkı gör; sonra 'Sade beyin (3 nöron)' seç veya 'Tepeyi yumuşat (L2)' açıp tekrar eğit.|Train the Huge net (8+8) first to inspect the train-vs-test gap, then switch to 'Simple (3)' or enable 'Smooth (L2)' and retrain."
+      "İki modeli aynı sınavda karşılaştır. Yeni toplarda en az %90 doğruluğa ulaş.|Compare two models on the same test. Reach at least 90% accuracy on unseen balls.",
+      "Yeni toplarda hangi model daha başarılı oldu?|Which model did better on new balls?",
+      "Dev beyni ve sade beyni sırayla eğit. Yeni toplarda doğru sayılarını karşılaştır.|Train Huge and Simple in turn. Compare correct counts on new balls."
     ],
     [
       "Kendi verim|My data",
-      "3B yüzeye tıklayarak kendi Mavi ve Mercan veri noktalarını yerleştir, katman mimarini seç ve özel yapay beynini %85+ doğruluğa eğit.|Click the 3D surface to plant your own Cyan and Coral data spheres, choose an architecture and train past 85% accuracy.",
-      "Kendi çizdiğin karmaşık bir desende gizli katman sayısını artırmak neyi değiştirdi?|How did adding hidden layers change learning on your own custom pattern?",
-      "En az 4 yeni nokta ekle (Mavi/Mercan fırçasıyla 3B yüzeye tıkla), sonra '60 adım eğit'e bas.|Place at least 4 custom points on the 3D surface, then press 'Train 60 epochs'."
+      "En az dört nokta ekle. İki renk de olsun. Eğit ve en az %85 doğruluğa ulaş.|Add at least four points. Include both colours. Train to at least 85% accuracy.",
+      "Noktaların yeri robotun kararını nasıl etkiledi?|How did the positions affect the robot’s decision?",
+      "Renk seçip nokta ekle, sonra “90 adım eğit”e bas.|Choose a colour, add points and press “Train 90 steps”."
     ],
     [
       "Ağ düellosu|Net duel",
-      "Aynı zorlu veri setinde Sığ (0 gizli katman) ve Derin (6+4 nöron) iki yapay beyni yan yana 3B yarıştır ve soruyu yanıtla.|Race a Shallow (0 hidden) vs Deep (6+4 neurons) neural network side-by-side in 3D on the same dataset and answer the question.",
-      "Aynı veri setinde katman derinliği kayıp eğrisini ve 3B karar dağını nasıl değiştirdi?|How did network depth change the loss curve and 3D decision mountain on the same dataset?",
-      "Veri setini (Halka veya Sarmal) seç, '120 adım yarıştır'a bas ve alttaki karşılaştırma sorusunu yanıtla.|Choose Ring or Spiral, press 'Race 120 epochs' and answer the comparison question below."
+      "İki robotu aynı toplarla yarıştır ve soruyu yanıtla.|Race two robots on the same balls and answer the question.",
+      "İki robotun çizdiği sınırlar nasıl farklıydı?|How did the robots’ boundaries differ?",
+      "Halka veya sarmal seç, yarışı başlat ve sonuçları karşılaştır.|Choose ring or spiral, start the race and compare results."
     ]
   ];
 

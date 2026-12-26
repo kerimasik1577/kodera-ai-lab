@@ -449,15 +449,15 @@ const k10Missions = {
     ],
     [
       'cause', 'analiz', 'L5-O2',
-      'Gizli katman (XOR)|Hidden layers & non-linearity',
-      'İki renk çapraz köşelere yerleştiğinde tek bir düz çizgi neden yetmez?|Why does a single straight line fail when two colors sit in opposite corners (XOR)?',
-      'Gizli katmansız tek nöron ile gizli katmanlı ağı XOR deseninde karşılaştırırsan ne beklersin?|Comparing 0 hidden layers vs. a hidden layer on the XOR pattern, what should happen?',
+      'Çapraz renkler|Diagonal colours',
+      'Çapraz köşelere yerleşen renkleri tek bir düz çizgiyle ayırabilir misin?|Can one straight line separate colours in opposite corners?',
+      'Tek çizgiyi ve yardımcıları aynı toplarda denersen ne bekliyorsun?|What do you expect when you try one line and helpers on the same balls?',
       [
         'Tek nöron takılır; gizli katmanlı ağ sınırı büküp yüksek doğruluğa ulaşır|Single neuron stalls; a hidden layer bends the boundary to succeed',
-        'Tek nöron 100 adım daha eğitilirse XOR’u rahatça çözer|Training a single neuron longer easily solves XOR',
+        'Tek çizgi biraz daha eğitimle tüm topları ayırır|One line separates every ball with more training',
         'Gizli katman doğruluğu her zaman düşürür|Adding a hidden layer always lowers accuracy'
       ],
-      'Sınayalım! Önce gizli katmansız eğit, sonra gizli katman ekleyip iki sonucu karşılaştır.|Let’s test! Train without hidden layers first, then switch to a hidden layer and compare.',
+      'Önce tek çizgiyi, sonra yardımcıları eğitip iki sonucu karşılaştır.|Train one line first, then the helpers and compare.',
       'Gizli katmanlar birden fazla basit sınırı birleştirerek kıvrımlı ve karmaşık desenleri çözmeyi sağlar.|Hidden layers combine simple boundaries so a network can learn curved and non-linear patterns.'
     ],
     [
@@ -476,33 +476,33 @@ const k10Missions = {
     [
       'diagnose', 'degerlendir', 'L5-O4',
       'Aşırı öğrenme (Overfitting)|Overfitting & generalization',
-      'Çalışma sorularında çok yüksek puan alan bir ağ, sınavda neden beklenmedik biçimde düşebilir?|Why can a network score very high on training data yet stumble on an unseen test set?',
-      'Gürültülü veride çok büyük bir ağı (8+8) düzenlileştirme olmadan eğitirsen eğitim ve test puanları nasıl olur?|If you train a huge (8+8) network on noisy data with no regularization, what happens to train vs. test scores?',
+      'Çalıştığın sorularla sınav soruları farklıysa sonucunu nasıl ölçersin?|How do you judge your progress if the test questions are new?',
+      'Sence hangi model ilk kez gördüğü topları daha iyi ayıracak?|Which model will sort unseen balls better?',
       [
-        'Eğitim puanı test puanından yüksek kalır çünkü ağ gürültüyü ezberler|Train exceeds test because the huge network memorizes noise',
-        'Daha büyük ağ her zaman hem eğitimde hem testte en iyisidir|A bigger network always wins on both training and test sets',
-        'Test puanı her zaman eğitim puanından yüksek çıkar|Test accuracy always beats training accuracy'
+        'Dev beyin|Huge',
+        'Sade beyin|Simple',
+        'İkisi de aynı puanı alacak|They will tie'
       ],
-      'Kanıtlayalım! Önce Dev beyni sına, sonra daha sade bir ağ veya yumuşatma ile iki sınav puanını karşılaştır.|Let’s check! Test the huge network first, then simplify or smooth it and compare both test scores.',
-      'Daha büyük ağ her zaman daha iyi değildir; gürültüyü ezberleyen model yeni veride başarısız olur (aşırı öğrenme).|Bigger networks aren’t always better—memorizing noise hurts unseen performance (overfitting).'
+      'İki modeli aynı yeni toplarla sına ve tahmininle karşılaştır.|Test both models on the same new balls and compare with your prediction.',
+      'Bir konuyu anlayıp anlamadığını yeni sorularla sınayabilirsin. Modelleri de görmedikleri örneklerle değerlendiririz.|Try new questions to check your understanding. We also test models on unseen examples.'
     ],
     [
       'challenge', 'yarat', 'L5-O2',
       'Özel veri tasarımı|Custom dataset design',
-      'Kendi noktalarını yerleştirdiğinde veri düzeninin zorluğu seçmen gereken ağı nasıl etkiler?|When you place your own colored points, how does their layout affect which network architecture succeeds?',
-      'İki rengi iç içe veya çapraz yerleştirirsen hangi ağ daha kolay %85+ doğruluğa ulaşır?|If you place two colors in a criss-cross or nested layout, which network reaches 85%+ more easily?',
+      'Noktaların yerini ve rengini değiştirirsen robotun tahmini nasıl değişir?|How will moving and recolouring points affect the robot’s guess?',
+      'Aynı yere farklı renkte iki nokta koyarsan ne olur?|What happens if you put different colours in the same spot?',
       [
-        'Gizli katmanlı ağ karmaşık düzenlere daha iyi uyum sağlar|A network with hidden layers adapts better to complex layouts',
-        'Noktalar nasıl konursa konsun tek nöron hep %100 alır|A single neuron always hits 100% regardless of layout',
-        'Ağ seçimi kendi verinde hiç fark yaratmaz|Architecture choice makes no difference on custom data'
+        'Robot ikisi için aynı tahmini yapar|The robot makes the same guess for both',
+        'Robot ikisini de doğru ayırır|The robot gets both right',
+        'Noktalar kendiliğinden yer değiştirir|The points move on their own'
       ],
-      'Oluşturalım! İki renkten en az 4 yeni nokta ekle, bir ağ seç ve 90 adım eğitip sonucu gör.|Let’s create! Add at least 4 points across both colors, pick a network, and train for 90 steps.',
-      'Verinin geometrisi model seçimini belirler: basit ayrımlar sade ağla, kıvrımlı desenler gizli katmanla çözülür.|Data geometry guides architecture choice: simple splits need simple models; curved regions need hidden layers.'
+      'Dört nokta ekle ve 90 adım eğit. Hata halkalarına bak.|Add four points and train for 90 steps. Look for error rings.',
+      'Bir robot sadece konumu biliyorsa aynı yerdeki iki farklı rengi ayıramaz.|A robot that only knows position cannot tell two different colours at the same spot apart.'
     ],
     [
       'evaluate', 'degerlendir', 'L5-O4',
-      'Mimari karşılaştırması|Architecture duel',
-      'Aynı zor veri kümesinde (halka veya sarmal) tek katmanlı ve çok katmanlı ağları yan yana yarıştırırsak ne olur?|What happens when you race a shallow and a deeper network side by side on a ring or spiral dataset?',
+      'İki robotu karşılaştır|Compare two robots',
+      'İki robot aynı topları nasıl ayırır?|How will two robots sort the same balls?',
       'İki ağı aynı veride yarıştırdığında karar sınırlarında nasıl bir fark gözlemlemeyi beklersin?|When racing both networks on the same dataset, what difference do you expect in their boundaries?',
       [
         'Gizli katmanlı ağ sınırı desenin kıvrımlarına göre şekillendirir|The hidden-layer network bends its boundary to follow the pattern',

@@ -1,10 +1,27 @@
 // Keep one controller for each simulation. Only the surrounding panels change.
+function K8BrainResult({s,n,target}){
+  const h=x.createElement;
+  const live=x.useSyncExternalStore(fn=>{
+    k9LiveSubs.add(fn);
+    return ()=>k9LiveSubs.delete(fn);
+  },()=>k9ReadLive('brain',n),()=>null);
+  const passed=k9LivePasses('brain',n,live);
+  const current=live && k9CompletedLive.get(s)?.get(n)===k9TrialSig('brain',n,live);
+  const score=live && (n===0||n===1||n===4)
+    ? G('Doğruluk |Accuracy ')+nnPct(live.acc)
+    : k9DescribeNewTrial('brain',n,live);
+  return h('section',{className:'k8goal'+(passed?' isDone':''),'aria-live':'polite'},
+    h('strong',null,h(passed?H:oc,{}),G(current&&passed?'Hedefe ulaştın|Goal achieved':'Önceki denemende hedefe ulaştın.|You reached the goal in a previous attempt.')),
+    h('p',null,G(target)),
+    h('b',null,G('Şu anki denemen: |Current experiment: '),score||G('Henüz sonuç yok.|No result yet.')));
+}
 function K8Goal({guide,mission}){
   const {idx,s}=pd(),h=x.createElement;
   const key=guide||ff[idx],n=mission??s.mission??0;
   const passed=guide&&guide!==ff[idx]?!!s.extras?.[guide]:gf(s,n);
   const target=k7GuideSteps(key,n)?.[2];
   if(!target)return null;
+  if(key==='brain'&&passed)return h(K8BrainResult,{s,n,target});
   return h('section',{className:'k8goal'+(passed?' isDone':'')},
     h('strong',null,h(passed?H:oc,{}),G(passed?'Hedefe ulaştın|Goal achieved':'Hedef|Goal')),
     h('p',null,G(target)));

@@ -415,9 +415,9 @@ function k9ResolveGuide(slug,n,s,done,live){
       const pred=L?L.predicted:false, arch=L?L.archIdx:0, flatDone=L?L.flatBest!==null:false;
       steps=[
         mk('predict','Önce tahminini seç.|Choose your prediction first.',pred,'@[data-k9-group="nn-layers-predict"]'),
-        mk('train-flat','0 gizli katmanla “100 adım eğit”e bas.|Train with 0 hidden layers first.',flatDone,'100 adım eğit|Train 100 steps'),
-        mk('pick-hidden','Gizli katmanlı bir ağ seç.|Choose a network with a hidden layer.',arch>0,'1 gizli katman|1 hidden'),
-        mk('train-hidden','Gizli katmanlı ağı “100 adım eğit” ile eğit.|Train the hidden-layer network.',done,'100 adım eğit|Train 100 steps')
+        mk('train-flat',arch&&!flatDone?'“Tek çizgiyle ayır”ı seç.|Select “Separate with one line”.':'Tek çizgiyle “100 adım eğit”e bas.|Train one line for 100 steps.',flatDone,arch&&!flatDone?'Tek çizgiyle ayır|Separate with one line':'100 adım eğit|Train 100 steps'),
+        mk('pick-hidden','“Yardımcılarla ayır”ı seç.|Select “Separate with helpers”.',arch>0,'Yardımcılarla ayır|Separate with helpers'),
+        mk('train-hidden','Yardımcılarla tekrar eğit.|Train again with helpers.',done,arch===2?'120 adım eğit|Train 120 steps':'100 adım eğit|Train 100 steps')
       ];
     }else if(n===2){
       const st=L?L.stage:'idle', bpCnt=L?L.bpCount:(s?.backpropSteps||0);
@@ -428,10 +428,11 @@ function k9ResolveGuide(slug,n,s,done,live){
       ];
       progress=Math.min(2,bpCnt)+'/2 '+G('düzeltme|fixes');
     }else if(n===3){
-      const mSize=L?L.modelSize:'huge', l2=L?L.l2On:false, seen=L?L.seenCount:0, tAcc=L?L.lastTestAcc:null;
+      const seen=L?.seenCount||0, previous=L?.lastModel||'huge';
+      const changed=L?.modelSize!==previous || L?.l2On!==L?.lastL2;
       steps=[
-        mk('first-run',mSize!=='huge'?'Önce “Dev beyin (8+8)” seçeneğini seç.|First select “Huge (8+8)”.':'“260 adım eğit ve sınav yap”a bas.|Press “Train 260 & run exam”.',seen>=1,mSize!=='huge'?'Dev beyin|Huge (8+8)':'260 adım eğit|Train 260'),
-        mk('switch-setup',tAcc!=null&&tAcc>=90?'Karşılaştırma için “Dev beyin (8+8)”i de dene.|Also try “Huge (8+8)” to compare.':'“Sade beyin (3 nöron)” seç veya yumuşatmayı aç.|Select “Simple (3)” or enable smoothing.',seen>=1&&((tAcc!=null&&tAcc>=90)?mSize==='huge':(mSize!=='huge'||l2)),tAcc!=null&&tAcc>=90?'Dev beyin|Huge (8+8)':'Sade beyin|Simple (3)'),
+        mk('first-run','Tahminini düşün, sonra “260 adım eğit ve sınav yap”a bas.|Make a prediction, then press “Train 260 & run exam”.',seen>=1,'260 adım eğit|Train 260'),
+        mk('switch-setup',previous==='huge'?'“Sade beyin”i seç.|Choose “Simple”.':'Karşılaştırmak için “Dev beyin”i seç.|Choose “Huge” to compare.',seen>=1&&changed,previous==='huge'?'Sade beyin|Simple (3)':'Dev beyin|Huge (8+8)'),
         mk('second-run','Yeni ayarı sınamak için “260 adım eğit ve sınav yap”a bas.|Press “Train 260 & run exam” to compare.',done,'260 adım eğit|Train 260')
       ];
       if(seen>0)progress=Math.min(2,seen)+'/2 '+G('ayar|setups');
@@ -447,6 +448,7 @@ function k9ResolveGuide(slug,n,s,done,live){
           ?rem+' yeni nokta daha ekle (“Nokta ekle” · '+added+'/4).|Add '+rem+' more point(s) (“Add point” · '+added+'/4).'
           :rem+' yeni top daha ekle ('+added+'/4).|Add '+rem+' more sphere(s) ('+added+'/4).';
       steps=[
+        ...(L?.conflicts?[mk('conflict','Mor halkada iki renk aynı konumda. Rengi düzelt veya noktayı silip başka yere ekle.|Two colours share a position. Correct the colour or move a point by removing and adding it elsewhere.',false,'@.nnConflict button')]:[]),
         mk('drop',!both?'İki renkten de nokta olacak şekilde ekle.|Make sure both colours are present.':dropTxt,dropDone,'@.k6map input,canvas.nn3DCanvas'),
         mk('train','“90 adım eğit”e bas.|Press “Train 90 steps”.',done,'90 adım eğit|Train 90 steps')
       ];
@@ -883,11 +885,11 @@ function k9LivePasses(slug,n,L){
   if(!L)return false;
   if(slug==='brain'){
     if(n===0)return L.acc>=90&&(L.touched||L.sessionSteps>0);
-    if(n===1)return L.deepBest!=null&&L.deepBest>=90;
+    if(n===1)return L.archIdx>0&&L.trained&&L.acc>=90;
     if(n===2)return L.bpCount>=2;
-    if(n===3)return L.lastTestAcc!=null&&L.seenCount>=2;
-    if(n===4)return L.addedCount>=4&&L.acc>=80;
-    if(n===5)return !!L.ran;
+    if(n===3)return !L.pending&&L.lastTestAcc>=90&&(L.seenCount>=2||L.sawGap);
+    if(n===4)return L.trained&&L.addedCount>=4&&L.hasCyan&&L.hasCoral&&L.acc>=85;
+    if(n===5)return !!L.ran&&L.answered;
   }
   if(slug==='rl'){
     if(n===0)return L.episodes>=40&&L.greedyStatus==='goal';
@@ -1003,14 +1005,14 @@ function k9ExtractSnapshot(slug,n,s,L){
       if(!L||k9Num(L.total)==null||k9Num(L.correct)==null||k9Num(L.acc)==null)return null;
       const stepsCnt=k9Num(L.sessionSteps)||0;
       const initC=k9Num(L.initCorrect);
-      return {steps:stepsCnt,total:L.total,correct:L.correct,acc:L.acc,...(initC!=null?{initCorrect:initC}:{})};
+      return {steps:stepsCnt,manualCorrect:k9Num(L.manualCorrect),trainedCorrect:k9Num(L.trainedCorrect),total:L.total,correct:L.correct,acc:L.acc,...(initC!=null?{initCorrect:initC}:{})};
     }
     if(n===1&&L)return {...(k9Num(L.flatBest)!=null?{flatBest:L.flatBest}:{}),...(k9Num(L.deepBest)!=null?{deepBest:L.deepBest}:{}),done:true};
-    if(n===2&&L)return {...(L.lossBefore!=null&&L.lossAfter!=null?{lossBefore:L.lossBefore,lossAfter:L.lossAfter,probBefore:L.probBefore,probAfter:L.probAfter}:{}),bpCount:k9Num(L.bpCount)||2};
+    if(n===2&&L)return {...(L.lossBefore!=null&&L.lossAfter!=null?{lossBefore:L.lossBefore,lossAfter:L.lossAfter,trueY:L.trueY,probBefore:L.probBefore,probAfter:L.probAfter}:{}),bpCount:k9Num(L.bpCount)||2};
     if(n===3&&(L?.lastTestAcc!=null||s?.testAcc!=null)){
-      return {...(k9Num(L?.lastTrainAcc)!=null?{trainAcc:L.lastTrainAcc}:{}),testAcc:k9Num(L?.lastTestAcc)??s.testAcc};
+      return {compared:L?.seenCount>=2,...(k9Num(L?.lastTrainAcc)!=null?{trainAcc:L.lastTrainAcc}:{}),testAcc:k9Num(L?.lastTestAcc)??s.testAcc};
     }
-    if(n===4&&L?.pointsLen)return {pointsLen:L.pointsLen,acc:L.acc};
+    if(n===4&&L?.pointsLen)return {pointsLen:L.pointsLen,addedCount:L.addedCount,conflicts:L.conflicts,acc:L.acc};
     if(n===5)return {duel:true};
     return null;
   }
@@ -1123,12 +1125,14 @@ function k9DescribeNewTrial(slug,n,L){
   if(!L)return '';
   if(slug==='brain'){
     if(n===0&&(L.touched||L.sessionSteps>0)){
+      if(L.manualCorrect!=null&&L.total>0)return nnFirstScores(L).join(' · ');
       return L.sessionSteps>0
         ?G(L.sessionSteps+' adım · '+L.correct+'/'+L.total+' (%'+L.acc+')|'+L.sessionSteps+' steps · '+L.correct+'/'+L.total+' ('+L.acc+'%)')
         :G('Elle ayar · '+L.correct+'/'+L.total+' (%'+L.acc+')|Manual tuning · '+L.correct+'/'+L.total+' ('+L.acc+'%)');
     }
     if(n===1&&(L.flatBest!=null||L.deepBest!=null))return G('Doğruluk %'+L.acc+'|Accuracy '+L.acc+'%');
-    if(n===2&&L.bpCount>0&&L.lossAfter!=null)return G('Hata '+L.lossBefore+' → '+L.lossAfter+'|Error '+L.lossBefore+' → '+L.lossAfter);
+    if(n===2&&L.bpCount>0)return nnProbabilityChange(L)||Math.min(2,L.bpCount)+'/2';
+    if(n===3&&L.pending)return G('Yeni ayarı sınamak için tekrar eğit.|Train again to test the new setting.');
     if(n===3&&L.lastTestAcc!=null)return G('Sınav %'+L.lastTestAcc+' (çalışma %'+L.lastTrainAcc+')|Exam '+L.lastTestAcc+'% (study '+L.lastTrainAcc+'%)');
     if(n===4&&L.addedCount>0)return G(L.pointsLen+' top · %'+L.acc+'|'+L.pointsLen+' balls · '+L.acc+'%');
     if(n===5&&L.ran&&L.accA!=null)return G('A %'+L.accA+' · B %'+L.accB+'|A '+L.accA+'% · B '+L.accB+'%');
@@ -1296,29 +1300,33 @@ function k9RenderSummary(slug,n,snap,card){
       }else{
         changed=G('Robotun doğru ayırma oranı %'+snap.acc+' düzeyine çıktı.|The robot’s sorting accuracy reached '+snap.acc+'%.');
       }
-      why=G('Robot, hatalarına bakarak ayırma çizgisini değiştirdi.|The robot shifted its dividing line based on its mistakes.');
+      if(snap.manualCorrect!=null && snap.total>0){
+        changed=nnFirstScores(snap).join(' · ');
+      }else if(snap.steps>0){
+        changed+=G(' Elle ayar kaydı yok.|No manual adjustment recorded.');
+      }
+      why=snap.steps>0?G('Robot, hatalarına bakarak ayırma çizgisini değiştirdi.|The robot shifted its dividing line based on its mistakes.'):G('Çizgiyi kaydırınca iki tarafta kalan toplar değişti.|Moving the line changed which balls were on each side.');
     }else if(n===1){
-      did=G('Önce düz tek katmanla, sonra gizli katmanlı ağla aynı şekli eğittin.|You trained the same pattern first without, then with a hidden layer.');
+      did=G(snap.flatBest!=null?'Aynı deseni tek çizgiyle ve yardımcılarla denedin.|You tried the same pattern with one line and with helpers.':'Deseni yardımcılarla ayırdın.|You sorted the pattern with helpers.');
       changed=snap.flatBest!=null&&snap.deepBest!=null
-        ?G('Doğruluk %'+snap.flatBest+' → %'+snap.deepBest+' düzeyine yükseldi.|Accuracy jumped from '+snap.flatBest+'% to '+snap.deepBest+'%.')
+        ?G('Tek çizgi %'+snap.flatBest+' · Yardımcılar %'+snap.deepBest+'|One line '+snap.flatBest+'% · Helpers '+snap.deepBest+'%')
         :G('Gizli katman eklenince çapraz renkler %90+ doğrulukla ayrıldı.|Adding a hidden layer separated the diagonal colours at 90%+ accuracy.');
       why=G('Tek düz çizgi bükülemez; ara katman sayesinde ayırma çizgisi kıvrılıp köşeleri ayırabildi.|A single straight line cannot bend; an extra layer let the line curve around the corners.');
     }else if(n===2){
       did=G('Örnek bir top için tahmin yaptırıp hatayı adım adım düzelttirdin.|You ran a prediction on a ball and stepped through error correction.');
-      changed=snap.lossBefore!=null&&snap.lossAfter!=null
-        ?G('Hata '+snap.lossBefore+' → '+snap.lossAfter+' düzeyine düştü (tahmin %'+snap.probBefore+' → %'+snap.probAfter+').|Error dropped from '+snap.lossBefore+' to '+snap.lossAfter+' (guess '+snap.probBefore+'% → '+snap.probAfter+'%).')
-        :G('Her düzeltme adımında o top için yapılan hata küçüldü.|Each correction step shrank the error on that example.');
-      why=G('Yanlış tahmine en çok yol açan bağlantılar küçük adımlarla düzeltildi.|The connections that caused the mistake were nudged in the right direction.');
+      changed=nnProbabilityChange(snap)||G('İki düzeltme döngüsünü tamamladın.|You completed two correction cycles.');
+      why=G('Robot gerçek renk ile tahminini karşılaştırıp bağlantılarını ayarladı.|The robot compared its guess with the actual colour and adjusted its connections.');
     }else if(n===3&&snap.testAcc!=null){
-      did=G('Büyük ağı ve daha sade / yumuşatılmış ağı aynı sınavda karşılaştırdın.|You compared the huge model against a simpler or smoothed model on the exam.');
+      did=G(snap.compared?'İki farklı ayarı aynı sınavda karşılaştırdın.|You compared two setups on the same test.':'Modeli yeni örneklerle sınadın.|You tested the model on new examples.');
       changed=snap.trainAcc!=null
         ?G('Yeni sınavda doğruluk %'+snap.testAcc+' oldu (çalışma puanı %'+snap.trainAcc+').|Unseen exam accuracy reached '+snap.testAcc+'% (study score '+snap.trainAcc+'%).')
         :G('Görmediği sınav örneklerinde doğruluk %'+snap.testAcc+' oldu.|Unseen exam accuracy reached '+snap.testAcc+'%.');
-      why=G('Çok büyük model hatalı örnekleri ezberler; daha sade model ana kuralı öğrenip sınavda daha iyi çalışır.|An oversized model memorises noisy errors; a simpler model learns the main rule.');
+      why=G(snap.compared?'Küçük model her zaman daha iyi değildir. Modelleri görmedikleri örneklerle değerlendirmeliyiz.|Smaller models are not always better. Evaluate models on unseen examples.':'Başka bir ayarla aynı sınavı tekrarla ve iki sonucu karşılaştır.|Repeat the test with another setup and compare.');
     }else if(n===4&&snap.pointsLen){
-      did=G('Kendi '+snap.pointsLen+' topunu ekleyip modeli 90 adım eğittin.|You placed your own '+snap.pointsLen+' balls and trained for 90 steps.');
+      did=G('Toplam '+snap.pointsLen+' topla 90 adım eğitim yaptın.|You trained for 90 steps on '+snap.pointsLen+' balls in total.');
       changed=G('Model senin toplarında %'+snap.acc+' doğru ayırma sağladı.|The model sorted '+snap.acc+'% of your balls correctly.');
-      why=G('Eklediğin topların yeri ve rengi, modelin çizdiği ayırma şeklini doğrudan belirledi.|The spots and colours you placed directly shaped how the model divided the space.');
+      why=snap.conflicts?G('Aynı yerdeki farklı renkleri yalnızca konumla ayırmak mümkün değil.|Position alone cannot distinguish different colours at the same spot.'):
+        G('Topların yeri ve rengi, modelin çizdiği sınırı etkiledi.|The positions and colours of the balls shaped the boundary.');
     }
   }else if(slug==='galaxy'){
     if(n===0){
@@ -1725,7 +1733,7 @@ function K9Coach({n,steps,mission,show,paused,initialHint,select}){
             h('div',null,h('dt',null,G('Ne değişti?|What changed?')),h('dd',null,debrief.changed)),
             h('div',null,h('dt',null,G('Neden olabilir?|Why might that happen?')),h('dd',null,debrief.why))),
           debrief.newTrial&&h('div',{className:'k9newTrial'},
-            h('b',null,G('Yeni deneme (canlı)|New experiment (live)')),
+            h('b',null,G(slug==='brain'?'Yeni deneme · Şu anki denemen:|New experiment · Current attempt:':'Yeni deneme (canlı)|New experiment (live)')),
             h('span',null,debrief.newTrial,' · ',G('Kayıtlı sonucun korundu.|Your saved result is kept.'))),
           h('small',{className:'k9honest'},debrief.honestNote)),
         !done&&level>0&&h('div',{className:'k9bubble'},

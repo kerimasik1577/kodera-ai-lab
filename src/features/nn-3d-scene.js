@@ -93,7 +93,6 @@ function nn3DStage({
   let NN = window.__KODERA_NN__;
   let probePt = sampleIdx >= 0 && data[sampleIdx] ? data[sampleIdx] : { x1: 0.45, x2: 0.35 };
   let liveOutPct = net && NN ? Math.round(NN.forward(net, probePt.x1, probePt.x2).prob * 100) : 50;
-  let hiddenCount = net && net.sizes.length > 2 ? net.sizes.slice(1, -1).reduce((a, b) => a + b, 0) : 0;
 
   x.useEffect(() => {
     let container = mountRef.current;
@@ -617,6 +616,7 @@ function nn3DStage({
           let wrong = (pred >= 0.5 ? 1 : 0) !== pt.y;
 
           let sp = new E3(sphereGeo, pt.y === 1 ? cyanPtMat : coralPtMat);
+          if (pt.student) sp.scale.setScalar(1.35);
           sp.position.set(wx, wy, wz);
           sp.castShadow = !0;
           pointsRoot.add(sp);
@@ -1017,18 +1017,12 @@ function nn3DStage({
                 W.jsxs("span", {
                   ref: labelHidRef,
                   className: "nn3DTag tagHid",
-                  children: [
-                    W.jsx("b", { children: G("2. Gizli Beyin|2. Hidden Brain") }),
-                    " ",
-                    hiddenCount,
-                    " ",
-                    G("nöron|neurons")
-                  ]
+                  children: G("2. Yardımcılar|2. Helpers")
                 }),
                 W.jsxs("span", {
                   ref: labelOutRef,
                   className: "nn3DTag tagOut",
-                  children: [W.jsx("b", { children: G("Karar|Decision") }), " %", liveOutPct]
+                  children: [W.jsx("b", { children: G("Mavi|Blue") }), " ", nnPct(liveOutPct)]
                 }),
                 W.jsxs("span", {
                   ref: labelHillRef,

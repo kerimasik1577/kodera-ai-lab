@@ -164,7 +164,7 @@ function K6Map(p){
       const isTest=nn&&i>=trainCount;
       let [cx,cy]=coord(pt),v=list[i],id=nn?v.y:p.assignments[i],chosen=nn?(!isTest&&i===p.sampleIdx):v.id===p.selectedWordId;
       if(p.centroids?.[id]){let c=p.centroids[id];line(cx,cy,...coord([c.x,c.y]),colors[id%5]||'#94aecd',1.2,'2 2')}
-      shape(nn?(isTest?2:(id?0:1)):(id>=0?id%4:0),cx,cy,nn?(id?colors[0]:colors[1]):colors[id%5]||'#47638a',chosen?9:5.5);
+      shape(nn?(isTest?2:(id?0:1)):(id>=0?id%4:0),cx,cy,nn?(id?colors[0]:colors[1]):colors[id%5]||'#47638a',chosen?9:nn&&v.student?7.5:5.5);
       if(nn&&p.net&&(!isTest||p.showTestErrors)){
         const pred=window.__KODERA_NN__.forward(p.net,v.x1,v.x2).prob>=.5?1:0;
         if(pred!==Number(id))els.push(h('circle',{cx,cy,r:chosen?13:9,stroke:'#d97706',strokeWidth:2.2,fill:'none'}));

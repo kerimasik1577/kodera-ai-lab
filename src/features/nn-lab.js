@@ -130,6 +130,35 @@ function nnVisualGuide({ showPrev = !1, showDiff = !1 } = {}) {
 }
 
 // Tab 0 · İlk nöron (Core Mission 1: Clean First View + Dashed Previous Line + Collapsible Math)
+function nnDetails(content, title = "Teknik ayrıntılar|Technical details") {
+  return x.createElement("details", { className: "nnHowDetails" },
+    x.createElement("summary", null, G(title)),
+    x.createElement("div", { className: "socFlow nnHowBody" }, ...content));
+}
+
+function nnColour(y) {
+  return G(y ? "Mavi|Blue" : "Mercan|Coral");
+}
+
+function nnPct(p) {
+  return G("%" + p + "|" + p + "%");
+}
+
+function nnProbabilityChange({ trueY, probBefore, probAfter }) {
+  if (trueY == null || probBefore == null || probAfter == null) return "";
+  const a = trueY ? probBefore : 100 - probBefore;
+  const b = trueY ? probAfter : 100 - probAfter;
+  const change = b > a ? "arttı|increased" : b < a ? "azaldı|decreased" : "aynı görünüyor|looks unchanged";
+  return nnColour(trueY) + G(" olasılığı | probability ") + G(change) + " · " + nnPct(a) + " → " + nnPct(b);
+}
+
+function nnFirstScores({ initCorrect, manualCorrect, trainedCorrect, total }) {
+  return [["Başlangıç|Initial", initCorrect], ["Elle ayardan sonra|After manual changes", manualCorrect],
+    ["Eğitimden sonra|After training", trainedCorrect]].map(([label, value]) =>
+      G(label) + " · " + (value == null ? "—" : value + "/" + total + " (" + nnPct(Math.round(value * 100 / total)) + ")")
+  );
+}
+
 function nnFirstTab({ s, u, go }) {
   let NN = window.__KODERA_NN__;
   let data = NN.DATASETS.linear.data;
@@ -144,8 +173,8 @@ function nnFirstTab({ s, u, go }) {
 
   let [net, setNet] = x.useState(makeInitialNet);
   let [prevNet, setPrevNet] = x.useState(null);
-  let [prevCorrect, setPrevCorrect] = x.useState(null);
   let [wave, setWave] = x.useState({ id: 0, kind: "forward" });
+  const [manualCorrect, setManualCorrect] = x.useState(null);
   let [touched, setTouched] = x.useState(!1);
   let [sessionSteps, setSessionSteps] = x.useState(0);
   let [viewChanged, setViewChanged] = x.useState(!1);
@@ -154,13 +183,13 @@ function nnFirstTab({ s, u, go }) {
   let evalNow = NN.evaluate(net, data);
   let wrongCount = evalNow.total - evalNow.correct;
   let initCorrect = x.useMemo(() => NN.evaluate(makeInitialNet(), data).correct, []);
+  const scores = { initCorrect, total: evalNow.total, manualCorrect, trainedCorrect: sessionSteps ? evalNow.correct : null };
   typeof k9UseLive === "function" && k9UseLive("brain", 0, {
     epochs: net.epoch,
     sessionSteps: sessionSteps,
     acc: evalNow.acc,
     correct: evalNow.correct,
-    total: evalNow.total,
-    initCorrect: initCorrect,
+    ...scores,
     touched: touched
   });
   let w1 = net.layers[0].W[0][0];
@@ -173,6 +202,9 @@ function nnFirstTab({ s, u, go }) {
     cloned.layers[0].W[0][1] = Math.max(-4, Math.min(4, +nextW2.toFixed(2)));
     cloned.layers[0].b[0] = Math.max(-3, Math.min(3, +nextB.toFixed(2)));
     let ev = NN.evaluate(cloned, data);
+    setManualCorrect(ev.correct);
+    setSessionSteps(0);
+    setPrevNet(null);
     setNet(cloned);
     setTouched(!0);
     setWave(w => ({ id: w.id + 1, kind: "forward" }));
@@ -200,7 +232,6 @@ function nnFirstTab({ s, u, go }) {
   function runTrain(steps) {
     let beforeEv = NN.evaluate(net, data);
     setPrevNet(NN.cloneNetwork(net));
-    setPrevCorrect(beforeEv.correct);
     let res = NN.trainEpochs(net, data, steps, { lr: 0.12 });
     setNet(res.net);
     setTouched(!0);
@@ -217,8 +248,8 @@ function nnFirstTab({ s, u, go }) {
 
   function resetNeuron() {
     setNet(makeInitialNet());
+    setManualCorrect(null);
     setPrevNet(null);
-    setPrevCorrect(null);
     setTouched(!1);
     setSessionSteps(0);
   }
@@ -327,16 +358,10 @@ function nnFirstTab({ s, u, go }) {
                   W.jsx("button", { type: "button", onClick: () => nudgeLine("down"), children: G("↓ Aşağı kaydır|↓ Shift down") })
                 ]
               }),
-              prevNet &&
-                W.jsx(q, {
-                  type: evalNow.acc >= 90 ? "good" : "warn",
-                  children: G(
-                    "Kesik çizgi önceki çizgiyi gösteriyor. Robot hatalara bakarak çizgiyi kaydırdı: " +
-                      prevCorrect + "/" + evalNow.total + " → " + evalNow.correct + "/" + evalNow.total + " (%" + evalNow.acc + ").|" +
-                      "The dashed line shows the previous boundary. Looking at its errors, the robot moved the line: " +
-                      prevCorrect + "/" + evalNow.total + " → " + evalNow.correct + "/" + evalNow.total + " (" + evalNow.acc + "%)."
-                  )
-                }),
+              W.jsx("div", {
+                className: "socFlow", "aria-live": "polite",
+                children: nnFirstScores(scores).map((text, i) => W.jsx("b", { children: text }, i))
+              }),
               W.jsxs("details", {
                 className: "nnHowDetails",
                 children: [
@@ -453,9 +478,9 @@ function nnLayersTab({ s, u, go }) {
   let [expanded, setExpanded] = x.useState(!1);
 
   let archDefs = [
-    { label: "Tek çizgi (0 gizli katman) [2→1]|Single line (0 hidden) [2→1]", sizes: [2, 1] },
-    { label: "Yardımcı katman (1 gizli katman · 6 nöron) [2→6→1]|Helper layer (1 hidden · 6 neurons) [2→6→1]", sizes: [2, 6, 1] },
-    { label: "2 yardımcı katman (Derin ağ) [2→6→4→1]|2 helper layers (Deep) [2→6→4→1]", sizes: [2, 6, 4, 1] }
+    { label: "Tek çizgiyle ayır|Separate with one line", sizes: [2, 1] },
+    { label: "Yardımcılarla ayır|Separate with helpers", sizes: [2, 6, 1] },
+    { label: "Daha fazla yardımcı kullan|Use more helpers", sizes: [2, 6, 4, 1] }
   ];
 
   let [net, setNet] = x.useState(() => NN.createNetwork([2, 1], "tanh", 22));
@@ -470,6 +495,7 @@ function nnLayersTab({ s, u, go }) {
   let data = NN.DATASETS[dsKey].data;
   let evalNow = NN.evaluate(net, data);
   typeof k9UseLive === "function" && k9UseLive("brain", 1, {
+    trained: net.epoch > 0,
     predicted: predict !== null,
     archIdx: archIdx,
     flatBest: flatBest,
@@ -490,8 +516,8 @@ function nnLayersTab({ s, u, go }) {
         out.push({
           idx: i,
           pt: pt,
-          flatPct: Math.round(pF * 100),
-          deepPct: Math.round(pD * 100),
+          flatY: cF,
+          deepY: cD,
           flatOk: cF === pt.y,
           deepOk: cD === pt.y
         });
@@ -509,6 +535,7 @@ function nnLayersTab({ s, u, go }) {
     setArchIdx(idx);
     if (nextDs && nextDs !== dsKey) {
       setDsKey(nextDs);
+      setPredict(null);
       setFlatNet(null);
       setDeepNet(null);
       setFlatBest(null);
@@ -528,7 +555,7 @@ function nnLayersTab({ s, u, go }) {
       setFlatBest(res.train.acc);
       setFlatNet(res.net);
     } else {
-      setDeepBest(prev => Math.max(prev || 0, res.train.acc));
+      setDeepBest(res.train.acc);
       setDeepNet(res.net);
       setFocusPos(0);
     }
@@ -545,12 +572,12 @@ function nnLayersTab({ s, u, go }) {
 
   let story =
     archIdx === 0
-      ? "Tek çizgi (0 gizli katman) bükülemez — aynı veride önce tek çizgiyi eğitip nerede tıkandığını gör!|A single line (0 hidden) cannot bend — train it first on this data to see where it stalls!"
+      ? "Tek çizgiyi eğit. İki rengi ayırabildi mi?|Train the single line. Could it separate the two colours?"
       : diffPoints.length
       ? "Mor halkalı " + diffPoints.length + " noktada tek çizgi ile yardımcı katman farklı karar verdi; kesik çizgi tek çizginin yetmediği yeri gösteriyor!|" + diffPoints.length + " purple-ringed points got different calls from the single line vs helper layer; the dashed line marks where one line fell short!"
       : evalNow.acc >= 90
       ? "Yardımcı katman yüzeyi bükerek %" + evalNow.acc + " doğruluğa ulaştı! Tek çizgiyi de aynı veride eğitip farklı karar noktalarını kıyaslayabilirsin.|The helper layer bent the boundary to " + evalNow.acc + "%! Train the single line on this same data too to compare disagreed points."
-      : "Şimdi '100 adım eğit'e bas ve yardımcı katmanın aynı veriyi nasıl ayırdığını izle!|Now press 'Train 100 steps' and watch the helper layer separate the same data!";
+      : "Yardımcıları eğit. Aynı topları nasıl ayırdıklarını izle.|Train the helpers. Watch how they sort the same balls.";
 
   return W.jsxs("div", {
     className: "nnMainGrid" + (expanded ? " expanded" : ""),
@@ -642,14 +669,14 @@ function nnLayersTab({ s, u, go }) {
                             W.jsx("span", {
                               children:
                                 G("Top #|Ball #") + (focusedDiff.idx + 1) + " · " +
-                                (focusedDiff.pt.y === 1 ? G("Gerçek: Mavi|True: Cyan") : G("Gerçek: Mercan|True: Coral"))
+                                (focusedDiff.pt.y === 1 ? G("Gerçek: Mavi|True: Blue") : G("Gerçek: Mercan|True: Coral"))
                             }),
                             W.jsx("span", {
                               children:
-                                G("Tek çizgi|1 line") + ": " + (focusedDiff.flatOk ? G("Doğru|Right") : G("Yanlış|Wrong")) +
-                                " (%" + focusedDiff.flatPct + ") · " +
-                                G("Yardımcı katman|Helper") + ": " + (focusedDiff.deepOk ? G("Doğru|Right") : G("Yanlış|Wrong")) +
-                                " (%" + focusedDiff.deepPct + ")"
+                                G("Tek çizginin tahmini|Line prediction") + ": " + nnColour(focusedDiff.flatY) +
+                                (focusedDiff.flatOk ? G(" (doğru)| (right)") : G(" (yanlış)| (wrong)")) + " · " +
+                                G("Yardımcıların tahmini|Helpers predict") + ": " + nnColour(focusedDiff.deepY) +
+                                (focusedDiff.deepOk ? G(" (doğru)| (right)") : G(" (yanlış)| (wrong)"))
                             })
                           ]
                         }),
@@ -688,6 +715,7 @@ function nnLayersTab({ s, u, go }) {
           W.jsx("h3", { children: G("1. Önce tahmin et|1. Make a guess") }),
           W.jsx("p", {
             children: G(
+              dsKey === "ring" ? "Ortadaki topları çevresindeki halkadan tek düz çizgiyle ayırabilir misin?|Can a single straight line separate the centre from the outer ring?" :
               "Tek bir düz çizgi çizerek çapraz duran Mavi ve Mercan köşeleri ayırabilir misin?|Can you separate opposite Cyan and Coral corners using only one straight line?"
             )
           }),
@@ -728,28 +756,29 @@ function nnLayersTab({ s, u, go }) {
               )
             )
           }),
+          nnDetails([G("Ağ yapısı|Network shape") + ": " + archDefs[archIdx].sizes.join(" → ")]),
           W.jsxs("button", {
             type: "button",
             className: "accent wide",
             onClick: trainCurrent,
-            children: [W.jsx(ba, {}), G("100 adım eğit|Train 100 steps")]
+            children: [W.jsx(ba, {}), G(archIdx === 2 ? "120 adım eğit|Train 120 steps" : "100 adım eğit|Train 100 steps")]
           }),
           archIdx === 0 &&
             flatBest !== null &&
             W.jsx(q, {
               type: "warn",
               children: G(
-                "Tek çizgi %" + flatBest + "'de kaldı! Şimdi 'Yardımcı katman (1 gizli katman · 6 nöron)' seçeneğine geçip aynı veride tekrar eğit.|Single line stalled at " + flatBest + "%! Now pick 'Helper layer (1 hidden · 6 neurons)' and train on the same data."
+                "Tek çizgi %" + flatBest + " doğru ayırdı. Şimdi “Yardımcılarla ayır”ı seç ve tekrar eğit.|One line scored " + flatBest + "%. Choose “Separate with helpers” and train again."
               )
             }),
-          deepBest !== null &&
-            deepBest >= 90 &&
+          archIdx > 0 && net.epoch > 0 &&
+            evalNow.acc >= 90 &&
             W.jsx(q, {
               type: "good",
               children: G(
-                "Harika! Yardımcı katman aynı veride %" + deepBest + " doğruluğa ulaştı." +
+                "Harika! Yardımcı katman aynı veride %" + evalNow.acc + " doğruluğa ulaştı." +
                   (diffPoints.length ? " Mor halkalı " + diffPoints.length + " noktada tek çizginin yetmediği yeri görebilirsin." : "") +
-                  "|Awesome! The helper layer reached " + deepBest + "% on the same data." +
+                  "|Awesome! The helper layer reached " + evalNow.acc + "% on the same data." +
                   (diffPoints.length ? " Check the " + diffPoints.length + " purple-ringed points where one line fell short." : "")
               )
             }),
@@ -787,6 +816,7 @@ function nnBackpropTab({ s, u, go }) {
   let activeReport = report && report.sampleIdx === sampleIdx ? report : null;
 
   typeof k9UseLive === "function" && k9UseLive("brain", 2, {
+    trueY: sample.y,
     stage: stage,
     bpCount: bpCount,
     lossBefore: report ? report.lossBefore : null,
@@ -830,7 +860,7 @@ function nnBackpropTab({ s, u, go }) {
     let nextCount = bpCount + 1;
     setBpCount(nextCount);
     setCycles(prev => [
-      ...prev.slice(-3),
+      ...prev.slice(-1),
       {
         num: nextCount,
         sampleIdx: sampleIdx,
@@ -870,9 +900,11 @@ function nnBackpropTab({ s, u, go }) {
     stage === "backprop" && activeReport && activeReport.worsened
       ? "Büyük düzeltme adımı dengeyi bozdu! Adım çok büyük olduğunda tahminler savrulup genel hata artabilir.|That large step upset the balance! When a step is too big, predictions overshoot and overall error can worsen."
       : stage === "backprop"
-      ? "Hata geriye aktı ve bağlantılar güncellendi! Aynı topta 'Tahmin et → Hatayı düzelt' döngüsünü bir kez daha tekrarla.|The error flowed backward and updated the links! Repeat the 'Predict → Fix error' cycle once more."
+      ? bpCount < 2
+        ? "Bir kez daha tahmin et ve hatayı düzelt.|Predict and fix the error once more."
+        : "İki döngü tamamlandı. Gerçek rengin olasılığı nasıl değişti?|Two cycles complete. How did the probability of the true colour change?"
       : stage === "forward"
-      ? "Tahmin yapıldı (%" + livePct + " Mavi)! Şimdi '2. Geri yayılım (Hatayı düzelt)' düğmesine bas ve yeni tahmini yan yana karşılaştır.|Prediction made (" + livePct + "% Cyan)! Now click '2. Backprop (Fix error)' and compare the new guess side by side."
+      ? "Tahmin hazır. Şimdi “Hatayı düzelt”e bas.|Prediction ready. Press “Fix error”."
       : "Aynı top için 'Tahmin et → Hatayı düzelt' döngüsünü iki kez çalıştır; gerçek renk, önceki ve yeni tahmini yan yana izle!|Run the 'Predict → Fix error' loop twice on the same ball and compare true colour, previous guess and new guess side by side!";
 
   return W.jsxs("div", {
@@ -893,7 +925,7 @@ function nnBackpropTab({ s, u, go }) {
               stage === "backprop"
                 ? G("Hatayı düzelt · Döngü #|Fix error · Cycle #") + bpCount
                 : stage === "forward"
-                ? G("Tahmin et · %|Predict · ") + livePct + (U.settings.lang ? "%" : "")
+                ? nnColour(sample.y) + " " + nnPct(sample.y ? livePct : 100 - livePct)
                 : G("Seçili top #|Selected ball #") + (sampleIdx + 1),
             storyText: story,
             onPointClick: idx => {
@@ -915,6 +947,7 @@ function nnBackpropTab({ s, u, go }) {
               W.jsxs("button", {
                 type: "button",
                 className: "accent",
+                disabled: stage !== "forward",
                 onClick: doBackprop,
                 children: [W.jsx(N, {}), G("2. Geri yayılım (Hatayı düzelt)|2. Backprop (Fix error)")]
               }),
@@ -948,54 +981,21 @@ function nnBackpropTab({ s, u, go }) {
             ]
           }),
           W.jsxs("div", {
-            className: "nnCompare3",
+            className: "nnCompare3 nnProbabilities", "aria-live": "polite",
             children: [
-              W.jsxs("div", {
-                className: "rlStatCard",
-                children: [
-                  W.jsx("small", { children: G("Gerçek renk|True colour") }),
-                  W.jsxs("strong", {
-                    children: [
-                      W.jsx("i", { className: "rlDot " + (sample.y === 1 ? "dotCyan" : "dotCoral") }),
-                      " ",
-                      sample.y === 1 ? G("Mavi|Cyan") : G("Mercan|Coral")
-                    ]
-                  }),
-                  W.jsx("span", { children: G("Hedef|Goal") + ": %" + (sample.y === 1 ? "100" : "0") + " " + G("Mavi|Cyan") })
-                ]
-              }),
-              W.jsxs("div", {
-                className: "rlStatCard",
-                children: [
-                  W.jsx("small", { children: G("Önceki tahmin|Previous guess") }),
-                  W.jsx("strong", {
-                    children: "%" + (activeReport ? activeReport.probBefore : livePct) + " " + G("Mavi|Cyan")
-                  }),
-                  W.jsx("span", {
-                    children: activeReport
-                      ? G("Hata|Error") + ": " + activeReport.lossBefore
-                      : stage === "forward"
-                      ? G("Tahmin hazır|Guess ready")
-                      : G("Başlangıç|Start")
-                  })
-                ]
-              }),
-              W.jsxs("div", {
-                className: "rlStatCard",
-                children: [
-                  W.jsx("small", { children: G("Yeni tahmin|New guess") }),
-                  W.jsx("strong", {
-                    children: activeReport ? "%" + activeReport.probAfter + " " + G("Mavi|Cyan") : "—"
-                  }),
-                  W.jsx("span", {
-                    children: activeReport
-                      ? G("Hata|Error") + ": " + activeReport.lossAfter
-                      : G("Düzeltmeye bas|Press Fix error")
-                  })
-                ]
-              })
+              W.jsxs("div", { className: "rlStatCard", children: [
+                W.jsx("small", { children: G("Gerçek renk|True colour") }),
+                W.jsx("strong", { children: nnColour(sample.y) })
+              ] }),
+              ...[activeReport ? activeReport.probBefore : livePct, activeReport?.probAfter].map((blue, i) =>
+                x.createElement("div", { className: "rlStatCard", key: i },
+                  x.createElement("small", null, G(i ? "Yeni tahmin|New guess" : "Önceki tahmin|Previous guess")),
+                  ...[1, 0].map(y => x.createElement(y === sample.y ? "b" : "span", { key: y },
+                    nnColour(y) + " " + (blue == null ? "—" : nnPct(y ? blue : 100 - blue)))))
+              )
             ]
           }),
+          W.jsx("small", { children: G("Bu yüzdeler tek bir topun renk olasılıkları. Doğruluk ise tüm toplarda doğru tahminlerin oranı.|These are colour probabilities for one ball. Accuracy is the share of correct guesses across all balls.") }),
           W.jsx("h3", { children: G("Tahmin et → Hatayı düzelt (2 döngü)|Predict → Fix error (2 cycles)") }),
           W.jsx("div", {
             className: "nnCycleGrid",
@@ -1009,10 +1009,10 @@ function nnBackpropTab({ s, u, go }) {
                     W.jsxs("div", {
                       className: "line spread",
                       children: [
-                        W.jsx("b", { children: (idx + 1) + ". " + G("Döngü|Cycle") }),
+                        W.jsx("b", { children: (cy?.num ?? idx + 1) + ". " + G("Döngü|Cycle") }),
                         W.jsx("small", {
                           children: cy
-                            ? (cy.worsened ? G("Kötüleşti!|Worsened!") : G("Tamam|Done"))
+                            ? G("Top #|Ball #") + (cy.sampleIdx + 1)
                             : idx === cycles.length
                             ? (stage === "forward" ? G("Şimdi düzelt|Fix now") : G("Tahmin et|Predict"))
                             : G("Bekliyor|Waiting")
@@ -1021,9 +1021,7 @@ function nnBackpropTab({ s, u, go }) {
                     }),
                     cy
                       ? W.jsx("small", {
-                          children:
-                            "%" + cy.probBefore + " → %" + cy.probAfter + " · " +
-                            G("Hata|Error") + " " + cy.lossBefore + " → " + cy.lossAfter
+                          children: nnProbabilityChange(cy)
                         })
                       : W.jsx("small", { children: G("1. Tahmin et → 2. Hatayı düzelt|1. Predict → 2. Fix error") })
                   ]
@@ -1059,55 +1057,36 @@ function nnBackpropTab({ s, u, go }) {
                 children: [
                   W.jsx(q, {
                     type: activeReport.worsened ? "warn" : "good",
-                    children: activeReport.sampleWorse
-                      ? G(
-                          "Büyük adım hedefi aştı ve tahmin kötüleşti! Bu topta hata " +
-                            activeReport.lossBefore + " → " + activeReport.lossAfter +
-                            " yükseldi. Daha küçük bir düzeltme adımı dene.|The big step overshot and worsened the prediction! Error on this ball rose " +
-                            activeReport.lossBefore + " → " + activeReport.lossAfter +
-                            ". Try a smaller step."
-                        )
-                      : activeReport.worsened
-                      ? G(
-                          "Büyük adım dengeyi bozdu! Bu top %" + activeReport.probBefore + " → %" + activeReport.probAfter +
-                            " yaklaşsa da diğer toplarda genel hata kötüleşti (" +
-                            activeReport.overallLossBefore.toFixed(2) + " → " + activeReport.overallLossAfter.toFixed(2) +
-                            ", genel doğru: %" + activeReport.overallAccBefore + " → %" + activeReport.overallAccAfter +
-                            "). Daha dengeli bir düzeltme adımı seç!|That large step hurt overall accuracy! Even though this ball moved " +
-                            activeReport.probBefore + "% → " + activeReport.probAfter + "%, overall error worsened (" +
-                            activeReport.overallLossBefore.toFixed(2) + " → " + activeReport.overallLossAfter.toFixed(2) +
-                            "). Pick a steadier step!"
-                        )
-                      : G(
-                          "Düzeltme işe yaradı! Bu topun tahmini %" + activeReport.probBefore + " → %" + activeReport.probAfter +
-                            " oldu, hata " + activeReport.lossBefore + " → " + activeReport.lossAfter +
-                            " düştü.|Fix worked! Prediction moved " + activeReport.probBefore + "% → " + activeReport.probAfter +
-                            "% and error dropped " + activeReport.lossBefore + " → " + activeReport.lossAfter + "."
-                        )
+                    children: nnProbabilityChange(activeReport) + (activeReport.worsened
+                      ? G(". Daha küçük bir adım dene. Büyük adımlar diğer toplardaki tahminleri bozabilir.|. Try a smaller step. Large steps may hurt predictions on other balls.") : "")
                   }),
-                  W.jsx("small", { children: G("En çok güncellenen bağlantılar:|Most updated connections:") }),
-                  W.jsx("div", {
-                    className: "nnDeltaList",
-                    children: activeReport.topChanges.map((ch, idx) =>
-                      W.jsxs(
-                        "div",
-                        {
-                          className: "nnDeltaRow",
-                          children: [
-                            W.jsx("span", {
-                              children:
-                                G("Katman|Layer") + " " + (ch.layer + 1) + " · N" + (ch.from + 1) + "→N" + (ch.to + 1)
-                            }),
-                            W.jsx("b", {
-                              className: ch.delta >= 0 ? "pos" : "neg",
-                              children: ch.before + " → " + ch.after + " (" + (ch.delta >= 0 ? "+" : "") + ch.delta + ")"
-                            })
-                          ]
-                        },
-                        idx
+                  nnDetails([
+                    W.jsx("small", { children: G("Bu topun kaybı|Loss on this ball") + ": " + activeReport.lossBefore + " → " + activeReport.lossAfter }),
+                    W.jsx("small", { children: G("Genel kayıp|Overall loss") + ": " + activeReport.overallLossBefore.toFixed(2) + " → " + activeReport.overallLossAfter.toFixed(2) }),
+                    W.jsx("small", { children: G("En çok güncellenen bağlantılar:|Most updated connections:") }),
+                    W.jsx("div", {
+                      className: "nnDeltaList",
+                      children: activeReport.topChanges.map((ch, idx) =>
+                        W.jsxs(
+                          "div",
+                          {
+                            className: "nnDeltaRow",
+                            children: [
+                              W.jsx("span", {
+                                children:
+                                  G("Katman|Layer") + " " + (ch.layer + 1) + " · N" + (ch.from + 1) + "→N" + (ch.to + 1)
+                              }),
+                              W.jsx("b", {
+                                className: ch.delta >= 0 ? "pos" : "neg",
+                                children: ch.before + " → " + ch.after + " (" + (ch.delta >= 0 ? "+" : "") + ch.delta + ")"
+                              })
+                            ]
+                          },
+                          idx
+                        )
                       )
-                    )
-                  })
+                    })
+                  ])
                 ]
               })
             : W.jsx(q, {
@@ -1145,15 +1124,17 @@ function nnOverfitTab({ s, u, go }) {
   let [viewSet, setViewSet] = x.useState("both"); // "train" | "test" | "both"
   let [net, setNet] = x.useState(() => NN.createNetwork([2, 8, 8, 1], "tanh", 55));
   let [wave, setWave] = x.useState({ id: 0, kind: "forward" });
-  let [res, setRes] = x.useState(null);
-  let [compareRuns, setCompareRuns] = x.useState({ huge: null, small: null });
-  let [seenModes, setSeenModes] = x.useState(() => new Set());
+  const [compareRuns, setCompareRuns] = x.useState([]);
+  const res = compareRuns.at(-1);
+  const compared = compareRuns.length === 2;
   let [sawGap, setSawGap] = x.useState(!1);
   let [expanded, setExpanded] = x.useState(!1);
   typeof k9UseLive === "function" && k9UseLive("brain", 3, {
+    lastModel: res?.modelSize, lastL2: res?.l2On, sawGap,
+    pending: !!res && (res.modelSize !== modelSize || res.l2On !== l2On),
     modelSize: modelSize,
     l2On: l2On,
-    seenCount: seenModes.size,
+    seenCount: compareRuns.length,
     lastTrainAcc: res ? res.train.acc : null,
     lastTestAcc: res ? res.test.acc : null,
     testCorrect: res ? res.test.correct : null,
@@ -1170,9 +1151,8 @@ function nnOverfitTab({ s, u, go }) {
   }
 
   function runLabel(key, l2) {
-    if (key === "huge") return l2 ? G("8+8 ağ (L2 yumuşatma)|8+8 net (L2 smooth)") : G("8+8 ağ|8+8 net");
-    if (key === "simple") return G("Küçük ağ (3 nöron)|Small net (3 neurons)") + (l2 ? " + L2" : "");
-    return G("Küçük ağ (Tek nöron)|Small net (1 neuron)") + (l2 ? " + L2" : "");
+    const name = key === "huge" ? "Dev beyin|Huge" : key === "simple" ? "Sade beyin|Simple" : "Tek nöron|Single";
+    return G(name) + (l2 ? G(" (yumuşatılmış)| (smoothed)") : "");
   }
 
   function runExperiment() {
@@ -1183,48 +1163,34 @@ function nnOverfitTab({ s, u, go }) {
       testData: testData
     });
     setNet(trained.net);
-    setRes(trained);
     setWave(w => ({ id: w.id + 1, kind: "backprop" }));
 
-    let entry = {
-      label: runLabel(modelSize, l2On),
-      train: trained.train,
-      test: trained.test
-    };
-    setCompareRuns(prev => ({
-      huge: modelSize === "huge" && !l2On ? entry : prev.huge,
-      small: modelSize !== "huge" || l2On ? entry : prev.small
-    }));
-
-    let cfgKey = modelSize + (l2On ? "_l2" : "_raw");
-    let nextSeen = new Set(seenModes);
-    nextSeen.add(cfgKey);
-    setSeenModes(nextSeen);
+    const key = modelSize + (l2On ? "_l2" : "_raw");
+    const entry = { key, modelSize, l2On, train: trained.train, test: trained.test };
+    const nextRuns = [...compareRuns.filter(run => run.key !== key).slice(-1), entry];
+    setCompareRuns(nextRuns);
     let hasGap = trained.train.acc - trained.test.acc >= 10 || trained.test.acc < 90;
     let nextSawGap = sawGap || hasGap;
     setSawGap(nextSawGap);
 
-    let solved = trained.test.acc >= 90 && (nextSeen.size >= 2 || nextSawGap);
+    let solved = trained.test.acc >= 90 && (nextRuns.length >= 2 || nextSawGap);
     let patch = {
       epochs: (s.epochs || 0) + 260,
       testAcc: Math.max(s.testAcc || 0, trained.test.acc)
     };
     if (solved) patch.overfitFixed = !0;
-    if (nextSeen.size > 1) k9Check(s, 3, solved);
+    if (nextRuns.length > 1) k9Check(s, 3, solved);
     u(patch, "nnOverfit", solved ? 3 : null, "train %" + trained.train.acc + " / test %" + trained.test.acc);
   }
 
-  let story = !res
-    ? "Aynı veri ayrımında 32 çalıştığı örnek (8'i hatalı etiketli) ve 32 ilk kez gördüğü örnek var. Önce 8+8 ağı, sonra küçük ağı eğitip karşılaştır!|Same split: 32 studied examples (8 mislabeled) and 32 seen for the first time. Train the 8+8 net first, then the small net!"
-    : res.test.acc >= 90 && seenModes.size >= 2
-    ? "Öğrendi! İlk kez gördüklerinde " + res.test.correct + "/" + res.test.total + " (%" + res.test.acc + ") doğru yaptı!|It learned the real rule! Scored " + res.test.correct + "/" + res.test.total + " (" + res.test.acc + "%) on examples seen for the first time!"
-    : res.test.acc >= 90
-    ? "İlk kez gördüklerinde %" + res.test.acc + " aldı! Kıyaslamak için bir de Dev beyin (8+8) ile aynı ayrımı çalıştır.|Scored " + res.test.acc + "% on unseen examples! Now also run Huge (8+8) on the same split to compare."
-    : "Ezberledi! Çalıştığı örneklerde " +
-      res.train.correct + "/" + res.train.total + " (%" + res.train.acc + ") alırken ilk kez gördüklerinde " +
-      res.test.correct + "/" + res.test.total + " (%" + res.test.acc + ")'e düştü!|Memorised! Scored " +
-      res.train.correct + "/" + res.train.total + " (" + res.train.acc + "%) on studied examples, yet dropped to " +
-      res.test.correct + "/" + res.test.total + " (" + res.test.acc + "%) on unseen ones!";
+  const story = !res
+    ? "İki model de aynı 32 topla çalışacak. Sınavda 32 yeni top görecekler. Sence hangisi daha başarılı olacak?|Both models study the same 32 balls and take a test with 32 new balls. Which will do better?"
+    : compared
+    ? "İki modelin yeni toplardaki doğru sayılarını karşılaştır.|Compare the number of correct guesses on new balls."
+    : "İlk sonuç hazır. Başka bir model seç ve aynı sınavı uygula.|First result ready. Pick another model and run the same test.";
+  const [first, second] = compareRuns;
+  const winner = compared && first.test.correct !== second.test.correct
+    ? (first.test.correct > second.test.correct ? first : second) : null;
 
   return W.jsxs("div", {
     className: "nnMainGrid" + (expanded ? " expanded" : ""),
@@ -1295,12 +1261,12 @@ function nnOverfitTab({ s, u, go }) {
                   children: [
                     W.jsx("small", { children: G("İlk kez gördükleri|Seen for the first time") }),
                     W.jsx("strong", { children: res.test.correct + "/" + res.test.total + " (%" + res.test.acc + ")" }),
-                    W.jsx("span", { children: res.test.acc >= 90 ? G("Kuralı öğrendi!|Learned the rule!") : G("Ezberleme belirtisi!|Sign of memorisation!") })
+                    W.jsx("span", { children: G("Sınav puanı|Test score") })
                   ]
                 })
               ]
             }),
-          (compareRuns.huge || compareRuns.small) &&
+          res &&
             W.jsxs("div", {
               className: "nnOverfitTable",
               children: [
@@ -1319,22 +1285,16 @@ function nnOverfitTab({ s, u, go }) {
                         W.jsx("span", { children: G("İlk kez gördükleri|Unseen") })
                       ]
                     }),
-                    W.jsxs("div", {
+                    ...compareRuns.map(run => W.jsxs("div", {
                       className: "nnCompareRow",
                       children: [
-                        W.jsx("b", { children: G("8+8 ağ|8+8 net") }),
-                        W.jsx("span", { children: compareRuns.huge ? compareRuns.huge.train.correct + "/32 (%" + compareRuns.huge.train.acc + ")" : "—" }),
-                        W.jsx("span", { className: compareRuns.huge && compareRuns.huge.test.acc < 90 ? "isWarnTxt" : "", children: compareRuns.huge ? compareRuns.huge.test.correct + "/32 (%" + compareRuns.huge.test.acc + ")" : "—" })
+                        W.jsx("b", { children: runLabel(run.modelSize, run.l2On) }),
+                        ...[run.train, run.test].map((r, i) => W.jsx("span", {
+                          className: i && run === winner ? "isGoodTxt" : "",
+                          children: r.correct + "/" + r.total + " (" + nnPct(r.acc) + ")"
+                        }, i))
                       ]
-                    }),
-                    W.jsxs("div", {
-                      className: "nnCompareRow",
-                      children: [
-                        W.jsx("b", { children: compareRuns.small ? compareRuns.small.label : G("Küçük ağ|Small net") }),
-                        W.jsx("span", { children: compareRuns.small ? compareRuns.small.train.correct + "/32 (%" + compareRuns.small.train.acc + ")" : "—" }),
-                        W.jsx("span", { className: compareRuns.small && compareRuns.small.test.acc >= 90 ? "isGoodTxt" : "", children: compareRuns.small ? compareRuns.small.test.correct + "/32 (%" + compareRuns.small.test.acc + ")" : "—" })
-                      ]
-                    })
+                    }, run.key))
                   ]
                 })
               ]
@@ -1344,12 +1304,10 @@ function nnOverfitTab({ s, u, go }) {
       W.jsxs("aside", {
         className: "panel socFlow",
         children: [
-          W.jsx("h3", { children: G("Ezberledi mi, öğrendi mi?|Did it memorise or learn?") }),
-          W.jsx("p", {
-            children: G(
-              "8+8 ağ ve küçük ağı aynı eğitim/test ayrımıyla kıyasla: büyük ağ çalıştığı hatalı örnekleri ezberlerken küçük ağ ilk kez gördüklerinde daha iyi sonuç verir.|Compare the 8+8 net and a small net on the same train/test split: the large net memorises noisy studied points while the small net scores higher on unseen ones."
-            )
-          }),
+          W.jsx("h3", { children: G(compared ? "Sınav sonuçlarını karşılaştır|Compare test results" : "Yeni toplarda hangi model daha başarılı olur?|Which model will do better on new balls?") }),
+          W.jsx("p", { children: res
+            ? G("Son sınav|Last test") + " · " + runLabel(res.modelSize, res.l2On) + " · " + nnPct(res.test.acc)
+            : G("Tahminini yap, sonra iki modeli aynı sınavda dene. Yanlış tahmin puan kaybettirmez.|Make a guess, then try two models on the same test. Wrong guesses cost no points.") }),
           W.jsx("div", {
             className: "line wrapLine",
             children: [
@@ -1370,13 +1328,6 @@ function nnOverfitTab({ s, u, go }) {
               )
             )
           }),
-          W.jsxs("label", {
-            className: "rlToggle",
-            children: [
-              W.jsx("input", { type: "checkbox", checked: l2On, onChange: ev => setL2On(ev.target.checked) }),
-              W.jsx("span", { children: G("Sınırı yumuşat (L2 düzenlileştirme aç)|Smooth boundary (Enable L2)") })
-            ]
-          }),
           W.jsxs("button", {
             type: "button",
             className: "accent wide",
@@ -1386,43 +1337,30 @@ function nnOverfitTab({ s, u, go }) {
           W.jsx("div", {
             className: "checkpoints",
             children: [
-              [G("8+8 ve küçük ağı kıyasla|Compare 8+8 & small net") + " (" + Math.min(2, seenModes.size) + "/2)", seenModes.size >= 2],
+              [G("İki ayarı kıyasla|Compare two setups") + " (" + Math.min(2, compareRuns.length) + "/2)", compareRuns.length >= 2],
               [G("İlk kez gördüklerinde %90+|90%+ on unseen examples"), !!res && res.test.acc >= 90]
             ].map(([lbl, ok], idx) => W.jsxs("span", { className: ok ? "done" : "", children: [ok && W.jsx(H, {}), lbl] }, idx))
           }),
-          res &&
-            W.jsx(q, {
-              type: res.test.acc >= 90 ? "good" : "warn",
-              children:
-                res.test.acc >= 90
-                  ? seenModes.size >= 2
-                    ? G(
-                        "Harika! Aynı ayrımda iki ağı kıyasladın ve ilk kez gördüklerinde %" +
-                          res.test.acc +
-                          " başarı kazandın!|Solved! You compared both models on the same split and hit " +
-                          res.test.acc +
-                          "% on unseen examples!"
-                      )
-                    : G(
-                        "İlk kez gördüklerinde %" +
-                          res.test.acc +
-                          " aldı! Kıyaslamayı tamamlamak için bir kez de Dev beyin (8+8, L2 kapalı) ile çalıştır.|Scored " +
-                          res.test.acc +
-                          "% on unseen examples! Run Huge (8+8, L2 off) once to finish the comparison."
-                      )
-                  : G(
-                      "Ezberleme yakalandı: Çalıştığı örneklerde " +
-                        res.train.correct + "/" + res.train.total + " (%" + res.train.acc + ") aldı ama ilk kez gördüklerinde " +
-                        res.test.correct + "/" + res.test.total + " (%" + res.test.acc + ")'e düştü! Şimdi küçük ağı ('Sade beyin (3 nöron)') seç veya L2 açıp tekrar dene.|Overfitting caught: " +
-                        res.train.correct + "/" + res.train.total + " (" + res.train.acc + "%) on studied examples, but " +
-                        res.test.correct + "/" + res.test.total + " (" + res.test.acc + "%) on unseen ones! Pick 'Simple (3)' or enable L2 and retrain."
-                    )
+          compared ? W.jsx(q, {
+            children: (winner
+              ? runLabel(winner.modelSize, winner.l2On) + G(" bu sınavda daha çok topu doğru ayırdı.| got more balls right on this test.")
+              : G("İki ayar bu sınavda eşit puan aldı.|Both settings tied on this test.")) +
+              G(" Çalışma puanı yüksekken sınav puanının düşmesi, modelin örnekleri ezberlediğine işaret edebilir. Küçük model her zaman daha iyi değildir. Karar vermek için yeni örneklerdeki sonuçları karşılaştır.|A high study score and a lower test score can signal memorisation. Smaller models are not always better. Compare results on unseen examples to decide.")
+          }) : res && W.jsx(q, { children: G(story) }),
+          nnDetails([
+            W.jsxs("label", {
+              className: "rlToggle",
+              children: [
+                W.jsx("input", { type: "checkbox", checked: l2On, onChange: ev => setL2On(ev.target.checked) }),
+                W.jsx("span", { children: G("Sınırı yumuşat (L2 düzenlileştirme aç)|Smooth boundary (Enable L2)") })
+              ]
             }),
-          W.jsx(nnLossChart, {
-            lossHistory: net.lossHistory,
-            accHistory: net.accHistory,
-            testAccHistory: net.testAccHistory
-          }),
+            W.jsx(nnLossChart, {
+              lossHistory: net.lossHistory,
+              accHistory: net.accHistory,
+              testAccHistory: net.testAccHistory
+            })
+          ]),
           gf(s, 3) &&
             W.jsxs("button", {
               type: "button",
@@ -1447,7 +1385,8 @@ function nnSandboxTab({ s, u }) {
     { x1: -0.52, x2: 0.52, y: 1 },
     { x1: 0.52, x2: -0.52, y: 1 }
   ]);
-  let [addedCount, setAddedCount] = x.useState(0);
+  const addedCount = points.filter(p => p.student).length;
+  const [trainedPoints, setTrainedPoints] = x.useState(null);
   let [brush, setBrush] = x.useState(1);
   let [kbX, setKbX] = x.useState(-0.4);
   let [kbY, setKbY] = x.useState(0.4);
@@ -1468,7 +1407,7 @@ function nnSandboxTab({ s, u }) {
     let set = new Set();
     for (let i = 0; i < points.length; i++) {
       for (let j = i + 1; j < points.length; j++) {
-        if (points[i].y !== points[j].y && Math.hypot(points[i].x1 - points[j].x1, points[i].x2 - points[j].x2) < 0.34) {
+        if (points[i].y !== points[j].y && points[i].x1 === points[j].x1 && points[i].x2 === points[j].x2) {
           set.add(i);
           set.add(j);
         }
@@ -1478,6 +1417,8 @@ function nnSandboxTab({ s, u }) {
   }, [points]);
 
   typeof k9UseLive === "function" && k9UseLive("brain", 4, {
+    conflicts: overlapSet.size,
+    trained: trainedPoints === points,
     addedCount: addedCount,
     hasCyan: hasCyan,
     hasCoral: hasCoral,
@@ -1498,6 +1439,7 @@ function nnSandboxTab({ s, u }) {
     setLayers(lc);
     setNeurons(nc);
     setAct(ac);
+    setTrainedPoints(null);
     setNet(NN.createNetwork(buildSizes(lc, nc), ac, 88));
   }
 
@@ -1505,13 +1447,13 @@ function nnSandboxTab({ s, u }) {
     let cx = Math.max(-0.95, Math.min(0.95, +Number(x1).toFixed(2)));
     let cy = Math.max(-0.95, Math.min(0.95, +Number(x2).toFixed(2)));
     if (!Number.isFinite(cx) || !Number.isFinite(cy)) return;
-    setPoints(prev => [...prev.slice(-59), { x1: cx, x2: cy, y: brush }]);
-    setAddedCount(c => c + 1);
+    setPoints(prev => [...prev.slice(-59), { x1: cx, x2: cy, y: brush, student: true }]);
   }
 
   function trainCustom() {
     if (points.length < 4) return;
     let res = NN.trainEpochs(net, points, 90, { lr: 0.085 });
+    setTrainedPoints(points);
     setNet(res.net);
     setWave(w => ({ id: w.id + 1, kind: "backprop" }));
     let ok = addedCount >= 4 && hasCyan && hasCoral && res.train.acc >= 85;
@@ -1555,7 +1497,6 @@ function nnSandboxTab({ s, u }) {
                 type: "button",
                 onClick: () => {
                   setPoints([]);
-                  setAddedCount(0);
                 },
                 children: G("Temizle|Clear")
               })
@@ -1564,14 +1505,14 @@ function nnSandboxTab({ s, u }) {
           W.jsx(nn3DStage, {
             net: net,
             data: points,
-            highlightIndices: net.epoch > 0 && evalNow.acc < 85 && overlapSet.size ? overlapSet : null,
+            highlightIndices: overlapSet,
             waveSignal: wave,
             initialView: 2,
             paintMode: !0,
             expanded: expanded,
             onToggleExpand: () => setExpanded(v => !v),
             badgeText: G("Kendi verim|My data") + " · " + points.length + " " + G("nokta|points"),
-            storyText: "Renk seçip sahneye tıklayarak veya alttaki X–Y konum girişiyle nokta koy; iki renkten toplam en az 4 yeni nokta ekleyip eğit!|Pick a colour and click the stage or enter X–Y coordinates below; add at least 4 new points across both colours and train!",
+            storyText: "Renk seçip sahneye tıklayarak veya X–Y konum girişiyle nokta koy; iki renkten toplam en az 4 yeni nokta ekleyip eğit!|Pick a colour and click the stage or enter X–Y coordinates below; add at least 4 new points across both colours and train!",
             onTerrainClick: addPoint
           }),
           !k7FlatView() &&
@@ -1633,7 +1574,6 @@ function nnSandboxTab({ s, u }) {
                 type: "button",
                 onClick: () => {
                   setPoints(NN.DATASETS.ring.data.slice(0, 24));
-                  setAddedCount(c => Math.max(c, 4));
                 },
                 children: G("Halka şablonu|Ring preset")
               }),
@@ -1641,7 +1581,6 @@ function nnSandboxTab({ s, u }) {
                 type: "button",
                 onClick: () => {
                   setPoints(NN.DATASETS.spiral.data.slice(0, 30));
-                  setAddedCount(c => Math.max(c, 4));
                 },
                 children: G("Sarmal şablonu|Spiral preset")
               })
@@ -1662,70 +1601,66 @@ function nnSandboxTab({ s, u }) {
               })
             ]
           }),
-          W.jsx(q, {
-            type: addedCount >= 4 && hasCyan && hasCoral ? "good" : "",
-            children: G(
-              "Koşul: İki renkten toplam en az 4 yeni nokta ekle (" +
-                Math.min(4, addedCount) + "/4 · Mavi: " + cyanCount + ", Mercan: " + coralCount + ").|" +
-                "Rule: Add at least 4 new points across both colours (" +
-                Math.min(4, addedCount) + "/4 · Cyan: " + cyanCount + ", Coral: " + coralCount + ")."
-            )
-          }),
-          net.epoch > 0 &&
-            evalNow.acc < 85 &&
-            W.jsx(q, {
-              type: "warn",
-              children: G(
-                "Doğruluk %85 altında (%" + evalNow.acc + "). Farklı renklerden üst üste binen veya çakışan noktaları incele" +
-                  (overlapSet.size ? " (" + overlapSet.size + " çakışan nokta mor halkayla işaretlendi)" : "") +
-                  "; gerekirse noktaları ayrı bölgelere koyup yeniden eğit ya da gizli katman ekle.|" +
-                  "Accuracy is below 85% (" + evalNow.acc + "%). Inspect any overlapping opposite-colour points" +
-                  (overlapSet.size ? " (" + overlapSet.size + " overlapping points are marked in purple)" : "") +
-                  "; separate them and retrain, or add a hidden layer."
+          W.jsx("b", { children: G("Hazır noktalar|Preset points") + ": " + (points.length - addedCount) +
+            " · " + G("Senin eklediklerin|Your points") + ": " + addedCount }),
+          W.jsx("small", { children: G("Büyük işaretler senin eklediğin noktalar.|Larger markers are your points.") }),
+          W.jsx("small", { children: nnColour(1) + ": " + cyanCount + " · " + nnColour(0) + ": " + coralCount }),
+          overlapSet.size > 0 ? W.jsxs("div", {
+            className: "socFlow nnConflict", role: "status", children: [
+              W.jsx(q, { type: "warn", children: G("Mor halkalı noktalar aynı yerde ama farklı renkte. Robot yalnızca konuma bakarak onları ayıramaz. Bir noktayı silip başka yere ekle veya hatalı rengini düzelt. İkisi de doğruysa robotun boyut gibi ek bir bilgiye ihtiyacı var.|Purple rings mark different colours at the same position. Position alone cannot distinguish them. Remove a point and place it elsewhere or correct its colour. If both are right, the robot needs another clue such as size.") }),
+              ...Array.from(overlapSet, i => x.createElement("div", { className: "line wrapLine", key: i },
+                "#" + (i + 1) + " " + G(points[i].student ? "Senin|Yours" : "Hazır|Preset") + " · " + nnColour(points[i].y),
+                x.createElement("button", { type: "button", onClick: () => setPoints(prev => prev.filter((_, j) => j !== i)) },
+                  G("Sil|Remove") + " #" + (i + 1)),
+                x.createElement("button", { type: "button", onClick: () => setPoints(prev => prev.map((p, j) => j === i ? { ...p, y: 1 - p.y } : p)) },
+                  "#" + (i + 1) + " → " + nnColour(1 - points[i].y))))
+            ]
+          }) : trainedPoints === points && evalNow.acc < 85 && W.jsx(q, { type: "warn",
+            children: G("Sarı halkaları incele. Hatalı bir renk varsa düzelt veya yeni örnekler ekleyip tekrar eğit.|Check the yellow rings. Correct mislabeled colours or add examples and train again.") }),
+          nnDetails([
+            W.jsx("small", { children: G("Gizli katman sayısı|Hidden layers") }),
+            W.jsx("div", {
+              className: "line wrapLine",
+              children: [0, 1, 2].map(cnt =>
+                W.jsx(
+                  "button",
+                  {
+                    type: "button",
+                    className: layers === cnt ? "activeTab" : "",
+                    onClick: () => rebuildNet(cnt, neurons, act),
+                    children: cnt + " " + G("katman|layers")
+                  },
+                  cnt
+                )
               )
             }),
-          W.jsx("small", { children: G("Gizli katman sayısı|Hidden layers") }),
-          W.jsx("div", {
-            className: "line wrapLine",
-            children: [0, 1, 2].map(cnt =>
-              W.jsx(
-                "button",
-                {
-                  type: "button",
-                  className: layers === cnt ? "activeTab" : "",
-                  onClick: () => rebuildNet(cnt, neurons, act),
-                  children: cnt + " " + G("katman|layers")
-                },
-                cnt
+            layers > 0 &&
+              W.jsx(bd, {
+                label: "Katman başına nöron|Neurons per layer",
+                value: neurons,
+                min: 2,
+                max: 8,
+                step: 1,
+                format: v => String(v),
+                set: v => rebuildNet(layers, v, act)
+              }),
+            W.jsx("small", { children: G("Bükülme şekli (Aktivasyon)|Curve shape (Activation)") }),
+            W.jsx("div", {
+              className: "line wrapLine",
+              children: ["tanh", "relu", "sigmoid"].map(fn =>
+                W.jsx(
+                  "button",
+                  {
+                    type: "button",
+                    className: act === fn ? "activeTab" : "",
+                    onClick: () => rebuildNet(layers, neurons, fn),
+                    children: fn.toUpperCase()
+                  },
+                  fn
+                )
               )
-            )
-          }),
-          layers > 0 &&
-            W.jsx(bd, {
-              label: "Katman başına nöron|Neurons per layer",
-              value: neurons,
-              min: 2,
-              max: 8,
-              step: 1,
-              format: v => String(v),
-              set: v => rebuildNet(layers, v, act)
             }),
-          W.jsx("small", { children: G("Bükülme şekli (Aktivasyon)|Curve shape (Activation)") }),
-          W.jsx("div", {
-            className: "line wrapLine",
-            children: ["tanh", "relu", "sigmoid"].map(fn =>
-              W.jsx(
-                "button",
-                {
-                  type: "button",
-                  className: act === fn ? "activeTab" : "",
-                  onClick: () => rebuildNet(layers, neurons, fn),
-                  children: fn.toUpperCase()
-                },
-                fn
-              )
-            )
-          }),
+          ], "Gelişmiş ayarlar|Advanced settings"),
           W.jsx("div", {
             className: "line checkpoints",
             children: [
@@ -1734,12 +1669,12 @@ function nnSandboxTab({ s, u }) {
               [G("%85+ doğru|85%+ accuracy"), evalNow.acc >= 85]
             ].map(([lbl, ok], idx) => W.jsxs("span", { className: ok ? "done" : "", children: [ok && W.jsx(H, {}), lbl] }, idx))
           }),
-          W.jsx(nnLossChart, {
+          nnDetails([W.jsx(nnLossChart, {
             lossHistory: net.lossHistory,
             accHistory: net.accHistory,
             currentAcc: evalNow.acc,
             currentLoss: evalNow.loss
-          })
+          })])
         ]
       })
     ]
@@ -1759,7 +1694,10 @@ function nnDuelTab({ s, u }) {
   let [ans, setAns] = x.useState(-1);
 
   let data = NN.DATASETS[dsKey].data;
+  const secondWon = resA && resB && resB.train.correct > resA.train.correct;
+  const tie = resA && resB && resA.train.correct === resB.train.correct;
   typeof k9UseLive === "function" && k9UseLive("brain", 5, {
+    answered: ans === 1,
     ran: !!resA,
     accA: resA ? resA.train.acc : null,
     accB: resB ? resB.train.acc : null
@@ -1778,8 +1716,6 @@ function nnDuelTab({ s, u }) {
         out.push({
           idx: i,
           pt: pt,
-          pA: Math.round(pA * 100),
-          pB: Math.round(pB * 100),
           okA: cA === pt.y,
           okB: cB === pt.y
         });
@@ -1792,6 +1728,7 @@ function nnDuelTab({ s, u }) {
   let spotlight = diffItems.length ? diffItems[spotlightPos % diffItems.length] : null;
 
   function switchDs(key) {
+    setAns(-1);
     setDsKey(key);
     let deepSizes = key === "spiral" ? [2, 8, 6, 1] : [2, 6, 4, 1];
     setNetA(NN.createNetwork([2, 1], "tanh", key === "spiral" ? 44 : 33));
@@ -1802,6 +1739,7 @@ function nnDuelTab({ s, u }) {
   }
 
   function runDuel() {
+    setAns(-1);
     let epochs = dsKey === "spiral" ? 180 : 120;
     let lr = dsKey === "spiral" ? 0.07 : 0.085;
     let deepSizes = dsKey === "spiral" ? [2, 8, 6, 1] : [2, 6, 4, 1];
@@ -1870,7 +1808,7 @@ function nnDuelTab({ s, u }) {
               W.jsxs("div", {
                 className: "line spread",
                 children: [
-                  W.jsx("h3", { children: G("A · Sığ ağ (0 gizli) [2→1]|A · Shallow (0 hidden) [2→1]") }),
+                  W.jsx("h3", { children: G("A · İlk robot|A · First robot") }),
                   W.jsx("span", {
                     className: "tag warn",
                     children: resA ? resA.train.correct + "/" + resA.train.total + " (%" + resA.train.acc + ")" : G("Hazır|Ready")
@@ -1883,9 +1821,9 @@ function nnDuelTab({ s, u }) {
                 sampleIdx: spotlight ? spotlight.idx : -1,
                 waveSignal: wave,
                 compact: !0,
-                badgeText: G("Sığ|Shallow") + (resA ? " · %" + resA.train.acc : "")
+                badgeText: G("İlk robot|First robot") + (resA ? " · %" + resA.train.acc : "")
               }),
-              W.jsx(nnLossChart, { lossHistory: netA.lossHistory, accHistory: netA.accHistory })
+              nnDetails([netA.sizes.join(" → "), W.jsx(nnLossChart, { lossHistory: netA.lossHistory, accHistory: netA.accHistory })])
             ]
           }),
           W.jsxs("section", {
@@ -1894,12 +1832,7 @@ function nnDuelTab({ s, u }) {
               W.jsxs("div", {
                 className: "line spread",
                 children: [
-                  W.jsx("h3", {
-                    children:
-                      dsKey === "spiral"
-                        ? G("B · Derin ağ [2→8→6→1]|B · Deep net [2→8→6→1]")
-                        : G("B · Derin ağ [2→6→4→1]|B · Deep net [2→6→4→1]")
-                  }),
+                  W.jsx("h3", { children: G("B · İkinci robot|B · Second robot") }),
                   W.jsx("span", {
                     className: "tag good",
                     children: resB ? resB.train.correct + "/" + resB.train.total + " (%" + resB.train.acc + ")" : G("Hazır|Ready")
@@ -1912,9 +1845,9 @@ function nnDuelTab({ s, u }) {
                 sampleIdx: spotlight ? spotlight.idx : -1,
                 waveSignal: wave,
                 compact: !0,
-                badgeText: G("Derin|Deep") + (resB ? " · %" + resB.train.acc : "")
+                badgeText: G("İkinci robot|Second robot") + (resB ? " · %" + resB.train.acc : "")
               }),
-              W.jsx(nnLossChart, { lossHistory: netB.lossHistory, accHistory: netB.accHistory })
+              nnDetails([netB.sizes.join(" → "), W.jsx(nnLossChart, { lossHistory: netB.lossHistory, accHistory: netB.accHistory })])
             ]
           })
         ]
@@ -1984,23 +1917,23 @@ function nnDuelTab({ s, u }) {
                             spotlight.pt.y === 1 ? G("Mavi|Cyan") : G("Mercan|Coral")
                           ]
                         }),
-                        W.jsx("span", { children: "x₁=" + spotlight.pt.x1.toFixed(2) + ", x₂=" + spotlight.pt.x2.toFixed(2) })
+                        nnDetails(["x₁=" + spotlight.pt.x1.toFixed(2) + ", x₂=" + spotlight.pt.x2.toFixed(2)])
                       ]
                     }),
                     W.jsxs("div", {
                       className: "rlStatCard",
                       children: [
-                        W.jsx("small", { children: G("A · Sığ ağ kararı|A · Shallow call") }),
-                        W.jsx("strong", { children: "%" + spotlight.pA + " " + G("Mavi|Cyan") }),
-                        W.jsx("span", { className: spotlight.okA ? "isGoodTxt" : "isWarnTxt", children: spotlight.okA ? G("Doğru|Correct") : G("Yanlış (tek çizgi yetmedi)|Wrong (line couldn’t bend)") })
+                        W.jsx("small", { children: G("İlk robot|First robot") }),
+                        W.jsx("strong", { children: nnColour(spotlight.okA ? spotlight.pt.y : 1 - spotlight.pt.y) }),
+                        W.jsx("span", { className: spotlight.okA ? "isGoodTxt" : "isWarnTxt", children: spotlight.okA ? G("Doğru|Correct") : G("Yanlış|Wrong") })
                       ]
                     }),
                     W.jsxs("div", {
                       className: "rlStatCard",
                       children: [
-                        W.jsx("small", { children: G("B · Derin ağ kararı|B · Deep call") }),
-                        W.jsx("strong", { children: "%" + spotlight.pB + " " + G("Mavi|Cyan") }),
-                        W.jsx("span", { className: spotlight.okB ? "isGoodTxt" : "isWarnTxt", children: spotlight.okB ? G("Doğru (eğri sınır ayırdı)|Correct (curved boundary)") : G("Yanlış|Wrong") })
+                        W.jsx("small", { children: G("İkinci robot|Second robot") }),
+                        W.jsx("strong", { children: nnColour(spotlight.okB ? spotlight.pt.y : 1 - spotlight.pt.y) }),
+                        W.jsx("span", { className: spotlight.okB ? "isGoodTxt" : "isWarnTxt", children: spotlight.okB ? G("Doğru|Correct") : G("Yanlış|Wrong") })
                       ]
                     })
                   ]
@@ -2016,17 +1949,19 @@ function nnDuelTab({ s, u }) {
           children: [
             W.jsx("h3", { children: G("Yarış yorumu|Duel question") }),
             W.jsx("p", {
-              children: G(
-                "İki ağı karşılaştır! B'nin yüzeyi halka/sarmal gibi büküp çok daha yüksek doğruluğa çıkmasını sağlayan temel fark nedir?|Compare both networks! What let Net B bend around the ring/spiral to achieve much higher accuracy?"
-              )
+              children: G(secondWon
+                ? "İkinci robot neden daha fazla topu doğru ayırabildi?|Why could the second robot sort more balls correctly?"
+                : tie
+                ? "Robotlar eşit puan aldı. İkinci robotun hangi özelliği farklı?|The robots tied. What is different about the second robot?"
+                : "İlk robot daha çok topu doğru ayırdı. İkinci robotun hangi özelliği farklı?|The first robot got more right. What is different about the second robot?")
             }),
             W.jsx("div", {
               className: "line wrapLine",
               "data-k9-group": "nn-duel-quiz",
               children: [
-                "Sığ ağın eğitim sırasında ağırlıklarını hiç güncellememesi|Shallow networks never updating weights during training",
-                "Gizli katmanların basit şekilleri birleştirip 3B eğriler oluşturması|Hidden layers combining simple shapes into 3D curves",
-                "Derin ağın sadece tek bir doğrusal sınır çizmesi|Deep networks drawing only one flat linear boundary"
+                secondWon ? "A) Daha fazla top gördüğü için.|A) It saw more balls." : "A) Daha fazla top gördü.|A) It saw more balls.",
+                secondWon ? "B) Eğri bir sınır oluşturabildiği için.|B) It could make a curved boundary." : "B) Eğri bir sınır oluşturabilir.|B) It can make a curved boundary.",
+                secondWon ? "C) Topların rengini değiştirdiği için.|C) It changed the colours." : "C) Topların rengini değiştirdi.|C) It changed the colours."
               ].map((lbl, idx) =>
                 W.jsx(
                   "button",
@@ -2046,10 +1981,10 @@ function nnDuelTab({ s, u }) {
                 children:
                   ans === 1
                     ? G(
-                        "Doğru! Gizli katmanlar birleşerek sınırı kubbe ya da sarmal gibi büküp zor şekilleri çözer.|Correct! Hidden layers combine to bend the boundary into domes or spirals to solve hard shapes."
+                        "Doğru! İlk robot düz bir çizgi çizer. İkinci robot sınırı bükebilir. Bu özellik her desende daha yüksek puan getirmez.|Correct! The first robot draws a straight line. The second can bend its boundary. This does not guarantee a higher score on every pattern."
                       )
                     : G(
-                        "İki sahneye tekrar bak: Sığ ağ düz çizgide kalırken, derin ağ sınırı halka/sarmal gibi büktü.|Look at both stages again: shallow stays flat, while deep bends into a ring/spiral."
+                        "İkisi de aynı topları gördü. Renkler değişmedi. Sınırların şekline bakıp tekrar dene.|Both saw the same balls. Their colours stayed the same. Look at the boundaries and try again."
                       )
               })
           ]
