@@ -317,41 +317,98 @@ function K6Map(p){
     }
     label=p.droneCount+g(' araç · Teslimat | drones · Delivered ')+p.rescuedMask.filter(Boolean).length+'/4';
   }else{
-    label=p.scannerOn?g('Tarayıcı açık|Scanner on'):g('Tarayıcı kapalı|Scanner off');
+    const obsLabel=typeof detSceneDescription==='function'?detSceneDescription(p):(p.scannerOn?g('Tarayıcı açık|Scanner on'):g('Tarayıcı kapalı|Scanner off'));
+    label=obsLabel;
     const shadow=p.sceneKind.includes('shadow');
     if(shadow){
-      els.push(h('rect',{x:10,y:10,width:340,height:170,rx:10,fill:p.sceneKind.includes('ambiguous')?'#e2e8f0':'#f0f9ff'}));
-      dot(58,40,'#f59e0b',18);
-      for(const sx of [115,245]){
-        if(!p.sceneKind.includes('ambiguous'))line(58,40,sx,60,'#f59e0b',1.3,'4 3');
-        line(sx,60,sx,135,'#334155',3);
-        line(sx,135,sx+((sx===245&&p.sceneKind==='shadow_fake')?-65:65),163,sx===245&&p.sceneKind==='shadow_fake'?'#dc2626':'#475569',3.5);
-        dot(sx,60,colors[0],14);
+      const isAmb=p.sceneKind.includes('ambiguous');
+      const isFake=p.sceneKind==='shadow_fake';
+      els.push(h('rect',{x:10,y:10,width:340,height:170,rx:10,fill:isAmb?'#e2e8f0':'#f0f9ff'}));
+      if(isAmb){
+        for(const [cx,cy,r] of [[118,36,20],[150,32,24],[186,34,24],[222,36,20],[252,38,17]])dot(cx,cy,'#cbd5e1',r);
+        txt(180,38,g('Bulutlu gökyüzü|Overcast sky'),'#334155',10);
+        for(const sx of [115,245]){
+          if(p.scannerOn)line(sx,56,sx,124,'#94a3b8',1.4,'3 3');
+          els.push(h('ellipse',{cx:sx,cy:142,rx:28,ry:9,fill:'#94a3b8',fillOpacity:.55}));
+          line(sx,64,sx,135,'#334155',3);
+          dot(sx,64,colors[0],14);
+        }
+        txt(180,168,g('Yumuşak, yönsüz gölge|Soft, directionless shading'),'#334155',10.5);
+      }else{
+        dot(58,40,'#f59e0b',17);
+        for(const sx of [115,245]){
+          const shDir=(sx===245&&isFake)?-65:65;
+          // Draw separate light-direction lines (amber dashed) and shadow lines (blue solid) when scanner is ON
+          if(p.scannerOn){
+            line(58,40,sx,60,'#f59e0b',1.6,'4 3');
+            line(sx,60,sx+58,158,'#f59e0b',1.5,'4 3');
+          }
+          line(sx,60,sx,135,'#334155',3);
+          const shCol=p.scannerOn?'#0284c7':'#475569';
+          line(sx,135,sx+shDir,163,shCol,3.6);
+          if(p.scannerOn)dot(sx+shDir,163,'#0284c7',4);
+          if(p.clueFound&&sx===245)els.push(h('circle',{cx:sx+shDir,cy:163,r:10,fill:'none',stroke:isFake?'#dc2626':'#059669',strokeWidth:2}));
+          dot(sx,60,colors[0],14);
+        }
+        if(p.scannerOn)txt(256,28,g('Kesik sarı: Işık · Düz mavi: Gölge|Dashed amber: Light · Solid blue: Shadow'),'#1e3a5f',9.5);
       }
-      if(p.sceneKind.includes('ambiguous')){els.push(h('rect',{x:10,y:126,width:340,height:54,rx:6,fill:'#cbd5e1',fillOpacity:.9}));txt(180,156,g('Bulutlu — gölge yönü belirsiz|Overcast — shadow unclear'),'#334155',11)}
     }else if(p.sceneKind.startsWith('mirror')){
+      const isAmb=p.sceneKind==='mirror_ambiguous';
+      const isFake=p.sceneKind==='mirror_fake';
       els.push(h('rect',{x:10,y:10,width:340,height:170,rx:10,fill:'#f8fafc'}));
       line(180,14,180,174,'#0284c7',3,'6 3');
       txt(180,26,g('Ayna|Mirror'),'#0284c7',10);
-      dot(94,84,'#176294',26);txt(113,144,'★','#d97706',14);
-      if(p.sceneKind==='mirror_ambiguous'){
-         els.push(h('rect',{x:186,y:26,width:148,height:142,rx:10,fill:'#cbd5e1'}));
-         txt(260,102,'?','#334155',24);
+      dot(94,84,'#176294',24);txt(113,146,'★','#d97706',16);
+      if(isAmb){
+        els.push(h('rect',{x:188,y:112,width:144,height:58,rx:8,fill:'#cbd5e1',fillOpacity:.78,stroke:(p.revealDetail||p.clueFound)?'#d97706':'#94a3b8',strokeWidth:(p.revealDetail||p.clueFound)?2.6:1.4,strokeDasharray:(p.revealDetail||p.clueFound)?'5 3':void 0}));
+        txt(247,146,'★','#b45309',15);
+        txt(260,72,g('Ayna çerçevesi dışı|Outside mirror frame'),'#64748b',9.5);
+        if(p.scannerOn){
+          line(113,142,247,142,'#d97706',1.8,'4 3');
+          line(94,84,180,84,'#94a3b8',1.6,'3 3');
+          dot(180,84,'#94a3b8',4);
+        }
       }else{
-         dot(266,84,p.sceneKind==='mirror_fake'?'#dc2626':'#176294',26);
-         if(p.sceneKind==='mirror_real')txt(247,144,'★','#d97706',14);
+        dot(266,84,isFake?'#dc2626':'#176294',24);
+        txt(247,146,'★','#d97706',16);
+        if(p.scannerOn){
+          line(94,84,266,84,'#0284c7',1.8,'4 3');
+          line(113,142,247,142,'#d97706',1.8,'4 3');
+        }
+        if(p.revealDetail||p.clueFound){
+          els.push(h('circle',{cx:94,cy:84,r:30,fill:'none',stroke:'#0284c7',strokeWidth:2.2}));
+          els.push(h('circle',{cx:266,cy:84,r:30,fill:'none',stroke:isFake?'#dc2626':'#059669',strokeWidth:2.6}));
+        }
       }
-      label+=' · '+g('Ayna ekseni ortada. Renkleri ve şekilleri karşılaştır.|Mirror axis in the middle. Compare shapes and colors.');
     }else if(p.sceneKind==='bot'){
-      els.push(h('rect',{x:14,y:16,width:332,height:150,rx:8,fill:'#f8fafc'}));
-      if(p.isBotAccount)els.push(h('rect',{x:14,y:52,width:332,height:24,fill:'#fee2e2',fillOpacity:.7}));
-      for(let i=0;i<7;i++){
-        const bx=38+i*47,v=p.isBotAccount?93:30+((67*i)%105);
-        line(bx,158,bx,158-v,p.isBotAccount?'#dc2626':colors[0],4);dot(bx,158-v,p.isBotAccount?'#dc2626':colors[0],5);txt(bx,176,(i*3+2)+'h','#475569',9.5);
+      const hrs=Array.isArray(p.hourly)&&p.hourly.length===8?p.hourly:(p.isBotAccount?[78,76,79,77,78,79,77,78]:[0,0,0,1,2,2,3,1]);
+      const slots=['00','03','06','09','12','15','18','21'];
+      els.push(h('rect',{x:14,y:16,width:332,height:152,rx:8,fill:'#f8fafc'}));
+      txt(180,32,g('24 saatlik paylaşım dağılımı (saatlik)|24-hour posting pattern (per hour)'),'#334155',10);
+      for(let i=0;i<8;i++){
+        const bx=38+i*40,val=hrs[i]||0;
+        const barH=val===0?4:Math.min(98,18+Math.log10(val+1)*42);
+        line(bx,154,bx,154-barH,val===0?'#cbd5e1':colors[0],6);
+        dot(bx,154-barH,val===0?'#94a3b8':colors[0],4.5);
+        txt(bx,144-barH,String(val),'#334155',9);
+        txt(bx,173,slots[i]+'h','#475569',9.5);
       }
-      label+=' · '+g('Şematik etkinlik ritmi|Illustrative activity pattern');
-    }else{txt(180,84,p.badgeText||g('İz incelemesi|Evidence review'));txt(180,124,p.scannerOn?p.watermarkPattern:'—')}
-    txt(180,198,p.clueFound?g('✓ İpucu bulundu|✓ Clue found'):label,'#122e52',11);
+    }else{
+      els.push(h('rect',{x:28,y:24,width:304,height:148,rx:12,fill:'#f8fafc',stroke:'#94a3b8',strokeWidth:1.5}));
+      txt(180,56,p.badgeText||g('Fotoğraf geçmişi incelemesi|Photo history inspection'),'#122e52',11.5);
+      if(!p.scannerOn){
+        txt(180,104,g('Kayıt henüz incelenmedi|Record not inspected yet'),'#475569',11);
+        txt(180,128,g('“Kaydı incele”ye bas|Press “Inspect record”'),'#0284c7',10.5);
+      }else{
+        const c2Txt=p.watermarkPattern==='clean'?g('C2PA: Kamera kaydı var|C2PA: Camera record present'):p.watermarkPattern==='grid'?g('C2PA: Yapay üretim beyanı|C2PA: AI generation declared'):g('C2PA: Kayıt bulunamadı|C2PA: No record found');
+        const wmTxt=p.watermarkPattern==='grid'?g('Filigran: Görünmez AI izi var|Watermark: Invisible AI mark'):g('Filigran: Saptanmadı|Watermark: None detected');
+        els.push(h('rect',{x:48,y:76,width:264,height:34,rx:7,fill:'#eff6ff',stroke:'#93c5fd',strokeWidth:1.2}));
+        txt(180,97,c2Txt,'#1e3a8a',10.5);
+        els.push(h('rect',{x:48,y:120,width:264,height:34,rx:7,fill:'#f0f9ff',stroke:'#7dd3fc',strokeWidth:1.2}));
+        txt(180,141,wmTxt,'#0c4a6e',10.5);
+      }
+    }
+    txt(180,198,p.scannerOn?g('Tarama / kılavuz açık|Scanner / guide on'):g('Tarama / kılavuz kapalı|Scanner / guide off'),'#122e52',10.5);
   }
   return h('figure',{className:'k6map'},h('figcaption',null,(p.kind==='gal'?g('2B · |2D · '):'2D · ')+label),
    h('svg',{viewBox:'0 0 360 210',role:'img','aria-label':label,onClick:svgClick||void 0,style:svgClick?{cursor:'crosshair'}:void 0},...els),actions,

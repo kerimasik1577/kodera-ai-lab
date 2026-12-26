@@ -88,8 +88,9 @@ function k7MapStory(p){
   let value=p.storyText||'';
   if(p.kind==='det'){
     if(value.includes('parkı döndür'))return G('Güneşin yerine bak. İki gölgenin yönünü karşılaştır. Görünmeyen ayrıntıları tahmin etme.|Locate the sun. Compare the two shadow directions. Do not guess hidden details.');
-    if(value.includes('Ayna Odasını döndür'))return G('Ortadaki çizgi aynadır. İki taraftaki şekilleri ve renkleri karşılaştır.|The center line is the mirror. Compare the shapes and colors on both sides.');
-    if(value.includes('sahneyi döndür'))return G('Çizimi ve notu incele. Kanıt hangi kararı destekliyor?|Read the diagram and note. Which decision does the evidence support?');
+    if(value.includes('Ayna Odasını döndür'))return G('Ortadaki çizgi aynadır. Eşleştirme kılavuzuyla yalnızca görünen şekilleri ve renkleri karşılaştır.|The center line is the mirror. Use the matching guide to compare visible shapes and colours only.');
+    if(value.includes('sahneyi döndür'))return G('Çizimi ve paylaşım notunu incele. Gördüğün somut ipuçları hangi kararı destekliyor?|Read the diagram and post note. Which decision do the observable clues support?');
+    if(!value && typeof detSceneDescription==='function')return detSceneDescription(p);
   }
   if(p.kind==='gal'&&p.onDropStar)return G('Haritaya dokun veya ok tuşlarıyla konumu seçip “Nokta ekle”ye bas. X sağa sola, Z yukarı aşağı taşır. Y, görünmeyen yüksekliği değiştirir ve uzaklığı etkiler.|Tap the map or use arrow keys and “Add point”. X moves across, Z moves up and down. Y changes height, which affects distance even though it is hidden.');
   if(p.kind==='nn'){

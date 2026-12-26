@@ -768,12 +768,12 @@ const k10Missions = {
       'Bir fotoğrafta gölge göremediğimizde o görüntüye hemen “kesin yapay” veya “kesin gerçek” diyebilir miyiz?|If you cannot see clear shadows in a photo, can you immediately call it definitely fake or definitely real?',
       'Bulutlu bir günde tek bir güneş yönü görünmüyorsa gölge testi için en bilimsel karar nedir?|On an overcast day with no single light direction, what is the most scientific verdict?',
       [
-        'Kanıt yetersiz: yalnızca gölgeye bakarak kesin karar verilemez|Insufficient evidence: shadows alone cannot settle the verdict',
+        'Kanıt yetersiz: gölge yokluğu sahtecilik kanıtı değildir|Insufficient evidence: missing shadows do not prove fakery',
         'Gölge yoksa görüntü kesin yapay zekâ üretimidir|No shadow proves the image is AI-generated',
         'Gölge çelişkisi yoksa görüntü kesin gerçektir|No shadow clash proves the image is real'
       ],
-      'Tarayalım! Işık tarayıcısını aç, iki vakada da eldeki kanıtın neye yettiğine göre karar ver.|Let’s scan! Enable the light scanner and judge both cases strictly by what the evidence supports.',
-      'Kanıtın yetmediğini kabul etmek güçlü bir dijital okuryazarlık becerisidir; görsel ipucu tek başına kesin hüküm değildir.|Recognizing insufficient evidence is a core verification skill—visual clues alone rarely prove everything.'
+      'Tarayalım! Önce tahmin et, sonra “Işık Tarayıcısını Aç” ile ışık ve gölge çizgilerini ayrı incele.|Let’s scan! Predict first, then press “Enable Light Scanner” to inspect light and shadow lines separately.',
+      'Gözlem ile kesin kanıtı ayırmak temel bir doğrulama becerisidir; gölge yokluğu sahtecilik kanıtı değildir.|Separating observation from definitive proof is a core skill—missing shadows never prove fakery.'
     ],
     [
       'diagnose', 'analiz', 'L9-O1',
@@ -781,64 +781,64 @@ const k10Missions = {
       'Bir aynada odadaki bir nesne görünmüyorsa bu mutlaka yapay zekâ hatası mıdır?|If an object in a room does not appear in a mirror, is that automatically an AI mistake?',
       'Aynanın görüş açısı dışındaki bir nesne yansımada görünmüyorsa ne demelisin?|If an object sits outside the mirror’s visible angle, what should your verdict be?',
       [
-        'Kanıt yetersiz: görünmeyen kadraj için çelişki iddia edilemez|Insufficient evidence: an out-of-angle area proves no contradiction',
+        'Kanıt yetersiz: görünmeyen ayrıntı hakkında sonuç üretilemez|Insufficient evidence: never conclude about unseen details',
         'Kesin sahte: odadaki her nesne her aynada görünmelidir|Definitely fake: every object must appear in every mirror',
         'Kesin gerçek: ayna boşsa fotoğraf doğrudur|Definitely real: an empty mirror proves authenticity'
       ],
-      'Kontrol edelim! Vaka A ve Vaka B’yi farklı açılardan inceleyip kanıtla desteklenen kararı ver.|Let’s check! Inspect Case A and Case B carefully and pick the evidence-backed verdict.',
-      'Yansıma analizi yaparken bakış açısı ve ayna sınırlarını hesaba katmak yanlış suçlamaları önler.|Accounting for camera angle and mirror framing prevents false accusations during reflection checks.'
+      'Kontrol edelim! Eşleştirme kılavuz çizgisini açıp kapatarak iki vakayı incele ve karardan sonra işaretlenen ayrıntıya bak.|Let’s check! Toggle the matching guide line across both cases and check the detail highlighted after your verdict.',
+      'Yansıma analizinde yalnızca görünen ayrıntılardan çıkarım yapmak ve kadraj sınırını hesaba katmak yanlış suçlamaları önler.|Drawing conclusions only from visible details and mirror frame limits prevents false accusations.'
     ],
     [
       'cause', 'degerlendir', 'L9-O2',
-      'C2PA ve dijital kaynak kaydı|C2PA & provenance records',
-      'Bir fotoğrafta C2PA dijital imzası bulunmuyorsa o fotoğraf mutlaka sahte midir?|If a photo has no C2PA digital signature, does that mean the photo is definitely fake?',
-      'Bir fotoğraf sosyal medyada paylaşılırken kaynak kaydını (C2PA) kaybetmişse nasıl sınıflandırılmalıdır?|If a photo’s C2PA provenance record was stripped during sharing, how should you classify it?',
+      'C2PA geçmiş kaydı ve dijital filigran|C2PA provenance & digital watermarks',
+      'Bir fotoğrafta geçmiş kaydının olmaması sahtecilik, kayıt bulunması ise olayın doğruluğu anlamına gelir mi?|Does missing provenance prove fakery, or does having a record prove the claimed event happened?',
+      'Bir fotoğraf paylaşılırken C2PA geçmiş kaydını kaybetmişse nasıl sınıflandırılmalıdır?|If a photo’s C2PA provenance record was stripped during sharing, how should you classify it?',
       [
-        'Kanıt yetersiz: kayıt yokluğu tek başına sahtecilik kanıtı değildir|Insufficient evidence: missing metadata does not prove forgery',
+        'Kanıt yetersiz: kayıt yokluğu sahtecilik kanıtı değildir|Insufficient evidence: missing records do not prove forgery',
         'Kesin yapay zekâ: her gerçek fotoğrafta C2PA zorunludur|Definitely AI: every real photo always carries C2PA',
         'Kesin doğrulanmış kamera fotoğrafı|Definitely a verified camera photo'
       ],
-      'Tarayalım! 3 kartın C2PA kayıtlarını incele ve kayıt varlığı ile yokluğunu doğru ayırt et.|Let’s scan! Inspect all 3 cards’ provenance records and distinguish verified origin from missing metadata.',
-      'C2PA kaydı varsa köken hakkında güçlü bilgi verir; fakat kaydın olmaması çoğu platformda sıradan kırpma veya paylaşım sonucudur.|C2PA records help verify origin when present, but their absence alone never proves an image is fake.'
+      'Araştıralım! 3 kartta “Kaydı incele”ye basıp C2PA geçmiş kaydı ile dijital filigranı ayrı oku.|Let’s investigate! Press “Inspect record” on all 3 cards and read C2PA records and watermarks separately.',
+      'Kayıt yokluğu sahtecilik demek değildir; kamera kaydı olsa bile fotoğrafın doğru olayla ve tarihle paylaşıldığı ayrıca kontrol edilmelidir.|Missing records do not prove fakery, and even a camera record still needs date and event context checks.'
     ],
     [
       'diagnose', 'analiz', 'L9-O3',
-      'Bot davranış izleri|Bot behavior signals',
-      'Tek bir mesaja bakmadan bir hesabın insan mı yoksa koordineli bot mu olduğunu nasıl ayırt edebilirsin?|How can you tell a coordinated bot account from a human without relying on a single post?',
-      'Bir hesabın davranış grafiğinde hangi örüntü otomasyon şüphesini en çok güçlendirir?|Which pattern in an account’s activity graph most strongly suggests automation?',
+      'Saatlik örüntü ve mesaj tekrarı|Hourly patterns & message repetition',
+      'Gece saatlerinde paylaşım yapan bir hesabı yalnızca saatine bakıp otomatik bot ilan edebilir misin?|Can you declare an account a bot just because it posts at night?',
+      'Bir hesabın davranış verisinde hangi ikili gözlem otomasyon şüphesini en çok güçlendirir?|Which pair of observations in account data most strongly suggests automation?',
       [
-        'Gece boyu hiç durmayan eşit aralıklı ve tekrar eden paylaşımlar|Nonstop overnight posting at uniform intervals with repeated text',
-        'Hesabın yalnızca hafta sonu bir kez paylaşım yapması|Posting just once over the weekend',
-        'Profil fotoğrafının mavi renkli olması|Having a blue profile avatar'
+        'Dinlenme boşluğu olmadan 7/24 hız ve neredeyse aynı tekrar eden mesajlar|Nonstop 24/7 pace with zero rest gaps plus heavily repeated identical posts',
+        'Yalnızca gece saatlerinde özgün birkaç paylaşım yapması|Posting a few original messages at night only',
+        'Profil adının uzun olması|Having a long username'
       ],
-      'İnceleyelim! 3 hesabın saatlik ritmini, gece etkinliğini ve tekrar oranını birlikte değerlendir.|Let’s inspect! Check hourly pace, overnight activity, and repetition across all 3 accounts.',
-      'Bot tespiti tek bir paylaşıma değil, zamanlama ritmi ve tekrar örüntüleri gibi çoklu davranış kanıtlarına dayanır.|Bot detection combines multiple behavioral signals—timing rhythm, overnight loops, and repetition.'
+      'Karşılaştıralım! Üç hesapta saatlik örüntü ve mesaj tekrarını ayrı ayırt edip kararını ver.|Let’s compare! Distinguish hourly patterns and message repetition across all 3 accounts before deciding.',
+      'Gece paylaşımı tek başına bot kanıtı değildir; farklı saat dilimi veya gece gözlemi yapan insanlar da gece paylaşabilir.|Night posting alone never proves a bot; humans in other time zones or late schedules also post at night.'
     ],
     [
       'challenge', 'degerlendir', 'L9-O2',
-      'Görsel ve bağlam doğrulama|Image & context verification',
-      'Tamamen gerçek bir kamera fotoğrafı bile yanlış bir haber başlığıyla insanları yanıltabilir mi?|Can a 100% real camera photograph still mislead people if paired with a false caption?',
-      'Görselin kendisinde hiçbir hata olmasa bile paylaşım notu ve tarihi çelişiyorsa ne yapmalısın?|If a photo looks flawless yet its caption or date conflicts with the scene, what matters most?',
+      'Gözlem, açıklama ve kesin kanıt|Observation, explanation & proof',
+      'Bir görüntüde fark ettiğin ayrıntı ile ondan çıkarabileceğin kesin yargı her zaman aynı mıdır?|Is the detail you observe in an image always the same as what you can conclusively prove?',
+      'Görselde hata olmasa bile paylaşım notu ve tarihi çelişiyorsa ne yapmalısın?|If a photo looks flawless yet its caption or date conflicts with the scene, what matters most?',
       [
-        'Hem görseli hem de paylaşım bağlamını ayrı ayrı doğrulamalısın|Verify both the image itself and the context/caption separately',
+        'Gözlemi ve paylaşım bağlamını ayrı doğrulayıp kanıtın yettiği kararı vermek|Verify both the visual observation and context separately and match your verdict to the proof',
         'Görsel gerçekse altındaki başlık da mutlaka doğrudur|A real photo guarantees its headline is true',
         'Sadece piksel sayısına bakmak yeterlidir|Checking resolution alone settles the story'
       ],
-      'Sınava geçelim! 4 vakada da sahneyi ve bağlam notunu birlikte okuyup kararını ver.|Let’s start the cases! Inspect both the scene and caption note in all 4 cases.',
-      'Yanlış bilgi çoğu zaman yapay zekâdan değil, eski gerçek fotoğrafların başka bir olaymış gibi paylaşılmasından doğar.|Misinformation often reuses genuine old photos in a false context—always verify source and date.'
+      'Sınava geçelim! 4 vakada önce cevabını ver, sonra “Ne gördün? Bundan ne çıkarabilirsin?” açıklamasını incele.|Let’s start! Answer first in all 4 cases, then review “What did you observe? What can you conclude?”.',
+      'Somut gözlemi, olası açıklamaları ve kesin kanıtı ayırmak hem görsel hem bağlam yanılgılarını önler.|Separating observation, possible explanations, and definitive proof prevents both visual and context errors.'
     ],
     [
       'evaluate', 'degerlendir', 'L9-O4',
       'Çoklu kaynak doğrulaması|Multi-source verification',
-      'Yapay zekâ görselleri kusursuzlaştıkça yalnızca göze güvenmek yerine hangi doğrulama yöntemi öne çıkar?|As AI visuals get cleaner, what verification habit stays reliable when eyes alone can be fooled?',
-      'İki park sahnesini yan yana taradıktan sonra en güvenilir doğrulama yaklaşımı hangisidir?|After scanning both park scenes side by side, which verification habit is most dependable?',
+      'Bir fotoğrafta gölge uyuşmazlığı gördüğünde “kesin yapay” demek yerine başka hangi açıklamaları düşünmelisin?|When you spot a shadow mismatch in a photo, what alternative explanations should you consider instead of saying “definitely AI”?',
+      'Eş ölçekli iki parkı taradıktan sonra gölge uyuşmazlığı için en sağlam doğrulama yaklaşımı hangisidir?|After scanning both equal-scale parks, which verification approach is most dependable for a shadow mismatch?',
       [
-        'Görsel ipuçlarını bağımsız kaynak, tarih ve bağlam kontrolüyle birleştirmek|Combining visual clues with independent sources, dates, and context',
-        'Yalnızca gölge yönüne bakıp kesin karar vermek|Deciding solely from shadow direction',
-        'Beğeni sayısı çok olan paylaşımı doğru saymak|Trusting whichever post has more likes'
+        'AI veya fotoğraf montajı gibi olasılıkları düşünüp kaynak, tersine arama ve C2PA ile doğrulamak|Consider possibilities like AI or photo montage, then verify with source, reverse search, and C2PA',
+        'Gölge uyuşmazlığı görür görmez “kesin yapay” ilan etmek|Declare “definitely AI” the moment a shadow clashes',
+        'Gölgeleri tutarlı her fotoğrafı kontrol etmeden kesin gerçek saymak|Accept every shadow-consistent photo as real without checking context'
       ],
-      'Tarayalım! İki sahneyi karşılaştır, kanıtları oku ve alttaki soruyu yanıtla.|Let’s scan! Compare both scenes, weigh the evidence, and answer the question below.',
-      'Tek bir görsel hileye güvenmek yerine kaynak, tarih, C2PA ve bağımsız doğrulamayı birlikte kullanmak en sağlam kalkanımızdır.|Layering visual checks with source, date, provenance, and independent confirmation is the strongest shield.'
+      'Tarayalım! İki parkı eş ölçekte tara, olası açıklamaları incele ve alttaki soruyu yanıtla.|Let’s scan! Scan both parks at equal scale, weigh alternative explanations, and answer below.',
+      'Gölge uyuşmazlığı montaj gibi başka açıklamalara da işaret edebilir; tek bir ipucu yerine çoklu kaynak doğrulaması en güvenilir yoldur.|A shadow mismatch can also come from photo montage; multi-source verification beats jumping to “definitely AI”.'
     ]
   ],
 

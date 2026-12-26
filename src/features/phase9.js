@@ -616,41 +616,41 @@ function k9ResolveGuide(slug,n,s,done,live){
     if(n===0){
       const scan=L?L.scan:false, curOk=L?L.curOk:false, cnt=L?L.okCount:0, nextL=L?.nextLabel||'Vaka B|Case B';
       steps=[
-        mk('scan','“Işık Tarayıcısını Aç”a basıp gölge yönlerini incele.|Press “Enable Light Scanner” to inspect shadow directions.',scan||curOk,'Işık Tarayıcısını Aç|Enable Light Scanner'),
-        mk('judge',curOk?'Doğru! Şimdi “'+G(nextL)+'” vakasını aç ('+cnt+'/2).|Correct! Now open “'+G(nextL)+'” ('+cnt+'/2).':'Gölge kanıtına göre bu vaka için kararını seç ('+cnt+'/2).|Choose your verdict for this case from the shadow evidence ('+cnt+'/2).',done,curOk?nextL:'@[data-k9-group="det-shadow-opts"]')
+        mk('scan','İstersen önce tahminini seç, sonra “Işık Tarayıcısını Aç”a basıp ışık ve gölge çizgilerini incele.|Pick a prediction if you like, then press “Enable Light Scanner” to inspect the light and shadow lines.',scan||curOk,'Işık Tarayıcısını Aç|Enable Light Scanner'),
+        mk('judge',curOk?'Doğru! Şimdi “'+G(nextL)+'” vakasını aç ('+cnt+'/2).|Correct! Now open “'+G(nextL)+'” ('+cnt+'/2).':'Işık yönü ve gölge kanıtına göre bu vaka için kararını seç ('+cnt+'/2).|Choose your verdict for this case from the light and shadow evidence ('+cnt+'/2).',done,curOk?nextL:'@[data-k9-group="det-shadow-opts"]')
       ];
       progress=cnt+'/2 '+G('vaka|cases');
     }else if(n===1){
       const scan=L?L.scan:false, curOk=L?L.curOk:false, cnt=L?L.okCount:0, nextL=L?.nextLabel||'Vaka B|Case B';
       steps=[
-        mk('scan','“Yansıma Tarayıcısını Aç”a bas.|Press “Enable Mirror Scanner”.',scan||curOk,'Yansıma Tarayıcısını Aç|Enable Mirror Scanner'),
-        mk('judge',curOk?'Doğru! Şimdi “'+G(nextL)+'” vakasını aç ('+cnt+'/2).|Correct! Now open “'+G(nextL)+'” ('+cnt+'/2).':'Yansıma kanıtına göre kararını seç ('+cnt+'/2).|Choose your verdict from the mirror evidence ('+cnt+'/2).',done,curOk?nextL:'@[data-k9-group="det-mirror-opts"]')
+        mk('scan','“Eşleştirme Kılavuzunu Aç”a basıp görünen nesneleri yansımalarıyla karşılaştır.|Press “Show Matching Guide” to compare visible objects with their reflections.',scan||curOk,'Eşleştirme Kılavuzunu|Matching Guide'),
+        mk('judge',curOk?'Doğru! Şimdi “'+G(nextL)+'” vakasını aç ('+cnt+'/2).|Correct! Now open “'+G(nextL)+'” ('+cnt+'/2).':'Yalnızca görünen ayrıntılara göre kararını seç ('+cnt+'/2).|Choose your verdict from visible details only ('+cnt+'/2).',done,curOk?nextL:'@[data-k9-group="det-mirror-opts"]')
       ];
       progress=cnt+'/2 '+G('vaka|cases');
     }else if(n===2){
       const sc=L?L.scanned:false, curOk=L?L.curOk:false, cnt=L?L.okCount:0, nextL=L?.nextLabel||'Kart 2|Card 2';
       steps=[
-        mk('scan','“C2PA / Görünmez Filigran Tara”ya bas.|Press “Scan C2PA / Watermark”.',sc||curOk,'C2PA / Görünmez Filigran Tara|Scan C2PA / Watermark'),
-        mk('judge',curOk?'Doğru! Sıradaki karta geç ('+cnt+'/3): “'+G(nextL)+'”.|Correct! Switch to “'+G(nextL)+'” ('+cnt+'/3).':'Tarama kaydına göre bu kartı sınıflandır ('+cnt+'/3).|Classify this card based on the scan ('+cnt+'/3).',done,curOk?nextL:'@[data-k9-group="det-wm-opts"]')
+        mk('scan','“Kaydı incele”ye basıp C2PA geçmiş kaydı ile dijital filigranı ayrı oku.|Press “Inspect record” to read the C2PA record and digital watermark separately.',sc||curOk,'Kaydı incele|Inspect record'),
+        mk('judge',curOk?'Doğru! Sıradaki karta geç ('+cnt+'/3): “'+G(nextL)+'”.|Correct! Switch to “'+G(nextL)+'” ('+cnt+'/3).':'İncelediğin kayda göre bu kartı sınıflandır ('+cnt+'/3).|Classify this card based on the inspected record ('+cnt+'/3).',done,curOk?nextL:'@[data-k9-group="det-wm-opts"]')
       ];
       progress=cnt+'/3 '+G('kart|cards');
     }else if(n===3){
       const curOk=L?L.curOk:false, cnt=L?L.okCount:0, nextL=L?.nextLabel||'deniz_bil';
       steps=[
-        mk('bot',curOk?'Doğru! Sıradaki hesaba geç ('+cnt+'/3): “'+nextL+'”.|Correct! Inspect the next account ('+cnt+'/3): “'+nextL+'”.':'Paylaşım hızı ve gece hareketlerine bakıp karar ver ('+cnt+'/3).|Check posting rate & overnight activity, then decide ('+cnt+'/3).',done,curOk?nextL:'@[data-k9-group="det-bot-opts"]')
+        mk('bot',curOk?'Doğru! Sıradaki hesaba geç ('+cnt+'/3): “'+nextL+'”.|Correct! Inspect the next account ('+cnt+'/3): “'+nextL+'”.':'Saatlik örüntü ve mesaj tekrarı gözlemlerini ayırt edip karar ver ('+cnt+'/3).|Distinguish hourly pattern and message repetition, then decide ('+cnt+'/3).',done,curOk?nextL:'@[data-k9-group="det-bot-opts"]')
       ];
       progress=cnt+'/3 '+G('hesap|accounts');
     }else if(n===4){
       const curOk=L?L.curOk:false, cnt=L?L.okCount:0, nextL=L?.nextLabel||'Vaka 2|Case 2';
       steps=[
-        mk('exam',curOk?'Doğru! Sıradaki vakaya geç ('+cnt+'/4): “'+G(nextL)+'”.|Correct! Open “'+G(nextL)+'” ('+cnt+'/4).':'Sahne ve bağlam notunu inceleyip karar ver ('+cnt+'/4).|Review the scene and context note, then decide ('+cnt+'/4).',done,curOk?nextL:'@[data-k9-group="det-exam-opts"]')
+        mk('exam',curOk?'Doğru! Sıradaki vakaya geç ('+cnt+'/4): “'+G(nextL)+'”.|Correct! Open “'+G(nextL)+'” ('+cnt+'/4).':'Sahneyi ve bağlam notunu inceleyip önce cevabını seç ('+cnt+'/4).|Inspect the scene and context note, then answer first ('+cnt+'/4).',done,curOk?nextL:'@[data-k9-group="det-exam-opts"]')
       ];
       progress=cnt+'/4 '+G('vaka|cases');
     }else if(n===5){
       const ran=L?L.ran:false;
       steps=[
-        mk('scan','“İki sahneyi 3B tara”ya bas.|Press “Scan both in 3D”.',ran,'İki sahneyi|Scan both'),
-        mk('quiz','Gördüğün kanıta göre alttaki soruyu yanıtla.|Answer the detective question below.',done,'@[data-k9-group="det-duel-quiz"]')
+        mk('scan','“İki sahneyi eş ölçekte tara”ya bas.|Press “Scan both at equal scale”.',ran,'İki sahneyi|Scan both'),
+        mk('quiz','Gördüğün kanıta ve başka açıklamalara göre alttaki soruyu yanıtla.|Answer the detective question below based on the evidence and alternative explanations.',done,'@[data-k9-group="det-duel-quiz"]')
       ];
     }
   }else if(slug==='fair'){
@@ -1447,22 +1447,30 @@ function k9RenderSummary(slug,n,snap,card){
       why=G('Ek adımların etkisi modele göre değişir. Bu deneyde süre ölçülmedi.|The effect of extra steps depends on the model. This experiment did not measure time.');
     }
   }else if(slug==='detective'){
-    if(n===0||n===1){
-      did=G('İki vakayı tarayıcıyla inceleyip kanıta göre karar verdin.|You inspected both cases with the scanner and decided from the evidence.');
-      changed=G('2/2 vaka doğru değerlendirildi; açık çelişki ile yetersiz kanıt ayrıldı.|2/2 cases evaluated correctly, separating clear contradictions from insufficient evidence.');
-      why=G('Görsel kanıt yeterli değilse kesin yargı vermek yerine kaynağı ayrıca doğrulamak gerekir.|When visual clues are unclear, checking the source is safer than guessing.');
+    if(n===0){
+      did=G('İki hava vakasında tahmin yaptın, ışık ve gölge çizgilerini ayrı inceleyip karar verdin.|You predicted, inspected light and shadow lines separately, and decided in both weather cases.');
+      changed=G('2/2 vaka doğru değerlendirildi; açık uyuşmazlık ile gölge yokluğundaki yetersiz kanıt ayrıldı.|2/2 cases evaluated correctly, separating a clear mismatch from insufficient overcast evidence.');
+      why=G('Gölge yokluğu sahtecilik kanıtı değildir; görsel ipucu yetmediğinde kaynak ve bağlam ayrıca doğrulanır.|Missing shadows never prove fakery; when visual clues are unclear, verify source and context.');
+    }else if(n===1){
+      did=G('Eşleştirme kılavuz çizgisini kullanarak iki ayna vakasını inceledin.|You inspected both mirror cases using the toggleable matching guide line.');
+      changed=G('2/2 vaka doğru değerlendirildi; görünen uyuşmazlık ile görünmeyen kadraj sınırı ayrıldı.|2/2 cases evaluated correctly, separating a visible mismatch from an unseen frame limit.');
+      why=G('Görünmeyen ayrıntı hakkında sonuç üretilemez; yalnızca görünen kanıta göre karar verilir.|Never conclude about unseen details; judge strictly from visible evidence.');
     }else if(n===2){
-      did=G('Üç kartta C2PA ve filigran taraması yapıp sonuçları sınıflandırdın.|You scanned all three cards for C2PA/watermarks and classified them.');
-      changed=G('3/3 kart doğru ayrıldı; eksik kayıt tek başına sahte sayılmadı.|3/3 cards sorted correctly without treating missing records as automatic fakes.');
-      why=G('Birçok platform kayıt bilgisini silebilir; bu yüzden eksik bilgi başka kanıtlarla doğrulanmalıdır.|Platforms often strip metadata, so missing records require extra verification.');
+      did=G('Üç kartta “Kaydı incele” ile C2PA geçmiş kaydı ve dijital filigranı ayrı inceledin.|You used “Inspect record” across 3 cards to read C2PA provenance and watermarks separately.');
+      changed=G('3/3 kart doğru ayrıldı; kayıt yokluğu sahtecilik, kayıt varlığı ise olayın doğruluğu sayılmadı.|3/3 cards sorted correctly without treating missing records as fakes or present records as event proof.');
+      why=G('Kayıt yokluğu paylaşımda silinmiş olabilir; kayıt varlığında bile olay ve tarih bağlamı doğrulanmalıdır.|Records can be stripped during sharing, and even verified records still need date and context checks.');
     }else if(n===3){
-      did=G('Üç hesabın paylaşım hızı, tekrar ve gece hareketlerini karşılaştırdın.|You compared posting pace, repetition, and overnight activity across 3 accounts.');
-      changed=G('3/3 hesap davranış ipuçlarına göre doğru sınıflandırıldı.|3/3 accounts were classified correctly from behavioural clues.');
-      why=G('Tek bir işarete değil, birden fazla davranış ipucuna birlikte bakmak hatayı azaltır.|Combining several behavioural clues is more reliable than judging from one signal.');
+      did=G('Üç hesapta saatlik örüntü ve mesaj tekrarını karşılaştırıp iki gözlemi ayrı seçtin.|You compared hourly patterns and message repetition across 3 accounts and separated both observations.');
+      changed=G('3/3 hesap doğru sınıflandırıldı; gece paylaşımı tek başına bot kanıtı sayılmadı.|3/3 accounts classified accurately without treating night posting alone as bot proof.');
+      why=G('Farklı saat dilimindeki veya gece çalışan insanlar da gece paylaşabilir; saatlik ritim ile tekrar birlikte değerlendirilir.|Humans can post at night too; weighing hourly rest gaps together with repetition avoids false flags.');
     }else if(n===4){
-      did=G('Dört vakada hem sahneyi hem paylaşım notunu birlikte inceledin.|You checked both the scene and the context note across 4 cases.');
-      changed=G('4/4 vaka kanıta göre doğru değerlendirildi.|4/4 cases were evaluated accurately from the evidence.');
-      why=G('Gerçek bir görüntü bile yanlış başlıkla paylaşılabilir; bağlam her zaman kontrol edilmelidir.|Even a real photo can be shared with a misleading caption, so context matters.');
+      did=G('Dört vakada önce cevabını verdin, ardından “Ne gördün? Bundan ne çıkarabilirsin?” açıklamasını inceledin.|You answered first across 4 cases and reviewed “What did you observe? What can you conclude?”.');
+      changed=G('4/4 vaka kanıta göre doğru değerlendirildi; önceki doğruların korundu.|4/4 cases evaluated accurately from the evidence with earlier correct answers preserved.');
+      why=G('Gözlem, olası açıklama ve kesin kanıtı ayırmak hem görsel hem bağlam hatalarını yakalamayı sağlar.|Separating observation, possible explanation, and proof helps catch both visual and context errors.');
+    }else if(n===5){
+      did=G('İki parkı eş ölçekte tarayıp gölge çizgilerini ve olası açıklamaları karşılaştırdın.|You scanned both parks at equal scale and compared shadow lines and alternative explanations.');
+      changed=G('Gölge uyuşmazlığının fotoğraf montajı gibi başka açıklamaları olabileceği ve “kesin yapay”ın zorunlu olmadığı doğrulandı.|Confirmed that a shadow mismatch may stem from photo montage too and never forces “definitely AI”.');
+      why=G('Tek bir görsel ipucu yerine kaynak, tersine görsel arama ve varsa C2PA kaydı birlikte değerlendirilir.|Combining sources, reverse image search, and any C2PA record is more reliable than one visual clue alone.');
     }
   }else if(slug==='fair'){
     if(n===0&&snap.shareB!=null){

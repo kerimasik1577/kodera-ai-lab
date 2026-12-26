@@ -290,34 +290,34 @@ const koderaStartGuides = {
   ],
   detective: [
     [
-      "“Işık Tarayıcısını Aç”a bas.|Enable the light scanner.",
-      "Gölge yönlerini karşılaştır. Kanıt yeterli mi? İki vakada da karar ver.|Compare shadow directions. Is there enough evidence? Decide in both cases.",
-      "İki kararı da kanıta göre doğru ver. Sayaç 2/2 olsun.|Use the evidence to get both decisions right for 2/2."
+      "Önce tahminini seç, sonra “Işık Tarayıcısını Aç”a bas.|Pick a prediction first, then press “Enable Light Scanner”.",
+      "Sarı ışık yönü ile mavi gölge çizgilerini karşılaştır. Gölge yokluğunu sahtecilik kanıtı sayma.|Compare amber light lines with blue shadow lines. Do not treat missing shadows as proof of fakery.",
+      "Güneşli Park ve Bulutlu Kapalı Hava vakalarında kanıta göre doğru karar ver (2/2).|Choose evidence-backed verdicts in both Sunlit Park and Overcast Sky cases (2/2)."
     ],
     [
-      "A vakasını seç. Aynaya farklı açılardan bak.|Choose case A. Look at the mirror from different angles.",
-      "Nesneyle yansımasını karşılaştır. B vakasını da incele.|Compare the object with its reflection. Inspect case B too.",
+      "Vaka A’yı seç. Nesneyle yansımasını eşleştiren kılavuz çizgiyi açıp kapat.|Select Case A. Toggle the guide line matching each object to its reflection.",
+      "Görünen yansımaları karşılaştır; Vaka B’de görünmeyen ayrıntı hakkında sonuç üretme.|Compare visible reflections; in Case B avoid drawing conclusions about unseen details.",
       "İki vakada da kanıtın desteklediği kararı bul. Hedefin 2/2.|Choose a supported verdict in both cases for 2/2."
     ],
     [
-      "İlk kartı seç. “C2PA / Görünmez Filigran Tara”ya bas.|Select the first card and scan for C2PA or a watermark.",
-      "Kaydı oku. Görüntünün kaynağı hakkında ne söyleyebilirsin?|Read the record. What can you tell about the image’s origin?",
-      "Her kartı tarayıp kanıta göre sınıflandır. Hedefin 3/3.|Scan and classify each card using the evidence. Aim for 3/3."
+      "İlk kartı seç ve “Kaydı incele”ye bas.|Select the first card and press “Inspect record”.",
+      "C2PA geçmiş kaydı ile dijital filigranı ayrı oku. Kayıt yokluğu sahtecilik, kayıt varlığı olayın doğruluğu demek değildir.|Read the C2PA record and watermark separately. Neither missing nor present records settle everything alone.",
+      "Her 3 kartta kaydı inceleyip kanıta göre sınıflandır (3/3).|Inspect and classify all 3 cards using the evidence (3/3)."
     ],
     [
-      "İlk hesabı seç. Saatlik paylaşımlarına bak.|Select the first account. Check posts per hour.",
-      "Gece hareketlerini ve tekrar eden mesajları incele. Her hesap için karar ver.|Check overnight activity and repeated posts. Decide for each account.",
-      "Üç örneği de ipuçlarına göre doğru değerlendir. Hedefin 3/3.|Use the clues to evaluate all 3 examples correctly for 3/3."
+      "Üç hesapta saatlik örüntü ve mesaj tekrarını karşılaştır.|Compare hourly patterns and message repetition across all 3 accounts.",
+      "Gece paylaşımını tek başına bot kanıtı sayma; her hesapta iki gözlemi ayrı seçip karar ver.|Do not treat night posting alone as bot proof; separate both observations before deciding.",
+      "Üç hesabı da iki gözlem ve karar adımlarıyla doğru değerlendir (3/3).|Complete both observations and the verdict accurately for all 3 accounts (3/3)."
     ],
     [
-      "İlk vakayı aç. Sahneyi ve yanındaki notu incele.|Open the first case. Inspect the scene and its note.",
-      "Tutarsızlık var mı? Kanıt yeterli mi? Kararını seç.|Is there a mismatch? Is the evidence sufficient? Choose a verdict.",
-      "4 vakayı da doğru değerlendir. Hedefin 4/4.|Get all 4 cases right for 4/4."
+      "İlk vakayı aç. Sahneyi ve paylaşım notunu inceleyip önce cevabını ver.|Open the first case. Inspect the scene and note, then answer first.",
+      "“Ne gördün? Bundan ne çıkarabilirsin?” açıklamasını oku; yanlışta ilgili ipucuna dön.|Read “What did you observe? What can you conclude?”; on a miss, return to the relevant clue.",
+      "4 vakayı da doğru değerlendir; önceki doğruların korunur (4/4).|Get all 4 cases right; earlier correct answers stay saved (4/4)."
     ],
     [
-      "“İki sahneyi 3B tara”ya bas.|Scan both scenes.",
-      "İki parktaki ışık ve gölge yönlerini karşılaştır.|Compare the light and shadow directions in both parks.",
-      "Gördüğün kanıta göre alttaki soruyu doğru yanıtla.|Use the evidence to answer the question below correctly."
+      "“İki sahneyi eş ölçekte tara”ya bas.|Press “Scan both at equal scale”.",
+      "İki parktaki ışık ve gölge çizgilerini karşılaştır; montaj gibi başka açıklamaları da düşün.|Compare light and shadow lines in both parks; consider alternative explanations like montage.",
+      "“Kesin yapay”a atlamadan alttaki soruyu kanıta göre yanıtla.|Answer the question below from evidence without jumping to “definitely AI”."
     ]
   ],
   fair: [
@@ -528,12 +528,12 @@ function koderaHint(lab, m) {
     'diff-3':'İlk numaran ekranda yazıyor. Ayarlar değiştiyse önce onları geri yükle.|Your first number is on screen. Restore your first settings if they changed.',
     'diff-4':'Önce şekil ve paleti seç. Bağlılığı 8 yapıp görselini üret.|Choose shape and palette, set guidance to 8 and generate your image.',
     'diff-5':'İki roket de #101 ile başladı. Burun ve kanatların ne kadar belirgin olduğuna bak.|Both rockets started at #101. Compare the outlines of the nose and fins.',
-    'detective-0':'Her vakada güneşin yeri ve gölge yönlerine birlikte bak; ışık belirsizse kesin yargı için kanıt yeterli mi düşün.|Check sun position and both shadow directions in each case; if lighting is unclear, ask whether evidence is sufficient.',
-    'detective-1':'Aynanın görünen bölümündeki yansıma ile gerçek nesneyi karşılaştır; görüş engelliyse kanıt yeterli mi kontrol et.|Compare visible reflections with real objects; if the view is blocked or frosted, check whether evidence suffices.',
-    'detective-2':'Tarama kaydının ne bildirdiğini oku: doğrulanmış kamera kaydı, AI bildirimi ve eksik kayıt birbirinden farklı kanıtlardır.|Read what each scan reports: verified camera provenance, declared AI, and missing metadata are distinct evidence.',
-    'detective-3':'Saatlik paylaşım hızı, kopyala-yapıştır oranı ve gece hareketlerini birlikte değerlendir; tek bir sayıya göre karar verme.|Weigh posts per hour, copy-paste rate, and overnight activity together rather than judging from one metric.',
-    'detective-4':'Her vakada hem sahnedeki görsel ipuçlarına hem de yanındaki bağlam notuna birlikte bak.|Evaluate both the visual clues in the scene and the accompanying context note in each case.',
-    'detective-5':'Görsel ipuçları tek başına yetmediğinde kaynak, bağlam ve varsa kayıt bilgisini nasıl birleştirirsin?|When visual clues alone are not enough, how can you combine source, context, and provenance records?',
+    'detective-0':'Her vakada önce tahminini seç, sonra ışık yönü ve gölge çizgilerini ayrı incele; gölge yokluğu sahtecilik kanıtı değildir.|Predict first in each case, then inspect light-direction and shadow lines separately; missing shadows do not prove fakery.',
+    'detective-1':'Eşleştirme kılavuz çizgisini açıp yalnızca görünen nesneleri karşılaştır; görünmeyen ayrıntı hakkında sonuç üretme.|Toggle the matching guide line and compare only visible objects; never conclude about unseen details.',
+    'detective-2':'“Kaydı incele” ile C2PA geçmiş kaydı ve filigranı ayrı oku; kayıt yokluğu sahtecilik, kayıt varlığı ise olayın doğruluğu anlamına gelmez.|Use “Inspect record” to read C2PA history and watermarks separately; neither missing nor present records settle everything alone.',
+    'detective-3':'Üç hesapta saatlik örüntü ve mesaj tekrarını karşılaştır; gece paylaşımı tek başına bot kanıtı değildir, iki gözlemi ayrı değerlendir.|Compare hourly patterns and message repetition across all 3 accounts; night posting alone never proves a bot—separate both observations.',
+    'detective-4':'Her vakada önce kararını ver, sonra “Ne gördün? Bundan ne çıkarabilirsin?” bölümünü incele; yanlışta ilgili ipucuna dönüp tekrar dene.|Answer first in each case, then read “What did you observe? What can you conclude?”; on a miss, return to the relevant clue and retry.',
+    'detective-5':'Eş ölçekli iki parkı tara; gölge uyuşmazlığının fotoğraf montajı gibi başka açıklamaları olabileceğini ve “kesin yapay” sonucunun zorunlu olmadığını unutma.|Scan both equal-scale parks; remember shadow mismatches can have other explanations like photo montage and never force “definitely AI”.',
     'fair-0':'Büyük kabul oranından küçüğünü çıkar. Tam 6 puan da hedefe uyar.|Subtract the lower acceptance rate from the higher one. Exactly 6 points counts.',
     'fair-1':'Aydınlık sabit. Loş başarı oranı yükseldikçe iki oran nasıl değişiyor?|Bright accuracy stays fixed. How does the gap change as dim accuracy rises?',
     'fair-2':'Servis süresi mahalleyi ele verebilir. Ders ve proje puanlarını koru.|Bus time may reveal the neighbourhood. Keep both scores.',

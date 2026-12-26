@@ -11,12 +11,78 @@
  *   - "bot": 3D holographic social hub with orbiting rings, satellite beacons & live traffic pulses!
  */
 
+function detSceneDescription(p) {
+  let sk = p.sceneKind || "shadow_fake";
+  let on = !!p.scannerOn;
+  if (sk === "shadow_fake") {
+    return on
+      ? G("Sarı ışık yönü çizgileri güneşten ağaç ve robota sağa doğru iniyor; mavi gölge çizgileri ağaçta sağa, robotta sola uzanıyor.|Amber light-direction lines run from the sun toward the tree and robot to the right; blue shadow lines extend right for the tree and left for the robot.")
+      : G("Güneş sol üstte görülüyor. Ağacın gölgesi sağa, robotun gölgesi sola uzanıyor.|The sun appears at top-left. The tree shadow extends right while the robot shadow extends left.");
+  }
+  if (sk === "shadow_real") {
+    return on
+      ? G("Sarı ışık yönü çizgileri güneşten sağa doğru iniyor; mavi gölge çizgileri hem ağaçta hem robotta sağa uzanıyor.|Amber light-direction lines run from the sun to the right; blue shadow lines extend right for both the tree and the robot.")
+      : G("Güneş sol üstte görülüyor. Hem ağacın hem robotun gölgesi sağa uzanıyor.|The sun appears at top-left. Both the tree shadow and the robot shadow extend right.");
+  }
+  if (sk === "shadow_ambiguous") {
+    return on
+      ? G("Bulutlu gökyüzünden dağınık ışık iniyor; tek yönlü ışık çizgisi yok, ağaç ve robotun altında yalnızca yumuşak ve yönsüz gölge görülüyor.|Diffuse light comes from the overcast sky; there is no single light-direction line, and only soft directionless shading sits beneath the tree and robot.")
+      : G("Gökyüzü bulutlarla kaplı, tek bir güneş görünmüyor. Ağacın ve robotun altında yalnızca yumuşak ve kısa gölge var.|The sky is overcast with no single visible sun. Only soft, short shading appears beneath the tree and robot.");
+  }
+  if (sk === "mirror_fake") {
+    return on
+      ? G("Eşleştirme kılavuzu ön sahnedeki mavi küreyi aynadaki mercan kırmızı yansımaya, altın yıldızı ise aynadaki altın yıldıza bağlıyor.|The matching guide connects the front cyan sphere to the coral-red reflection and the gold star to the gold star reflection.")
+      : G("Aynanın önünde mavi küre ve altın yıldız var. Tam boy aynada yıldız altın, küre ise mercan kırmızı görünüyor.|In front of the mirror are a cyan sphere and a gold star. In the full mirror, the star looks gold while the sphere looks coral red.");
+  }
+  if (sk === "mirror_real") {
+    return on
+      ? G("Eşleştirme kılavuzu ön sahnedeki mavi küreyi mavi yansımaya, altın yıldızı altın yıldıza bağlıyor.|The matching guide connects the front cyan sphere to the cyan reflection and the gold star to the gold reflection.")
+      : G("Aynanın önünde mavi küre ve altın yıldız var. Aynada küre mavi, yıldız altın görünüyor.|In front of the mirror are a cyan sphere and a gold star. In the mirror, the sphere looks cyan and the star looks gold.");
+  }
+  if (sk === "mirror_ambiguous") {
+    return on
+      ? G("Eşleştirme kılavuzu sağdaki altın yıldızı aynadaki soluk yıldıza bağlıyor; soldaki mavi kürenin doğrultusu dar ayna çerçevesinin dışından geçiyor.|The matching guide connects the gold star to its faint reflection; the line from the front cyan sphere passes outside the narrow mirror frame.")
+      : G("Ön solda mavi küre, sağda altın yıldız var. Ayna dar ve buğulu; yalnızca sağdaki altın yıldızın soluk yansıması seçiliyor, sol taraf ayna çerçevesi dışında kalıyor.|A cyan sphere sits at front-left and a gold star on the right. The mirror is narrow and frosted; only a faint reflection of the star appears while the left side stays outside the frame.");
+  }
+  if (sk === "watermark") {
+    if (!on) {
+      return G("Fotoğraf kartı tarama kemerinin altında bekliyor; C2PA geçmiş kaydı ve dijital filigran henüz incelenmedi.|The photo card waits under the inspection arch; its C2PA history record and digital watermark have not been inspected yet.");
+    }
+    if (p.watermarkPattern === "clean") {
+      return G("Örnek kayıtta uyumlu kamera için C2PA geçmiş kaydı görülüyor; yapay üretim filigranı saptanmadı.|The sample record shows a C2PA camera history record; no AI watermark was detected.");
+    }
+    if (p.watermarkPattern === "grid") {
+      return G("Örnek kayıtta yapay üretim bildiren C2PA geçmiş kaydı ve piksellere gömülü görünmez filigran görülüyor.|The sample record shows an AI-declared C2PA history record and an invisible pixel watermark.");
+    }
+    return G("Örnek kayıtta C2PA / EXIF geçmiş kaydı bulunamadı ve görünmez filigran saptanmadı.|No C2PA / EXIF history record was found and no invisible watermark was detected.");
+  }
+  if (sk === "bot") {
+    let hrs = Array.isArray(p.hourly) ? p.hourly : null;
+    let hasRest = hrs ? hrs.some(v => v === 0) : !p.isBotAccount;
+    let rate = p.postsPerHour != null ? p.postsPerHour : p.isBotAccount ? 78 : 1.2;
+    let night = p.nightActivity != null ? p.nightActivity : p.isBotAccount ? 96 : 8;
+    let rep = p.copyPasteRate != null ? p.copyPasteRate : p.isBotAccount ? 95 : 12;
+    return G(
+      "Saatlik ortalama " + rate + " paylaşım, gece paylaşım payı %" + night + ", mesaj tekrarı %" + rep + (hasRest ? "; gün içinde 0 paylaşımlı dinlenme aralığı görülüyor." : "; 24 saat boyunca tüm saat bloklarında paylaşım sürüyor.") +
+      "|Average " + rate + " posts/hour, night share " + night + "%, message repetition " + rep + "%" + (hasRest ? "; zero-post rest intervals appear across the 24-hour cycle." : "; posting continues across every hour block for 24 hours.")
+    );
+  }
+  return G("Adli inceleme sahnesi.|Forensic inspection scene.");
+}
+
 function det3DStage({
   sceneKind = "shadow_fake",
   scannerOn = !1,
   watermarkPattern = "clean",
   isBotAccount = !1,
+  hourly = null,
+  postsPerHour = null,
+  nightActivity = null,
+  copyPasteRate = null,
+  accountName = "",
   clueFound = !1,
+  revealDetail = !1,
+  sameScale = !1,
   compact = !1,
   expanded = !1,
   onToggleExpand = null,
@@ -37,7 +103,12 @@ function det3DStage({
     scannerOn: scannerOn,
     watermarkPattern: watermarkPattern,
     isBotAccount: isBotAccount,
+    hourly: hourly,
+    postsPerHour: postsPerHour,
+    nightActivity: nightActivity,
+    copyPasteRate: copyPasteRate,
     clueFound: clueFound,
+    revealDetail: revealDetail,
     camMode: camMode,
     showLabels: showLabels
   });
@@ -46,7 +117,12 @@ function det3DStage({
     scannerOn: scannerOn,
     watermarkPattern: watermarkPattern,
     isBotAccount: isBotAccount,
+    hourly: hourly,
+    postsPerHour: postsPerHour,
+    nightActivity: nightActivity,
+    copyPasteRate: copyPasteRate,
     clueFound: clueFound,
+    revealDetail: revealDetail,
     camMode: camMode,
     showLabels: showLabels
   };
@@ -670,7 +746,7 @@ function det3DStage({
       } else {
         pedFloorMat.map = cyberFloorTex;
         pedFloorMat.color.setHex(0xffffff);
-        pedGlowRing.material.color.setHex(st.sceneKind === "bot" && st.isBotAccount ? 0xef4444 : 0x22d3ee);
+        pedGlowRing.material.color.setHex(0x22d3ee);
       }
       pedFloorMat.needsUpdate = !0;
 
@@ -793,26 +869,71 @@ function det3DStage({
 
         if (st.scannerOn || st.clueFound) {
           if (!isAmb) {
-            let rayMat = new v6({ color: 0xfbbf24, transparent: !0, opacity: 0.92 });
+            // Separate line 1: Light direction lines (amber, from sun to objects and expected ground direction)
+            let rayMat = new v6({ color: 0xf59e0b, transparent: !0, opacity: 0.95 });
             let rGeo = new n3();
             rGeo.setAttribute("position", new _4(new Float32Array([
-              -2.55, 3.25, -0.55, 0.85, 0.12, -1.18,
-              -2.55, 3.25, -0.55, 1.32, 0.12, 0.85
+              -2.55, 3.25, -0.55, 0.88, 0.14, -1.16,
+              -2.55, 3.25, -0.55, 1.32, 0.14, 0.85
             ]), 3));
             scanRoot.add(new rb(rGeo, rayMat));
+            // Arrow cones along light direction
+            let lightConeMat = new c8({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.35 });
+            for (let pt of [[0.88, 0.18, -1.16], [1.32, 0.18, 0.85]]) {
+              let c = new E3(new vb(0.09, 0.24, 10), lightConeMat);
+              c.position.set(pt[0], pt[1], pt[2]);
+              c.rotation.z = -1.15;
+              scanRoot.add(c);
+            }
+            // Separate line 2: Observed shadow lines (cool sky-blue along the ground from object base to actual shadow tip)
+            let shLineMat = new v6({ color: 0x0ea5e9, transparent: !0, opacity: 0.98 });
+            let shGeo = new n3();
+            let robTipX = isFake ? -1.48 : 1.56;
+            shGeo.setAttribute("position", new _4(new Float32Array([
+              -0.45, 0.16, -1.35, 1.22, 0.16, -1.12,
+              0.05, 0.16, 0.85, robTipX, 0.16, 0.85
+            ]), 3));
+            scanRoot.add(new rb(shGeo, shLineMat));
+            // Raised ground vector rods & tips so shadow lines stand out distinctly from sun rays
+            let shBarMat = new c8({ color: 0x0284c7, emissive: 0x0ea5e9, emissiveIntensity: 0.32 });
+            let treeBar = new E3(new gb(1.68, 0.045, 0.055), shBarMat);
+            treeBar.position.set(0.38, 0.15, -1.24);
+            treeBar.rotation.y = -0.14;
+            let robBar = new E3(new gb(1.52, 0.045, 0.055), shBarMat);
+            robBar.position.set(isFake ? -0.71 : 0.81, 0.15, 0.85);
+            let treeTip = new E3(new vb(0.095, 0.26, 10), shBarMat);
+            treeTip.position.set(1.22, 0.15, -1.12);
+            treeTip.rotation.z = -Math.PI / 2;
+            let robTip = new E3(new vb(0.095, 0.26, 10), shBarMat);
+            robTip.position.set(robTipX, 0.15, 0.85);
+            robTip.rotation.z = isFake ? Math.PI / 2 : -Math.PI / 2;
+            scanRoot.add(treeBar, robBar, treeTip, robTip);
+            if (st.clueFound) {
+              let ringCol = isFake ? 0xf43f5e : 0x10b981;
+              let ring1 = new E3(new wb(0.86, 0.048, 12, 42), new m3({ color: ringCol, transparent: !0, opacity: 0.94 }));
+              ring1.rotation.x = Math.PI / 2;
+              ring1.position.set(robShadowX, 0.18, 0.85);
+              let holo = buildHoloCone(0.46, 0.9, 1.55, isFake ? 0x38bdf8 : 0x34d399);
+              holo.mesh.position.set(robShadowX, 0.92, 0.85);
+              scanRoot.add(ring1, holo.mesh);
+              animatedRefs.alertRings.push(ring1);
+              animatedRefs.scanUniforms = holo.uniforms;
+            }
+          } else {
+            // Overcast diffuse rays dropping softly from clouds — no single directional light line or fake alert
+            let diffMat = new v6({ color: 0x94a3b8, transparent: !0, opacity: 0.7 });
+            let dGeo = new n3();
+            dGeo.setAttribute("position", new _4(new Float32Array([
+              -0.85, 3.05, -0.4, -0.45, 1.5, -1.25,
+              -0.1, 3.1, -0.25, 0.05, 1.35, 0.85,
+              0.65, 3.05, -0.35, 0.15, 1.35, 0.85
+            ]), 3));
+            let softRing = new E3(new wb(0.76, 0.036, 10, 36), new m3({ color: 0x94a3b8, transparent: !0, opacity: 0.72 }));
+            softRing.rotation.x = Math.PI / 2;
+            softRing.position.set(0.05, 0.16, 0.85);
+            scanRoot.add(new rb(dGeo, diffMat), softRing);
+            animatedRefs.alertRings.push(softRing);
           }
-          let ringCol = isAmb ? 0xf59e0b : isFake ? 0xf43f5e : 0x10b981;
-          let ring1 = new E3(new wb(0.86, 0.048, 12, 42), new m3({ color: ringCol, transparent: !0, opacity: 0.94 }));
-          ring1.rotation.x = Math.PI / 2;
-          ring1.position.set(robShadowX, 0.16, 0.85);
-          let ring2 = new E3(new wb(0.58, 0.032, 10, 36), new m3({ color: 0x38f8ff, transparent: !0, opacity: 0.82 }));
-          ring2.rotation.x = Math.PI / 2;
-          ring2.position.set(robShadowX, 0.34, 0.85);
-          let holo = buildHoloCone(0.46, 0.9, 1.65, isAmb ? 0xfbbf24 : isFake ? 0x38bdf8 : 0x34d399);
-          holo.mesh.position.set(robShadowX, 0.96, 0.85);
-          scanRoot.add(ring1, ring2, holo.mesh);
-          animatedRefs.alertRings.push(ring1, ring2);
-          animatedRefs.scanUniforms = holo.uniforms;
         }
       } else if (st.sceneKind === "mirror_fake" || st.sceneKind === "mirror_real" || st.sceneKind === "mirror_ambiguous") {
         let isFake = st.sceneKind === "mirror_fake";
@@ -923,24 +1044,63 @@ function det3DStage({
         anc1.set(isAmb ? -1.25 : -0.78, 1.55, 1.2);
         anc2.set(isAmb ? 0.55 : -0.78, 1.55, -1.2);
 
-        if (st.scannerOn || st.clueFound) {
-          let tx = isAmb ? 0.55 : -0.78;
-          let col = isAmb ? 0xf59e0b : isFake ? 0xf43f5e : 0x10b981;
-          let ring = new E3(new wb(0.72, 0.052, 12, 36), new m3({ color: col, transparent: !0, opacity: 0.94 }));
-          ring.rotation.x = Math.PI / 2;
-          ring.position.set(tx, 0.76, -1.2);
-          let lineGeo = new n3();
-          lineGeo.setAttribute("position", new _4(new Float32Array([isAmb ? -1.25 : -0.78, 0.76, 1.2, tx, 0.76, -1.2]), 3));
-          let holo = buildHoloCone(0.35, 0.72, 1.25, col);
-          holo.mesh.position.set(tx, 0.76, -1.2);
-          scanRoot.add(ring, new rb(lineGeo, new v6({ color: isAmb ? 0xf59e0b : 0x38bdf8 })), holo.mesh);
-          animatedRefs.alertRings.push(ring);
-          animatedRefs.scanUniforms = holo.uniforms;
+        if (st.scannerOn) {
+          // Toggleable guide lines matching visible objects with their reflections (never guessing unseen details)
+          let starGeo = new n3();
+          starGeo.setAttribute("position", new _4(new Float32Array([0.92, 0.78, 1.15, 0.92, 0.78, -1.15]), 3));
+          scanRoot.add(new rb(starGeo, new v6({ color: 0xfbbf24, transparent: !0, opacity: 0.92 })));
+          if (!isAmb) {
+            let orbGeo = new n3();
+            orbGeo.setAttribute("position", new _4(new Float32Array([-0.78, 0.76, 1.2, -0.78, 0.76, -1.2]), 3));
+            let orbGuideBar = new E3(new gb(0.04, 0.04, 2.38), new m3({ color: 0x38bdf8, transparent: !0, opacity: 0.9 }));
+            orbGuideBar.position.set(-0.78, 0.76, 0);
+            scanRoot.add(new rb(orbGeo, new v6({ color: 0x38bdf8 })), orbGuideBar);
+          } else {
+            // In narrow frosted case, show sightline from cyan sphere passing outside the left mirror frame
+            let outGeo = new n3();
+            outGeo.setAttribute("position", new _4(new Float32Array([-1.25, 0.76, 1.2, -1.25, 0.76, 0.0]), 3));
+            let outMark = new E3(new wb(0.18, 0.025, 8, 24), new m3({ color: 0x94a3b8, transparent: !0, opacity: 0.85 }));
+            outMark.position.set(-1.25, 0.76, 0.0);
+            scanRoot.add(new rb(outGeo, new v6({ color: 0x94a3b8 })), outMark);
+          }
+        }
+        if (st.revealDetail || st.clueFound) {
+          // Highlight the relevant detail AFTER the student decides (in both Case A and Case B)
+          if (!isAmb) {
+            let col = isFake ? 0xf43f5e : 0x10b981;
+            let backRing = new E3(new wb(0.72, 0.052, 12, 36), new m3({ color: col, transparent: !0, opacity: 0.94 }));
+            backRing.rotation.x = Math.PI / 2;
+            backRing.position.set(-0.78, 0.76, -1.2);
+            let frontRing = new E3(new wb(0.68, 0.04, 12, 36), new m3({ color: 0x38bdf8, transparent: !0, opacity: 0.9 }));
+            frontRing.rotation.x = Math.PI / 2;
+            frontRing.position.set(-0.78, 0.76, 1.2);
+            let holo = buildHoloCone(0.35, 0.72, 1.25, col);
+            holo.mesh.position.set(-0.78, 0.76, -1.2);
+            scanRoot.add(backRing, frontRing, holo.mesh);
+            animatedRefs.alertRings.push(backRing, frontRing);
+            animatedRefs.scanUniforms = holo.uniforms;
+          } else {
+            // Highlight the narrow left edge and frosted glass boundary — NOT an unseen object
+            let edgeHighlight = new E3(new gb(0.22, 2.66, 0.24), new m3({ color: 0xf59e0b, transparent: !0, opacity: 0.82 }));
+            edgeHighlight.position.set(mX - mW / 2 - 0.05, 1.33, 0);
+            let frostOutline = new E3(new gb(mW + 0.08, 2.46, 0.1), new m3({ color: 0xf59e0b, transparent: !0, opacity: 0.22 }));
+            frostOutline.position.set(mX, 1.32, 0.04);
+            scanRoot.add(edgeHighlight, frostOutline);
+          }
         }
       } else if (st.sceneKind === "watermark") {
-        // Floating 3D Gallery Photo Card with rich illustrated CanvasTexture + Forensic Laser Archway!
+        // Floating 3D Gallery Photo Card with rich illustrated CanvasTexture + Forensic Inspection Archway
+        // Keep arch colour neutral BEFORE scanning so card status never leaks!
         let archMat = new c8({ color: darkMode ? 0x334155 : 0xe2e8f0, shininess: 110 });
-        let archGlowCol = st.watermarkPattern === "clean" ? 0x10b981 : st.watermarkPattern === "grid" ? 0xfbbf24 : st.watermarkPattern === "missing" ? 0x94a3b8 : 0xf43f5e;
+        let archGlowCol = !st.scannerOn
+          ? 0x38bdf8
+          : st.watermarkPattern === "clean"
+          ? 0x10b981
+          : st.watermarkPattern === "grid"
+          ? 0xfbbf24
+          : st.watermarkPattern === "missing"
+          ? 0x94a3b8
+          : 0xf43f5e;
         let arch = new E3(new wb(2.45, 0.085, 12, 48, Math.PI), archMat);
         arch.position.set(0, 0.08, 0);
         let archInner = new E3(new wb(2.34, 0.032, 10, 48, Math.PI), new m3({ color: archGlowCol, transparent: !0, opacity: 0.85 }));
@@ -994,66 +1154,77 @@ function det3DStage({
         anc1.set(0, 2.95, 0);
         anc2.set(0, 0.42, 1.25);
       } else if (st.sceneKind === "bot") {
-        // 3D Holographic Social Network Radar Hub
-        let isBot = !!st.isBotAccount;
-        let hubCol = isBot ? 0xef4444 : 0x06b6d4;
-        let hubEm = isBot ? 0xb91c1c : 0x0284c7;
+        // 3D Holographic 24-Hour Activity Ring (neutral colour across all accounts — no red-is-bot spoiler!)
+        let hrs = Array.isArray(st.hourly) && st.hourly.length === 8
+          ? st.hourly
+          : st.isBotAccount
+          ? [78, 76, 79, 77, 78, 79, 77, 78]
+          : [0, 0, 0, 1, 2, 2, 3, 1];
+        let repRate = st.copyPasteRate != null ? st.copyPasteRate : st.isBotAccount ? 95 : 12;
+        let hubCol = 0x0ea5e9;
+        let hubEm = 0x0284c7;
 
-        // Central sculpted glowing hub tower + orbiting gyroscope rings
         let hubBase = new E3(new _b(0.55, 0.72, 0.26, 24), new c8({ color: darkMode ? 0x1e293b : 0xf8fafc, shininess: 100 }));
         hubBase.position.y = 0.16;
-        let hubCore = new E3(new Cb(0.52, 24, 18), new c8({ color: hubCol, emissive: hubEm, emissiveIntensity: 0.5, shininess: 140, specular: 0xffffff }));
-        hubCore.position.set(0, 1.56, 0);
+        let hubCore = new E3(new Cb(0.5, 24, 18), new c8({ color: hubCol, emissive: hubEm, emissiveIntensity: 0.45, shininess: 140, specular: 0xffffff }));
+        hubCore.position.set(0, 1.48, 0);
         hubCore.castShadow = !0;
-        let gyro1 = new E3(new wb(0.76, 0.036, 10, 42), new m3({ color: isBot ? 0xfca5a5 : 0x67e8f9, transparent: !0, opacity: 0.85 }));
-        gyro1.position.set(0, 1.56, 0);
+        let gyro1 = new E3(new wb(0.74, 0.036, 10, 42), new m3({ color: 0x67e8f9, transparent: !0, opacity: 0.85 }));
+        gyro1.position.set(0, 1.48, 0);
         gyro1.rotation.x = 1.1;
-        let gyro2 = new E3(new wb(0.92, 0.028, 10, 42), new m3({ color: isBot ? 0xfbbf24 : 0x34d399, transparent: !0, opacity: 0.72 }));
-        gyro2.position.set(0, 1.56, 0);
+        let gyro2 = new E3(new wb(0.9, 0.028, 10, 42), new m3({ color: 0x38bdf8, transparent: !0, opacity: 0.72 }));
+        gyro2.position.set(0, 1.48, 0);
         gyro2.rotation.x = 1.9;
         gyro2.rotation.y = 0.7;
-        let hubBeam = buildHoloCone(0.28, 0.52, 1.25, hubCol);
-        hubBeam.mesh.position.set(0, 0.86, 0);
+        let hubBeam = buildHoloCone(0.28, 0.52, 1.2, hubCol);
+        hubBeam.mesh.position.set(0, 0.82, 0);
         propRoot.add(hubBase, hubCore, gyro1, gyro2, hubBeam.mesh);
         animatedRefs.orbRings.push(gyro1, gyro2);
         animatedRefs.scanUniforms = hubBeam.uniforms;
 
-        let nodeCount = isBot ? 10 : 5;
         let lineCoords = [];
-        for (let i = 0; i < nodeCount; i++) {
-          let ang = (i / nodeCount) * Math.PI * 2;
-          let rad = isBot ? 2.35 : 2.02;
+        for (let i = 0; i < 8; i++) {
+          let ang = (i / 8) * Math.PI * 2 - Math.PI / 2;
+          let rad = 2.2;
           let nx = Math.cos(ang) * rad;
           let nz = Math.sin(ang) * rad;
-          let ny = isBot ? 1.56 : 1.18 + (i % 3) * 0.42;
+          let val = hrs[i] || 0;
+          let barH = val === 0 ? 0.22 : Math.min(2.15, 0.48 + Math.log10(val + 1) * 0.82);
 
-          let podBase = new E3(new _b(0.2, 0.26, 0.14, 14), new c8({ color: darkMode ? 0x334155 : 0xf1f5f9, shininess: 85 }));
+          let podBase = new E3(new _b(0.22, 0.28, 0.14, 14), new c8({ color: darkMode ? 0x334155 : 0xf1f5f9, shininess: 85 }));
           podBase.position.set(nx, 0.1, nz);
-          let stem = new E3(new _b(0.025, 0.025, ny - 0.18, 8), new m3({ color: hubCol, transparent: !0, opacity: 0.35 }));
-          stem.position.set(nx, ny * 0.5, nz);
-          let nd = new E3(new Cb(0.24, 16, 12), new c8({ color: isBot ? 0xfb7185 : 0x34d399, emissive: isBot ? 0xb91c1c : 0x059669, emissiveIntensity: 0.38, shininess: 120 }));
-          nd.position.set(nx, ny, nz);
-          nd.castShadow = !0;
-          let ndRing = new E3(new wb(0.32, 0.022, 8, 24), new m3({ color: isBot ? 0xfde047 : 0x67e8f9, transparent: !0, opacity: 0.78 }));
-          ndRing.rotation.x = Math.PI / 2;
-          ndRing.position.set(nx, ny, nz);
-          propRoot.add(podBase, stem, nd, ndRing);
-
-          lineCoords.push(0, 1.56, 0, nx, ny, nz);
-          let pulseOrb = new E3(new Cb(0.115, 12, 10), new m3({ color: isBot ? 0xfde047 : 0x38f8ff }));
-          scanRoot.add(pulseOrb);
-          animatedRefs.botPulses.push({
-            orb: pulseOrb,
-            nx: nx,
-            ny: ny,
-            nz: nz,
-            phase: isBot ? 0 : i * 0.23,
-            speed: isBot ? 1.85 : 0.42
+          let colMat = new c8({
+            color: val === 0 ? 0x94a3b8 : 0x38bdf8,
+            emissive: val === 0 ? 0x475569 : 0x0284c7,
+            emissiveIntensity: val === 0 ? 0.12 : 0.36,
+            shininess: 110
           });
+          let col = new E3(new _b(0.14, 0.16, barH, 12), colMat);
+          col.position.set(nx, 0.16 + barH * 0.5, nz);
+          col.castShadow = !0;
+          let cap = new E3(new Cb(val === 0 ? 0.13 : 0.21, 14, 10), colMat);
+          cap.position.set(nx, 0.16 + barH, nz);
+          propRoot.add(podBase, col, cap);
+
+          if (val > 0) {
+            lineCoords.push(0, 1.48, 0, nx, 0.16 + barH, nz);
+            let pulseOrb = new E3(new Cb(0.105, 12, 10), new m3({ color: 0x38f8ff }));
+            scanRoot.add(pulseOrb);
+            animatedRefs.botPulses.push({
+              orb: pulseOrb,
+              nx: nx,
+              ny: 0.16 + barH,
+              nz: nz,
+              phase: repRate > 70 ? 0 : i * 0.19,
+              speed: val > 20 ? 1.65 : 0.46
+            });
+          }
         }
-        let lg = new n3();
-        lg.setAttribute("position", new _4(new Float32Array(lineCoords), 3));
-        propRoot.add(new rb(lg, new v6({ color: hubCol, transparent: !0, opacity: 0.62 })));
+        if (lineCoords.length) {
+          let lg = new n3();
+          lg.setAttribute("position", new _4(new Float32Array(lineCoords), 3));
+          propRoot.add(new rb(lg, new v6({ color: 0x38bdf8, transparent: !0, opacity: 0.58 })));
+        }
         anc1.set(0, 2.55, 0);
         anc2.set(0, 0.45, 2.25);
       }
@@ -1183,38 +1354,67 @@ function det3DStage({
 
   x.useEffect(() => {
     sceneApiRef.current && sceneApiRef.current.sync();
-  }, [sceneKind, scannerOn, watermarkPattern, isBotAccount, clueFound]);
+  }, [sceneKind, scannerOn, watermarkPattern, isBotAccount, hourly, copyPasteRate, clueFound, revealDetail]);
 
-  if (webglFailed || k6Flat()) return W.jsx(K6Map,{kind:"det",sceneKind,scannerOn,watermarkPattern,isBotAccount,clueFound,badgeText,storyText});
+  let obsDesc = detSceneDescription({
+    sceneKind: sceneKind,
+    scannerOn: scannerOn,
+    watermarkPattern: watermarkPattern,
+    isBotAccount: isBotAccount,
+    hourly: hourly,
+    postsPerHour: postsPerHour,
+    nightActivity: nightActivity,
+    copyPasteRate: copyPasteRate
+  });
+
+  if (webglFailed || k6Flat()) {
+    return W.jsx(K6Map, {
+      kind: "det",
+      sceneKind: sceneKind,
+      scannerOn: scannerOn,
+      watermarkPattern: watermarkPattern,
+      isBotAccount: isBotAccount,
+      hourly: hourly,
+      postsPerHour: postsPerHour,
+      nightActivity: nightActivity,
+      copyPasteRate: copyPasteRate,
+      accountName: accountName,
+      clueFound: clueFound,
+      revealDetail: revealDetail,
+      sameScale: sameScale,
+      badgeText: badgeText,
+      storyText: storyText
+    });
+  }
 
   let lbl1Text =
     sceneKind === "shadow_ambiguous"
-      ? G("Bulutlu / Dağınık Işık|Overcast / Diffuse Light")
+      ? G("Bulutlu Gökyüzü|Overcast Sky")
       : sceneKind.startsWith("shadow")
       ? G("Güneş (Sol üst)|Sun (Top-left)")
       : sceneKind === "mirror_ambiguous"
       ? G("Dar & Buğulu Ayna|Narrow Frosted Mirror")
       : sceneKind.startsWith("mirror")
-      ? G("Gerçek Top: Mavi|Real Sphere: Cyan")
+      ? G("Ön Küre: Mavi|Front Sphere: Cyan")
       : sceneKind === "watermark"
-      ? G("C2PA / Filigran Kartı|C2PA / Watermark Card")
-      : isBotAccount
-      ? G("Yüksek Hızlı Senkron Ağ|High-Speed Sync Network")
-      : G("Aralıklı Hesap Akışı|Irregular Account Flow");
+      ? G("Fotoğraf Dosyası|Photo File")
+      : accountName || G("24 Saatlik Akış|24-Hour Activity");
   let lbl2Text =
     sceneKind === "shadow_ambiguous"
-      ? G("Yönsüz Yumuşak Gölge|Soft Non-Directional Shadow")
+      ? G("Yumuşak Gölge|Soft Shading")
       : sceneKind === "shadow_fake"
       ? G("Robot Gölgesi (Sol)|Robot Shadow (Left)")
       : sceneKind === "shadow_real"
       ? G("Robot Gölgesi (Sağ)|Robot Shadow (Right)")
       : sceneKind === "mirror_ambiguous"
-      ? G("Kısmi Yansıma Alanı|Partial Reflection Area")
+      ? G("Görünür Ayna Alanı|Visible Mirror Area")
       : sceneKind === "mirror_fake"
       ? G("Ayna Yansıması: Mercan|Mirror Reflection: Coral")
       : sceneKind === "mirror_real"
       ? G("Ayna Yansıması: Mavi|Mirror Reflection: Cyan")
-      : G("Dijital Adli Tarayıcı|Forensic Scanner");
+      : sceneKind === "watermark"
+      ? G(scannerOn ? "Örnek Kayıt Açık|Sample Record Open" : "Kayıt Bekleniyor|Awaiting Inspection")
+      : G("Saatlik Örüntü|Hourly Pattern");
 
   return W.jsxs("div", {
     className: "nnStageWrap",
@@ -1222,7 +1422,7 @@ function det3DStage({
       W.jsxs("div", {
         className: "rl3DStage nn3DStage det3DStage" + (compact ? " compact" : "") + (expanded ? " expanded" : ""),
         children: [
-          W.jsx("div", { ref: mountRef, className: "rl3DMount", role: "img", "aria-label": G("3B Dedektif İnceleme Masası|3D Forensic Inspection Table") }),
+          W.jsx("div", { ref: mountRef, className: "rl3DMount", role: "img", "aria-label": obsDesc }),
           !compact &&
             W.jsxs("div", {
               className: "nn3DLabelsLayer",
