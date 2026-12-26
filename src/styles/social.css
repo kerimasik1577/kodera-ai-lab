@@ -1,0 +1,298 @@
+/* Lab 09 · Sosyal Medya Algoritması — focused clarity & accessibility styles */
+.social .socStepHit {
+  outline: 3px solid var(--solid);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--solid) 26%, transparent);
+}
+.social .reelsRail .railBtn.socStepHit {
+  outline-color: #ff98b4;
+  background: color-mix(in srgb, var(--solid) 86%, #141933);
+}
+.social .socStepRail {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.social .socStepRail li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+.social .socStepRail li > span {
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--bord);
+  background: var(--sub);
+}
+.social .socStepRail li.isCurrent > span {
+  background: var(--solid);
+  color: #fff;
+  border-color: var(--solid);
+}
+.social .socStepRail li.done > span {
+  background: var(--pale);
+  color: var(--ac);
+  border-color: color-mix(in srgb, var(--ac) 35%, var(--bord));
+}
+.social .socStepRail li em {
+  font-style: normal;
+  opacity: 0.55;
+  margin-left: 1px;
+}
+.social .socLastImpact {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.social .socOrderVerdict {
+  font-weight: 650;
+}
+.social .socOrderVerdict.isSame {
+  color: var(--muted, inherit);
+}
+.social .socDiffBar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--pale);
+  border: 1px solid color-mix(in srgb, var(--ac) 35%, var(--bord));
+}
+.social .socDiffBar strong {
+  color: var(--ac);
+  font-size: 0.94rem;
+}
+.social .socAdvanced {
+  border: 1px solid var(--bord);
+  border-radius: 12px;
+  padding: 8px 11px;
+  background: var(--sub);
+}
+.social .socAdvanced > summary {
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ac);
+  padding: 2px 0;
+}
+.social .socAdvanced[open] > summary {
+  margin-bottom: 10px;
+}
+.social .socMixWrap {
+  display: grid;
+  gap: 6px;
+}
+.social .socTopicLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.social .socLegendChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--cat) 40%, var(--bord));
+  background: var(--paper);
+  font-size: 0.74rem;
+  font-weight: 650;
+}
+.social .socLegendChip i,
+.social .tinyTopic i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cat);
+  display: inline-block;
+  flex: none;
+}
+.social .socLabeledQueue {
+  align-items: start;
+}
+.social .socLabeledQueue > span {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.social .tinyTopic {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.68rem;
+  font-weight: 650;
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.social .socRound6Box {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 13px;
+  background: var(--pale);
+  border: 1px solid color-mix(in srgb, var(--ac) 35%, var(--bord));
+}
+.social .socRoundSide {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--paper);
+  border: 1px solid var(--bord);
+}
+.social .socRoundSide strong {
+  font-size: 1.05rem;
+  color: var(--ac);
+}
+.social .socCapFocus {
+  padding: 12px;
+  border-radius: 13px;
+  background: var(--pale);
+  border: 2px solid color-mix(in srgb, var(--ac) 45%, var(--bord));
+  display: grid;
+  gap: 6px;
+}
+.social .socGoalRow {
+  align-items: start;
+}
+.social .socGoalBody {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.social .socProfileTag {
+  font-style: normal;
+  font-size: 0.72rem;
+  font-weight: 750;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--sub);
+  border: 1px solid var(--bord);
+}
+.social .socApplyReady {
+  outline: 3px solid var(--solid);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--solid) 24%, transparent);
+}
+.social .socShareBanner {
+  display: grid;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--sub);
+  border: 1px solid var(--bord);
+}
+.social .socShareBanner strong {
+  font-size: 0.96rem;
+}
+.social .socShareBanner span,
+.social .socShareLine {
+  font-size: 0.78rem;
+  opacity: 0.85;
+}
+.social .socClipId {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 1px 5px;
+  margin-right: 5px;
+  border-radius: 6px;
+  background: var(--sub);
+  border: 1px solid var(--bord);
+  vertical-align: middle;
+}
+.social .socSharedMark {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  font-size: 0.73rem;
+  font-weight: 800;
+  background: #0d7a5f;
+  color: #fff;
+  white-space: nowrap;
+  flex: none;
+}
+.social .socFootprintCompare {
+  display: grid;
+  gap: 12px;
+}
+.social .socFootprintGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+.social .socFootCard {
+  display: grid;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 10px;
+  border: 1.5px solid var(--bord);
+  background: var(--paper);
+  min-width: 0;
+}
+.social .socFootCard.is-removed {
+  border-color: #c2354a;
+  background: color-mix(in srgb, #c2354a 10%, var(--paper));
+}
+.social .socFootCard.is-added {
+  border-color: #0d7a5f;
+  background: color-mix(in srgb, #0d7a5f 11%, var(--paper));
+}
+.social .socFootCard.is-moved {
+  border-color: #b4690e;
+  background: color-mix(in srgb, #d98218 11%, var(--paper));
+}
+.social .socFootTop {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.social .socFootRank {
+  font-size: 0.72rem;
+}
+.social .socFootTitle {
+  font-size: 0.73rem;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.social .socDiffPill {
+  margin-left: auto;
+  font-size: 0.66rem;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 999px;
+  color: #fff;
+  white-space: nowrap;
+}
+.social .socDiffPill.is-removed { background: #b4233b; }
+.social .socDiffPill.is-added { background: #0b6e55; }
+.social .socDiffPill.is-moved { background: #9c5709; }
+
+@media (max-width: 640px) {
+  .social .socFootprintGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .social .socLastImpact {
+    white-space: normal;
+  }
+}

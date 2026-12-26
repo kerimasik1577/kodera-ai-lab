@@ -3836,6 +3836,305 @@ body[data-reduce=true] *,body[data-reduce=true] *::before,body[data-reduce=true]
   .recycle .trNote{padding:8px}
 }
 
+/* Lab 09 · Sosyal Medya Algoritması — focused clarity & accessibility styles */
+.social .socStepHit {
+  outline: 3px solid var(--solid);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--solid) 26%, transparent);
+}
+.social .reelsRail .railBtn.socStepHit {
+  outline-color: #ff98b4;
+  background: color-mix(in srgb, var(--solid) 86%, #141933);
+}
+.social .socStepRail {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.social .socStepRail li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+.social .socStepRail li > span {
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--bord);
+  background: var(--sub);
+}
+.social .socStepRail li.isCurrent > span {
+  background: var(--solid);
+  color: #fff;
+  border-color: var(--solid);
+}
+.social .socStepRail li.done > span {
+  background: var(--pale);
+  color: var(--ac);
+  border-color: color-mix(in srgb, var(--ac) 35%, var(--bord));
+}
+.social .socStepRail li em {
+  font-style: normal;
+  opacity: 0.55;
+  margin-left: 1px;
+}
+.social .socLastImpact {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.social .socOrderVerdict {
+  font-weight: 650;
+}
+.social .socOrderVerdict.isSame {
+  color: var(--muted, inherit);
+}
+.social .socDiffBar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--pale);
+  border: 1px solid color-mix(in srgb, var(--ac) 35%, var(--bord));
+}
+.social .socDiffBar strong {
+  color: var(--ac);
+  font-size: 0.94rem;
+}
+.social .socAdvanced {
+  border: 1px solid var(--bord);
+  border-radius: 12px;
+  padding: 8px 11px;
+  background: var(--sub);
+}
+.social .socAdvanced > summary {
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ac);
+  padding: 2px 0;
+}
+.social .socAdvanced[open] > summary {
+  margin-bottom: 10px;
+}
+.social .socMixWrap {
+  display: grid;
+  gap: 6px;
+}
+.social .socTopicLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.social .socLegendChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--cat) 40%, var(--bord));
+  background: var(--paper);
+  font-size: 0.74rem;
+  font-weight: 650;
+}
+.social .socLegendChip i,
+.social .tinyTopic i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cat);
+  display: inline-block;
+  flex: none;
+}
+.social .socLabeledQueue {
+  align-items: start;
+}
+.social .socLabeledQueue > span {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.social .tinyTopic {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.68rem;
+  font-weight: 650;
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.social .socRound6Box {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 13px;
+  background: var(--pale);
+  border: 1px solid color-mix(in srgb, var(--ac) 35%, var(--bord));
+}
+.social .socRoundSide {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--paper);
+  border: 1px solid var(--bord);
+}
+.social .socRoundSide strong {
+  font-size: 1.05rem;
+  color: var(--ac);
+}
+.social .socCapFocus {
+  padding: 12px;
+  border-radius: 13px;
+  background: var(--pale);
+  border: 2px solid color-mix(in srgb, var(--ac) 45%, var(--bord));
+  display: grid;
+  gap: 6px;
+}
+.social .socGoalRow {
+  align-items: start;
+}
+.social .socGoalBody {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.social .socProfileTag {
+  font-style: normal;
+  font-size: 0.72rem;
+  font-weight: 750;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--sub);
+  border: 1px solid var(--bord);
+}
+.social .socApplyReady {
+  outline: 3px solid var(--solid);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--solid) 24%, transparent);
+}
+.social .socShareBanner {
+  display: grid;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--sub);
+  border: 1px solid var(--bord);
+}
+.social .socShareBanner strong {
+  font-size: 0.96rem;
+}
+.social .socShareBanner span,
+.social .socShareLine {
+  font-size: 0.78rem;
+  opacity: 0.85;
+}
+.social .socClipId {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 1px 5px;
+  margin-right: 5px;
+  border-radius: 6px;
+  background: var(--sub);
+  border: 1px solid var(--bord);
+  vertical-align: middle;
+}
+.social .socSharedMark {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  font-size: 0.73rem;
+  font-weight: 800;
+  background: #0d7a5f;
+  color: #fff;
+  white-space: nowrap;
+  flex: none;
+}
+.social .socFootprintCompare {
+  display: grid;
+  gap: 12px;
+}
+.social .socFootprintGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+.social .socFootCard {
+  display: grid;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 10px;
+  border: 1.5px solid var(--bord);
+  background: var(--paper);
+  min-width: 0;
+}
+.social .socFootCard.is-removed {
+  border-color: #c2354a;
+  background: color-mix(in srgb, #c2354a 10%, var(--paper));
+}
+.social .socFootCard.is-added {
+  border-color: #0d7a5f;
+  background: color-mix(in srgb, #0d7a5f 11%, var(--paper));
+}
+.social .socFootCard.is-moved {
+  border-color: #b4690e;
+  background: color-mix(in srgb, #d98218 11%, var(--paper));
+}
+.social .socFootTop {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.social .socFootRank {
+  font-size: 0.72rem;
+}
+.social .socFootTitle {
+  font-size: 0.73rem;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.social .socDiffPill {
+  margin-left: auto;
+  font-size: 0.66rem;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 999px;
+  color: #fff;
+  white-space: nowrap;
+}
+.social .socDiffPill.is-removed { background: #b4233b; }
+.social .socDiffPill.is-added { background: #0b6e55; }
+.social .socDiffPill.is-moved { background: #9c5709; }
+
+@media (max-width: 640px) {
+  .social .socFootprintGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .social .socLastImpact {
+    white-space: normal;
+  }
+}
+
 .labStart {
   margin: 0 0 12px;
   background: var(--paper);
@@ -11406,7 +11705,231 @@ function tp(e,t,n){let{sin:r,cos:i,PI:a,pow:o,abs:s}=Math,c=t.variant,l=lu(t.id*
     ]
   });
 }
-function hp(){return W.jsx(Cd,{label:`Nasıl hesaplanıyor?|How is it scored?`,children:W.jsxs(`div`,{className:`socFlow`,children:[W.jsx(q,{children:`Bu kurgusal sistem çevrim dışı çalışır. Gerçek bir ağdan veri almaz. Buradaki ağırlıkları deney yapabilmen için seçtik.|This fictional system runs offline, without social account data. Its weights were chosen for experiments.`}),W.jsx(`h3`,{children:G(`1 · Davranış → ilgi|1 · Action → interest`)}),W.jsx(`p`,{children:G(`Her konu 40 ile başlar. İzleme katkısı, izlenen oran × 28 değerinin en yakın tam sayıya yuvarlanıp 8 çıkarılmasıyla bulunur. İleri sardığın veya ikinci kez izlediğin bölüm ek puan getirmez.|Each topic starts at 40. Round the fraction watched × 28 and subtract 8. Seeking over content and rewatching add no extra points.`)}),W.jsx(`b`,{children:G(`Beğeni +18, kayıt +24, takip +12, takibi bırakma −12, geçme −15, daha az göster −40.|Like +18, save +24, follow +12, unfollow −12, skip −15, show less −40.`)}),W.jsx(`p`,{children:G(`İlgi 0 ile 100 arasında tutulur. Her kararda diğer konuların 40’a uzaklığı %6 azalır. Model son 50 kararı kullanır.|Interest stays between 0 and 100. Other topics drift 6% back towards 40 per action. Only the last 50 decisions are used.`)}),W.jsx(`h3`,{children:G(`2 · İlgi → sıralama|2 · Interest → ranking`)}),W.jsx(`p`,{children:G(`İlgi, popülerlik, güncellik ve takip değerlerini 0–1 aralığına getir. Ağırlıklı ortalamayı 100 ile çarp. Güncellik 1 − saat/65, takip 0 veya 1. Sıraya her yeni kartı koyarken aynı konudaki her önceki kart için çeşitlilik ağırlığı × 0,48 çıkar. Konu sınırı dolmuşsa başka bir konu seç.|Scale interest, popularity, freshness and following to 0–1. Multiply their weighted mean by 100. Freshness is 1 − hours/65, following is 0 or 1. For each earlier card of this topic subtract variety × 0.48. Respect the topic cap.`)}),W.jsx(`small`,{children:G(`Eşit puanda küçük klip numarası öne geçer. Son 14 kararındaki klipler dinlenir. Bir konu tükenirse o konudan bir klip geri gelir.|Ties favour smaller IDs. The last 14 clips rest unless a topic runs out, when one clip returns.`)})]})})}function gp({row:e,policy:t,own:n,close:r}){let i=bl[t]||n;return W.jsx(Sd,{title:`Neden bu klip?|Why this clip?`,close:r,kind:`tone3`,children:W.jsxs(`div`,{className:`social socFlow`,children:[W.jsxs(`div`,{className:`line`,children:[W.jsx(pp,{clip:e}),W.jsxs(`div`,{children:[W.jsx(fp,{k:e.topic}),W.jsx(`h3`,{children:G(e.title)}),W.jsxs(`small`,{children:[`@`,e.channel,` · `,e.age,` `,G(`saat önce|hours ago`)]})]})]}),W.jsxs(`div`,{className:`line spread`,children:[W.jsx(`b`,{children:G(_l[t])}),W.jsxs(`span`,{className:`tag`,children:[op(e.score),` `,G(`puan|points`)]})]}),W.jsxs(`div`,{className:`scoreTable`,children:[W.jsx(`small`,{children:G(`İşaret|Signal`)}),W.jsx(`small`,{children:G(`Değer|Value`)}),W.jsx(`small`,{children:G(`Ağırlık|Weight`)}),W.jsx(`small`,{children:G(`Katkı|Effect`)}),vl.map((t,n)=>W.jsxs(x.Fragment,{children:[W.jsx(`b`,{children:G(t)}),W.jsx(`span`,{children:n===4?e.usedN+`×`:K(e.values[n])}),W.jsx(`span`,{children:i.weights[n]}),W.jsx(`b`,{className:e.parts[n]<0?`negative`:`positive`,children:String(sp(+e.parts[n].toFixed(2))).replace(`.`,U.settings.lang?`.`:`,`)})]},n))]}),W.jsxs(q,{children:[Math.max(...e.parts)>0?W.jsxs(W.Fragment,{children:[G(`En yüksek katkı|Strongest positive contribution`),` · `,W.jsx(`b`,{children:G(vl[e.parts.indexOf(Math.max(...e.parts))])}),`. `]}):G(`Olumlu katkı yok. |No positive contributions. `),G(`Listede bu konudan daha önce yer alan her kart çeşitlilik kesintisini artırır. Puan bir olasılık değildir.|Each preceding card on this topic increases the variety penalty. The score is not a probability.`)]}),W.jsx(hp,{})]})})}function _p({before:e,after:t}){return W.jsx(`div`,{className:`interestBars`,children:fl.map((n,r)=>{let i=np[r],a=Math.round(t[r])-Math.round(e[r]);return W.jsxs(`div`,{style:cp(r),children:[W.jsxs(`span`,{children:[W.jsx(i,{}),G(n)]}),W.jsxs(`div`,{children:[W.jsx(`i`,{style:{width:t[r]+`%`}}),W.jsx(`em`,{style:{left:e[r]+`%`}})]}),W.jsx(`b`,{children:Math.round(t[r])}),W.jsx(`small`,{className:a<0?`negative`:`positive`,children:a?sp(a):``})]},r)})})}function vp({r:e,n:t,on:n,marked:r=!1,meta:i,big:a=!1}){return W.jsxs(`button`,{className:`rankItem `+(r?`twin `:``)+(a?`big`:``),style:cp(e.topic),onClick:n,children:[W.jsx(`b`,{className:`rankN`,children:t}),W.jsx(pp,{clip:e}),W.jsxs(`span`,{className:`rankName`,children:[W.jsx(`b`,{children:G(e.title)}),W.jsx(`small`,{children:i||ap(e.id)+` · `+G(fl[e.topic])})]}),r?W.jsx(H,{}):W.jsx(`span`,{className:`rankScore`,children:op(e.score)})]})}function yp({rows:e,log:t,policy:n,own:r,pending:i}){let a=t.at(-1).id%8,o=El(t.slice(0,-1),n,r,8,eu(t)),s=nu(o),c=nu(e);return W.jsxs(`div`,{className:`changeStrip`,children:[W.jsxs(`div`,{className:`line spread`,children:[W.jsx(`b`,{children:G(i?`Kararı onaylarsan|If applied`:`Son kararın etkisi|Last choice`)}),W.jsx(fp,{k:a})]}),W.jsx(`div`,{className:`shapeCompare`,children:[o,e].map((e,t)=>W.jsxs(`div`,{children:[W.jsx(`small`,{children:G(t?`Sonra|After`:`Önce|Before`)}),e.map((e,t)=>W.jsx(`i`,{title:ap(e.id)+` · `+G(fl[e.topic]),style:cp(e.topic),className:e.topic===a?`match`:``},t)),W.jsxs(`b`,{children:[t?c.mix[a]:s.mix[a],`/8`]})]},t))}),W.jsx(`small`,{children:G(`Aynı adaylar ve aynı kuralla, son işaret eklenmeden önce ve sonra.|Same candidates and rule, with and without the last signal.`)})]})}function bp({ s: e, u: t, go: n }) {
+function hp(){return W.jsx(Cd,{label:`Nasıl hesaplanıyor?|How is it scored?`,children:W.jsxs(`div`,{className:`socFlow`,children:[W.jsx(q,{children:`Bu kurgusal sistem çevrim dışı çalışır. Gerçek bir ağdan veri almaz. Buradaki ağırlıkları deney yapabilmen için seçtik.|This fictional system runs offline, without social account data. Its weights were chosen for experiments.`}),W.jsx(`h3`,{children:G(`1 · Davranış → ilgi|1 · Action → interest`)}),W.jsx(`p`,{children:G(`Her konu 40 ile başlar. İzleme katkısı, izlenen oran × 28 değerinin en yakın tam sayıya yuvarlanıp 8 çıkarılmasıyla bulunur. İleri sardığın veya ikinci kez izlediğin bölüm ek puan getirmez.|Each topic starts at 40. Round the fraction watched × 28 and subtract 8. Seeking over content and rewatching add no extra points.`)}),W.jsx(`b`,{children:G(`Beğeni +18, kayıt +24, takip +12, takibi bırakma −12, geçme −15, daha az göster −40.|Like +18, save +24, follow +12, unfollow −12, skip −15, show less −40.`)}),W.jsx(`p`,{children:G(`İlgi 0 ile 100 arasında tutulur. Her kararda diğer konuların 40’a uzaklığı %6 azalır. Model son 50 kararı kullanır.|Interest stays between 0 and 100. Other topics drift 6% back towards 40 per action. Only the last 50 decisions are used.`)}),W.jsx(`h3`,{children:G(`2 · İlgi → sıralama|2 · Interest → ranking`)}),W.jsx(`p`,{children:G(`İlgi, popülerlik, güncellik ve takip değerlerini 0–1 aralığına getir. Ağırlıklı ortalamayı 100 ile çarp. Güncellik 1 − saat/65, takip 0 veya 1. Sıraya her yeni kartı koyarken aynı konudaki her önceki kart için çeşitlilik ağırlığı × 0,48 çıkar. Konu sınırı dolmuşsa başka bir konu seç.|Scale interest, popularity, freshness and following to 0–1. Multiply their weighted mean by 100. Freshness is 1 − hours/65, following is 0 or 1. For each earlier card of this topic subtract variety × 0.48. Respect the topic cap.`)}),W.jsx(`small`,{children:G(`Eşit puanda küçük klip numarası öne geçer. Son 14 kararındaki klipler dinlenir. Bir konu tükenirse o konudan bir klip geri gelir.|Ties favour smaller IDs. The last 14 clips rest unless a topic runs out, when one clip returns.`)})]})})}function gp({row:e,policy:t,own:n,close:r}){let i=bl[t]||n;return W.jsx(Sd,{title:`Neden bu klip?|Why this clip?`,close:r,kind:`tone3`,children:W.jsxs(`div`,{className:`social socFlow`,children:[W.jsxs(`div`,{className:`line`,children:[W.jsx(pp,{clip:e}),W.jsxs(`div`,{children:[W.jsx(fp,{k:e.topic}),W.jsx(`h3`,{children:G(e.title)}),W.jsxs(`small`,{children:[`@`,e.channel,` · `,e.age,` `,G(`saat önce|hours ago`)]})]})]}),W.jsxs(`div`,{className:`line spread`,children:[W.jsx(`b`,{children:G(_l[t])}),W.jsxs(`span`,{className:`tag`,children:[op(e.score),` `,G(`puan|points`)]})]}),W.jsxs(`div`,{className:`scoreTable`,children:[W.jsx(`small`,{children:G(`İşaret|Signal`)}),W.jsx(`small`,{children:G(`Değer|Value`)}),W.jsx(`small`,{children:G(`Ağırlık|Weight`)}),W.jsx(`small`,{children:G(`Katkı|Effect`)}),vl.map((t,n)=>W.jsxs(x.Fragment,{children:[W.jsx(`b`,{children:G(t)}),W.jsx(`span`,{children:n===4?e.usedN+`×`:K(e.values[n])}),W.jsx(`span`,{children:i.weights[n]}),W.jsx(`b`,{className:e.parts[n]<0?`negative`:`positive`,children:String(sp(+e.parts[n].toFixed(2))).replace(`.`,U.settings.lang?`.`:`,`)})]},n))]}),W.jsxs(q,{children:[Math.max(...e.parts)>0?W.jsxs(W.Fragment,{children:[G(`En yüksek katkı|Strongest positive contribution`),` · `,W.jsx(`b`,{children:G(vl[e.parts.indexOf(Math.max(...e.parts))])}),`. `]}):G(`Olumlu katkı yok. |No positive contributions. `),G(`Listede bu konudan daha önce yer alan her kart çeşitlilik kesintisini artırır. Puan bir olasılık değildir.|Each preceding card on this topic increases the variety penalty. The score is not a probability.`)]}),W.jsx(hp,{})]})})}function _p({before:e,after:t}){return W.jsx(`div`,{className:`interestBars`,children:fl.map((n,r)=>{let i=np[r],a=Math.round(t[r])-Math.round(e[r]);return W.jsxs(`div`,{style:cp(r),children:[W.jsxs(`span`,{children:[W.jsx(i,{}),G(n)]}),W.jsxs(`div`,{children:[W.jsx(`i`,{style:{width:t[r]+`%`}}),W.jsx(`em`,{style:{left:e[r]+`%`}})]}),W.jsx(`b`,{children:Math.round(t[r])}),W.jsx(`small`,{className:a<0?`negative`:`positive`,children:a?sp(a):``})]},r)})})}function socFeedGuideStep(trail, likedNow, savedNow) {
+  let list = Array.isArray(trail) ? trail : [];
+  let hasLike = list.some(item => item.like);
+  let hasSave = list.some(item => item.save);
+  let hasSkip = list.some(item => item.skip);
+  let uniq = new Set(list.map(item => item.id)).size;
+
+  let active = 0;
+  let target = "like";
+  if (!hasLike) {
+    if (likedNow) {
+      active = 1;
+      target = "next";
+    } else {
+      active = 0;
+      target = "like";
+    }
+  } else if (!hasSave) {
+    if (savedNow) {
+      active = 3;
+      target = "next";
+    } else {
+      active = 2;
+      target = "save";
+    }
+  } else if (!hasSkip || uniq < 3) {
+    active = 4;
+    target = "skip";
+  } else {
+    active = 5;
+    target = null;
+  }
+
+  let steps = [
+    { key: "like", label: "Beğen|Like", done: hasLike || (active === 1 && !!likedNow), current: active === 0 },
+    { key: "next-like", label: "Sonraki klip|Next clip", done: hasLike, current: active === 1 },
+    { key: "save", label: "Kaydet|Save", done: hasSave || (active === 3 && !!savedNow), current: active === 2 },
+    { key: "next-save", label: "Sonraki klip|Next clip", done: hasSave, current: active === 3 },
+    { key: "skip", label: "Geç|Skip", done: hasSkip && uniq >= 3, current: active === 4 }
+  ];
+
+  return { active, target, steps, hasLike, hasSave, hasSkip, uniq, complete: active === 5 };
+}
+
+function socLastDecisionImpact(trail) {
+  if (!Array.isArray(trail) || !trail.length) return null;
+  let last = trail[trail.length - 1];
+  let clip = gl[last.id];
+  if (!clip) return null;
+  let prev = Tl(trail.slice(0, -1)).scores;
+  let next = Tl(trail).scores;
+  let before = Math.round(prev[clip.topic]);
+  let after = Math.round(next[clip.topic]);
+  return { clip, topic: clip.topic, before, after, delta: after - before, action: last };
+}
+
+function socRankingDiff(beforeRows, afterRows) {
+  let b = Array.isArray(beforeRows) ? beforeRows : [];
+  let a = Array.isArray(afterRows) ? afterRows : [];
+  let beforeIndex = new Map(b.map((row, idx) => [row.id, idx]));
+  let afterIndex = new Map(a.map((row, idx) => [row.id, idx]));
+  let removedIds = new Set();
+  let addedIds = new Set();
+  let movedIds = new Set();
+
+  for (let row of b) {
+    if (!afterIndex.has(row.id)) removedIds.add(row.id);
+    else if (afterIndex.get(row.id) !== beforeIndex.get(row.id)) movedIds.add(row.id);
+  }
+  for (let row of a) {
+    if (!beforeIndex.has(row.id)) addedIds.add(row.id);
+  }
+
+  let movedPositions = 0;
+  let len = Math.max(b.length, a.length);
+  for (let idx = 0; idx < len; idx++) {
+    if (b[idx]?.id !== a[idx]?.id) movedPositions++;
+  }
+
+  let orderChanged = b.length !== a.length || movedPositions > 0;
+  return {
+    orderChanged,
+    movedPositions,
+    replacedCount: removedIds.size,
+    reorderedCount: movedIds.size,
+    removedIds,
+    addedIds,
+    movedIds,
+    beforeIndex,
+    afterIndex
+  };
+}
+
+function socTopShareText(rows, metrics, lang = U.settings.lang) {
+  let list = Array.isArray(rows) ? rows : [];
+  let m = metrics || nu(list);
+  let total = list.length;
+  let topicIdx = m.leader >= 0 ? m.leader : 0;
+  let count = m.mix[topicIdx] || 0;
+  let topicName = G(fl[topicIdx], lang);
+  if (lang === 1) {
+    return count + " of " + total + " videos about " + topicName.toLowerCase();
+  }
+  let suffixes = ["’ı", "’i", "’si", "’ü", "’ü", "’i", "’sı", "’si", "’i"];
+  let suf = suffixes[count] || "’i";
+  return total + " videodan " + count + suf + " " + topicName.toLocaleLowerCase("tr-TR") + " hakkında";
+}
+
+function socCompareVariety(varietyA, varietyB) {
+  return varietyA === varietyB ? 2 : varietyA > varietyB ? 0 : 1;
+}
+
+function socCreateCommitGuard() {
+  let committed = new Set();
+  return function canCommit(turnKey) {
+    if (committed.has(turnKey)) return false;
+    committed.add(turnKey);
+    return true;
+  };
+}
+
+function socMatchById(listA, listB) {
+  let indexA = new Map(listA.map((row, idx) => [row.id, idx + 1]));
+  let indexB = new Map(listB.map((row, idx) => [row.id, idx + 1]));
+  let sharedIds = [];
+  let seen = new Set();
+  for (let row of listA) {
+    if (indexB.has(row.id) && !seen.has(row.id)) {
+      seen.add(row.id);
+      sharedIds.push(row.id);
+    }
+  }
+  return { indexA, indexB, sharedIds, sharedSet: seen };
+}
+function vp({ r: e, n: t, on: n, marked: r = !1, meta: i, big: a = !1, showId: o = !1, badge: s = null }) {
+  return W.jsxs("button", {
+    type: "button",
+    className: "rankItem " + (r ? "twin " : "") + (a ? "big" : ""),
+    style: cp(e.topic),
+    "data-clip-id": e.id,
+    "data-shared": r ? "true" : "false",
+    onClick: n,
+    children: [
+      W.jsx("b", { className: "rankN", children: t }),
+      W.jsx(pp, { clip: e }),
+      W.jsxs("span", {
+        className: "rankName",
+        children: [
+          W.jsxs("b", {
+            children: [
+              o && W.jsx("span", { className: "socClipId", children: ap(e.id) }),
+              G(e.title)
+            ]
+          }),
+          W.jsx("small", { children: i || ap(e.id) + " · " + G(fl[e.topic]) })
+        ]
+      }),
+      r
+        ? W.jsxs("span", {
+            className: "socSharedMark",
+            "aria-label": G("İki listede de ortak klip|Shared clip in both lists"),
+            children: [W.jsx(H, {}), W.jsx("span", { children: s || G("Ortak|Shared") })]
+          })
+        : W.jsx("span", { className: "rankScore", children: op(e.score) })
+    ]
+  });
+}
+
+function yp({ rows: e, log: t, policy: n, own: r, pending: i }) {
+  let a = t.at(-1).id % 8;
+  let o = El(t.slice(0, -1), n, r, 8, eu(t));
+  let s = nu(o);
+  let c = nu(e);
+  let diff = socRankingDiff(o, e);
+  let policyNoInterest = (bl[n] || r).weights[0] === 0 && (bl[n] || r).weights[3] === 0;
+
+  return W.jsxs("div", {
+    className: "changeStrip",
+    "data-order-changed": diff.orderChanged ? "true" : "false",
+    children: [
+      W.jsxs("div", {
+        className: "line spread",
+        children: [
+          W.jsx("b", { children: G(i ? "Kararı onaylarsan|If applied" : "Son kararın sıralamaya etkisi|Ranking effect") }),
+          W.jsx(fp, { k: a })
+        ]
+      }),
+      W.jsx("div", {
+        className: "shapeCompare",
+        children: [o, e].map((list, idx) =>
+          W.jsxs(
+            "div",
+            {
+              children: [
+                W.jsx("small", { children: G(idx ? "Sonra|After" : "Önce|Before") }),
+                list.map((item, pos) =>
+                  W.jsx(
+                    "i",
+                    {
+                      title: ap(item.id) + " · " + G(fl[item.topic]),
+                      style: cp(item.topic),
+                      className: item.topic === a ? "match" : ""
+                    },
+                    pos
+                  )
+                ),
+                W.jsxs("b", { children: [idx ? c.mix[a] : s.mix[a], "/8"] })
+              ]
+            },
+            idx
+          )
+        )
+      }),
+      W.jsx("small", {
+        className: "socOrderVerdict" + (diff.orderChanged ? " isChanged" : " isSame"),
+        children: diff.orderChanged
+          ? G("İlk 8’de " + diff.movedPositions + " sıra değişti.|" + diff.movedPositions + " positions changed in the top 8.")
+          : policyNoInterest
+          ? G("Sıralama değişmedi. Bu kural ilgi puanını kullanmıyor.|Ranking did not change. This rule does not use interest scores.")
+          : G("Sıralama değişmedi (ilk 8 kart aynı sırada).|Ranking did not change (same top 8 order).")
+      })
+    ]
+  });
+}
+function bp({ s: e, u: t, go: n }) {
   let [r, i] = x.useState(null);
   let [a, o] = x.useState(0);
   let [s, c] = x.useState(!1);
@@ -11423,6 +11946,8 @@ function hp(){return W.jsx(Cd,{label:`Nasıl hesaplanıyor?|How is it scored?`,c
   let [mediaVer, setMediaVer] = x.useState(0);
   let [uploadNotice, setUploadNotice] = x.useState("");
   let fileInputRef = x.useRef(null);
+  let commitGuardRef = x.useRef(null);
+  if (!commitGuardRef.current) commitGuardRef.current = socCreateCommitGuard();
 
   let E = e.trail;
   let { policy: O, own: k } = e;
@@ -11434,6 +11959,8 @@ function hp(){return W.jsx(Cd,{label:`Nasıl hesaplanıyor?|How is it scored?`,c
   let I = !!(a || s || l || d);
   let L = I ? Tl(P) : A;
   let ee = I ? tu(P, O, k) : jQueue.filter(item => item.id !== M.id);
+  let guide = socFeedGuideStep(E, s, l);
+  let lastImpact = socLastDecisionImpact(E);
 
   let ne = (clipId = null) => {
     m(xVal => xVal + 1);
@@ -11454,6 +11981,7 @@ function hp(){return W.jsx(Cd,{label:`Nasıl hesaplanıyor?|How is it scored?`,c
   typeof k9UseLive === "function" && k9UseLive("social", 0, { likedNow: !!s, savedNow: !!l });
 
   function ie(actionCode) {
+    if (!commitGuardRef.current(p)) return;
     let rec = { ...N, skip: actionCode === 3, hide: actionCode === 2, policy: O };
     if (actionCode === 2) {
       rec.like = !1;
@@ -11548,16 +12076,18 @@ function hp(){return W.jsx(Cd,{label:`Nasıl hesaplanıyor?|How is it scored?`,c
     children: [
       W.jsxs("button", {
         type: "button",
-        className: "railBtn" + (s ? " lit likeLit" : ""),
+        className: "railBtn" + (s ? " lit likeLit" : "") + (guide.target === "like" ? " socStepHit" : ""),
         "aria-pressed": s,
+        "data-guide-target": guide.target === "like" ? "like" : void 0,
         onClick: () => c(!s),
         title: G("Beğen|Like"),
         children: [W.jsx(wr, { fill: s ? "currentColor" : "none" }), W.jsx("span", { children: G("Beğen|Like") })]
       }),
       W.jsxs("button", {
         type: "button",
-        className: "railBtn" + (l ? " lit saveLit" : ""),
+        className: "railBtn" + (l ? " lit saveLit" : "") + (guide.target === "save" ? " socStepHit" : ""),
         "aria-pressed": l,
+        "data-guide-target": guide.target === "save" ? "save" : void 0,
         onClick: () => u(!l),
         title: G("Kaydet|Save"),
         children: [W.jsx(pe, { fill: l ? "currentColor" : "none" }), W.jsx("span", { children: G("Kaydet|Save") })]
@@ -11571,7 +12101,8 @@ function hp(){return W.jsx(Cd,{label:`Nasıl hesaplanıyor?|How is it scored?`,c
       }),
       W.jsxs("button", {
         type: "button",
-        className: "railBtn",
+        className: "railBtn" + (guide.target === "skip" ? " socStepHit" : ""),
+        "data-guide-target": guide.target === "skip" ? "skip" : void 0,
         onClick: () => ie(3),
         title: G("Geç|Skip"),
         children: [W.jsx(ps, {}), W.jsx("span", { children: G("Geç|Skip") })]
@@ -11731,7 +12262,8 @@ function hp(){return W.jsx(Cd,{label:`Nasıl hesaplanıyor?|How is it scored?`,c
                   }),
                   W.jsxs("button", {
                     type: "button",
-                    className: "accent reelsNextBtn",
+                    className: "accent reelsNextBtn" + (guide.target === "next" ? " socStepHit" : ""),
+                    "data-guide-target": guide.target === "next" ? "next" : void 0,
                     disabled: !I,
                     onClick: () => ie(4),
                     children: [G("Sonraki klip|Next clip"), W.jsx(F, {})]
@@ -11800,6 +12332,7 @@ function hp(){return W.jsx(Cd,{label:`Nasıl hesaplanıyor?|How is it scored?`,c
                     className: "line spread",
                     children: [
                       W.jsxs("button", {
+                        type: "button",
                         disabled: !ae,
                         onClick: function () {
                           let prev = E.at(-1);
@@ -11808,9 +12341,25 @@ function hp(){return W.jsx(Cd,{label:`Nasıl hesaplanıyor?|How is it scored?`,c
                         className: "textAction",
                         children: [W.jsx(vc, {}), G("Geri al|Undo")]
                       }),
-                      ae
-                        ? W.jsxs("small", { children: [G("Son karar|Last"), " · ", ap(ae.id), " · ", dp(ae)] })
-                        : W.jsx("small", { children: G("Tüm konular 40 ile başlar.|All topics start at 40.") })
+                      lastImpact
+                        ? W.jsx("small", {
+                            className: "socLastImpact",
+                            role: "status",
+                            children:
+                              G("Son karar|Last") +
+                              " (" +
+                              ap(lastImpact.clip.id) +
+                              " · " +
+                              G(fl[lastImpact.topic]) +
+                              "): " +
+                              lastImpact.before +
+                              " → " +
+                              lastImpact.after +
+                              " (" +
+                              sp(lastImpact.delta) +
+                              ")"
+                          })
+                        : W.jsx("small", { className: "socLastImpact", children: G("Tüm konular 40 ile başlar.|All topics start at 40.") })
                     ]
                   })
                 ]
@@ -11818,14 +12367,33 @@ function hp(){return W.jsx(Cd,{label:`Nasıl hesaplanıyor?|How is it scored?`,c
               W.jsxs("div", {
                 className: "panel socFlow checkpoints",
                 children: [
-                  W.jsxs("h3", { children: [W.jsx(oc, {}), G("İlk görev|First mission")] }),
-                  W.jsx("div", {
-                    className: "line",
-                    children: [Math.min(new Set(E.map(item => item.id)).size, 3) + "/3 " + G("klip|clips"), G("Beğen|Like"), G("Kaydet|Save"), G("Geç|Skip")].map((label, idx) =>
-                      W.jsxs("span", { className: re(E)[idx] ? "done" : "", children: [re(E)[idx] && W.jsx(H, {}), label] }, idx)
+                  W.jsxs("div", {
+                    className: "line spread",
+                    children: [
+                      W.jsxs("h3", { children: [W.jsx(oc, {}), G("Adım sırası|Step sequence")] }),
+                      W.jsx("span", { className: "tag", children: Math.min(guide.uniq, 3) + "/3 " + G("klip|clips") })
+                    ]
+                  }),
+                  W.jsx("ol", {
+                    className: "socStepRail",
+                    "aria-label": G("Görev adımları|Mission steps"),
+                    children: guide.steps.map((stepObj, idx) =>
+                      W.jsxs(
+                        "li",
+                        {
+                          className: (stepObj.done ? "done " : "") + (stepObj.current ? "isCurrent" : ""),
+                          "aria-current": stepObj.current ? "step" : void 0,
+                          children: [
+                            stepObj.done && W.jsx(H, {}),
+                            W.jsx("span", { children: G(stepObj.label) }),
+                            idx < guide.steps.length - 1 && W.jsx("em", { "aria-hidden": "true", children: "→" })
+                          ]
+                        },
+                        stepObj.key
+                      )
                     )
                   }),
-                  gf(e, 0) && W.jsxs("button", { onClick: () => n(1), children: [G("Süre deneyine geç|Try watch time"), W.jsx(F, {})] })
+                  gf(e, 0) && W.jsxs("button", { type: "button", onClick: () => n(1), children: [G("Süre deneyine geç|Try watch time"), W.jsx(F, {})] })
                 ]
               })
             ]
@@ -11930,7 +12498,1092 @@ function hp(){return W.jsx(Cd,{label:`Nasıl hesaplanıyor?|How is it scored?`,c
     ]
   });
 }
-function xp({k:e,set:t}){return W.jsx(`div`,{className:`chooseTopics`,children:fl.map((n,r)=>{let i=np[r];return W.jsxs(`button`,{className:e===r?`active`:``,style:cp(r),"aria-pressed":e===r,onClick:()=>t(r),children:[W.jsx(i,{}),G(n)]},r)})})}function Sp({rows:e}){return W.jsx(`div`,{className:`tinyQueue`,children:e.map(e=>W.jsx(`span`,{style:cp(e.topic),title:G(e.title),children:W.jsx(pp,{clip:e})},e.id))})}function Cp({s:e,u:t}){let[n,r]=x.useState(0),[i,a]=x.useState([20,90]),[o,s]=x.useState(!1),[c,l]=x.useState(!1),[u,d]=x.useState(-1),[f,p]=x.useState(!1),m=gl[n],h=i[0]===i[1]?2:i[0]>i[1]?0:1;function g(){p(!1),d(-1)}let _=i.map(e=>{let t={id:n,watched:e/100,like:o,save:c};return{score:Tl([t]).scores[n],parts:Cl(t),rows:tu([t],0)}});return h=_[0].score===_[1].score?2:_[0].score>_[1].score?0:1,W.jsx(`div`,{className:`socFlow`,children:W.jsxs(`section`,{className:`panel socFlow`,children:[W.jsxs(`div`,{className:`line spread`,children:[W.jsx(`h2`,{children:G(`Aynı klip, farklı süre|Same clip, different watch times`)}),W.jsx(hp,{})]}),W.jsx(xp,{k:n,set:e=>{r(e),g()}}),W.jsxs(`div`,{className:`line experimentControl`,children:[W.jsx(pp,{clip:m}),W.jsxs(`div`,{className:`growFlex`,children:[W.jsxs(`b`,{children:[G(m.title),` · `,m.seconds,` s`]}),W.jsx(`small`,{children:G(`İki izleyici de 40 ilgi puanıyla başlıyor. İşaretler iki tarafa da uygulanır.|Both viewers start at 40 interest points. Choices below apply to both.`)})]}),W.jsxs(`button`,{className:o?`chosen`:``,"aria-pressed":o,onClick:()=>{s(!o),g()},children:[W.jsx(wr,{}),G(`Beğeni|Like`)]}),W.jsxs(`button`,{"aria-pressed":c,className:c?`chosen`:``,onClick:()=>{l(!c),g()},children:[W.jsx(pe,{}),G(`Kayıt|Save`)]})]}),W.jsx(`div`,{className:`two`,children:_.map((e,t)=>W.jsxs(`div`,{className:`socTrial socFlow `+(t?`violetTrial`:``),children:[W.jsxs(`div`,{className:`line spread`,children:[W.jsxs(`h3`,{children:[t?`B`:`A`,` · `,G(`İzleyici|Viewer`)]}),W.jsxs(`b`,{children:[op(i[t]*m.seconds/100),` s`]})]}),W.jsx(bd,{label:t?`B · İzlenen oran|B · Watched`:`A · İzlenen oran|A · Watched`,value:i[t],min:0,max:100,step:5,set:e=>{a(i.map((n,r)=>r===t?e:n)),g()},format:e=>K(e/100)}),f?W.jsxs(W.Fragment,{children:[W.jsxs(`div`,{className:`bigScore`,children:[W.jsx(`span`,{children:G(`İlgi puanı|Interest score`)}),W.jsx(`b`,{children:e.score})]}),W.jsxs(`small`,{children:[`40 `,sp(e.parts.watched),` `,o?`+18 `:``,c?`+24 `:``,`→ `,e.score,` / 100`]}),W.jsx(Sp,{rows:e.rows}),W.jsxs(`small`,{children:[G(`İlk öneri|Top pick`),` · `,G(e.rows[0].title)]})]}):W.jsx(`small`,{children:G(`Önce tahmin et. Sonucu görmek için aşağıdaki deneyi çalıştır.|Make a prediction first. Run the experiment below to reveal the result.`)})]},t))}),W.jsx(`h3`,{children:G(`Hangi izleyicinin konuya ilgisi daha yüksek çıkar?|Who will have the higher estimated interest?`)}),W.jsxs(`div`,{className:`line`,children:[[`A`,`B`,`Eşit|Equal`].map((e,t)=>W.jsx(`button`,{className:u===t?`chosen`:``,onClick:()=>{d(t),p(!1)},children:G(e)},t)),W.jsxs(`button`,{className:`accent push`,disabled:u===-1||i[0]===i[1],onClick:function(){p(!0),t({watchTrial:{times:i,k:n,like:o,save:c,results:_.map(e=>e.score)}},`feedWatch`,u===h?1:null,i.join(` / `))},children:[W.jsx(or,{}),G(`Deneyi çalıştır|Run experiment`)]})]}),i[0]===i[1]&&W.jsx(`small`,{children:G(`Farklı iki süre ayarla.|Set two different watch times.`)}),f&&W.jsxs(q,{type:h===u?`good`:`warn`,children:[W.jsx(`b`,{children:G(u===h?`Tahminin doğru. |Correct prediction. `:`Puanları karşılaştır ve yeniden dene. |Compare the scores and try again. `)}),G(`İzleme katkısı|Watch contribution`),` · A `,sp(_[0].parts.watched),` / B `,sp(_[1].parts.watched),`. `,G(`Uzun izleme ilgi puanını artırabilir. İzleyici şaşırdığı için de ekranda kalmış olabilir.|A long view can increase the score. Surprise might also keep a viewer watching.`)]})]})})}function wp({rows:e}){let t=nu(e);return W.jsx(`div`,{className:`mixBar`,"aria-label":G(`Konuların dağılımı|Topic mix`),children:t.mix.map((e,t)=>e?W.jsx(`i`,{title:G(fl[t])+` `+e,style:{background:pl[t],flex:e},children:e},t):null)})}function Tp({z:e,name:t,k:n,kind:r,previous:i}){let{rows:a,metrics:o}=e;return W.jsxs(`div`,{className:`socFlow bubbleSide `+(r?`second`:``),children:[W.jsxs(`div`,{className:`line spread`,children:[W.jsx(`h3`,{children:t}),W.jsxs(`span`,{className:`tag`,children:[o.variety,`/8 `,G(`konu|topics`)]})]}),W.jsxs(`div`,{className:`watchTrace`,children:[i?W.jsxs(W.Fragment,{children:[W.jsx(pp,{clip:gl[i.id]}),W.jsxs(`div`,{children:[W.jsx(`b`,{children:G(gl[i.id].title)}),W.jsx(`small`,{children:dp(i)})]})]}):W.jsx(`div`,{children:G(`İlk seçimden önce|Before the first choice`)}),W.jsxs(`span`,{children:[G(fl[n]),` · `,Math.round(e.interest)]})]}),W.jsx(`div`,{className:`bubbleDiagram`,children:W.jsxs(`svg`,{role:`img`,viewBox:`0 0 384 202`,"aria-label":G(`Sekiz önerinin konu balonları|Topic bubbles of eight recommendations`),children:[W.jsx(`defs`,{children:W.jsxs(`linearGradient`,{id:`cloud`+r,x1:`0`,y1:`0`,x2:`1`,y2:`1`,children:[W.jsx(`stop`,{stopColor:r?`#1d6d84`:`#5b285d`}),W.jsx(`stop`,{offset:`1`,stopColor:`#0b1a36`})]})}),W.jsx(`rect`,{width:`384`,height:`202`,rx:`16`,fill:`url(#cloud`+r+`)`}),[37,63,86].map(e=>W.jsx(`circle`,{cx:`192`,cy:`101`,r:e,stroke:`#fff3`,fill:`none`,strokeDasharray:`3 5`},e)),a.map((e,t)=>{let r=2*Math.PI*t/8+.39;return W.jsx(`g`,{children:W.jsx(`path`,{d:`M192,101L`+(192+138*Math.cos(r))+`,`+(101+73*Math.sin(r)),fill:`none`,stroke:pl[e.topic],strokeWidth:e.topic===n?3:1.4,strokeOpacity:`.85`})},t)}),W.jsx(`circle`,{cx:`192`,cy:`101`,r:`36`,fill:`#0f1537`,stroke:pl[n],strokeWidth:`4`}),W.jsxs(`text`,{x:`192`,y:`102`,textAnchor:`middle`,fontSize:`19`,fill:`white`,fontWeight:`800`,children:[o.mix[n],`/8`]}),W.jsx(`text`,{x:`192`,y:`116`,textAnchor:`middle`,fontSize:`10`,fill:`#dcf6ff`,children:G(fl[n])}),a.map((e,t)=>{let n=2*Math.PI*t/8+.39,r=np[e.topic];return W.jsxs(`g`,{transform:`translate(`+(192+138*Math.cos(n))+` `+(101+73*Math.sin(n))+`)`,children:[W.jsx(`title`,{children:G(e.title)}),W.jsx(`circle`,{r:`22`,fill:pl[e.topic],stroke:`#ffffff96`,strokeWidth:`1.5`}),W.jsx(r,{x:`-11`,y:`-11`,width:`22`,height:`22`,color:`white`})]},t)})]})}),W.jsx(Sp,{rows:a}),W.jsx(wp,{rows:a}),W.jsxs(`div`,{className:`three`,children:[W.jsx(Td,{label:`En büyük pay|Top share`,num:K(o.share,1)}),W.jsx(Td,{label:`Kanal|Channels`,num:o.unique}),W.jsx(Td,{label:`Çeşitlilik|Diversity`,num:K(o.entropy)})]})]})}function Ep({series:e,step:t,own:n}){let[r,i]=x.useState(0),[a,o]=x.useState(2),s=e.slice(0,t).map(e=>e.act),c=gl.filter(e=>e.id!==s.at(-1).id),l=e[t],u=El(s,4,r===2?n:r===1?{...yl,weights:[...yl.weights.slice(0,4),a*10]}:{...yl,cap:a},8,c),d=nu(u);return W.jsxs(`div`,{className:`socFlow rescue`,children:[W.jsxs(`div`,{className:`line spread`,children:[W.jsxs(`h3`,{children:[W.jsx(ys,{}),G(`Balonu kırabilir misin?|Can you break the bubble?`)]}),W.jsxs(`span`,{className:`tag`,children:[G(`Konu sayısı|Topics`),` · `,l.metrics.variety,` → `,d.variety]})]}),W.jsx(`p`,{children:G(`Sana özel akışın geçmişini ve adaylarını dondurduk. Tek bir kuralı değiştirip ilk sekize kaç farklı konu getirebilirsin?|The For you history and candidate pool are frozen. How many topics can you bring into the top eight by changing one rule?`)}),W.jsx(yd,{value:r,set:e=>{i(e),o(e===1?5:2)},label:`Müdahale|Intervention`,list:[`Konu sınırı|Topic cap`,`Çeşitlilik|Variety`,`Benim kuralım|My rules`]}),r===2?W.jsx(`small`,{children:G(`Algoritmam ekranında akışına uyguladığın son ayarlar kullanılır. Henüz bir değişiklik yapmadıysan başlangıç kuralı geçerlidir.|Uses the last rule applied in My rules, or the default if you have not applied a change yet.`)}):W.jsx(bd,{label:r?`Çeşitlilik ağırlığı|Variety weight`:`Konu başına en fazla|Maximum per topic`,value:a,min:+!r,max:r?10:8,set:o,format:e=>r?e*10:e}),W.jsx(`div`,{className:`two`,children:[l.rows,u].map((e,t)=>W.jsxs(`div`,{className:`socFlow`,children:[W.jsxs(`b`,{children:[G(t?`Müdahaleden sonra|After the change`:`Sana özel|For you`),` · `,G(`En büyük pay|Top share`),` `,K(nu(e).share,1)]}),W.jsx(Sp,{rows:e}),W.jsx(wp,{rows:e})]},t))}),W.jsx(`small`,{children:G(d.variety>=6?`En az altı konuya ulaştın. İlk klibin değişip değişmediğine bak. Çeşitlilik artarken ilgi korunabilir mi?|You reached six topics or more. Did the first clip change? Can you keep relevance while increasing variety?`:`Hedef altı farklı konu. Konu sınırını düşürmeyi veya çeşitlilik ağırlığını artırmayı dene.|Aim for six distinct topics. Try a smaller cap or more variety.`)})]})}function em({s:e,u:t}){let[n,r]=x.useState(0),[i,a]=x.useState(0),[o,s]=x.useState(!1),[c,l]=x.useState(-1),[u,d]=x.useState(!1),f=x.useMemo(()=>[0,3].map(e=>au(n,12,e)),[n]),p=u?[...f].reverse():f;x.useEffect(()=>{if(!o)return;if(i>=12){s(!1);return}let e=setTimeout(()=>{document.querySelector(`dialog[open]`)||document.hidden?s(!1):a(e=>e+1)},680);return()=>clearTimeout(e)},[o,i]);let m=p.map(e=>e[i].metrics.variety),h=m[0]===m[1]?2:m[0]>m[1]?0:1;return W.jsxs(K8Bubble,{className:`panel socFlow`,children:[W.jsxs(`div`,{className:`line spread`,children:[W.jsx(`h2`,{children:G(`Bir filtre balonu nasıl oluşur?|How does a filter bubble form?`)}),W.jsxs(Cd,{label:`Ölçümler|Metrics`,children:[W.jsx(`p`,{children:G(`Her kolda aynı izleyici davranışı kullanılır. İlk seçtiği videonun %56’sını izler. Sonra ilk öneride sevdiği konunun %64’ünü izler ve her dört turda bir beğenir. Diğer konuları %25’te geçer. Son klip bir tur dinlenir.|Both simulated viewers use one policy. They watch 56% of the seed clip. Next, they watch 64% of a favourite top pick, liking it every fourth turn, or skip other topics at 25%. The last clip rests for one turn.`)}),W.jsx(`p`,{children:G(`Çeşitlilik, konu dağılımının 0–100 arasına getirilen Shannon entropisidir. Sekiz farklı konu %100, yalnızca bir konu %0 verir. Bu değer görüş çeşitliliğini ölçmez.|Diversity is the Shannon entropy of topic counts scaled to 0–100. Eight distinct topics give 100%, one topic gives 0%. It does not measure diversity of viewpoints.`)})]})]}),W.jsx(`p`,{children:G(`Sanal izleyicinin sevdiği konuyu seç. İlk turda iki izleyici de seçtiğin konuda aynı klibi açar. Sonraki turlarda ilk öneriye tepki verirler. Bu deney kişisel akışını değiştirmez.|Choose the virtual viewer’s favourite topic. Both viewers start with the same clip in that topic. Then they react to the first recommendation. Your own feed is unaffected.`)}),W.jsx(xp,{k:n,set:e=>{s(!1),a(0),r(e),l(-1),d(!!(e%2))}}),W.jsx(`div`,{className:`two`,children:p.map((e,t)=>W.jsx(Tp,{z:e[i],previous:i?e[i-1].act:null,k:n,kind:t,name:(t?`B`:`A`)+` · `+G(_l[(+u^t)*3])},t))}),W.jsxs(`div`,{className:`line bubbleControls`,children:[W.jsxs(`button`,{className:`accent`,onClick:()=>{i===12&&a(0),s(!o),l(-1)},children:[o?W.jsx(ga,{}):W.jsx(ba,{}),G(o?`Duraklat|Pause`:`Turları oynat|Play rounds`)]}),W.jsxs(`button`,{disabled:i===12,onClick:()=>{s(!1),a(i+1),l(-1)},children:[G(`Bir tur|One round`),W.jsx(dt,{})]}),W.jsx(`button`,{"aria-label":G(`Sıfırla|Reset`),onClick:()=>{s(!1),a(0),l(-1)},children:W.jsx(mo,{})}),W.jsx(bd,{label:`Tur|Round`,value:i,min:0,max:12,set:e=>{a(e),s(!1),l(-1)},format:e=>e+`/12`})]}),W.jsx(`div`,{className:`rounds`,children:p.map((e,t)=>W.jsxs(`div`,{children:[W.jsx(`b`,{children:t?`B`:`A`}),e.map((e,n)=>W.jsxs(`button`,{"aria-label":(t?`B`:`A`)+` `+G(`Tur|Round`)+` `+n,disabled:n>i,onClick:()=>{a(n),s(!1),l(-1)},style:{"--ht":e.metrics.variety*11+`%`},children:[W.jsx(`i`,{}),n<=i?e.metrics.variety:`·`]},n))]},t))}),W.jsx(`small`,{children:G(`Her sütun o turda ilk sekizdeki farklı konu sayısını gösterir. Ortadaki daire seçtiğin konunun kartlarını sayar.|Each column counts topics in the top eight that round. The centre circle counts cards for your chosen topic.`)}),W.jsxs(`div`,{className:`line`,children:[W.jsx(`b`,{children:G(`Hangi akışta daha çok konu var?|Which feed covers more topics?`)}),[`A`,`B`,`Eşit|Equal`].map((e,r)=>W.jsx(`button`,{disabled:i<6,onClick:()=>function(e){s(!1),l(e),t({bubbleData:{n:m,k:n,step:i}},`feedBubble`,h===e?2:null,m.join(` / `))}(r),className:c===r?`chosen`:``,children:G(e)},r)),i<6&&W.jsx(`small`,{children:G(`6. turda açılır.|Unlocks at round 6.`)})]}),c>=0&&W.jsxs(q,{type:c===h?`good`:`warn`,children:[G(c===h?`Doğru. |Correct. `:`Konu sayılarını tekrar karşılaştır. |Compare the topic counts again. `),G(`Tekrarlanan seçimler benzer içerikleri öne taşıyabilir. Keşif kuralı başka konulara da yer açıyor.|Repeated choices can favour similar content. The discovery rule makes room for other topics.`)]}),c===h&&W.jsx(Ep,{series:f[0],step:i,own:e.own})]})}var tm=[`İki profilde de ilk kart sevilen konuda|Favourite comes first for both profiles`,`Uzay profilinde en az 5 konu|At least 5 topics for the space fan`,`Uzay profilinde aynı konudan en fazla 3 kart|At most 3 cards per topic for the space fan`,`Spor profilinde en az 5 konu ve konu başına en fazla 3 kart|Sports fan also sees 5 topics and at most 3 cards per topic`];function nm({own:e,update:t,close:n,valid:r}){let[i,a]=x.useState(``),[o,s]=x.useState(0),c=su(e),l=cu(i),u=x.useRef();return W.jsx(Sd,{title:`Kural değiş tokuşu|Exchange a rule`,close:n,kind:`tone3`,children:W.jsxs(`div`,{className:`socFlow social`,children:[W.jsx(q,{icon:wc,children:`Arkadaşınla yalnızca beş ağırlığı ve konu sınırını paylaş. Kod, adını veya izleme geçmişini içermez.|Exchange five weights and the topic cap. The code contains no name or viewing history.`}),r?W.jsxs(`div`,{children:[W.jsx(wd,{text:`Tasarımının kodu|Your rule code`,children:W.jsx(`input`,{ref:u,value:c,readOnly:!0,onFocus:e=>e.target.select()})}),W.jsxs(`div`,{className:`line`,children:[W.jsx(`button`,{onClick:async function(){try{await navigator.clipboard.writeText(c),s(1)}catch{u.current?.select(),s(2)}},children:G(`Kodu kopyala|Copy code`)}),o>0&&W.jsx(`small`,{role:`status`,children:G(o===1?`Kopyalandı|Copied`:`Kod seçildi. Cihazının kopyala komutunu kullan.|Code selected. Use your device’s copy command.`)})]})]}):W.jsx(`small`,{children:G(`Kod oluşturmak için ilk dört ağırlıktan birini artır.|Increase one of the first four weights to create a code.`)}),W.jsxs(`div`,{children:[W.jsx(wd,{text:`Arkadaşının kural kodu|Partner’s rule code`,children:W.jsx(`input`,{placeholder:`K-60-18-12-10-9-8`,maxLength:32,value:i,onChange:e=>a(e.target.value),autoComplete:`off`,spellCheck:!1})}),i&&!l&&W.jsx(`small`,{role:`status`,className:`negative`,children:G(`K ile başla. Beş ağırlık 0–100, konu sınırı 1–8 olmalı. İlk dört ağırlıktan en az biri sıfırdan büyük olmalı.|Start with K. Use five weights between 0 and 100, at least one positive among the first four, and a cap between 1 and 8.`)}),l&&W.jsxs(`div`,{className:`line`,children:[l.weights.map((e,t)=>W.jsxs(`span`,{className:`microTag`,children:[G(vl[t]),` `,e]},t)),W.jsxs(`span`,{className:`microTag`,children:[G(`Sınır|Cap`),` `,l.cap]})]})]}),W.jsx(`small`,{children:G(`Kod taslağın yerini alır. Akışın ancak kuralı sınayıp uyguladığında değişir.|Loading replaces your draft. Your feed changes when you test and apply the rule.`)}),W.jsxs(`button`,{className:`accent`,disabled:!l,onClick:()=>{t(l),n()},children:[G(`Taslağa yükle|Load as draft`),W.jsx(F,{})]})]})})}function rm({s:e,u:t,go:n}){let[r,i]=x.useState(!1),[a,o]=x.useState(()=>e.design||e.own),[s,c]=x.useState(0),[l,u]=x.useState(!1),[d,f]=x.useState(null),[p,m]=x.useState(!1),h=ou(a),g=s===2?tu(e.trail,4,a):s?h.other:h.rows,_=nu(g),v=a.weights.slice(0,4).some(Boolean),y=h.ok.filter(Boolean).length;function b(e){o(e),u(!1),m(!1),t({design:e})}return W.jsxs(K8Split,{className:`socSplit`,children:[W.jsxs(`div`,{className:`socFlow`,children:[W.jsxs(`div`,{className:`panel socFlow`,children:[W.jsxs(`div`,{className:`line spread`,children:[W.jsx(`h2`,{children:G(`Sıralama masası|Ranking desk`)}),W.jsx(hp,{})]}),W.jsx(`p`,{children:G(`Her ölçüte ne kadar önem vereceğini ayarla. Kartlar anında yeniden sıralanır.|Set the importance of each factor. The list is re-ranked immediately.`)}),W.jsxs(`div`,{className:`line`,children:[[`Başlangıç|Start`,`Popüler|Popular`,`Keşif|Discovery`].map((e,t)=>W.jsx(`button`,{onClick:()=>b(bl[[0,1,3][t]]),children:G(e)},t)),W.jsxs(`button`,{className:`push`,onClick:()=>i(!0),children:[W.jsx(wc,{}),G(`Kural kodu|Rule code`)]})]}),r&&W.jsx(nm,{own:a,valid:v,update:b,close:()=>i(!1)}),W.jsx(`div`,{className:`weightMix`,children:a.weights.slice(0,4).map((e,t)=>W.jsx(`div`,{style:{flex:e,background:pl[[0,1,3,4][t]]}},t))}),vl.map((e,t)=>W.jsxs(`div`,{className:`weightSlide`,style:cp([0,1,3,4,2][t]),children:[W.jsx(bd,{label:e,value:a.weights[t],min:0,max:100,step:1,set:e=>b({...a,weights:a.weights.map((n,r)=>r===t?e:n)})}),W.jsx(`small`,{children:G([`Önceki kararlara benzeyen konuları öne alır.|Favour topics suggested by earlier choices.`,`Kurgusal topluluk puanına öncelik verir.|Use the fictional community score.`,`Yeni kliplere öncelik verir.|Favour newer clips.`,`Takip edilen kanallara öncelik verir.|Favour followed channels.`,`Her tekrar için puan düşürür.|Deduct points per repeated topic.`][t])})]},t)),W.jsx(bd,{label:`Konu başına kart sınırı|Cards per topic`,value:a.cap,min:1,max:8,set:e=>b({...a,cap:e})}),!v&&W.jsx(q,{type:`warn`,children:`İlk dört ölçütten en az birine ağırlık ver.|Give at least one of the first four factors a positive weight.`})]}),W.jsxs(`div`,{className:`panel socFlow`,children:[W.jsxs(`div`,{className:`line spread`,children:[W.jsx(`h3`,{children:G(`İki profilde dene|Test on two profiles`)}),W.jsxs(`span`,{className:`tag`,children:[l?y:`—`,`/4`]})]}),tm.map((e,t)=>W.jsxs(`div`,{className:`ruleGoal`,children:[W.jsx(`i`,{className:l?h.ok[t]?`pass`:`miss`:``,children:l?h.ok[t]?`✓`:`×`:t+1}),W.jsx(`span`,{children:G(e)})]},t)),W.jsxs(`div`,{className:`line`,children:[W.jsxs(`button`,{className:`accent growFlex`,disabled:!v,onClick:function(){u(!0),t({tests:e.tests+1,lastTest:y},`feedBuild`,null,y+`/4`),_d(y===4?2:0)},children:[W.jsx(or,{}),G(`Kuralları sına|Test rules`)]}),W.jsxs(`button`,{disabled:!l||!v,onClick:function(){m(!0),t({own:a,policy:4,balance:y},`feedApply`,y===4?3:null,y+`/4`)},children:[W.jsx(H,{}),G(`Akışıma uygula|Apply to feed`)]})]}),l&&W.jsx(q,{type:y===4?`good`:`warn`,children:G(y===4?`Dört hedef de sağlandı. Kuralı uygula ve akışını dene.|All targets reached. Apply your rule and try your feed.`:`İlgi ilk sırayı, çeşitlilik ise sonraki sıraları etkiler. Tek bir ayarı değiştirip tekrar sına.|Interest affects first place. Variety affects later picks. Change one control and retry.`)}),p&&W.jsxs(`button`,{onClick:()=>n(0),children:[G(`Kural etkin · Akışı aç|Rule active · Open feed`),W.jsx(F,{})]})]})]}),W.jsxs(`div`,{className:`panel socFlow`,children:[W.jsxs(`div`,{className:`line spread`,children:[W.jsx(`h3`,{children:G(`Canlı önizleme|Live preview`)}),W.jsx(`span`,{className:`liveScore`,children:G(`İlk sekiz|Top eight`)})]}),W.jsx(yd,{label:`Deneme profili|Test profile`,value:s,set:c,list:[`Uzay|Space`,`Spor|Sports`,`Ben|Me`]}),W.jsx(`small`,{children:G(s===2?`Akışındaki kararların kopyası kullanılır.|Uses a copy of your feed history.`:`Kurgusal izleyici kendi konusundan dört klibi beğendi, birini kaydetti ve bir kanalı takip etti.|The viewer liked four clips from the topic, saved one and followed one channel.`)}),W.jsxs(`div`,{className:`three`,children:[W.jsx(Td,{label:`Konu|Topics`,num:_.variety+`/8`}),W.jsx(Td,{label:`En büyük pay|Top share`,num:K(_.share,1)}),W.jsx(Td,{label:`Kanal|Channels`,num:_.unique})]}),W.jsx(wp,{rows:g}),W.jsx(`div`,{className:`socList`,children:g.map((e,t)=>W.jsx(vp,{n:t+1,r:e,on:()=>f(e)},e.id))}),W.jsx(`small`,{children:G(`Her karta dokunarak puan dökümünü açabilirsin.|Select any card for a breakdown of its score.`)})]}),d&&W.jsx(gp,{row:d,policy:4,own:a,close:()=>f(null)})]})}function im({s:e,u:t}){let[n,r]=x.useState(1),[i,a]=x.useState([0,3]),[o,s]=x.useState(-1),[c,l]=x.useState(!1),[u,d]=x.useState(null),f=function(e,t){return t===0?e:t===3?[]:ru(t-1)}(e.trail,n),p=i.map(t=>El(f,t,e.own)),m=p[0].map(e=>e.id).filter(e=>p[1].some(t=>t.id===e));function h(){s(-1),l(!1)}return W.jsxs(`div`,{className:`panel socFlow`,children:[W.jsxs(`div`,{className:`line spread`,children:[W.jsx(`h2`,{children:G(`Tek profil, iki sıralama|One profile, two rankings`)}),W.jsx(hp,{})]}),W.jsx(yd,{list:iu,label:`Profil|Profile`,value:n,set:e=>{r(e),h()}}),W.jsx(`small`,{children:G(`İki taraf aynı 64 klibi görür. Yakın geçmişte izlenenleri de havuzda tutuyoruz. İki farklı kural seç, tekrar eden numaraları bul.|Both sides rank the same 64 clips, including recent views. Choose two different rules and find the IDs in both lists.`)}),W.jsx(`div`,{className:`two compareClips`,children:p.map((e,t)=>{let n=nu(e);return W.jsxs(`div`,{className:`socFlow`,children:[W.jsxs(`label`,{className:`line`,children:[W.jsx(`b`,{className:`circleRank`,children:t?`B`:`A`}),W.jsx(`select`,{className:`growFlex`,"aria-label":G(`Sıralama|Ranking`)+` `+(t?`B`:`A`),value:i[t],onChange:e=>{a(i.map((n,r)=>t===r?+e.target.value:n)),h()},children:_l.map((e,t)=>W.jsx(`option`,{value:t,children:G(e)},t))})]}),W.jsx(wp,{rows:e}),W.jsxs(`div`,{className:`line spread`,children:[W.jsxs(`b`,{children:[n.variety,` `,G(`konu|topics`)]}),W.jsxs(`small`,{children:[G(`En büyük pay|Top share`),` · `,K(n.share,1)]})]}),W.jsx(`div`,{className:`socList`,children:e.map((e,n)=>W.jsx(vp,{n:n+1,r:e,marked:c&&m.includes(e.id),on:()=>d([e,i[t]])},e.id))})]},t)})}),W.jsx(`h3`,{children:G(`İlk sekizde kaç ortak klip var?|How many clips are in both top eights?`)}),W.jsxs(`div`,{className:`line`,children:[Array.from({length:9},(e,t)=>W.jsx(`button`,{className:o===t?`chosen`:``,onClick:()=>{s(t),l(!1)},children:t},t)),W.jsx(`button`,{className:`accent push`,disabled:o<0||i[0]===i[1],onClick:function(){l(!0),t({pairResult:{pair:i,who:n,shared:m.length}},`feedAB`,o===m.length?4:null,m.length+`/8`)},children:G(`Ortakları göster|Reveal overlap`)})]}),i[0]===i[1]&&W.jsx(`small`,{children:G(`İki farklı kural seç.|Choose two different rules.`)}),c&&W.jsxs(q,{type:o===m.length?`good`:`warn`,children:[o===m.length?G(`Doğru! |Correct! `):G(`Yeşil kartları tekrar say. |Count the green cards again. `),G(`Ortak klipler|Shared clips`),` · `,m.map(ap).join(` `)||`0`,` · `,K(m.length/8,1)]}),u&&W.jsx(gp,{row:u[0],policy:u[1],own:e.own,close:()=>d(null)})]})}var am=[{id:1,watched:.1,skip:!0},{id:0,watched:1,like:!0},{id:2,watched:.32,skip:!0},{id:9,watched:.76,save:!0},{id:5,watched:.44,like:!0,save:!0}];function om({s:e,u:t,go:n}){let[r,i]=x.useState(!e.trail.length),[a,o]=x.useState(-1),[s,c]=x.useState(-1),[l,u]=x.useState(!1),d=r?am:e.trail,f=d[a],p=d.filter((e,t)=>t!==a),m=[d,p].map(t=>El(t,e.policy,e.own)),h=Tl(d),g=Tl(p),_=m[0].filter(e=>!m[1].some(t=>e.id===t.id)).length,v=e=>{o(e),c(-1)};return W.jsxs(K8Split,{className:`socSplit`,children:[W.jsxs(`section`,{className:`panel socFlow`,children:[W.jsx(`h2`,{children:G(`Karar geçmişi|Decision history`)}),W.jsx(yd,{list:[`Kendi geçmişim|My decisions`,`Örnek geçmiş|Sample history`],value:+r,set:e=>{i(!!e),v(-1)},label:`Geçmiş|History`}),W.jsx(`p`,{children:G(`Bir karar seç. Bu kararın olmadığı bir kopyada aynı adayları yeniden sıralayacağız. Son 50 karar kullanılır.|Choose a decision. The copy omits it, then ranks the same candidates again. Up to 50 events are used.`)}),!d.length&&W.jsxs(`button`,{className:`accent`,onClick:()=>n(0),children:[G(`İlk klibini izle|Watch a clip`),W.jsx(F,{})]}),W.jsx(`div`,{className:`trailScroll`,children:d.map((e,t)=>{let n=gl[e.id];return W.jsxs(`button`,{className:`rankItem `+(a===t?`chosen`:``),onClick:()=>v(t),children:[W.jsx(`span`,{className:`rankN`,children:t+1}),W.jsx(pp,{clip:n}),W.jsxs(`span`,{className:`rankName`,children:[W.jsx(`b`,{children:G(n.title)}),W.jsx(`small`,{children:dp(e)})]}),W.jsx(`b`,{children:sp(wl(e))})]},t)})}),W.jsx(q,{icon:ss,children:`Bu deney kurgusaldır. Kararların bu tarayıcıdaki profilde tutulur. Paylaşımlı cihazda diğer kullanıcılar bunları görebilir. Gerçek adını kullanma.|This is a simulation. Decisions stay in this browser profile. Others using this device may see them. Use a nickname.`}),!r&&d.length>0&&W.jsxs(`button`,{className:`error`,onClick:()=>u(!0),children:[W.jsx(uc,{}),G(`Akış geçmişini temizle|Clear feed history`)]})]}),W.jsxs(`section`,{className:`panel socFlow`,children:[W.jsxs(`div`,{className:`line spread`,children:[W.jsx(`h3`,{children:G(`Bir karar eksik olsaydı…|Without one decision…`)}),W.jsx(`span`,{className:`tag`,children:G(_l[e.policy])})]}),f?W.jsxs(W.Fragment,{children:[W.jsxs(`div`,{className:`line`,children:[W.jsx(fp,{k:f.id%8}),W.jsxs(`b`,{children:[Math.round(h.scores[f.id%8]),` → `,Math.round(g.scores[f.id%8])]}),W.jsxs(`span`,{className:`push microTag`,children:[_,`/8 `,G(`kart değişti|cards replaced`)]})]}),m.map((e,t)=>W.jsxs(`div`,{className:`socFlow`,children:[W.jsx(`b`,{children:G(t?`Bu karar çıkarıldığında|With this decision removed`:`Tüm kararlarla|All decisions`)}),W.jsx(Sp,{rows:e})]},t)),W.jsx(_p,{before:h.scores,after:g.scores}),W.jsx(`h3`,{children:G(`İzleme süresi neyi kesin olarak gösterir?|What does watch time tell us for certain?`)}),[`Klibi sevdiğimi|That I liked the clip`,`Klibin ne kadarının oynatıldığını|How much of the clip played`,`Bu konuyu hep seçeceğimi|That I will always choose this topic`].map((e,n)=>W.jsx(`button`,{className:n===s?`chosen`:``,onClick:()=>{c(n),t({},`feedTrail`,n===1?5:null)},children:G(e)},n)),s>=0&&W.jsx(q,{type:s===1?`good`:`warn`,children:s===1?`Doğru. Dikkatin başka yerde de olabilirdi. İzlenme sinyali kesin bir tercih göstermez.|Correct. Attention might be elsewhere. Watch time is an ambiguous signal.`:`Kaydı okuyan sistemin neyi ölçebildiğini düşün.|Think about what can actually be measured.`})]}):W.jsxs(`div`,{className:`emptySocial`,children:[W.jsx(Tf,{size:145}),W.jsx(`p`,{children:G(`Bir karar satırına dokun, nasıl bir fark yarattığını gör.|Select one decision to see its effect.`)})]})]}),l&&W.jsxs(Sd,{title:`Geçmiş silinsin mi?|Clear history?`,close:()=>u(!1),children:[W.jsx(`p`,{children:G(`Bu profilin sosyal medya akışındaki tercihleri silinir. Görevler, notlar ve test puanları korunur.|This clears this profile’s feed preferences. Mission progress, notes and quiz scores stay intact.`)}),W.jsxs(`div`,{className:`line gapTop`,children:[W.jsx(`button`,{onClick:()=>u(!1),children:G(`Vazgeç|Cancel`)}),W.jsx(`button`,{className:`error`,onClick:function(){t({trail:[],total:0,events:e.events.filter(e=>e.code!==`feedAction`)}),i(!0),v(-1),u(!1)},children:G(`Geçmişi sil|Clear history`)})]})]})]})}function sm({s:e,u:t,k:n,go:r,openJournal:i}){let a=[bp,Cp,em,rm,im,om][n];return W.jsxs(`div`,{className:`social socFlow`,children:[W.jsx(`div`,{className:`modeNav socialModes`,role:`group`,"aria-label":G(`Sosyal medya deneyleri|Social experiments`),children:af[3].map((t,i)=>{let a=rp[i];return W.jsxs(`button`,{"aria-pressed":i===n,onClick:()=>r(i),children:[W.jsx(a,{}),G(t),gf(e,i)&&W.jsx(H,{className:`markOk`})]},i)})}),W.jsx(a,{s:e,u:t,go:r},n),W.jsxs(`div`,{className:`line panel socialFooter`,children:[W.jsx(`span`,{className:`socLogo`,children:W.jsx(ss,{})}),W.jsx(`small`,{className:`growFlex`,children:G(`Öğretici öneri simülasyonu (gerçek platformların gizli algoritması değildir). İzleme süresi tek başına kesin niyet göstermez.|Educational ranking simulator (not a real platform’s secret algorithm). Watch time alone is an ambiguous signal.`)}),W.jsxs(`button`,{onClick:i,children:[W.jsx(z,{}),G(`Gözlem yaz|Record an observation`)]}),gf(e,n)&&n<5&&W.jsxs(`button`,{className:`accent`,onClick:()=>r(n+1),children:[G(af[3][n+1]),W.jsx(F,{})]})]})]})}var cm=o((e=>{function t(e,t){var n=e.length;for(e.push(t);0<n;){var r=n-1>>>1,a=e[r];if(0<i(a,t))e[r]=t,e[n]=a,n=r;else break}}function n(e){return e.length===0?null:e[0]}function r(e){if(e.length===0)return null;var t=e[0],n=e.pop();if(n!==t){e[0]=n;for(var r=0,a=e.length,o=a>>>1;r<o;){var s=2*(r+1)-1,c=e[s],l=s+1,u=e[l];if(0>i(c,n))l<a&&0>i(u,c)?(e[r]=u,e[l]=n,r=l):(e[r]=c,e[s]=n,r=s);else if(l<a&&0>i(u,n))e[r]=u,e[l]=n,r=l;else break}}return t}function i(e,t){var n=e.sortIndex-t.sortIndex;return n===0?e.id-t.id:n}if(e.unstable_now=void 0,typeof performance==`object`&&typeof performance.now==`function`){var a=performance;e.unstable_now=function(){return a.now()}}else{var o=Date,s=o.now();e.unstable_now=function(){return o.now()-s}}var c=[],l=[],u=1,d=null,f=3,p=!1,m=!1,h=!1,g=!1,_=typeof setTimeout==`function`?setTimeout:null,v=typeof clearTimeout==`function`?clearTimeout:null,y=typeof setImmediate<`u`?setImmediate:null;function b(e){for(var i=n(l);i!==null;){if(i.callback===null)r(l);else if(i.startTime<=e)r(l),i.sortIndex=i.expirationTime,t(c,i);else break;i=n(l)}}function x(e){if(h=!1,b(e),!m){if(n(c)!==null)m=!0,S||(S=!0,O());else{var t=n(l);t!==null&&j(x,t.startTime-e)}}}var S=!1,C=-1,w=5,T=-1;function E(){return g?!0:!(e.unstable_now()-T<w)}function D(){if(g=!1,S){var t=e.unstable_now();T=t;var i=!0;try{e:{m=!1,h&&(h=!1,v(C),C=-1),p=!0;var a=f;try{t:{for(b(t),d=n(c);d!==null&&!(d.expirationTime>t&&E());){var o=d.callback;if(typeof o==`function`){d.callback=null,f=d.priorityLevel;var s=o(d.expirationTime<=t);if(t=e.unstable_now(),typeof s==`function`){d.callback=s,b(t),i=!0;break t}d===n(c)&&r(c),b(t)}else r(c);d=n(c)}if(d!==null)i=!0;else{var u=n(l);u!==null&&j(x,u.startTime-t),i=!1}}break e}finally{d=null,f=a,p=!1}i=void 0}}finally{i?O():S=!1}}}var O;if(typeof y==`function`)O=function(){y(D)};else if(typeof MessageChannel<`u`){var k=new MessageChannel,A=k.port2;k.port1.onmessage=D,O=function(){A.postMessage(null)}}else O=function(){_(D,0)};function j(t,n){C=_(function(){t(e.unstable_now())},n)}e.unstable_IdlePriority=5,e.unstable_ImmediatePriority=1,e.unstable_LowPriority=4,e.unstable_NormalPriority=3,e.unstable_Profiling=null,e.unstable_UserBlockingPriority=2,e.unstable_cancelCallback=function(e){e.callback=null},e.unstable_forceFrameRate=function(e){0>e||125<e?console.error(`forceFrameRate takes a positive int between 0 and 125, forcing frame rates higher than 125 fps is not supported`):w=0<e?Math.floor(1e3/e):5},e.unstable_getCurrentPriorityLevel=function(){return f},e.unstable_next=function(e){switch(f){case 1:case 2:case 3:var t=3;break;default:t=f}var n=f;f=t;try{return e()}finally{f=n}},e.unstable_requestPaint=function(){g=!0},e.unstable_runWithPriority=function(e,t){switch(e){case 1:case 2:case 3:case 4:case 5:break;default:e=3}var n=f;f=e;try{return t()}finally{f=n}},e.unstable_scheduleCallback=function(r,i,a){var o=e.unstable_now();switch(typeof a==`object`&&a?(a=a.delay,a=typeof a==`number`&&0<a?o+a:o):a=o,r){case 1:var s=-1;break;case 2:s=250;break;case 5:s=0x3fffffff;break;case 4:s=1e4;break;default:s=5e3}return s=a+s,r={id:u++,callback:i,priorityLevel:r,startTime:a,expirationTime:s,sortIndex:-1},a>o?(r.sortIndex=a,t(l,r),n(c)===null&&r===n(l)&&(h?(v(C),C=-1):h=!0,j(x,a-o))):(r.sortIndex=s,t(c,r),m||p||(m=!0,S||(S=!0,O()))),r},e.unstable_shouldYield=E,e.unstable_wrapCallback=function(e){var t=f;return function(){var n=f;f=t;try{return e.apply(this,arguments)}finally{f=n}}}})),lm=o(((e,t)=>{t.exports=cm()})),um=o((e=>{var t=u();function n(e){var t=`https://react.dev/errors/`+e;if(1<arguments.length){t+=`?args[]=`+encodeURIComponent(arguments[1]);for(var n=2;n<arguments.length;n++)t+=`&args[]=`+encodeURIComponent(arguments[n])}return`Minified React error #`+e+`; visit `+t+` for the full message or use the non-minified dev environment for full errors and additional helpful warnings.`}function r(){}var i={d:{f:r,r:function(){throw Error(n(522))},D:r,C:r,L:r,m:r,X:r,S:r,M:r},p:0,findDOMNode:null},a=Symbol.for(`react.portal`),o=Symbol.for(`react.recoverable`),s=Symbol.for(`react.optimistic_key`),c=t.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;function l(e,t){if(e===`font`)return``;if(typeof t==`string`)return t===`use-credentials`?t:``}e.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE=i,e.browser=function(e){return{$$typeof:o,_reason:e}},e.createPortal=function(e,t){var r=2<arguments.length&&arguments[2]!==void 0?arguments[2]:null;if(!t||t.nodeType!==1&&t.nodeType!==9&&t.nodeType!==11)throw Error(n(299));return function(e,t,n){var r=3<arguments.length&&arguments[3]!==void 0?arguments[3]:null;return{$$typeof:a,key:r==null?null:r===s?s:``+r,children:e,containerInfo:t,implementation:n}}(e,t,null,r)},e.flushSync=function(e){var t=c.T,n=i.p;try{if(c.T=null,i.p=2,e)return e()}finally{c.T=t,i.p=n,i.d.f()}},e.preconnect=function(e,t){typeof e==`string`&&(t?(t=t.crossOrigin,t=typeof t==`string`?t===`use-credentials`?t:``:void 0):t=null,i.d.C(e,t))},e.prefetchDNS=function(e){typeof e==`string`&&i.d.D(e)},e.preinit=function(e,t){if(typeof e==`string`&&t&&typeof t.as==`string`){var n=t.as,r=l(n,t.crossOrigin),a=typeof t.integrity==`string`?t.integrity:void 0,o=typeof t.fetchPriority==`string`?t.fetchPriority:void 0;n===`style`?i.d.S(e,typeof t.precedence==`string`?t.precedence:void 0,{crossOrigin:r,integrity:a,fetchPriority:o}):n===`script`&&i.d.X(e,{crossOrigin:r,integrity:a,fetchPriority:o,nonce:typeof t.nonce==`string`?t.nonce:void 0})}},e.preinitModule=function(e,t){if(typeof e==`string`){if(typeof t==`object`&&t){if(t.as==null||t.as===`script`){var n=l(t.as,t.crossOrigin);i.d.M(e,{crossOrigin:n,integrity:typeof t.integrity==`string`?t.integrity:void 0,nonce:typeof t.nonce==`string`?t.nonce:void 0,fetchPriority:typeof t.fetchPriority==`string`?t.fetchPriority:void 0})}}else t??i.d.M(e)}},e.preload=function(e,t){if(typeof e==`string`&&typeof t==`object`&&t&&typeof t.as==`string`){var n=t.as,r=l(n,t.crossOrigin);i.d.L(e,n,{crossOrigin:r,integrity:typeof t.integrity==`string`?t.integrity:void 0,nonce:typeof t.nonce==`string`?t.nonce:void 0,type:typeof t.type==`string`?t.type:void 0,fetchPriority:typeof t.fetchPriority==`string`?t.fetchPriority:void 0,referrerPolicy:typeof t.referrerPolicy==`string`?t.referrerPolicy:void 0,imageSrcSet:typeof t.imageSrcSet==`string`?t.imageSrcSet:void 0,imageSizes:typeof t.imageSizes==`string`?t.imageSizes:void 0,media:typeof t.media==`string`?t.media:void 0})}},e.preloadModule=function(e,t){if(typeof e==`string`){if(t){var n=l(t.as,t.crossOrigin);i.d.m(e,{as:typeof t.as==`string`&&t.as!==`script`?t.as:void 0,crossOrigin:n,integrity:typeof t.integrity==`string`?t.integrity:void 0,nonce:typeof t.nonce==`string`?t.nonce:void 0,fetchPriority:typeof t.fetchPriority==`string`?t.fetchPriority:void 0})}else i.d.m(e)}},e.requestFormReset=function(e){i.d.r(e)},e.unstable_batchedUpdates=function(e,t){return e(t)},e.useFormState=function(e,t,n){return c.H.useFormState(e,t,n)},e.useFormStatus=function(){return c.H.useHostTransitionStatus()},e.version=`19.3.1`})),dm=o(((e,t)=>{function n(){if(typeof __REACT_DEVTOOLS_GLOBAL_HOOK__<`u`&&typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE==`function`)try{__REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE(n)}catch(e){console.error(e)}}n(),t.exports=um()})),fm=o((e=>{var t=lm(),n=u(),r=dm();function i(e){var t=`https://react.dev/errors/`+e;if(1<arguments.length){t+=`?args[]=`+encodeURIComponent(arguments[1]);for(var n=2;n<arguments.length;n++)t+=`&args[]=`+encodeURIComponent(arguments[n])}return`Minified React error #`+e+`; visit `+t+` for the full message or use the non-minified dev environment for full errors and additional helpful warnings.`}function a(e){for(var t=e,n=t;n&&!n.alternate;)(t=n).flags&4098&&(e=t.return),n=t.return;for(;t.return;)t=t.return;return t.tag===3?e:null}function o(e){if(e.tag===13){var t=e.memoizedState;if(t===null&&(e=e.alternate)!==null&&(t=e.memoizedState),t!==null)return t.dehydrated}return null}function s(e){if(e.tag===31){var t=e.memoizedState;if(t===null&&(e=e.alternate)!==null&&(t=e.memoizedState),t!==null)return t.dehydrated}return null}function c(e){if(a(e)!==e)throw Error(i(188))}function l(e){var t=e.alternate;if(!t){if((t=a(e))===null)throw Error(i(188));return t===e?e:null}for(var n=e,r=t;;){var o=n.return;if(o===null)break;var s=o.alternate;if(s===null){if((r=o.return)!==null){n=r;continue}break}if(o.child===s.child){for(s=o.child;s;){if(s===n)return c(o),e;if(s===r)return c(o),t;s=s.sibling}throw Error(i(188))}if(n.return!==r.return)n=o,r=s;else{for(var l=!1,u=o.child;u;){if(u===n){l=!0,n=o,r=s;break}if(u===r){l=!0,r=o,n=s;break}u=u.sibling}if(!l){for(u=s.child;u;){if(u===n){l=!0,n=s,r=o;break}if(u===r){l=!0,r=s,n=o;break}u=u.sibling}if(!l)throw Error(i(189))}}if(n.alternate!==r)throw Error(i(190))}if(n.tag!==3)throw Error(i(188));return n.stateNode.current===n?e:t}function d(e){var t=e.tag;if(t===5||t===26||t===27||t===6)return e;for(e=e.child;e!==null;){if((t=d(e))!==null)return t;e=e.sibling}return null}function f(e,t,n,r,i,a){for(;e!==null;){if((e.tag===5||e.tag===27||e.tag===6)&&n(e,r,i,a)||(e.tag!==22||e.memoizedState===null)&&(t||e.tag!==5&&e.tag!==27)&&f(e.child,t,n,r,i,a))return!0;e=e.sibling}return!1}function p(e){for(e=e.return;e!==null;){if(e.tag===3||e.tag===5||e.tag===27)return e;e=e.return}return null}function m(e){var t=!1;for(e=e.return;e!==null&&(e.tag===4&&(t=!0),e.tag!==3&&e.tag!==5&&e.tag!==27);)e=e.return;return t}function h(e){var t=[null,null],n=p(e);return n===null||g(t,e,n.child,{foundSelf:!1}),t}function g(e,t,n,r){for(;n!==null;){if(n===t)r.foundSelf=!0;else if(n.tag===5||n.tag===27||n.tag===6){if(r.foundSelf)return e[1]=n,!0;e[0]=n}else if((n.tag!==22||n.memoizedState===null)&&g(e,t,n.child,r))return!0;n=n.sibling}return!1}function _(e){switch(e.tag){case 5:case 27:case 6:return e.stateNode;case 3:return e.stateNode.containerInfo;default:throw Error(i(559))}}var v=null,y=null;function b(e,t,n){return e===n||e===t&&(v=e,!0)}function x(e,t,n){return e===n?(y=e,!1):e===t&&(y!==null&&(v=e),!0)}function S(e){if(e===null)return null;do e=e===null?null:e.return;while(e&&e.tag!==5&&e.tag!==27&&e.tag!==3);return e||null}function C(e,t,n){for(var r=0,i=e;i;i=n(i))r++;i=0;for(var a=t;a;a=n(a))i++;for(;0<r-i;)e=n(e),r--;for(;0<i-r;)t=n(t),i--;for(;r--;){if(e===t||t!==null&&e===t.alternate)return e;e=n(e),t=n(t)}return null}var w=Object.assign,T=Symbol.for(`react.element`),E=Symbol.for(`react.transitional.element`),D=Symbol.for(`react.portal`),O=Symbol.for(`react.fragment`),k=Symbol.for(`react.strict_mode`),A=Symbol.for(`react.profiler`),j=Symbol.for(`react.consumer`),M=Symbol.for(`react.context`),N=Symbol.for(`react.forward_ref`),P=Symbol.for(`react.suspense`),F=Symbol.for(`react.suspense_list`),I=Symbol.for(`react.memo`),L=Symbol.for(`react.lazy`),ee=Symbol.for(`react.activity`),te=Symbol.for(`react.legacy_hidden`),ne=Symbol.for(`react.memo_cache_sentinel`),re=Symbol.for(`react.view_transition`),ie=Symbol.for(`react.recoverable`),ae=Symbol.iterator;function oe(e){return typeof e!=`object`||!e?null:typeof(e=ae&&e[ae]||e[`@@iterator`])==`function`?e:null}var se=Symbol.for(`react.client.reference`);function ce(e){if(e==null)return null;if(typeof e==`function`)return e.$$typeof===se?null:e.displayName||e.name||null;if(typeof e==`string`)return e;switch(e){case O:return`Fragment`;case A:return`Profiler`;case k:return`StrictMode`;case P:return`Suspense`;case F:return`SuspenseList`;case ee:return`Activity`;case re:return`ViewTransition`}if(typeof e==`object`)switch(e.$$typeof){case D:return`Portal`;case M:return e.displayName||`Context`;case j:return(e._context.displayName||`Context`)+`.Consumer`;case N:var t=e.render;return e=e.displayName,e||=(e=t.displayName||t.name||``)===``?`ForwardRef`:`ForwardRef(`+e+`)`;case I:return(t=e.displayName||null)===null?ce(e.type)||`Memo`:t;case L:t=e._payload,e=e._init;try{return ce(e(t))}catch{}}return null}var le=Array.isArray,R=n.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE,z=r.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE,ue={pending:!1,data:null,method:null,action:null},de=[],fe=-1;function pe(e){return{current:e}}function me(e){0>fe||(e.current=de[fe],de[fe]=null,fe--)}function he(e,t){fe++,de[fe]=e.current,e.current=t}var ge=pe(null),_e=pe(null),ve=pe(null),B=pe(null);function ye(e,t){switch(he(ve,t),he(_e,e),he(ge,null),t.nodeType){case 9:case 11:e=(e=t.documentElement)&&(e=e.namespaceURI)?ab(e):0;break;default:if(e=t.tagName,t=t.namespaceURI)t=ab(t),e=ob(t,e);else switch(e){case`svg`:e=1;break;case`math`:e=2;break;default:e=0}}me(ge),he(ge,e)}function be(){me(ge),me(_e),me(ve)}function xe(e){var t=e.memoizedState;t!==null&&(_5._currentValue=t.memoizedState,he(B,e)),t=ge.current;var n=ob(t,e.type);t!==n&&(he(_e,e),he(ge,n))}function V(e){_e.current===e&&(me(ge),me(_e)),B.current===e&&(me(B),_5._currentValue=ue)}var Se,Ce;function we(e){if(Se===void 0)try{throw Error()}catch(e){var t=e.stack.trim().match(/\n( *(at )?)/);Se=t&&t[1]||``,Ce=-1<e.stack.indexOf(`
+function xp({k:e,set:t}){return W.jsx(`div`,{className:`chooseTopics`,children:fl.map((n,r)=>{let i=np[r];return W.jsxs(`button`,{className:e===r?`active`:``,style:cp(r),"aria-pressed":e===r,onClick:()=>t(r),children:[W.jsx(i,{}),G(n)]},r)})})}function Sp({ rows: e }) {
+  return W.jsx("div", {
+    className: "tinyQueue socLabeledQueue",
+    children: e.map(item =>
+      W.jsxs(
+        "span",
+        {
+          style: cp(item.topic),
+          title: ap(item.id) + " · " + G(item.title) + " · " + G(fl[item.topic]),
+          children: [
+            W.jsx(pp, { clip: item }),
+            W.jsxs("span", {
+              className: "tinyTopic",
+              children: [W.jsx("i", { "aria-hidden": "true" }), G(fl[item.topic])]
+            })
+          ]
+        },
+        item.id
+      )
+    )
+  });
+}
+
+function Cp({ s: e, u: t }) {
+  let [n, r] = x.useState(0);
+  let [i, a] = x.useState([20, 90]);
+  let [o, s] = x.useState(!1);
+  let [c, l] = x.useState(!1);
+  let [u, d] = x.useState(-1);
+  let [f, p] = x.useState(!1);
+  let m = gl[n];
+
+  function g() {
+    p(!1);
+    d(-1);
+  }
+
+  let _ = i.map(pct => {
+    let rec = { id: n, watched: pct / 100, like: o, save: c };
+    return { score: Tl([rec]).scores[n], parts: Cl(rec), rows: tu([rec], 0) };
+  });
+  let h = _[0].score === _[1].score ? 2 : _[0].score > _[1].score ? 0 : 1;
+  let scoreDiff = Math.abs(_[0].score - _[1].score);
+  let higherViewer = _[0].score === _[1].score ? null : _[0].score > _[1].score ? "A" : "B";
+
+  return W.jsx("div", {
+    className: "socFlow",
+    children: W.jsxs("section", {
+      className: "panel socFlow",
+      children: [
+        W.jsxs("div", {
+          className: "line spread",
+          children: [W.jsx("h2", { children: G("Aynı klip, yalnız izleme süresi farklı|Same clip, only watch time differs") }), W.jsx(hp, {})]
+        }),
+        W.jsx(xp, {
+          k: n,
+          set: val => {
+            r(val);
+            g();
+          }
+        }),
+        W.jsxs("div", {
+          className: "line experimentControl",
+          children: [
+            W.jsx(pp, { clip: m }),
+            W.jsxs("div", {
+              className: "growFlex",
+              children: [
+                W.jsxs("b", { children: [G(m.title), " · ", m.seconds, " s"] }),
+                W.jsx("small", {
+                  children: G(
+                    "İki sanal izleyici de 40 puanla başlar ve aynı klibi görür. Yalnızca izleme süresini değiştir. Bu deney kişisel akışını değiştirmez.|Both virtual viewers start at 40 points on the same clip. Change only watch time. Your personal feed is unaffected."
+                  )
+                })
+              ]
+            })
+          ]
+        }),
+        W.jsx("div", {
+          className: "two",
+          children: _.map((viewer, idx) =>
+            W.jsxs(
+              "div",
+              {
+                className: "socTrial socFlow " + (idx ? "violetTrial" : ""),
+                children: [
+                  W.jsxs("div", {
+                    className: "line spread",
+                    children: [
+                      W.jsxs("h3", { children: [idx ? "B" : "A", " · ", G("İzleyici|Viewer")] }),
+                      W.jsxs("b", { children: [op((i[idx] * m.seconds) / 100), " s"] })
+                    ]
+                  }),
+                  W.jsx(bd, {
+                    label: idx ? "B · İzlenen oran|B · Watched" : "A · İzlenen oran|A · Watched",
+                    value: i[idx],
+                    min: 0,
+                    max: 100,
+                    step: 5,
+                    set: val => {
+                      a(i.map((cur, pos) => (pos === idx ? val : cur)));
+                      g();
+                    },
+                    format: val => K(val / 100)
+                  }),
+                  f
+                    ? W.jsxs(W.Fragment, {
+                        children: [
+                          W.jsxs("div", {
+                            className: "bigScore",
+                            children: [W.jsx("span", { children: G("İlgi puanı|Interest score") }), W.jsx("b", { children: viewer.score })]
+                          }),
+                          W.jsxs("small", { children: ["40 ", sp(viewer.parts.watched), " ", o ? "+18 " : "", c ? "+24 " : "", "→ ", viewer.score, " / 100"] }),
+                          W.jsx(Sp, { rows: viewer.rows }),
+                          W.jsxs("small", { children: [G("İlk öneri|Top pick"), " · ", G(viewer.rows[0].title)] })
+                        ]
+                      })
+                    : W.jsx("small", { children: G("Önce tahmin et. Sonucu ve puan farkını görmek için deneyi çalıştır.|Predict first. Run the experiment to reveal the scores and difference.") })
+                ]
+              },
+              idx
+            )
+          )
+        }),
+        W.jsxs("details", {
+          className: "socAdvanced",
+          children: [
+            W.jsx("summary", { children: G("İsteğe bağlı ortak işaretler (iki izleyiciye de uygulanır)|Optional shared signals (applied to both viewers)") }),
+            W.jsxs("div", {
+              className: "line",
+              children: [
+                W.jsxs("button", {
+                  type: "button",
+                  className: o ? "chosen" : "",
+                  "aria-pressed": o,
+                  onClick: () => {
+                    s(!o);
+                    g();
+                  },
+                  children: [W.jsx(wr, {}), G("Beğeni|Like")]
+                }),
+                W.jsxs("button", {
+                  type: "button",
+                  className: c ? "chosen" : "",
+                  "aria-pressed": c,
+                  onClick: () => {
+                    l(!c);
+                    g();
+                  },
+                  children: [W.jsx(pe, {}), G("Kayıt|Save")]
+                })
+              ]
+            })
+          ]
+        }),
+        W.jsx("h3", { children: G("Hangi izleyicinin konuya ilgisi daha yüksek çıkar?|Who will have the higher estimated interest?") }),
+        W.jsxs("div", {
+          className: "line",
+          children: [
+            ["A", "B", "Eşit|Equal"].map((lbl, idx) =>
+              W.jsx(
+                "button",
+                {
+                  type: "button",
+                  className: u === idx ? "chosen" : "",
+                  onClick: () => {
+                    d(idx);
+                    p(!1);
+                  },
+                  children: G(lbl)
+                },
+                idx
+              )
+            ),
+            W.jsxs("button", {
+              type: "button",
+              className: "accent push",
+              disabled: u === -1 || i[0] === i[1],
+              onClick: function () {
+                p(!0);
+                t({ watchTrial: { times: i, k: n, like: o, save: c, results: _.map(v => v.score), diff: scoreDiff } }, "feedWatch", u === h ? 1 : null, i.join(" / "));
+              },
+              children: [W.jsx(or, {}), G("Deneyi çalıştır|Run experiment")]
+            })
+          ]
+        }),
+        i[0] === i[1] && W.jsx("small", { children: G("Farklı iki izleme süresi ayarla.|Set two different watch times.") }),
+        f &&
+          W.jsxs("div", {
+            className: "socDiffBar",
+            role: "status",
+            children: [
+              W.jsx("strong", {
+                children:
+                  scoreDiff === 0
+                    ? G("Puan farkı: 0 puan (A ve B eşit)|Score difference: 0 points (A and B equal)")
+                    : G(
+                        "Puan farkı: " + scoreDiff + " puan (" + higherViewer + " +" + scoreDiff + " daha yüksek)|Score difference: " + scoreDiff + " points (" + higherViewer + " +" + scoreDiff + " higher)"
+                      )
+              }),
+              W.jsxs("small", {
+                children: ["A: ", _[0].score, " (", sp(_[0].parts.watched), ") · B: ", _[1].score, " (", sp(_[1].parts.watched), ")"]
+              })
+            ]
+          }),
+        f &&
+          W.jsxs(q, {
+            type: h === u ? "good" : "warn",
+            children: [
+              W.jsx("b", { children: G(u === h ? "Tahminin doğru. |Correct prediction. " : "Puan farkına bak ve yeniden dene. |Check the score difference and try again. ") }),
+              G(
+                "Uzun izleme kesin beğeni değildir. Örneğin izleyici videoyu açık bırakıp ekrandan uzaklaşmış, anlamadığı bir yere takılmış ya da şaşırdığı için izlemiş olabilir.|Watching longer does not prove liking. For example, the viewer may have walked away while it played, paused to figure something out, or stayed out of surprise."
+              )
+            ]
+          })
+      ]
+    })
+  });
+}
+
+function wp({ rows: e }) {
+  let t = nu(e);
+  return W.jsxs("div", {
+    className: "socMixWrap",
+    children: [
+      W.jsx("div", {
+        className: "mixBar",
+        "aria-label": G("Konuların dağılımı|Topic mix"),
+        children: t.mix.map((count, idx) =>
+          count
+            ? W.jsx("i", { title: G(fl[idx]) + " " + count, style: { background: pl[idx], flex: count }, children: count }, idx)
+            : null
+        )
+      }),
+      W.jsx("div", {
+        className: "socTopicLegend",
+        children: t.mix.map((count, idx) =>
+          count
+            ? W.jsxs(
+                "span",
+                {
+                  className: "socLegendChip",
+                  style: cp(idx),
+                  children: [W.jsx("i", { "aria-hidden": "true" }), G(fl[idx]), " ", W.jsx("b", { children: count })]
+                },
+                idx
+              )
+            : null
+        )
+      })
+    ]
+  });
+}
+
+function Tp({ z: e, name: t, k: n, kind: r, previous: i }) {
+  let { rows: a, metrics: o } = e;
+  return W.jsxs("div", {
+    className: "socFlow bubbleSide " + (r ? "second" : ""),
+    children: [
+      W.jsxs("div", {
+        className: "line spread",
+        children: [W.jsx("h3", { children: t }), W.jsxs("span", { className: "tag", children: [o.variety, "/8 ", G("farklı konu|distinct topics")] })]
+      }),
+      W.jsxs("div", {
+        className: "watchTrace",
+        children: [
+          i
+            ? W.jsxs(W.Fragment, {
+                children: [
+                  W.jsx(pp, { clip: gl[i.id] }),
+                  W.jsxs("div", {
+                    children: [W.jsx("b", { children: G(gl[i.id].title) }), W.jsx("small", { children: dp(i) })]
+                  })
+                ]
+              })
+            : W.jsx("div", { children: G("İlk seçimden önce|Before the first choice") }),
+          W.jsxs("span", { children: [G(fl[n]), " · ", Math.round(e.interest)] })
+        ]
+      }),
+      W.jsx("div", {
+        className: "bubbleDiagram",
+        children: W.jsxs("svg", {
+          role: "img",
+          viewBox: "0 0 384 202",
+          "aria-label": G("Sekiz önerinin konu balonları|Topic bubbles of eight recommendations"),
+          children: [
+            W.jsx("defs", {
+              children: W.jsxs("linearGradient", {
+                id: "cloud" + r,
+                x1: "0",
+                y1: "0",
+                x2: "1",
+                y2: "1",
+                children: [W.jsx("stop", { stopColor: r ? "#1d6d84" : "#5b285d" }), W.jsx("stop", { offset: "1", stopColor: "#0b1a36" })]
+              })
+            }),
+            W.jsx("rect", { width: "384", height: "202", rx: "16", fill: "url(#cloud" + r + ")" }),
+            [37, 63, 86].map(rad => W.jsx("circle", { cx: "192", cy: "101", r: rad, stroke: "#fff3", fill: "none", strokeDasharray: "3 5" }, rad)),
+            a.map((item, idx) => {
+              let ang = (2 * Math.PI * idx) / 8 + 0.39;
+              return W.jsx(
+                "g",
+                {
+                  children: W.jsx("path", {
+                    d: "M192,101L" + (192 + 138 * Math.cos(ang)) + "," + (101 + 73 * Math.sin(ang)),
+                    fill: "none",
+                    stroke: pl[item.topic],
+                    strokeWidth: item.topic === n ? 3 : 1.4,
+                    strokeOpacity: ".85"
+                  })
+                },
+                idx
+              );
+            }),
+            W.jsx("circle", { cx: "192", cy: "101", r: "36", fill: "#0f1537", stroke: pl[n], strokeWidth: "4" }),
+            W.jsxs("text", { x: "192", y: "102", textAnchor: "middle", fontSize: "19", fill: "white", fontWeight: "800", children: [o.mix[n], "/8"] }),
+            W.jsx("text", { x: "192", y: "116", textAnchor: "middle", fontSize: "10", fill: "#dcf6ff", children: G(fl[n]) }),
+            a.map((item, idx) => {
+              let ang = (2 * Math.PI * idx) / 8 + 0.39;
+              let Icon = np[item.topic];
+              return W.jsxs(
+                "g",
+                {
+                  transform: "translate(" + (192 + 138 * Math.cos(ang)) + " " + (101 + 73 * Math.sin(ang)) + ")",
+                  children: [
+                    W.jsx("title", { children: G(item.title) + " · " + G(fl[item.topic]) }),
+                    W.jsx("circle", { r: "22", fill: pl[item.topic], stroke: "#ffffff96", strokeWidth: "1.5" }),
+                    W.jsx(Icon, { x: "-11", y: "-11", width: "22", height: "22", color: "white" })
+                  ]
+                },
+                idx
+              );
+            })
+          ]
+        })
+      }),
+      W.jsx(Sp, { rows: a }),
+      W.jsx(wp, { rows: a }),
+      W.jsx("small", { className: "socShareLine", children: socTopShareText(a, o) })
+    ]
+  });
+}
+function Ep({series:e,step:t,own:n}){let[r,i]=x.useState(0),[a,o]=x.useState(2),s=e.slice(0,t).map(e=>e.act),c=gl.filter(e=>e.id!==s.at(-1).id),l=e[t],u=El(s,4,r===2?n:r===1?{...yl,weights:[...yl.weights.slice(0,4),a*10]}:{...yl,cap:a},8,c),d=nu(u);return W.jsxs(`div`,{className:`socFlow rescue`,children:[W.jsxs(`div`,{className:`line spread`,children:[W.jsxs(`h3`,{children:[W.jsx(ys,{}),G(`Balonu kırabilir misin?|Can you break the bubble?`)]}),W.jsxs(`span`,{className:`tag`,children:[G(`Konu sayısı|Topics`),` · `,l.metrics.variety,` → `,d.variety]})]}),W.jsx(`p`,{children:G(`Sana özel akışın geçmişini ve adaylarını dondurduk. Tek bir kuralı değiştirip ilk sekize kaç farklı konu getirebilirsin?|The For you history and candidate pool are frozen. How many topics can you bring into the top eight by changing one rule?`)}),W.jsx(yd,{value:r,set:e=>{i(e),o(e===1?5:2)},label:`Müdahale|Intervention`,list:[`Konu sınırı|Topic cap`,`Çeşitlilik|Variety`,`Benim kuralım|My rules`]}),r===2?W.jsx(`small`,{children:G(`Algoritmam ekranında akışına uyguladığın son ayarlar kullanılır. Henüz bir değişiklik yapmadıysan başlangıç kuralı geçerlidir.|Uses the last rule applied in My rules, or the default if you have not applied a change yet.`)}):W.jsx(bd,{label:r?`Çeşitlilik ağırlığı|Variety weight`:`Konu başına en fazla|Maximum per topic`,value:a,min:+!r,max:r?10:8,set:o,format:e=>r?e*10:e}),W.jsx(`div`,{className:`two`,children:[l.rows,u].map((e,t)=>W.jsxs(`div`,{className:`socFlow`,children:[W.jsxs(`b`,{children:[G(t?`Müdahaleden sonra|After the change`:`Sana özel|For you`),` · `,G(`En büyük pay|Top share`),` `,K(nu(e).share,1)]}),W.jsx(Sp,{rows:e}),W.jsx(wp,{rows:e})]},t))}),W.jsx(`small`,{children:G(d.variety>=6?`En az altı konuya ulaştın. İlk klibin değişip değişmediğine bak. Çeşitlilik artarken ilgi korunabilir mi?|You reached six topics or more. Did the first clip change? Can you keep relevance while increasing variety?`:`Hedef altı farklı konu. Konu sınırını düşürmeyi veya çeşitlilik ağırlığını artırmayı dene.|Aim for six distinct topics. Try a smaller cap or more variety.`)})]})}function em({ s: e, u: t }) {
+  let [n, r] = x.useState(0);
+  let [i, a] = x.useState(0);
+  let [o, s] = x.useState(!1);
+  let [stopAt, setStopAt] = x.useState(6);
+  let [c, l] = x.useState(-1);
+  let [u, d] = x.useState(!1);
+  let f = x.useMemo(() => [0, 3].map(pol => au(n, 12, pol)), [n]);
+  let p = u ? [...f].reverse() : f;
+
+  x.useEffect(() => {
+    if (!o) return;
+    if (i >= stopAt || i >= 12) {
+      s(!1);
+      return;
+    }
+    let timer = setTimeout(() => {
+      document.querySelector("dialog[open]") || document.hidden ? s(!1) : a(cur => cur + 1);
+    }, 420);
+    return () => clearTimeout(timer);
+  }, [o, i, stopAt]);
+
+  let m = p.map(series => series[i].metrics.variety);
+  let h = socCompareVariety(m[0], m[1]);
+  let r6Counts = p.map(series => series[6].metrics.variety);
+
+  function togglePlayRounds() {
+    if (o) {
+      s(!1);
+      return;
+    }
+    l(-1);
+    if (i >= 12) {
+      a(0);
+      setStopAt(6);
+      s(!0);
+    } else if (i < 6) {
+      setStopAt(6);
+      s(!0);
+    } else {
+      setStopAt(12);
+      s(!0);
+    }
+  }
+
+  return W.jsxs(K8Bubble,{className:`panel socFlow`,children:[W.jsxs(`div`,{className:`line spread`,children:[W.jsx(`h2`,{children:G(`Bir filtre balonu nasıl oluşur?|How does a filter bubble form?`)}),W.jsxs(Cd,{label:`Ölçümler|Metrics`,children:[W.jsx(`p`,{children:G(`Her kolda aynı sanal izleyici davranışı kullanılır. İlk seçtiği videonun %56’sını izler. Sonra ilk öneride sevdiği konunun %64’ünü izler ve her dört turda bir beğenir. Diğer konuları %25’te geçer. Son klip bir tur dinlenir.|Both virtual viewers use one policy. They watch 56% of the seed clip. Next, they watch 64% of a favourite top pick, liking it every fourth turn, or skip other topics at 25%. The last clip rests for one turn.`)}),W.jsx(`p`,{children:G(`Çeşitlilik, ilk sekiz karttaki farklı konu sayısı ve dağılımla incelenir. Bu sanal deney kişisel akışını değiştirmez.|Variety is examined through distinct topics in the top eight cards. This virtual experiment does not change your personal feed.`)})]})]}),W.jsx(`p`,{children:G(`Sanal izleyicinin sevdiği konuyu seç. İlk turda iki izleyici de seçtiğin konuda aynı klibi açar. Sonraki turlarda ilk öneriye tepki verirler. Bu sanal deney kişisel akışını değiştirmez.|Choose the virtual viewer’s favourite topic. Both start with the same clip in that topic, then react to the first recommendation. Your personal feed is unaffected.`)}),W.jsx(xp,{k:n,set:val=>{s(!1),a(0),setStopAt(6),r(val),l(-1),d(!!(val%2))}}),W.jsx(`div`,{className:`two`,children:p.map((series,idx)=>W.jsx(Tp,{z:series[i],previous:i?series[i-1].act:null,k:n,kind:idx,name:(idx?`B`:`A`)+` · `+G(_l[(+u^idx)*3])},idx))}),W.jsxs(`div`,{className:`line bubbleControls`,children:[W.jsxs(`button`,{type:`button`,className:`accent`,onClick:togglePlayRounds,children:[o?W.jsx(ga,{}):W.jsx(ba,{}),G(o?`Duraklat|Pause`:`Turları oynat|Play rounds`)]}),W.jsxs(`button`,{type:`button`,disabled:i===12,onClick:()=>{s(!1),a(i+1),l(-1)},children:[G(`Bir tur|One round`),W.jsx(dt,{})]}),W.jsx(`button`,{type:`button`,"aria-label":G(`Sıfırla|Reset`),onClick:()=>{s(!1),a(0),setStopAt(6),l(-1)},children:W.jsx(mo,{})}),W.jsx(bd,{label:`Tur|Round`,value:i,min:0,max:12,set:val=>{a(val),s(!1),l(-1)},format:val=>val+`/12`})]}),i>=6&&W.jsxs(`div`,{className:`socRound6Box`,role:`status`,children:[W.jsx(`b`,{children:G(i+`. tur · İlk 8 karttaki farklı konu sayısı|Round `+i+` · Distinct topics in top 8 cards`)}),W.jsx(`div`,{className:`two`,children:[0,1].map(idx=>W.jsxs(`div`,{className:`socRoundSide`,children:[W.jsx(`small`,{children:(idx?`B`:`A`)+` · `+G(_l[(+u^idx)*3])}),W.jsxs(`strong`,{children:[m[idx],`/8 `,G(`farklı konu|distinct topics`)]}),i>6&&W.jsxs(`small`,{children:[G(`6. turda|At round 6`),`: `,r6Counts[idx],`/8`]})]},idx))})]}),W.jsx(`div`,{className:`rounds`,children:p.map((series,idx)=>W.jsxs(`div`,{children:[W.jsx(`b`,{children:idx?`B`:`A`}),series.map((entry,step)=>W.jsxs(`button`,{type:`button`,"aria-label":(idx?`B`:`A`)+` `+G(`Tur|Round`)+` `+step,disabled:step>i,onClick:()=>{a(step),s(!1),l(-1)},style:{"--ht":entry.metrics.variety*11+`%`},children:[W.jsx(`i`,{}),step<=i?entry.metrics.variety:`·`]},step))]},idx))}),W.jsx(`small`,{children:G(`Her sütun o turda ilk sekizdeki farklı konu sayısını gösterir. Renk etiketlerinde konu adları yer alır. Kişisel akışın etkilenmez.|Each column counts distinct topics in the top eight that round. Topic names appear beside every colour. Your personal feed is untouched.`)}),W.jsxs(`div`,{className:`line`,children:[W.jsx(`b`,{children:G(`Hangi akışta daha çok konu var?|Which feed covers more topics?`)}),[`A`,`B`,`Eşit|Equal`].map((lbl,idx)=>W.jsx(`button`,{type:`button`,disabled:i<6,onClick:()=>function(choice){s(!1),l(choice),t({bubbleData:{n:m,k:n,step:i}},`feedBubble`,h===choice?2:null,m.join(` / `))}(idx),className:c===idx?`chosen`:``,children:G(lbl)},idx)),i<6&&W.jsx(`small`,{children:G(`6. turda açılır.|Unlocks at round 6.`)})]}),c>=0&&W.jsxs(q,{type:c===h?`good`:`warn`,children:[G(c===h?(h===2?`Doğru. Bu turda iki akışta da eşit sayıda (`+m[0]+`/8) farklı konu var. |Correct. Both feeds have the same number of distinct topics (`+m[0]+`/8) in this round. `:`Doğru. |Correct. `):`İki akıştaki farklı konu sayılarını yan yana tekrar karşılaştır. |Compare the distinct topic counts side by side and try again. `),h!==2&&G(`Tekrarlanan seçimler benzer içerikleri öne taşıyabilir. Keşif kuralı başka konulara da yer açıyor.|Repeated choices can favour similar content. The discovery rule makes room for other topics.`)]}),c===h&&W.jsx(Ep,{series:f[0],step:i,own:e.own})]});
+}
+var tm=[`İki profilde de ilk kart sevilen konuda|Favourite comes first for both profiles`,`Uzay profilinde en az 5 konu|At least 5 topics for the space fan`,`Uzay profilinde aynı konudan en fazla 3 kart|At most 3 cards per topic for the space fan`,`Spor profilinde en az 5 konu ve konu başına en fazla 3 kart|Sports fan also sees 5 topics and at most 3 cards per topic`];function nm({own:e,update:t,close:n,valid:r}){let[i,a]=x.useState(``),[o,s]=x.useState(0),c=su(e),l=cu(i),u=x.useRef();return W.jsx(Sd,{title:`Kural değiş tokuşu|Exchange a rule`,close:n,kind:`tone3`,children:W.jsxs(`div`,{className:`socFlow social`,children:[W.jsx(q,{icon:wc,children:`Arkadaşınla yalnızca beş ağırlığı ve konu sınırını paylaş. Kod, adını veya izleme geçmişini içermez.|Exchange five weights and the topic cap. The code contains no name or viewing history.`}),r?W.jsxs(`div`,{children:[W.jsx(wd,{text:`Tasarımının kodu|Your rule code`,children:W.jsx(`input`,{ref:u,value:c,readOnly:!0,onFocus:e=>e.target.select()})}),W.jsxs(`div`,{className:`line`,children:[W.jsx(`button`,{onClick:async function(){try{await navigator.clipboard.writeText(c),s(1)}catch{u.current?.select(),s(2)}},children:G(`Kodu kopyala|Copy code`)}),o>0&&W.jsx(`small`,{role:`status`,children:G(o===1?`Kopyalandı|Copied`:`Kod seçildi. Cihazının kopyala komutunu kullan.|Code selected. Use your device’s copy command.`)})]})]}):W.jsx(`small`,{children:G(`Kod oluşturmak için ilk dört ağırlıktan birini artır.|Increase one of the first four weights to create a code.`)}),W.jsxs(`div`,{children:[W.jsx(wd,{text:`Arkadaşının kural kodu|Partner’s rule code`,children:W.jsx(`input`,{placeholder:`K-60-18-12-10-9-8`,maxLength:32,value:i,onChange:e=>a(e.target.value),autoComplete:`off`,spellCheck:!1})}),i&&!l&&W.jsx(`small`,{role:`status`,className:`negative`,children:G(`K ile başla. Beş ağırlık 0–100, konu sınırı 1–8 olmalı. İlk dört ağırlıktan en az biri sıfırdan büyük olmalı.|Start with K. Use five weights between 0 and 100, at least one positive among the first four, and a cap between 1 and 8.`)}),l&&W.jsxs(`div`,{className:`line`,children:[l.weights.map((e,t)=>W.jsxs(`span`,{className:`microTag`,children:[G(vl[t]),` `,e]},t)),W.jsxs(`span`,{className:`microTag`,children:[G(`Sınır|Cap`),` `,l.cap]})]})]}),W.jsx(`small`,{children:G(`Kod taslağın yerini alır. Akışın ancak kuralı sınayıp uyguladığında değişir.|Loading replaces your draft. Your feed changes when you test and apply the rule.`)}),W.jsxs(`button`,{className:`accent`,disabled:!l,onClick:()=>{t(l),n()},children:[G(`Taslağa yükle|Load as draft`),W.jsx(F,{})]})]})})}function rm({ s: e, u: t, go: n }) {
+  let [r, i] = x.useState(!1);
+  let [a, o] = x.useState(() => e.design || e.own);
+  let [s, c] = x.useState(0);
+  let [l, u] = x.useState(!1);
+  let [d, f] = x.useState(null);
+  let [p, m] = x.useState(!1);
+
+  let h = ou(a);
+  let spaceM = h.metrics;
+  let sportsM = nu(h.other);
+  let g = s === 2 ? tu(e.trail, 4, a) : s ? h.other : h.rows;
+  let _ = nu(g);
+  let v = a.weights.slice(0, 4).some(Boolean);
+  let y = h.ok.filter(Boolean).length;
+  let allMet = l && y === 4;
+
+  function b(nextRule) {
+    o(nextRule);
+    u(!1);
+    m(!1);
+    t({ design: nextRule });
+  }
+
+  let goalMeta = [
+    {
+      who: "Uzay & Spor|Space & Sports",
+      detail:
+        G("Uzay #1|Space #1") +
+        ": " +
+        G(fl[h.rows[0].topic]) +
+        " · " +
+        G("Spor #1|Sports #1") +
+        ": " +
+        G(fl[h.other[0].topic])
+    },
+    {
+      who: "Uzay profili|Space profile",
+      detail: spaceM.variety + "/8 " + G("farklı konu|distinct topics")
+    },
+    {
+      who: "Uzay profili|Space profile",
+      detail: socTopShareText(h.rows, spaceM)
+    },
+    {
+      who: "Spor profili|Sports profile",
+      detail: sportsM.variety + "/8 " + G("konu|topics") + " · " + socTopShareText(h.other, sportsM)
+    }
+  ];
+
+  return W.jsxs(K8Split,{className:`socSplit`,children:[
+    W.jsxs("div", {
+      className: "socFlow",
+      children: [
+        W.jsxs("div", {
+          className: "panel socFlow",
+          children: [
+            W.jsxs("div", {
+              className: "line spread",
+              children: [W.jsx("h2", { children: G("Sıralama masası|Ranking desk") }), W.jsx(hp, {})]
+            }),
+            W.jsx("p", {
+              children: G(
+                "Önce tek bir konudan ilk sekize en fazla kaç kart gireceğini belirle. Kartlar anında yeniden sıralanır.|Start by setting the maximum cards per topic in the top eight. The list re-ranks immediately."
+              )
+            }),
+            W.jsxs("div", {
+              className: "socCapFocus",
+              children: [
+                W.jsx(bd, {
+                  label: "Konu başına kart sınırı|Cards per topic",
+                  value: a.cap,
+                  min: 1,
+                  max: 8,
+                  set: val => b({ ...a, cap: val }),
+                  format: val => val + " " + G("kart|cards")
+                }),
+                W.jsx("small", {
+                  children: G(
+                    "Sınırı düşürmek tek bir konunun tüm akışı kaplamasını önler.|Lowering this cap stops one topic from filling the entire feed."
+                  )
+                })
+              ]
+            }),
+            W.jsxs("details", {
+              className: "socAdvanced",
+              children: [
+                W.jsx("summary", { children: G("Gelişmiş ayarlar: ağırlıklar ve hazır kurallar|Advanced settings: weights and presets") }),
+                W.jsxs("div", {
+                  className: "socFlow",
+                  children: [
+                    W.jsxs("div", {
+                      className: "line",
+                      children: [
+                        ["Başlangıç|Start", "Popüler|Popular", "Keşif|Discovery"].map((lbl, idx) =>
+                          W.jsx("button", { type: "button", onClick: () => b(bl[[0, 1, 3][idx]]), children: G(lbl) }, idx)
+                        ),
+                        W.jsxs("button", {
+                          type: "button",
+                          className: "push",
+                          onClick: () => i(!0),
+                          children: [W.jsx(wc, {}), G("Kural kodu|Rule code")]
+                        })
+                      ]
+                    }),
+                    W.jsx("div", {
+                      className: "weightMix",
+                      children: a.weights.slice(0, 4).map((wVal, idx) =>
+                        W.jsx("div", { style: { flex: wVal, background: pl[[0, 1, 3, 4][idx]] } }, idx)
+                      )
+                    }),
+                    vl.map((lbl, idx) =>
+                      W.jsxs(
+                        "div",
+                        {
+                          className: "weightSlide",
+                          style: cp([0, 1, 3, 4, 2][idx]),
+                          children: [
+                            W.jsx(bd, {
+                              label: lbl,
+                              value: a.weights[idx],
+                              min: 0,
+                              max: 100,
+                              step: 1,
+                              set: val => b({ ...a, weights: a.weights.map((cur, pos) => (pos === idx ? val : cur)) })
+                            }),
+                            W.jsx("small", {
+                              children: G(
+                                [
+                                  "Önceki kararlara benzeyen konuları öne alır.|Favour topics suggested by earlier choices.",
+                                  "Kurgusal topluluk puanına öncelik verir.|Use the fictional community score.",
+                                  "Yeni kliplere öncelik verir.|Favour newer clips.",
+                                  "Takip edilen kanallara öncelik verir.|Favour followed channels.",
+                                  "Her tekrar için puan düşürür.|Deduct points per repeated topic."
+                                ][idx]
+                              )
+                            })
+                          ]
+                        },
+                        idx
+                      )
+                    )
+                  ]
+                })
+              ]
+            }),
+            r && W.jsx(nm, { own: a, valid: v, update: b, close: () => i(!1) }),
+            !v && W.jsx(q, { type: "warn", children: "İlk dört ölçütten en az birine ağırlık ver.|Give at least one of the first four factors a positive weight." })
+          ]
+        }),
+        W.jsxs("div", {
+          className: "panel socFlow",
+          children: [
+            W.jsxs("div", {
+              className: "line spread",
+              children: [
+                W.jsx("h3", { children: G("İki profilde dene|Test on two profiles") }),
+                W.jsxs("span", { className: "tag" + (allMet ? " socPassTag" : ""), children: [l ? y : "—", "/4"] })
+              ]
+            }),
+            tm.map((goalLabel, idx) =>
+              W.jsxs(
+                "div",
+                {
+                  className: "ruleGoal socGoalRow" + (l ? (h.ok[idx] ? " isPass" : " isMiss") : ""),
+                  "data-goal-state": l ? (h.ok[idx] ? "pass" : "miss") : "idle",
+                  children: [
+                    W.jsx("i", { className: l ? (h.ok[idx] ? "pass" : "miss") : "", children: l ? (h.ok[idx] ? "✓" : "×") : idx + 1 }),
+                    W.jsxs("div", {
+                      className: "socGoalBody",
+                      children: [
+                        W.jsxs("span", {
+                          children: [
+                            W.jsx("em", { className: "socProfileTag", children: G(goalMeta[idx].who) }),
+                            " ",
+                            G(goalLabel)
+                          ]
+                        }),
+                        l &&
+                          W.jsxs("small", {
+                            children: [
+                              W.jsx("b", { children: G(h.ok[idx] ? "Sağlandı|Met" : "Eksik|Not met") }),
+                              " · ",
+                              goalMeta[idx].detail
+                            ]
+                          })
+                      ]
+                    })
+                  ]
+                },
+                idx
+              )
+            ),
+            W.jsxs("div", {
+              className: "line",
+              children: [
+                W.jsxs("button", {
+                  type: "button",
+                  className: (allMet ? "" : "accent ") + "growFlex",
+                  disabled: !v,
+                  onClick: function () {
+                    u(!0);
+                    t({ tests: e.tests + 1, lastTest: y }, "feedBuild", null, y + "/4");
+                    _d(y === 4 ? 2 : 0);
+                  },
+                  children: [W.jsx(or, {}), G("Kuralları sına|Test rules")]
+                }),
+                W.jsxs("button", {
+                  type: "button",
+                  className: allMet ? "accent socApplyReady" : "",
+                  "data-ready": allMet ? "true" : "false",
+                  disabled: !l || !v,
+                  onClick: function () {
+                    m(!0);
+                    t({ own: a, policy: 4, balance: y }, "feedApply", y === 4 ? 3 : null, y + "/4");
+                  },
+                  children: [W.jsx(H, {}), G("Akışıma uygula|Apply to feed")]
+                })
+              ]
+            }),
+            l &&
+              W.jsx(q, {
+                type: y === 4 ? "good" : "warn",
+                children: G(
+                  y === 4
+                    ? "4/4 hedef sağlandı! Şimdi vurgulanan “Akışıma uygula” düğmesine bas.|4/4 goals met! Now press the highlighted “Apply to feed” button."
+                    : "Eksik hedefler için konu başına kart sınırını düşürüp tekrar sına.|Lower the cards-per-topic cap for unmet goals and test again."
+                )
+              }),
+            p && W.jsxs("button", { type: "button", onClick: () => n(0), children: [G("Kural etkin · Akışı aç|Rule active · Open feed"), W.jsx(F, {})] })
+          ]
+        })
+      ]
+    }),
+    W.jsxs("div", {
+      className: "panel socFlow",
+      children: [
+        W.jsxs("div", {
+          className: "line spread",
+          children: [W.jsx("h3", { children: G("Canlı önizleme|Live preview") }), W.jsx("span", { className: "liveScore", children: G("İlk sekiz|Top eight") })]
+        }),
+        W.jsx(yd, { label: "Deneme profili|Test profile", value: s, set: c, list: ["Uzay|Space", "Spor|Sports", "Ben|Me"] }),
+        W.jsx("small", {
+          children: G(
+            s === 2
+              ? "Akışındaki kararların salt okunur kopyası kullanılır. Kişisel geçmişin değişmez.|Uses a read-only copy of your feed history. Your personal history is unchanged."
+              : "Sanal izleyici kendi konusundan dört klibi beğendi, birini kaydetti ve bir kanalı takip etti.|The virtual viewer liked four clips from the topic, saved one and followed one channel."
+          )
+        }),
+        W.jsxs("div", {
+          className: "socShareBanner",
+          role: "status",
+          children: [
+            W.jsx("strong", { children: socTopShareText(g, _) }),
+            W.jsxs("span", { children: [_.variety, "/8 ", G("farklı konu|distinct topics"), " · ", _.unique, " ", G("kanal|channels")] })
+          ]
+        }),
+        W.jsx(wp, { rows: g }),
+        W.jsx("div", {
+          className: "socList",
+          children: g.map((item, idx) => W.jsx(vp, { n: idx + 1, r: item, on: () => f(item) }, item.id))
+        }),
+        W.jsx("small", { children: G("Her karta dokunarak puan dökümünü açabilirsin.|Select any card for a breakdown of its score.") })
+      ]
+    }),
+    d && W.jsx(gp, { row: d, policy: 4, own: a, close: () => f(null) })
+  ]});
+}
+
+function im({ s: e, u: t }) {
+  let [n, r] = x.useState(1);
+  let [i, a] = x.useState([0, 3]);
+  let [o, s] = x.useState(-1);
+  let [c, l] = x.useState(!1);
+  let [u, d] = x.useState(null);
+
+  let f = n === 0 ? e.trail : n === 3 ? [] : ru(n - 1);
+  let p = i.map(pol => El(f, pol, e.own));
+  let match = socMatchById(p[0], p[1]);
+  let m = match.sharedIds;
+
+  function h() {
+    s(-1);
+    l(!1);
+  }
+
+  return W.jsxs("div", {
+    className: "panel socFlow",
+    children: [
+      W.jsxs("div", {
+        className: "line spread",
+        children: [W.jsx("h2", { children: G("İki sıralamayı karşılaştır|Compare two rankings") }), W.jsx(hp, {})]
+      }),
+      W.jsx(yd, {
+        list: iu,
+        label: "Profil|Profile",
+        value: n,
+        set: val => {
+          r(val);
+          h();
+        }
+      }),
+      W.jsx("small", {
+        children: G(
+          "İki liste aynı 64 klibi sıralar. Aynı klibi sabit kimlik numarasıyla (#01–#64) eşleştir. İki farklı kural seçip ortak klip sayısını tahmin et.|Both lists rank the same 64 clips. Match the same clip by its fixed ID (#01–#64). Pick two different rules and predict the overlap."
+        )
+      }),
+      W.jsx("div", {
+        className: "two compareClips",
+        children: p.map((rows, sideIdx) => {
+          let stats = nu(rows);
+          return W.jsxs(
+            "div",
+            {
+              className: "socFlow",
+              children: [
+                W.jsxs("label", {
+                  className: "line",
+                  children: [
+                    W.jsx("b", { className: "circleRank", children: sideIdx ? "B" : "A" }),
+                    W.jsx("select", {
+                      className: "growFlex",
+                      "aria-label": G("Sıralama|Ranking") + " " + (sideIdx ? "B" : "A"),
+                      value: i[sideIdx],
+                      onChange: ev => {
+                        a(i.map((cur, pos) => (sideIdx === pos ? +ev.target.value : cur)));
+                        h();
+                      },
+                      children: _l.map((lbl, idx) => W.jsx("option", { value: idx, children: G(lbl) }, idx))
+                    })
+                  ]
+                }),
+                W.jsx(wp, { rows }),
+                W.jsxs("div", {
+                  className: "line spread",
+                  children: [
+                    W.jsxs("b", { children: [stats.variety, "/8 ", G("farklı konu|distinct topics")] }),
+                    W.jsx("small", { children: socTopShareText(rows, stats) })
+                  ]
+                }),
+                W.jsx("div", {
+                  className: "socList",
+                  children: rows.map((row, idx) => {
+                    let isShared = c && match.sharedSet.has(row.id);
+                    let otherRank = sideIdx === 0 ? match.indexB.get(row.id) : match.indexA.get(row.id);
+                    let pairBadge = isShared ? (sideIdx === 0 ? "B #" + otherRank : "A #" + otherRank) : null;
+                    return W.jsx(
+                      vp,
+                      {
+                        n: idx + 1,
+                        r: row,
+                        showId: !0,
+                        marked: isShared,
+                        badge: pairBadge,
+                        meta: ap(row.id) + " · " + G(fl[row.topic]) + (isShared ? " · " + G("Ortak|Shared") : ""),
+                        on: () => d([row, i[sideIdx]])
+                      },
+                      row.id
+                    );
+                  })
+                })
+              ]
+            },
+            sideIdx
+          );
+        })
+      }),
+      W.jsx("h3", { children: G("İlk sekizde kaç ortak klip var?|How many clips are in both top eights?") }),
+      W.jsxs("div", {
+        className: "line",
+        children: [
+          Array.from({ length: 9 }, (_, val) =>
+            W.jsx(
+              "button",
+              {
+                type: "button",
+                className: o === val ? "chosen" : "",
+                onClick: () => {
+                  s(val);
+                  l(!1);
+                },
+                children: val
+              },
+              val
+            )
+          ),
+          W.jsx("button", {
+            type: "button",
+            className: "accent push",
+            disabled: o < 0 || i[0] === i[1],
+            onClick: function () {
+              l(!0);
+              t({ pairResult: { pair: i, who: n, shared: m.length } }, "feedAB", o === m.length ? 4 : null, m.length + "/8");
+            },
+            children: G("Ortakları göster|Reveal overlap")
+          })
+        ]
+      }),
+      i[0] === i[1] && W.jsx("small", { children: G("İki farklı kural seç.|Choose two different rules.") }),
+      c &&
+        W.jsxs(q, {
+          type: o === m.length ? "good" : "warn",
+          children: [
+            o === m.length ? G("Doğru! |Correct! ") : G("✓ simgeli ortak kartları tekrar say. |Count the ✓ marked shared cards again. "),
+            G("Ortak klipler|Shared clips"),
+            " · ",
+            m.map(ap).join(" ") || G("Yok|None"),
+            " (",
+            m.length,
+            "/8)"
+          ]
+        }),
+      u && W.jsx(gp, { row: u[0], policy: u[1], own: e.own, close: () => d(null) })
+    ]
+  });
+}
+
+var am = [
+  { id: 1, watched: 0.1, skip: !0 },
+  { id: 0, watched: 1, like: !0 },
+  { id: 2, watched: 0.32, skip: !0 },
+  { id: 9, watched: 0.76, save: !0 },
+  { id: 5, watched: 0.44, like: !0, save: !0 }
+];
+
+function om({ s: e, u: t, go: n }) {
+  let [r, i] = x.useState(!0);
+  let [a, o] = x.useState(1);
+  let [s, c] = x.useState(-1);
+  let [l, u] = x.useState(!1);
+
+  let d = r ? am : e.trail;
+  let safeIdx = d.length ? (a >= 0 && a < d.length ? a : 0) : -1;
+  let f = safeIdx >= 0 ? d[safeIdx] : null;
+  let p = f ? d.filter((_, idx) => idx !== safeIdx) : d;
+  let activePolicy = r && (e.policy === 1 || e.policy === 2) ? 0 : e.policy;
+  let m = f ? [d, p].map(list => El(list, activePolicy, e.own)) : [[], []];
+  let h = Tl(d);
+  let g = Tl(p);
+  let diff = f ? socRankingDiff(m[0], m[1]) : null;
+
+  let v = idx => {
+    o(idx);
+    c(-1);
+  };
+
+  function pickDefaultPersonalIdx() {
+    if (!e.trail.length) return -1;
+    let base = El(e.trail, e.policy, e.own);
+    for (let idx = 0; idx < e.trail.length; idx++) {
+      let without = El(e.trail.filter((_, k) => k !== idx), e.policy, e.own);
+      if (socRankingDiff(base, without).orderChanged) return idx;
+    }
+    return 0;
+  }
+
+  function renderFootprintList(rows, side) {
+    return W.jsx("div", {
+      className: "socFootprintGrid",
+      children: rows.map((row, idx) => {
+        let state = "same";
+        let badge = null;
+        if (side === 0) {
+          if (diff.removedIds.has(row.id)) {
+            state = "removed";
+            badge = G("− Çıkar|− Drops");
+          } else if (diff.movedIds.has(row.id)) {
+            state = "moved";
+            badge = "↕ #" + (idx + 1) + "→#" + (diff.afterIndex.get(row.id) + 1);
+          }
+        } else {
+          if (diff.addedIds.has(row.id)) {
+            state = "added";
+            badge = G("+ Yeni|+ New");
+          } else if (diff.movedIds.has(row.id)) {
+            state = "moved";
+            badge = "↕ #" + (diff.beforeIndex.get(row.id) + 1) + "→#" + (idx + 1);
+          }
+        }
+        return W.jsxs(
+          "div",
+          {
+            className: "socFootCard is-" + state,
+            style: cp(row.topic),
+            "data-clip-id": row.id,
+            "data-diff": state,
+            children: [
+              W.jsxs("div", {
+                className: "socFootTop",
+                children: [
+                  W.jsx("b", { className: "socFootRank", children: "#" + (idx + 1) }),
+                  W.jsx("span", { className: "socClipId", children: ap(row.id) }),
+                  badge && W.jsx("span", { className: "socDiffPill is-" + state, children: badge })
+                ]
+              }),
+              W.jsx(pp, { clip: row }),
+              W.jsx("b", { className: "socFootTitle", children: G(row.title) }),
+              W.jsxs("span", {
+                className: "tinyTopic",
+                children: [W.jsx("i", { "aria-hidden": "true" }), G(fl[row.topic])]
+              })
+            ]
+          },
+          row.id
+        );
+      })
+    });
+  }
+
+  return W.jsxs(K8Split,{className:`socSplit`,children:[
+    W.jsxs("section", {
+      className: "panel socFlow",
+      children: [
+        W.jsx("h2", { children: G("Karar geçmişi|Decision history") }),
+        W.jsx(yd, {
+          list: ["Kendi geçmişim|My decisions", "Örnek geçmiş|Sample history"],
+          value: +r,
+          set: val => {
+            i(!!val);
+            v(val ? 1 : pickDefaultPersonalIdx());
+          },
+          label: "Geçmiş|History"
+        }),
+        W.jsx("p", {
+          children: G(
+            "Tek bir karar seç. Bu karar varken ve yokken oluşan iki öneri listesini yan yana karşılaştır; değişen kartlar işaretlenir.|Choose one decision. Compare the recommendations with and without that decision; changed cards are marked."
+          )
+        }),
+        !d.length &&
+          W.jsxs("button", {
+            type: "button",
+            className: "accent",
+            onClick: () => n(0),
+            children: [G("İlk klibini izle|Watch a clip"), W.jsx(F, {})]
+          }),
+        W.jsx("div", {
+          className: "trailScroll historyList",
+          children: d.map((item, idx) => {
+            let clip = gl[item.id];
+            return W.jsxs(
+              "button",
+              {
+                type: "button",
+                className: "rankItem " + (safeIdx === idx ? "chosen" : ""),
+                onClick: () => v(idx),
+                children: [
+                  W.jsx("span", { className: "rankN", children: idx + 1 }),
+                  W.jsx(pp, { clip }),
+                  W.jsxs("span", {
+                    className: "rankName",
+                    children: [
+                      W.jsx("b", { children: ap(clip.id) + " · " + G(clip.title) }),
+                      W.jsx("small", { children: G(fl[clip.topic]) + " · " + dp(item) })
+                    ]
+                  }),
+                  W.jsx("b", { children: sp(wl(item)) })
+                ]
+              },
+              idx
+            );
+          })
+        }),
+        W.jsx(q, {
+          icon: ss,
+          children:
+            "Gerçek platform verisi toplanmaz ve dışarıya hiçbir kayıt gönderilmez. Bu kurgusal simülasyondaki kararlar yalnızca bu tarayıcıda kalır.|No real platform data is collected or sent anywhere. Decisions in this fictional simulation stay only in this browser."
+        }),
+        !r &&
+          d.length > 0 &&
+          W.jsxs("button", {
+            type: "button",
+            className: "error",
+            onClick: () => u(!0),
+            children: [W.jsx(uc, {}), G("Akış geçmişini temizle|Clear feed history")]
+          })
+      ]
+    }),
+    W.jsxs("section", {
+      className: "panel socFlow",
+      children: [
+        W.jsxs("div", {
+          className: "line spread",
+          children: [
+            W.jsx("h3", { children: G("Tek bir kararın etkisi|Effect of one decision") }),
+            W.jsx("span", { className: "tag", children: G(_l[activePolicy]) })
+          ]
+        }),
+        f
+          ? W.jsxs(W.Fragment, {
+              children: [
+                W.jsxs("div", {
+                  className: "line wrapLine",
+                  children: [
+                    W.jsx(fp, { k: f.id % 8 }),
+                    W.jsxs("b", { children: [Math.round(h.scores[f.id % 8]), " → ", Math.round(g.scores[f.id % 8])] }),
+                    W.jsx("span", {
+                      className: "push microTag",
+                      children: diff.orderChanged
+                        ? diff.replacedCount +
+                          "/8 " +
+                          G("kart değişti|replaced") +
+                          (diff.reorderedCount > 0 ? " · " + diff.reorderedCount + " " + G("sıra kaydı|moved") : "")
+                        : G("Sıralama değişmedi|Ranking unchanged")
+                    })
+                  ]
+                }),
+                W.jsxs("div", {
+                  className: "socFootprintCompare",
+                  children: [
+                    W.jsxs("div", {
+                      className: "socFlow",
+                      children: [
+                        W.jsx("b", { children: G("Bu karar varken|With this decision") }),
+                        renderFootprintList(m[0], 0)
+                      ]
+                    }),
+                    W.jsxs("div", {
+                      className: "socFlow",
+                      children: [
+                        W.jsx("b", { children: G("Bu karar yokken|Without this decision") }),
+                        renderFootprintList(m[1], 1)
+                      ]
+                    })
+                  ]
+                }),
+                W.jsx(_p, { before: h.scores, after: g.scores }),
+                W.jsx("h3", { children: G("İzleme süresi neyi kesin olarak gösterir?|What does watch time tell us for certain?") }),
+                [
+                  "Klibi sevdiğimi|That I liked the clip",
+                  "Klibin ne kadarının oynatıldığını|How much of the clip played",
+                  "Bu konuyu hep seçeceğimi|That I will always choose this topic"
+                ].map((opt, idx) =>
+                  W.jsx(
+                    "button",
+                    {
+                      type: "button",
+                      className: idx === s ? "chosen" : "",
+                      onClick: () => {
+                        c(idx);
+                        t({}, "feedTrail", idx === 1 ? 5 : null);
+                      },
+                      children: G(opt)
+                    },
+                    idx
+                  )
+                ),
+                s >= 0 &&
+                  W.jsx(q, {
+                    type: s === 1 ? "good" : "warn",
+                    children:
+                      s === 1
+                        ? "Doğru. İzleme süresi yalnızca videonun ne kadar oynatıldığını gösterir; beğeni ya da niyeti kesin kanıtlamaz.|Correct. Watch time only shows how much played; it cannot prove liking or intent."
+                        : "Sistemin gerçekten ölçebildiği veriyi düşün: niyeti değil, oynatılan süreyi ölçebilir.|Think about what the system can truly measure: playback duration, not intent."
+                  })
+              ]
+            })
+          : W.jsxs("div", {
+              className: "emptySocial",
+              children: [
+                W.jsx(Tf, { size: 145 }),
+                W.jsx("p", { children: G("Örnek geçmişten veya kendi geçmişinden bir karar satırı seç.|Select one decision row from sample or personal history.") })
+              ]
+            })
+      ]
+    }),
+    l &&
+      W.jsxs(Sd, {
+        title: "Geçmiş silinsin mi?|Clear history?",
+        close: () => u(!1),
+        children: [
+          W.jsx("p", {
+            children: G(
+              "Bu profilin sosyal medya akışındaki tercihleri silinir. Görevler, notlar ve test puanları korunur.|This clears this profile’s feed preferences. Mission progress, notes and quiz scores stay intact."
+            )
+          }),
+          W.jsxs("div", {
+            className: "line gapTop",
+            children: [
+              W.jsx("button", { type: "button", onClick: () => u(!1), children: G("Vazgeç|Cancel") }),
+              W.jsx("button", {
+                type: "button",
+                className: "error",
+                onClick: function () {
+                  t({ trail: [], total: 0, events: e.events.filter(ev => ev.code !== "feedAction") });
+                  i(!0);
+                  v(1);
+                  u(!1);
+                },
+                children: G("Geçmişi sil|Clear history")
+              })
+            ]
+          })
+        ]
+      })
+  ]});
+}
+function sm({s:e,u:t,k:n,go:r,openJournal:i}){let a=[bp,Cp,em,rm,im,om][n];return W.jsxs(`div`,{className:`social socFlow`,children:[W.jsx(`div`,{className:`modeNav socialModes`,role:`group`,"aria-label":G(`Sosyal medya deneyleri|Social experiments`),children:af[3].map((t,i)=>{let a=rp[i];return W.jsxs(`button`,{"aria-pressed":i===n,onClick:()=>r(i),children:[W.jsx(a,{}),G(t),gf(e,i)&&W.jsx(H,{className:`markOk`})]},i)})}),W.jsx(a,{s:e,u:t,go:r},n),W.jsxs(`div`,{className:`line panel socialFooter`,children:[W.jsx(`span`,{className:`socLogo`,children:W.jsx(ss,{})}),W.jsx(`small`,{className:`growFlex`,children:G(`Öğretici öneri simülasyonu (gerçek platformların gizli algoritması değildir). İzleme süresi tek başına kesin niyet göstermez.|Educational ranking simulator (not a real platform’s secret algorithm). Watch time alone is an ambiguous signal.`)}),W.jsxs(`button`,{onClick:i,children:[W.jsx(z,{}),G(`Gözlem yaz|Record an observation`)]}),gf(e,n)&&n<5&&W.jsxs(`button`,{className:`accent`,onClick:()=>r(n+1),children:[G(af[3][n+1]),W.jsx(F,{})]})]})]})}var cm=o((e=>{function t(e,t){var n=e.length;for(e.push(t);0<n;){var r=n-1>>>1,a=e[r];if(0<i(a,t))e[r]=t,e[n]=a,n=r;else break}}function n(e){return e.length===0?null:e[0]}function r(e){if(e.length===0)return null;var t=e[0],n=e.pop();if(n!==t){e[0]=n;for(var r=0,a=e.length,o=a>>>1;r<o;){var s=2*(r+1)-1,c=e[s],l=s+1,u=e[l];if(0>i(c,n))l<a&&0>i(u,c)?(e[r]=u,e[l]=n,r=l):(e[r]=c,e[s]=n,r=s);else if(l<a&&0>i(u,n))e[r]=u,e[l]=n,r=l;else break}}return t}function i(e,t){var n=e.sortIndex-t.sortIndex;return n===0?e.id-t.id:n}if(e.unstable_now=void 0,typeof performance==`object`&&typeof performance.now==`function`){var a=performance;e.unstable_now=function(){return a.now()}}else{var o=Date,s=o.now();e.unstable_now=function(){return o.now()-s}}var c=[],l=[],u=1,d=null,f=3,p=!1,m=!1,h=!1,g=!1,_=typeof setTimeout==`function`?setTimeout:null,v=typeof clearTimeout==`function`?clearTimeout:null,y=typeof setImmediate<`u`?setImmediate:null;function b(e){for(var i=n(l);i!==null;){if(i.callback===null)r(l);else if(i.startTime<=e)r(l),i.sortIndex=i.expirationTime,t(c,i);else break;i=n(l)}}function x(e){if(h=!1,b(e),!m){if(n(c)!==null)m=!0,S||(S=!0,O());else{var t=n(l);t!==null&&j(x,t.startTime-e)}}}var S=!1,C=-1,w=5,T=-1;function E(){return g?!0:!(e.unstable_now()-T<w)}function D(){if(g=!1,S){var t=e.unstable_now();T=t;var i=!0;try{e:{m=!1,h&&(h=!1,v(C),C=-1),p=!0;var a=f;try{t:{for(b(t),d=n(c);d!==null&&!(d.expirationTime>t&&E());){var o=d.callback;if(typeof o==`function`){d.callback=null,f=d.priorityLevel;var s=o(d.expirationTime<=t);if(t=e.unstable_now(),typeof s==`function`){d.callback=s,b(t),i=!0;break t}d===n(c)&&r(c),b(t)}else r(c);d=n(c)}if(d!==null)i=!0;else{var u=n(l);u!==null&&j(x,u.startTime-t),i=!1}}break e}finally{d=null,f=a,p=!1}i=void 0}}finally{i?O():S=!1}}}var O;if(typeof y==`function`)O=function(){y(D)};else if(typeof MessageChannel<`u`){var k=new MessageChannel,A=k.port2;k.port1.onmessage=D,O=function(){A.postMessage(null)}}else O=function(){_(D,0)};function j(t,n){C=_(function(){t(e.unstable_now())},n)}e.unstable_IdlePriority=5,e.unstable_ImmediatePriority=1,e.unstable_LowPriority=4,e.unstable_NormalPriority=3,e.unstable_Profiling=null,e.unstable_UserBlockingPriority=2,e.unstable_cancelCallback=function(e){e.callback=null},e.unstable_forceFrameRate=function(e){0>e||125<e?console.error(`forceFrameRate takes a positive int between 0 and 125, forcing frame rates higher than 125 fps is not supported`):w=0<e?Math.floor(1e3/e):5},e.unstable_getCurrentPriorityLevel=function(){return f},e.unstable_next=function(e){switch(f){case 1:case 2:case 3:var t=3;break;default:t=f}var n=f;f=t;try{return e()}finally{f=n}},e.unstable_requestPaint=function(){g=!0},e.unstable_runWithPriority=function(e,t){switch(e){case 1:case 2:case 3:case 4:case 5:break;default:e=3}var n=f;f=e;try{return t()}finally{f=n}},e.unstable_scheduleCallback=function(r,i,a){var o=e.unstable_now();switch(typeof a==`object`&&a?(a=a.delay,a=typeof a==`number`&&0<a?o+a:o):a=o,r){case 1:var s=-1;break;case 2:s=250;break;case 5:s=0x3fffffff;break;case 4:s=1e4;break;default:s=5e3}return s=a+s,r={id:u++,callback:i,priorityLevel:r,startTime:a,expirationTime:s,sortIndex:-1},a>o?(r.sortIndex=a,t(l,r),n(c)===null&&r===n(l)&&(h?(v(C),C=-1):h=!0,j(x,a-o))):(r.sortIndex=s,t(c,r),m||p||(m=!0,S||(S=!0,O()))),r},e.unstable_shouldYield=E,e.unstable_wrapCallback=function(e){var t=f;return function(){var n=f;f=t;try{return e.apply(this,arguments)}finally{f=n}}}})),lm=o(((e,t)=>{t.exports=cm()})),um=o((e=>{var t=u();function n(e){var t=`https://react.dev/errors/`+e;if(1<arguments.length){t+=`?args[]=`+encodeURIComponent(arguments[1]);for(var n=2;n<arguments.length;n++)t+=`&args[]=`+encodeURIComponent(arguments[n])}return`Minified React error #`+e+`; visit `+t+` for the full message or use the non-minified dev environment for full errors and additional helpful warnings.`}function r(){}var i={d:{f:r,r:function(){throw Error(n(522))},D:r,C:r,L:r,m:r,X:r,S:r,M:r},p:0,findDOMNode:null},a=Symbol.for(`react.portal`),o=Symbol.for(`react.recoverable`),s=Symbol.for(`react.optimistic_key`),c=t.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;function l(e,t){if(e===`font`)return``;if(typeof t==`string`)return t===`use-credentials`?t:``}e.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE=i,e.browser=function(e){return{$$typeof:o,_reason:e}},e.createPortal=function(e,t){var r=2<arguments.length&&arguments[2]!==void 0?arguments[2]:null;if(!t||t.nodeType!==1&&t.nodeType!==9&&t.nodeType!==11)throw Error(n(299));return function(e,t,n){var r=3<arguments.length&&arguments[3]!==void 0?arguments[3]:null;return{$$typeof:a,key:r==null?null:r===s?s:``+r,children:e,containerInfo:t,implementation:n}}(e,t,null,r)},e.flushSync=function(e){var t=c.T,n=i.p;try{if(c.T=null,i.p=2,e)return e()}finally{c.T=t,i.p=n,i.d.f()}},e.preconnect=function(e,t){typeof e==`string`&&(t?(t=t.crossOrigin,t=typeof t==`string`?t===`use-credentials`?t:``:void 0):t=null,i.d.C(e,t))},e.prefetchDNS=function(e){typeof e==`string`&&i.d.D(e)},e.preinit=function(e,t){if(typeof e==`string`&&t&&typeof t.as==`string`){var n=t.as,r=l(n,t.crossOrigin),a=typeof t.integrity==`string`?t.integrity:void 0,o=typeof t.fetchPriority==`string`?t.fetchPriority:void 0;n===`style`?i.d.S(e,typeof t.precedence==`string`?t.precedence:void 0,{crossOrigin:r,integrity:a,fetchPriority:o}):n===`script`&&i.d.X(e,{crossOrigin:r,integrity:a,fetchPriority:o,nonce:typeof t.nonce==`string`?t.nonce:void 0})}},e.preinitModule=function(e,t){if(typeof e==`string`){if(typeof t==`object`&&t){if(t.as==null||t.as===`script`){var n=l(t.as,t.crossOrigin);i.d.M(e,{crossOrigin:n,integrity:typeof t.integrity==`string`?t.integrity:void 0,nonce:typeof t.nonce==`string`?t.nonce:void 0,fetchPriority:typeof t.fetchPriority==`string`?t.fetchPriority:void 0})}}else t??i.d.M(e)}},e.preload=function(e,t){if(typeof e==`string`&&typeof t==`object`&&t&&typeof t.as==`string`){var n=t.as,r=l(n,t.crossOrigin);i.d.L(e,n,{crossOrigin:r,integrity:typeof t.integrity==`string`?t.integrity:void 0,nonce:typeof t.nonce==`string`?t.nonce:void 0,type:typeof t.type==`string`?t.type:void 0,fetchPriority:typeof t.fetchPriority==`string`?t.fetchPriority:void 0,referrerPolicy:typeof t.referrerPolicy==`string`?t.referrerPolicy:void 0,imageSrcSet:typeof t.imageSrcSet==`string`?t.imageSrcSet:void 0,imageSizes:typeof t.imageSizes==`string`?t.imageSizes:void 0,media:typeof t.media==`string`?t.media:void 0})}},e.preloadModule=function(e,t){if(typeof e==`string`){if(t){var n=l(t.as,t.crossOrigin);i.d.m(e,{as:typeof t.as==`string`&&t.as!==`script`?t.as:void 0,crossOrigin:n,integrity:typeof t.integrity==`string`?t.integrity:void 0,nonce:typeof t.nonce==`string`?t.nonce:void 0,fetchPriority:typeof t.fetchPriority==`string`?t.fetchPriority:void 0})}else i.d.m(e)}},e.requestFormReset=function(e){i.d.r(e)},e.unstable_batchedUpdates=function(e,t){return e(t)},e.useFormState=function(e,t,n){return c.H.useFormState(e,t,n)},e.useFormStatus=function(){return c.H.useHostTransitionStatus()},e.version=`19.3.1`})),dm=o(((e,t)=>{function n(){if(typeof __REACT_DEVTOOLS_GLOBAL_HOOK__<`u`&&typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE==`function`)try{__REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE(n)}catch(e){console.error(e)}}n(),t.exports=um()})),fm=o((e=>{var t=lm(),n=u(),r=dm();function i(e){var t=`https://react.dev/errors/`+e;if(1<arguments.length){t+=`?args[]=`+encodeURIComponent(arguments[1]);for(var n=2;n<arguments.length;n++)t+=`&args[]=`+encodeURIComponent(arguments[n])}return`Minified React error #`+e+`; visit `+t+` for the full message or use the non-minified dev environment for full errors and additional helpful warnings.`}function a(e){for(var t=e,n=t;n&&!n.alternate;)(t=n).flags&4098&&(e=t.return),n=t.return;for(;t.return;)t=t.return;return t.tag===3?e:null}function o(e){if(e.tag===13){var t=e.memoizedState;if(t===null&&(e=e.alternate)!==null&&(t=e.memoizedState),t!==null)return t.dehydrated}return null}function s(e){if(e.tag===31){var t=e.memoizedState;if(t===null&&(e=e.alternate)!==null&&(t=e.memoizedState),t!==null)return t.dehydrated}return null}function c(e){if(a(e)!==e)throw Error(i(188))}function l(e){var t=e.alternate;if(!t){if((t=a(e))===null)throw Error(i(188));return t===e?e:null}for(var n=e,r=t;;){var o=n.return;if(o===null)break;var s=o.alternate;if(s===null){if((r=o.return)!==null){n=r;continue}break}if(o.child===s.child){for(s=o.child;s;){if(s===n)return c(o),e;if(s===r)return c(o),t;s=s.sibling}throw Error(i(188))}if(n.return!==r.return)n=o,r=s;else{for(var l=!1,u=o.child;u;){if(u===n){l=!0,n=o,r=s;break}if(u===r){l=!0,r=o,n=s;break}u=u.sibling}if(!l){for(u=s.child;u;){if(u===n){l=!0,n=s,r=o;break}if(u===r){l=!0,r=s,n=o;break}u=u.sibling}if(!l)throw Error(i(189))}}if(n.alternate!==r)throw Error(i(190))}if(n.tag!==3)throw Error(i(188));return n.stateNode.current===n?e:t}function d(e){var t=e.tag;if(t===5||t===26||t===27||t===6)return e;for(e=e.child;e!==null;){if((t=d(e))!==null)return t;e=e.sibling}return null}function f(e,t,n,r,i,a){for(;e!==null;){if((e.tag===5||e.tag===27||e.tag===6)&&n(e,r,i,a)||(e.tag!==22||e.memoizedState===null)&&(t||e.tag!==5&&e.tag!==27)&&f(e.child,t,n,r,i,a))return!0;e=e.sibling}return!1}function p(e){for(e=e.return;e!==null;){if(e.tag===3||e.tag===5||e.tag===27)return e;e=e.return}return null}function m(e){var t=!1;for(e=e.return;e!==null&&(e.tag===4&&(t=!0),e.tag!==3&&e.tag!==5&&e.tag!==27);)e=e.return;return t}function h(e){var t=[null,null],n=p(e);return n===null||g(t,e,n.child,{foundSelf:!1}),t}function g(e,t,n,r){for(;n!==null;){if(n===t)r.foundSelf=!0;else if(n.tag===5||n.tag===27||n.tag===6){if(r.foundSelf)return e[1]=n,!0;e[0]=n}else if((n.tag!==22||n.memoizedState===null)&&g(e,t,n.child,r))return!0;n=n.sibling}return!1}function _(e){switch(e.tag){case 5:case 27:case 6:return e.stateNode;case 3:return e.stateNode.containerInfo;default:throw Error(i(559))}}var v=null,y=null;function b(e,t,n){return e===n||e===t&&(v=e,!0)}function x(e,t,n){return e===n?(y=e,!1):e===t&&(y!==null&&(v=e),!0)}function S(e){if(e===null)return null;do e=e===null?null:e.return;while(e&&e.tag!==5&&e.tag!==27&&e.tag!==3);return e||null}function C(e,t,n){for(var r=0,i=e;i;i=n(i))r++;i=0;for(var a=t;a;a=n(a))i++;for(;0<r-i;)e=n(e),r--;for(;0<i-r;)t=n(t),i--;for(;r--;){if(e===t||t!==null&&e===t.alternate)return e;e=n(e),t=n(t)}return null}var w=Object.assign,T=Symbol.for(`react.element`),E=Symbol.for(`react.transitional.element`),D=Symbol.for(`react.portal`),O=Symbol.for(`react.fragment`),k=Symbol.for(`react.strict_mode`),A=Symbol.for(`react.profiler`),j=Symbol.for(`react.consumer`),M=Symbol.for(`react.context`),N=Symbol.for(`react.forward_ref`),P=Symbol.for(`react.suspense`),F=Symbol.for(`react.suspense_list`),I=Symbol.for(`react.memo`),L=Symbol.for(`react.lazy`),ee=Symbol.for(`react.activity`),te=Symbol.for(`react.legacy_hidden`),ne=Symbol.for(`react.memo_cache_sentinel`),re=Symbol.for(`react.view_transition`),ie=Symbol.for(`react.recoverable`),ae=Symbol.iterator;function oe(e){return typeof e!=`object`||!e?null:typeof(e=ae&&e[ae]||e[`@@iterator`])==`function`?e:null}var se=Symbol.for(`react.client.reference`);function ce(e){if(e==null)return null;if(typeof e==`function`)return e.$$typeof===se?null:e.displayName||e.name||null;if(typeof e==`string`)return e;switch(e){case O:return`Fragment`;case A:return`Profiler`;case k:return`StrictMode`;case P:return`Suspense`;case F:return`SuspenseList`;case ee:return`Activity`;case re:return`ViewTransition`}if(typeof e==`object`)switch(e.$$typeof){case D:return`Portal`;case M:return e.displayName||`Context`;case j:return(e._context.displayName||`Context`)+`.Consumer`;case N:var t=e.render;return e=e.displayName,e||=(e=t.displayName||t.name||``)===``?`ForwardRef`:`ForwardRef(`+e+`)`;case I:return(t=e.displayName||null)===null?ce(e.type)||`Memo`:t;case L:t=e._payload,e=e._init;try{return ce(e(t))}catch{}}return null}var le=Array.isArray,R=n.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE,z=r.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE,ue={pending:!1,data:null,method:null,action:null},de=[],fe=-1;function pe(e){return{current:e}}function me(e){0>fe||(e.current=de[fe],de[fe]=null,fe--)}function he(e,t){fe++,de[fe]=e.current,e.current=t}var ge=pe(null),_e=pe(null),ve=pe(null),B=pe(null);function ye(e,t){switch(he(ve,t),he(_e,e),he(ge,null),t.nodeType){case 9:case 11:e=(e=t.documentElement)&&(e=e.namespaceURI)?ab(e):0;break;default:if(e=t.tagName,t=t.namespaceURI)t=ab(t),e=ob(t,e);else switch(e){case`svg`:e=1;break;case`math`:e=2;break;default:e=0}}me(ge),he(ge,e)}function be(){me(ge),me(_e),me(ve)}function xe(e){var t=e.memoizedState;t!==null&&(_5._currentValue=t.memoizedState,he(B,e)),t=ge.current;var n=ob(t,e.type);t!==n&&(he(_e,e),he(ge,n))}function V(e){_e.current===e&&(me(ge),me(_e)),B.current===e&&(me(B),_5._currentValue=ue)}var Se,Ce;function we(e){if(Se===void 0)try{throw Error()}catch(e){var t=e.stack.trim().match(/\n( *(at )?)/);Se=t&&t[1]||``,Ce=-1<e.stack.indexOf(`
     at`)?` (<anonymous>)`:-1<e.stack.indexOf(`@`)?`@unknown:0:0`:``}return`
 `+Se+e+Ce}var Te=!1;function Ee(e,t){if(!e||Te)return``;Te=!0;var n=Error.prepareStackTrace;Error.prepareStackTrace=void 0;try{var r={DetermineComponentFrameRoot:function(){try{if(t){var n=function(){throw Error()};if(Object.defineProperty(n.prototype,"props",{set:function(){throw Error()}}),typeof Reflect==`object`&&Reflect.construct){try{Reflect.construct(n,[])}catch(e){var r=e}Reflect.construct(e,[],n)}else{try{n.call()}catch(e){r=e}n=!1;try{var i=Object.getOwnPropertyDescriptor(e.prototype,`props`);Object.defineProperty(e.prototype,"props",{configurable:!0,set:function(){throw Error()}}),n=!0,new e}finally{n&&(i===void 0?delete e.prototype.props:Object.defineProperty(e.prototype,"props",i))}}}else{try{throw Error()}catch(e){r=e}(n=e())&&typeof n.catch==`function`&&n.catch(function(){})}}catch(e){if(e&&r&&typeof e.stack==`string`)return[e.stack,r.stack]}return[null,null]}};r.DetermineComponentFrameRoot.displayName=`DetermineComponentFrameRoot`;var i=Object.getOwnPropertyDescriptor(r.DetermineComponentFrameRoot,`name`);i&&i.configurable&&Object.defineProperty(r.DetermineComponentFrameRoot,"name",{value:`DetermineComponentFrameRoot`});var a=r.DetermineComponentFrameRoot(),o=a[0],s=a[1];if(o&&s){var c=o.split(`
 `),l=s.split(`
@@ -33061,7 +34714,14 @@ function k9ExtractSnapshot(slug,n,s,L){
     return null;
   }
   if(slug==='social'){
-    if(n===0&&(s?.total||0)>0)return {total:s.total};
+    if(n===0&&(s?.total||0)>0){
+      const trail=Array.isArray(s?.trail)?s.trail:[];
+      const pool=typeof eu==='function'?eu(trail):[];
+      const before=typeof El==='function'?El([],s.policy||0,s.own,8,pool):[];
+      const after=typeof El==='function'?El(trail,s.policy||0,s.own,8,pool):[];
+      const orderChanged=before.length!==after.length||before.some((r,i)=>r.id!==after[i]?.id);
+      return {total:s.total,orderChanged};
+    }
     if(n===1&&s?.watchTrial?.results)return {times:s.watchTrial.times.slice(0,2),results:s.watchTrial.results.slice(0,2)};
     if(n===2&&s?.bubbleData)return {step:s.bubbleData.step,n:s.bubbleData.n.slice(0,2)};
     if(n===3&&s?.balance)return {balance:s.balance};
@@ -33332,8 +34992,10 @@ function k9RenderSummary(slug,n,snap,card){
   }else if(slug==='social'){
     if(n===0&&snap.total>0){
       did=G('Kliplere beğen, kaydet ve geç tepkileriyle '+snap.total+' etkileşim verdin.|You gave '+snap.total+' reactions across like, save, and skip.');
-      changed=G('Sonraki önerilen kliplerin sırası verdiğin tepkilere göre güncellendi.|Upcoming clips reordered in response to your reactions.');
-      why=G('Akış algoritması ilgilendiğin konulara benzer klipleri daha üst sıraya taşır.|The feed pushes topics similar to what you engage with closer to the top.');
+      changed=snap.orderChanged===false
+        ?G('Bu sıralama kuralı ilgi puanını kullanmadığı için öneri sırası değişmedi.|Upcoming clip order did not change under this ranking rule.')
+        :G('Sonraki önerilen kliplerin sırası verdiğin tepkilere göre güncellendi.|Upcoming clips reordered in response to your reactions.');
+      why=G('Akış algoritması yalnızca kurallarına dahil ettiği sinyallere göre sıralamayı değiştirir.|The feed only reorders clips using the signals included in its ranking rule.');
     }else if(n===1&&Array.isArray(snap.results)){
       did=G('İki izleyici için farklı izleme süreleri ('+snap.times.join(' / ')+') denedin.|You compared two watch times ('+snap.times.join(' / ')+').');
       changed=G('İlgi puanları '+snap.results.join(' ve ')+' olarak hesaplandı.|Interest scores came out to '+snap.results.join(' vs ')+'.');

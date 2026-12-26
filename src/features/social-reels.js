@@ -495,6 +495,8 @@ function bp({ s: e, u: t, go: n }) {
   let [mediaVer, setMediaVer] = x.useState(0);
   let [uploadNotice, setUploadNotice] = x.useState("");
   let fileInputRef = x.useRef(null);
+  let commitGuardRef = x.useRef(null);
+  if (!commitGuardRef.current) commitGuardRef.current = socCreateCommitGuard();
 
   let E = e.trail;
   let { policy: O, own: k } = e;
@@ -506,6 +508,8 @@ function bp({ s: e, u: t, go: n }) {
   let I = !!(a || s || l || d);
   let L = I ? Tl(P) : A;
   let ee = I ? tu(P, O, k) : jQueue.filter(item => item.id !== M.id);
+  let guide = socFeedGuideStep(E, s, l);
+  let lastImpact = socLastDecisionImpact(E);
 
   let ne = (clipId = null) => {
     m(xVal => xVal + 1);
@@ -526,6 +530,7 @@ function bp({ s: e, u: t, go: n }) {
   typeof k9UseLive === "function" && k9UseLive("social", 0, { likedNow: !!s, savedNow: !!l });
 
   function ie(actionCode) {
+    if (!commitGuardRef.current(p)) return;
     let rec = { ...N, skip: actionCode === 3, hide: actionCode === 2, policy: O };
     if (actionCode === 2) {
       rec.like = !1;
@@ -620,16 +625,18 @@ function bp({ s: e, u: t, go: n }) {
     children: [
       W.jsxs("button", {
         type: "button",
-        className: "railBtn" + (s ? " lit likeLit" : ""),
+        className: "railBtn" + (s ? " lit likeLit" : "") + (guide.target === "like" ? " socStepHit" : ""),
         "aria-pressed": s,
+        "data-guide-target": guide.target === "like" ? "like" : void 0,
         onClick: () => c(!s),
         title: G("Beğen|Like"),
         children: [W.jsx(wr, { fill: s ? "currentColor" : "none" }), W.jsx("span", { children: G("Beğen|Like") })]
       }),
       W.jsxs("button", {
         type: "button",
-        className: "railBtn" + (l ? " lit saveLit" : ""),
+        className: "railBtn" + (l ? " lit saveLit" : "") + (guide.target === "save" ? " socStepHit" : ""),
         "aria-pressed": l,
+        "data-guide-target": guide.target === "save" ? "save" : void 0,
         onClick: () => u(!l),
         title: G("Kaydet|Save"),
         children: [W.jsx(pe, { fill: l ? "currentColor" : "none" }), W.jsx("span", { children: G("Kaydet|Save") })]
@@ -643,7 +650,8 @@ function bp({ s: e, u: t, go: n }) {
       }),
       W.jsxs("button", {
         type: "button",
-        className: "railBtn",
+        className: "railBtn" + (guide.target === "skip" ? " socStepHit" : ""),
+        "data-guide-target": guide.target === "skip" ? "skip" : void 0,
         onClick: () => ie(3),
         title: G("Geç|Skip"),
         children: [W.jsx(ps, {}), W.jsx("span", { children: G("Geç|Skip") })]
@@ -803,7 +811,8 @@ function bp({ s: e, u: t, go: n }) {
                   }),
                   W.jsxs("button", {
                     type: "button",
-                    className: "accent reelsNextBtn",
+                    className: "accent reelsNextBtn" + (guide.target === "next" ? " socStepHit" : ""),
+                    "data-guide-target": guide.target === "next" ? "next" : void 0,
                     disabled: !I,
                     onClick: () => ie(4),
                     children: [G("Sonraki klip|Next clip"), W.jsx(F, {})]
@@ -872,6 +881,7 @@ function bp({ s: e, u: t, go: n }) {
                     className: "line spread",
                     children: [
                       W.jsxs("button", {
+                        type: "button",
                         disabled: !ae,
                         onClick: function () {
                           let prev = E.at(-1);
@@ -880,9 +890,25 @@ function bp({ s: e, u: t, go: n }) {
                         className: "textAction",
                         children: [W.jsx(vc, {}), G("Geri al|Undo")]
                       }),
-                      ae
-                        ? W.jsxs("small", { children: [G("Son karar|Last"), " · ", ap(ae.id), " · ", dp(ae)] })
-                        : W.jsx("small", { children: G("Tüm konular 40 ile başlar.|All topics start at 40.") })
+                      lastImpact
+                        ? W.jsx("small", {
+                            className: "socLastImpact",
+                            role: "status",
+                            children:
+                              G("Son karar|Last") +
+                              " (" +
+                              ap(lastImpact.clip.id) +
+                              " · " +
+                              G(fl[lastImpact.topic]) +
+                              "): " +
+                              lastImpact.before +
+                              " → " +
+                              lastImpact.after +
+                              " (" +
+                              sp(lastImpact.delta) +
+                              ")"
+                          })
+                        : W.jsx("small", { className: "socLastImpact", children: G("Tüm konular 40 ile başlar.|All topics start at 40.") })
                     ]
                   })
                 ]
@@ -890,14 +916,33 @@ function bp({ s: e, u: t, go: n }) {
               W.jsxs("div", {
                 className: "panel socFlow checkpoints",
                 children: [
-                  W.jsxs("h3", { children: [W.jsx(oc, {}), G("İlk görev|First mission")] }),
-                  W.jsx("div", {
-                    className: "line",
-                    children: [Math.min(new Set(E.map(item => item.id)).size, 3) + "/3 " + G("klip|clips"), G("Beğen|Like"), G("Kaydet|Save"), G("Geç|Skip")].map((label, idx) =>
-                      W.jsxs("span", { className: re(E)[idx] ? "done" : "", children: [re(E)[idx] && W.jsx(H, {}), label] }, idx)
+                  W.jsxs("div", {
+                    className: "line spread",
+                    children: [
+                      W.jsxs("h3", { children: [W.jsx(oc, {}), G("Adım sırası|Step sequence")] }),
+                      W.jsx("span", { className: "tag", children: Math.min(guide.uniq, 3) + "/3 " + G("klip|clips") })
+                    ]
+                  }),
+                  W.jsx("ol", {
+                    className: "socStepRail",
+                    "aria-label": G("Görev adımları|Mission steps"),
+                    children: guide.steps.map((stepObj, idx) =>
+                      W.jsxs(
+                        "li",
+                        {
+                          className: (stepObj.done ? "done " : "") + (stepObj.current ? "isCurrent" : ""),
+                          "aria-current": stepObj.current ? "step" : void 0,
+                          children: [
+                            stepObj.done && W.jsx(H, {}),
+                            W.jsx("span", { children: G(stepObj.label) }),
+                            idx < guide.steps.length - 1 && W.jsx("em", { "aria-hidden": "true", children: "→" })
+                          ]
+                        },
+                        stepObj.key
+                      )
                     )
                   }),
-                  gf(e, 0) && W.jsxs("button", { onClick: () => n(1), children: [G("Süre deneyine geç|Try watch time"), W.jsx(F, {})] })
+                  gf(e, 0) && W.jsxs("button", { type: "button", onClick: () => n(1), children: [G("Süre deneyine geç|Try watch time"), W.jsx(F, {})] })
                 ]
               })
             ]

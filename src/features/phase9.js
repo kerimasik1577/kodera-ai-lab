@@ -997,7 +997,14 @@ function k9ExtractSnapshot(slug,n,s,L){
     return null;
   }
   if(slug==='social'){
-    if(n===0&&(s?.total||0)>0)return {total:s.total};
+    if(n===0&&(s?.total||0)>0){
+      const trail=Array.isArray(s?.trail)?s.trail:[];
+      const pool=typeof eu==='function'?eu(trail):[];
+      const before=typeof El==='function'?El([],s.policy||0,s.own,8,pool):[];
+      const after=typeof El==='function'?El(trail,s.policy||0,s.own,8,pool):[];
+      const orderChanged=before.length!==after.length||before.some((r,i)=>r.id!==after[i]?.id);
+      return {total:s.total,orderChanged};
+    }
     if(n===1&&s?.watchTrial?.results)return {times:s.watchTrial.times.slice(0,2),results:s.watchTrial.results.slice(0,2)};
     if(n===2&&s?.bubbleData)return {step:s.bubbleData.step,n:s.bubbleData.n.slice(0,2)};
     if(n===3&&s?.balance)return {balance:s.balance};
@@ -1268,8 +1275,10 @@ function k9RenderSummary(slug,n,snap,card){
   }else if(slug==='social'){
     if(n===0&&snap.total>0){
       did=G('Kliplere beğen, kaydet ve geç tepkileriyle '+snap.total+' etkileşim verdin.|You gave '+snap.total+' reactions across like, save, and skip.');
-      changed=G('Sonraki önerilen kliplerin sırası verdiğin tepkilere göre güncellendi.|Upcoming clips reordered in response to your reactions.');
-      why=G('Akış algoritması ilgilendiğin konulara benzer klipleri daha üst sıraya taşır.|The feed pushes topics similar to what you engage with closer to the top.');
+      changed=snap.orderChanged===false
+        ?G('Bu sıralama kuralı ilgi puanını kullanmadığı için öneri sırası değişmedi.|Upcoming clip order did not change under this ranking rule.')
+        :G('Sonraki önerilen kliplerin sırası verdiğin tepkilere göre güncellendi.|Upcoming clips reordered in response to your reactions.');
+      why=G('Akış algoritması yalnızca kurallarına dahil ettiği sinyallere göre sıralamayı değiştirir.|The feed only reorders clips using the signals included in its ranking rule.');
     }else if(n===1&&Array.isArray(snap.results)){
       did=G('İki izleyici için farklı izleme süreleri ('+snap.times.join(' / ')+') denedin.|You compared two watch times ('+snap.times.join(' / ')+').');
       changed=G('İlgi puanları '+snap.results.join(' ve ')+' olarak hesaplandı.|Interest scores came out to '+snap.results.join(' vs ')+'.');
