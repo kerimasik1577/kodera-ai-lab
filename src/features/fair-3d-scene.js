@@ -13,6 +13,7 @@
 function fair3DStage({
   rateA = 92,
   rateB = 50,
+  measure = "Kabul oranı|Acceptance rate",
   labelA = "Grup A|Group A",
   labelB = "Grup B|Group B",
   fair = !1,
@@ -22,6 +23,7 @@ function fair3DStage({
   badgeText = "",
   storyText = ""
 }) {
+  const cameraHint = G("Teraziyi sürükle veya ok tuşlarıyla döndür. 0 ile sıfırla.|Drag or use arrow keys to rotate the scale. Press 0 to reset.");
   let mountRef = x.useRef(null);
   let camApiRef = x.useRef(null);
   let lblARef = x.useRef(null);
@@ -472,6 +474,7 @@ function fair3DStage({
     let orbitDist = compact ? 10.2 : 9.3;
     let drag = null;
     let dom = renderer.domElement;
+    dom.setAttribute("aria-label", cameraHint);
     // Phase 12: shared zoom / keyboard orbit / reset helpers
     const baseYaw = orbitYaw, basePitch = orbitPitch, baseDist = orbitDist;
     const camApi = {
@@ -511,6 +514,7 @@ function fair3DStage({
 
     let t0 = performance.now();
     let rafId = 0;
+    let firstFrame = true;
 
     const perf6=k6Clock(dom,renderer,()=>setWebglFailed(true));
     function animate(now) {
@@ -581,8 +585,11 @@ function fair3DStage({
       let dist = st.camMode === 1 ? (compact ? 7.6 : 6.8) * (orbitDist / baseDist) : orbitDist;
       let pitch = st.camMode === 2 ? 1.18 : st.camMode === 1 ? 0.22 : orbitPitch;
       let lookY = 1.82;
+      // Fit both pans on narrow screens without changing the selected zoom.
+      dist *= Math.max(1, 1.48 / camera.aspect);
       let horiz = dist * Math.cos(pitch);
-      camera.position.lerp(new Z(Math.sin(orbitYaw) * horiz, lookY + dist * Math.sin(pitch), Math.cos(orbitYaw) * horiz), 0.12);
+      camera.position.lerp(new Z(Math.sin(orbitYaw) * horiz, lookY + dist * Math.sin(pitch), Math.cos(orbitYaw) * horiz), firstFrame || k6Reduced() ? 1 : 0.12);
+      firstFrame = false;
       camera.lookAt(0, lookY, 0);
 
       renderer.render(scene, camera);
@@ -609,9 +616,9 @@ function fair3DStage({
         renderer.forceContextLoss && renderer.forceContextLoss();
       } catch {}
     };
-  }, [compact, U.settings.dark, k6quality(), webglFailed]);
+  }, [compact, U.settings.dark, k6quality(), webglFailed, cameraHint]);
 
-  if (webglFailed || k6Flat()) return W.jsx(K6Map,{kind:"fair",rateA,rateB,labelA,labelB,fair,badgeText,storyText});
+  if (webglFailed || k6Flat()) return W.jsx(K6Map,{kind:"fair",rateA,rateB,labelA,labelB,measure,fair,badgeText,storyText});
 
   let gap = Math.abs(rateA - rateB);
 
@@ -621,54 +628,50 @@ function fair3DStage({
       W.jsxs("div", {
         className: "rl3DStage nn3DStage fair3DStage" + (compact ? " compact" : "") + (expanded ? " expanded" : ""),
         children: [
-          W.jsx("div", { ref: mountRef, className: "rl3DMount", role: "img", "aria-label": G("3B Adalet Terazisi|3D Balance Scale of Justice") }),
+          W.jsx("div", { ref: mountRef, className: "rl3DMount" }),
           !compact &&
             W.jsxs("div", {
               className: "nn3DLabelsLayer",
               "aria-hidden": "true",
               children: [
-                W.jsxs("span", { ref: lblARef, className: "nn3DTag", children: [W.jsx("b", { children: G(labelA) }), " %", rateA] }),
-                W.jsxs("span", { ref: lblBRef, className: "nn3DTag tagHill", children: [W.jsx("b", { children: G(labelB) }), " %", rateB] }),
+                W.jsxs("span", { ref: lblARef, className: "nn3DTag", children: [W.jsx("b", { children: G(labelA) }), " ", fairPct(rateA)] }),
+                W.jsxs("span", { ref: lblBRef, className: "nn3DTag tagHill", children: [W.jsx("b", { children: G(labelB) }), " ", fairPct(rateB)] }),
                 W.jsxs("span", {
                   ref: lblTopRef,
                   className: "nn3DTag " + (fair ? "tagOut" : "tagHill"),
-                  children: [W.jsx("b", { children: fair ? G("Adil Denge!|Balanced!") : G("Eğik Terazi!|Tilted!") }), " Δ", gap, " ", G("yp|pp")]
+                  children: [W.jsx("b", { children: fair ? G("Hedefe ulaşıldı|Goal met") : G("Hedefe ulaşılmadı|Goal not met") }), " · ", fairPoints(gap)]
                 })
               ]
-            }),
-          W.jsxs("div", {
-            className: "rl3DOverlayTop",
-            children: [
-              W.jsxs("span", { className: "rl3DPill fair3DPill", children: [W.jsx("i", {}), G("3B WebGL|3D WebGL"), badgeText ? " · " + badgeText : ""] }),
-              !compact &&
-                W.jsxs("div", {
-                  className: "nnTopRightCtrls",
-                  children: [
-                    W.jsx(K12CamTools, { apiRef: camApiRef, onResetExtra: () => setCamMode(0) }),
-                    W.jsxs("div", {
-                      className: "rl3DCamGroup fair3DCamGroup",
-                      role: "group",
-                      "aria-label": G("3B Kamera açısı|3D Camera angle"),
-                      children: [
-                        ["3B Terazi|3D Scale", "Yakın|Close", "Üstten|Top"].map((lbl, idx) =>
-                          W.jsx("button", { type: "button", className: camMode === idx ? "active" : "", onClick: () => setCamMode(idx), children: G(lbl) }, idx)
-                        )
-                      ]
-                    }),
-                    W.jsx("button", { type: "button", className: "nnHudBtn" + (showLabels ? " on" : ""), onClick: () => setShowLabels(v => !v), children: G(showLabels ? "Etiketler: Açık|Labels: On" : "Etiketler|Labels") }),
-                    onToggleExpand &&
-                      W.jsxs("button", { type: "button", className: "nnHudBtn" + (expanded ? " on" : ""), onClick: onToggleExpand, children: [W.jsx(expanded ? xi : _i, {}), G(expanded ? "Küçült|Shrink" : "Büyüt|Enlarge")] })
-                  ]
-                })
-            ]
-          }),
-          !compact &&
-            W.jsx("div", {
-              className: "rl3DOverlayBottom",
-              children: W.jsx("small", { children: G("Sürükle: 3B Adalet Terazisini döndür|Drag: orbit 3D Scale of Justice") })
             })
         ]
       }),
+      W.jsxs("div", {
+        className: "fairTools",
+        children: [
+          W.jsxs("span", { className: "rl3DPill fair3DPill", children: [W.jsx("i", {}), G("3B WebGL|3D WebGL"), badgeText ? " · " + badgeText : ""] }),
+          !compact &&
+            W.jsxs("div", {
+              className: "nnTopRightCtrls",
+              children: [
+                W.jsx(K12CamTools, { apiRef: camApiRef, onResetExtra: () => setCamMode(0) }),
+                W.jsxs("div", {
+                  className: "rl3DCamGroup fair3DCamGroup",
+                  role: "group",
+                  "aria-label": G("3B Kamera açısı|3D Camera angle"),
+                  children: [
+                    ["3B Terazi|3D Scale", "Yakın|Close", "Üstten|Top"].map((lbl, idx) =>
+                      W.jsx("button", { type: "button", "aria-pressed": camMode === idx, className: camMode === idx ? "active" : "", onClick: () => setCamMode(idx), children: G(lbl) }, idx)
+                    )
+                  ]
+                }),
+                W.jsx("button", { type: "button", "aria-pressed": showLabels, className: "nnHudBtn" + (showLabels ? " on" : ""), onClick: () => setShowLabels(v => !v), children: G(showLabels ? "Etiketler: Açık|Labels: On" : "Etiketler|Labels") }),
+                onToggleExpand &&
+                  W.jsxs("button", { type: "button", "aria-pressed": expanded, className: "nnHudBtn" + (expanded ? " on" : ""), onClick: onToggleExpand, children: [W.jsx(expanded ? xi : _i, {}), G(expanded ? "Küçült|Shrink" : "Büyüt|Enlarge")] })
+              ]
+            })
+        ]
+      }),
+      !compact && W.jsx("small", {children: cameraHint}),
       !compact &&
         storyText &&
         W.jsxs("div", { className: "nnStoryBar", children: [W.jsx(li, { className: "acSvg" }), W.jsx("span", { children: G(storyText) })] })

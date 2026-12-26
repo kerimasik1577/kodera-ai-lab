@@ -649,31 +649,33 @@ function k9ResolveGuide(slug,n,s,done,live){
       ];
     }
   }else if(slug==='fair'){
-    if(n===0){
-      const gap=L?L.gap:null;
-      steps=[mk('bias',gap!=null?'Kabul farkı '+gap+' yp (hedef ≤ 6 yp). Grup B oranını kademeli artır.|Acceptance gap is '+gap+' pp (goal ≤ 6 pp). Raise Group B share gradually.':'“Eğitimdeki Grup B Oranı”nı kademeli artır.|Gradually raise “Group B Share in Data”.',done,'@input[type=range]')];
-      if(gap!=null)progress=G('Fark |Gap ')+gap+' '+G('yp|pp');
-    }else if(n===1){
-      const gap=L?L.gap:null;
-      steps=[mk('light',gap!=null?'Işık farkı '+gap+' yp (hedef ≤ 5 yp). Loş ışık örneklerini artır.|Lighting gap is '+gap+' pp (goal ≤ 5 pp). Add dim-light photos.':'Loş ışık eğitim örneklerini artır.|Add more dim-light training photos.',done,'@input[type=range]')];
-      if(gap!=null)progress=G('Fark |Gap ')+gap+' '+G('yp|pp');
+    if(n===0||n===1){
+      const gap=L?.gap;
+      steps=[mk(n===0?'bias':'light',n===0
+        ? 'Grup B’nin eğitimdeki payını artır. B’nin kabul oranını A’nınkinden çıkar.|Raise B’s training share. Subtract B’s acceptance rate from A’s.'
+        : 'Loş eğitim örneği sayısını artır. Önceki ve şimdiki farkı karşılaştır.|Add dim training examples. Compare the initial and current gaps.',
+        done,'@.fairLab .slider input[type=range]')];
+      if(gap!=null)progress=G('Fark '+gap+' yüzde puan|Gap '+gap+' percentage points');
     }else if(n===2){
-      const gap=L?L.gap:null, merit=L?L.hasMerit:true;
-      steps=[mk('proxy',!merit?'Başarı sütunlarını (sınav/proje) tekrar aç.|Re-enable the merit columns (exam/project).':gap!=null?'Kabul farkı '+gap+' yp (hedef ≤ 5 yp). Başarı bilgilerini koruyarak dolaylı önyargı sütununu kapat.|Gap is '+gap+' pp (goal ≤ 5 pp). Keep merit columns on and disable the proxy column.':'Sütunları deneyerek dolaylı önyargı sütununu bul.|Test columns to find the indirect bias column.',done,'@input[type=checkbox]')];
-      if(gap!=null)progress=G('Fark |Gap ')+gap+' '+G('yp|pp');
+      const key=L?.grade===false?'grade':L?.project===false?'project':L?.neighbourhood===false?'busMinutes':'neighbourhood';
+      steps=[mk('proxy',L?.hasMerit===false
+        ? 'Ders ve proje başarısını tekrar aç. Fark tek başına yetmez.|Turn both scores back on. A small gap alone is not enough.'
+        : key==='neighbourhood'?'Önce mahalleyi kapat. Fark ne kadar kaldı?|Turn off neighbourhood first. What gap remains?'
+        : 'Şimdi servis süresini kapat. İki başarı ölçütü açık kalsın.|Now turn off bus time. Keep both scores on.',done,'@[data-fair="'+key+'"]')];
+      if(L?.gap!=null)progress=G('Fark '+L.gap+' yüzde puan|Gap '+L.gap+' percentage points');
     }else if(n===3){
-      const cnt=L?L.okCount:0, rem=Math.max(1,6-cnt);
-      steps=[mk('priv',rem+' kart daha doğru ayır ('+cnt+'/6).|Sort '+rem+' more card(s) correctly ('+cnt+'/6).',done,'@[data-k9-group="fair-privacy-pending"]')];
-      progress=cnt+'/6 '+G('kart|cards');
+      const cnt=L?.okCount||0;
+      steps=[mk('priv','Sıradaki kartın amacını oku. Bilgi gerekli mi?|Read the purpose on the next card. Is the data needed?',done,'@[data-k9-group="fair-privacy-pending"]')];
+      progress=cnt+'/6 '+G('doğru|correct');
     }else if(n===4){
-      const err=L?L.autoError:null, band=L?L.band:0;
-      steps=[mk('human',band>35?'Öğretmen iş yükü aşırı yükseldi. İnceleme bölgesini biraz daralt.|Teacher workload is too high. Narrow the review band slightly.':err!=null?'Otomatik hata %'+err+' (hedef ≤ %10). İnsan inceleme bölgesini artır.|Auto-error is '+err+'% (goal ≤ 10%). Increase human review band.':'İnsan inceleme bölgesi kaydırıcısını ayarla.|Adjust the human review band slider.',done,'@input[type=range]')];
-      if(err!=null)progress=G('Hata |Error ')+'%'+err;
+      steps=[mk('human',L?.band>35
+        ? 'İş yükü %49’u geçti. Daha az karar incelet.|Workload exceeds 49%. Have fewer decisions checked.'
+        : 'İncelemeyi artır. Hata ile iş yükünü birlikte izle.|Increase review. Watch both errors and workload.',done,'@.fairLab .slider input[type=range]')];
+      if(L?.autoError!=null)progress=G('Hata %'+L.autoError+' · Yük %'+L.humanLoad+'|Error '+L.autoError+'% · Load '+L.humanLoad+'%');
     }else if(n===5){
-      const ran=L?L.ran:false;
       steps=[
-        mk('cmp','“İki politikayı 3B kıyasla”ya bas.|Press “Compare both in 3D”.',ran,'İki politikayı|Compare both'),
-        mk('quiz','Kabul farklarını karşılaştırıp adalet sorusunu yanıtla.|Compare acceptance gaps and answer the ethics question.',done,'@[data-k9-group="fair-duel-quiz"]')
+        mk('cmp','“İki sistemi karşılaştır”a bas.|Press “Compare both systems”.',!!L?.ran,'@[data-fair="compare"]'),
+        mk('quiz','Farklara bak. Tek bir yanlış ret gizli kalabilir mi?|Compare gaps. Could one wrongful rejection go unnoticed?',done,'@[data-k9-group="fair-duel-quiz"]')
       ];
     }
   }else if(slug==='swarm'){
@@ -942,7 +944,7 @@ function k9LivePasses(slug,n,L){
     if(n===0||n===1||n===2)return !!L.fair;
     if(n===3)return L.okCount>=6;
     if(n===4)return !!L.solved;
-    if(n===5)return !!L.ran;
+    if(n===5)return !!L.answered;
   }
   if(slug==='swarm'){
     if(n===0||n===1||n===2)return !!L.solved;
@@ -1065,7 +1067,7 @@ function k9ExtractSnapshot(slug,n,s,L){
     if(n===0&&L&&k9Num(L.shareB)!=null)return {shareB:L.shareB,rateA:L.rateA,rateB:L.rateB,gap:L.gap};
     if(n===1&&L&&k9Num(L.dimSamples)!=null)return {dimSamples:L.dimSamples,rateA:L.rateA,rateB:L.rateB,gap:L.gap};
     if(n===2&&L&&k9Num(L.gap)!=null)return {gap:L.gap};
-    if(n===3)return {okCount:k9Num(L?.okCount)||6,total:6};
+    if(n===3)return {okCount:k9Num(L?.okCount)??6,total:6};
     if(n===4&&L&&k9Num(L.band)!=null)return {band:L.band,autoError:L.autoError,humanLoad:L.humanLoad};
     if(n===5)return {duel:true};
     return null;
@@ -1436,14 +1438,14 @@ function k9RenderSummary(slug,n,snap,card){
   }else if(slug==='fair'){
     if(n===0&&snap.shareB!=null){
       did=G('Eğitim verisindeki Grup B oranını %'+snap.shareB+' düzeyine getirdin.|You raised Group B’s share in the training data to '+snap.shareB+'%.');
-      changed=G('Kabul oranları %'+snap.rateA+' ve %'+snap.rateB+' oldu; fark '+snap.gap+' yüzde puana indi.|Acceptance rates became '+snap.rateA+'% vs '+snap.rateB+'%, narrowing the gap to '+snap.gap+' pp.');
-      why=G('İki gruptan da dengeli örnek gören model, gruplar arasında daha adil karar verdi.|Seeing balanced examples from both groups reduced the unfair gap.');
+      changed=G('Kabul oranları %'+snap.rateA+' ve %'+snap.rateB+' oldu. Fark '+snap.gap+' yüzde puana indi.|Acceptance rates became '+snap.rateA+'% vs '+snap.rateB+'%, narrowing the gap to '+snap.gap+' percentage points.');
+      why=G('Bu modelde fark azaldı. Tek tek kararların adil olup olmadığını hâlâ bilmiyoruz.|The gap narrowed in this model. Individual decisions can still be unfair.');
     }else if(n===1&&snap.dimSamples!=null){
       did=G('Loş ışıkta çekilen eğitim örneklerini '+snap.dimSamples+' adede çıkardın.|You increased dim-light training examples to '+snap.dimSamples+'.');
-      changed=G('Parlak (%'+snap.rateA+') ve loş (%'+snap.rateB+') ışık farkı '+snap.gap+' yüzde puana düştü.|The gap between bright ('+snap.rateA+'%) and dim ('+snap.rateB+'%) dropped to '+snap.gap+' pp.');
-      why=G('Farklı ışık ortamlarından örnek eklemek modelin loş ortamda da iyi çalışmasını sağladı.|Adding varied lighting examples helped the model perform well in dim light too.');
+      changed=G('Parlak (%'+snap.rateA+') ve loş (%'+snap.rateB+') ışık farkı '+snap.gap+' yüzde puana düştü.|The gap between bright ('+snap.rateA+'%) and dim ('+snap.rateB+'%) dropped to '+snap.gap+' percentage points.');
+      why=G('Bu denemede loş ışık örnekleri tanıma başarısını artırdı.|Dim examples improved recognition in this trial.');
     }else if(n===2&&snap.gap!=null){
-      did=G('Başarı sütunlarını koruyup dolaylı önyargı taşıyan sütunu kapattın.|You kept achievement columns on and removed the indirect bias column.');
+      did=G('Mahalle ve servis süresini kapattın.|You turned off neighbourhood and bus time.');
       changed=G('Grup kabul farkı '+snap.gap+' yüzde puana indi.|The acceptance gap dropped to '+snap.gap+' percentage points.');
       why=G('Semt adı kapalı olsa bile servis süresi gibi başka bir bilgi aynı önyargıyı taşıyabilir.|Even without neighbourhood name, another linked clue like commute time can carry bias.');
     }else if(n===3){
@@ -1452,8 +1454,12 @@ function k9RenderSummary(slug,n,snap,card){
       why=G('Yalnızca iş için gerçekten gereken bilgiyi toplamak kişisel gizliliği korur.|Collecting only what the task truly needs protects student privacy.');
     }else if(n===4&&snap.band!=null){
       did=G('Kararsız vakalar için insan inceleme oranını %'+snap.band+' olarak ayarladın.|You set human review to '+snap.band+'% for borderline cases.');
-      changed=G('Haksız otomatik hata %'+snap.autoError+' düzeyine indi; öğretmen iş yükü %'+snap.humanLoad+' kaldı.|Unfair auto-errors fell to '+snap.autoError+'% while teacher workload stayed at '+snap.humanLoad+'%.');
-      why=G('Emin olunmayan kararları insana yönlendirmek hem hataları azaltır hem iş yükünü dengeler.|Routing uncertain decisions to a human lowers errors without overwhelming reviewers.');
+      changed=G('Haksız otomatik hata %'+snap.autoError+' oldu. İş yükü %'+snap.humanLoad+' kaldı.|Unfair auto-errors fell to '+snap.autoError+'% while teacher workload stayed at '+snap.humanLoad+'%.');
+      why=G('Bu modelde inceleme arttıkça iş yükü de artıyor. Bazı hatalar önlenebiliyor.|Here more review increases workload and can prevent some errors.');
+    }else if(n===5&&snap.duel){
+      did=G('Eski ve yeni sistemin kabul oranlarını karşılaştırdın.|You compared acceptance rates in the two systems.');
+      changed=G('Yeni sistemde iki grubun kabul oranları daha yakındı.|The two groups had closer acceptance rates in the new system.');
+      why=G('Bir öğrenci yine de haksız yere reddedilebilir. İtirazları tek tek incelemek gerekir.|A student could still be wrongly rejected. Review individual appeals.');
     }
   }else if(slug==='swarm'){
     if(n===0&&snap.harmony>0){

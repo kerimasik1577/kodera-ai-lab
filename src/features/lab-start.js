@@ -322,34 +322,34 @@ const koderaStartGuides = {
   ],
   fair: [
     [
-      "“Eğitimdeki Grup B Oranı”nı kademeli artır.|Gradually increase “Group B Share in Data”.",
-      "A ve B’nin kabul oranlarını karşılaştır. Fark nasıl değişiyor?|Compare acceptance rates for A and B. How does the gap change?",
-      "Temsili dengeleyip kabul farkını en fazla 6 yüzde puana indir.|Balance representation to bring the acceptance gap to 6 percentage points or less."
+      "Grup B’nin eğitimdeki payını artır.|Raise Group B’s share of training examples.",
+      "A’nın kabul oranından B’ninkini çıkar.|Subtract B’s acceptance rate from A’s.",
+      "Kabul farkı en fazla 6 yüzde puan olsun.|Keep the acceptance gap at or below 6 percentage points."
     ],
     [
-      "Loş ışıkta çekilen eğitim örneklerini artır.|Add more dim-light training samples.",
+      "Yalnızca loş eğitim örneklerinin sayısını artır.|Increase only the dim training examples.",
       "Aydınlık ve loş ortamdaki başarı oranlarını karşılaştır.|Compare success rates in bright and dim light.",
       "İki oran arasındaki farkı en fazla 5 yüzde puana indir.|Reduce the gap to 5 percentage points or less."
     ],
     [
-      "Açık sütunlardan birini kapat. Kabul farkına bak.|Turn off one active column. Check the acceptance gap.",
-      "Sütunları tek tek dene. Başarıyı ölçen bilgileri koru.|Try one column at a time. Keep the measures of achievement.",
-      "Başarı bilgileri açıkken fark en fazla 5 yüzde puan olsun.|Keep achievement measures on and reach a gap of at most 5 percentage points."
+      "Önce mahalleyi, sonra servis süresini kapat.|Turn off neighbourhood, then bus time.",
+      "Her adımda kabul farkını kontrol et.|Check the acceptance gap after each step.",
+      "Ders ve proje açık kalsın. Fark en fazla 5 yüzde puan olsun.|Keep course and project scores on. Gap at most 5 percentage points."
     ],
     [
-      "İlk kartı oku. Bu bilgi öğrenme görevi için gerekli mi?|Read the first card. Is this information needed for learning?",
+      "Kartın amacını oku. Bu bilgi gerekli mi?|Read the purpose. Is this information needed?",
       "Her kart için “Engelle” veya “İzin ver”i seç.|Choose whether to block or allow each card.",
       "6 kartı da doğru ayır. Hedefin 6/6.|Sort all 6 cards correctly for 6/6."
     ],
     [
-      "Önce düşük insan denetiminde haksız otomatik hata oranına bak.|First check the unfair auto-error rate with low human review.",
-      "İnceleme bölgesini kademeli artır. Hata düşüşü ile iş yükünü birlikte izle.|Gradually widen the review zone. Watch error drop alongside teacher workload.",
-      "Otomatik hatayı ≤ %10’a indirirken öğretmen iş yükünü yönetilebilir tut.|Bring auto-errors to ≤ 10% while keeping teacher workload manageable."
+      "Bir insan kaç kararı kontrol etsin?|How many decisions should a person check?",
+      "İncelenen karar sayısını artır. Hatayı ve iş yükünü izle.|Increase the number reviewed. Watch errors and workload.",
+      "100 karardan 20–35’i incelensin. Hata en fazla %10, iş yükü en fazla %49 olsun.|Review 20–35 in 100. Keep errors at most 10% and workload at most 49%."
     ],
     [
-      "“İki politikayı 3B kıyasla”ya bas.|Compare both policies.",
+      "“İki sistemi karşılaştır”a bas.|Press “Compare both systems”.",
       "Eski ve yeni sistemdeki kabul farklarını karşılaştır.|Compare the acceptance gaps in the two systems.",
-      "Sonuçlara bakıp adalet sorusunu doğru yanıtla.|Use the results to answer the fairness question correctly."
+      "Yakın oranların neyi göstermediğini bul.|Identify what close rates cannot tell you."
     ]
   ],
   swarm: [
@@ -534,12 +534,12 @@ function koderaHint(lab, m) {
     'detective-3':'Saatlik paylaşım hızı, kopyala-yapıştır oranı ve gece hareketlerini birlikte değerlendir; tek bir sayıya göre karar verme.|Weigh posts per hour, copy-paste rate, and overnight activity together rather than judging from one metric.',
     'detective-4':'Her vakada hem sahnedeki görsel ipuçlarına hem de yanındaki bağlam notuna birlikte bak.|Evaluate both the visual clues in the scene and the accompanying context note in each case.',
     'detective-5':'Görsel ipuçları tek başına yetmediğinde kaynak, bağlam ve varsa kayıt bilgisini nasıl birleştirirsin?|When visual clues alone are not enough, how can you combine source, context, and provenance records?',
-    'fair-0':'Grup B payı çok düşükken oluşan kabul farkına bak; payı kademeli artırıp farkın 6 yüzde puanın altına indiği dengeyi keşfet.|Observe the gap when Group B is scarce, then raise representation gradually until the gap drops to 6 pp or less.',
-    'fair-1':'Parlak ve loş ortamdaki doğruluk farkını izle; loş ışık örnekleri arttıkça iki kule arasındaki fark nasıl daralıyor?|Watch the accuracy gap between bright and dim lighting shrink as you add more dim-light examples.',
-    'fair-2':'Hangi sütunu kapattığında kabul farkının keskin biçimde düştüğünü test et; başarı ölçütlerini açık tut.|Test which column sharply lowers the acceptance gap while keeping achievement metrics enabled.',
-    'fair-3':'Her kartta şu soruyu sor: Bu bilgi öğrenme başarısını ölçmek için şart mı, yoksa öğrencinin kişisel kimliğini mi açığa çıkarıyor?|Ask for each card: is this strictly needed to measure learning, or does it expose personal identity?',
-    'fair-4':'Önce hiç insan denetimi yokken oluşan hata riskine bak; sonra hatayı %10 veya altına çekerken iş yükünü aşırılıktan koruyan aralığı bul.|Check error risk at zero review first, then find the band that cuts auto-errors to ≤ 10% without overloading the teacher.',
-    'fair-5':'Tek bir genel ortalama yerine her iki grubun kabul farklarını ve insan itiraz yolunu birlikte karşılaştır.|Compare subgroup acceptance gaps and human appeal safeguards rather than looking at a single global average.',
+    'fair-0':'Büyük kabul oranından küçüğünü çıkar. Tam 6 puan da hedefe uyar.|Subtract the lower acceptance rate from the higher one. Exactly 6 points counts.',
+    'fair-1':'Aydınlık sabit. Loş başarı oranı yükseldikçe iki oran nasıl değişiyor?|Bright accuracy stays fixed. How does the gap change as dim accuracy rises?',
+    'fair-2':'Servis süresi mahalleyi ele verebilir. Ders ve proje puanlarını koru.|Bus time may reveal the neighbourhood. Keep both scores.',
+    'fair-3':'Kararını kartın amacına göre ver. Kişiyi tanımak gerekiyor mu?|Consider the purpose on each card. Must you identify the person?',
+    'fair-4':'İnceleme azsa hatayı, fazlaysa iş yükünü kontrol et.|Check errors when review is low and workload when it is high.',
+    'fair-5':'Aynı sayıda başvuru kabul edilse de yanlış kişi seçilmiş olabilir mi?|Could the wrong person be selected even if the total accepted stays the same?',
     'swarm-0':'Dronlar çarpışıyorsa Ayrılma’yı, yönleri dağınıksa Hizalanma’yı, sürü kopuyorsa Birlik’i ayarla; üç kural da onaylandığında uyumu kontrol et.|Adjust Separation for collisions, Alignment for scattered headings, and Cohesion for drifting drones until all three rules pass.',
     'swarm-1':'Sensör kapalıyken çarpışmaları gör; sensörü açtıktan sonra dronların fırtınadan erken dönebilmesi için kaçınma yarıçapını kademeli genişlet.|Observe hits with the sensor off; once enabled, widen the avoidance radius gradually until drones steer clear with 0 collisions.',
     'swarm-2':'Simülasyon başarısız olursa uyarıyı oku: çarpışma varsa güvenlik ayarlarını, hedefler bitmiyorsa görev paylaşımını değiştirip tekrar dene.|If a run fails, read the diagnosis: adjust sensing/margin for collisions or task sharing if beacons remain unreached.',

@@ -1884,3 +1884,38 @@
  .diffLab .diffCard{border-radius:10px;padding:2px 2px 5px}
  .diffLab .diffProjection{border-radius:8px}
 }
+
+/* Fair AI Courtroom */
+.fairLab .rlStatCard,.fairLab .fairPrivacy{min-width:0;overflow-wrap:anywhere;gap:6px}
+.fairLab .rlStatCard b,.fairLab .rlStatCard span{font-size:.91rem}
+.fairLab .rlStatCard strong,.fairLab .fairEquation{font-variant-numeric:tabular-nums}
+.fairLab .fairEquation{background:var(--pale);color:var(--ink);border-radius:12px;padding:10px;line-height:1.5}
+.fairLab .fairHundred{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;width:min(100%,148px);margin:auto}
+.fairLab .fairHundred i{border-radius:2px;aspect-ratio:1;border:1px solid var(--muted)}
+.fairLab .fairHundred i[data-filled=true]{background:var(--ac);border-color:var(--ac)}
+.fairLab progress{width:100%;accent-color:var(--ac)}
+.fairLab .fairCompare,.fairLab .fairPrivacy{display:grid;gap:8px}
+.fairLab .fairPrivacy{margin:0;padding:10px;border:1px solid var(--bord);border-radius:12px}
+.fairLab legend{font-weight:700;max-width:100%;padding:0 4px}
+.fairLab .fairPrivacy button,.fairLab .rlToggle,.fairLab summary{min-height:44px}
+.fairLab .rlToggle small{margin-inline-start:auto}
+.fairLab summary{cursor:pointer;font-weight:650;color:var(--ac);padding:10px 2px}
+.fairLab .fairPractice form{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fairLab .fairPractice input{max-width:5em}
+.fairLab .fairScale .nnStageWrap{margin-top:8px}
+.fairLab :is(input,button,summary):focus-visible{outline:3px solid var(--ac);outline-offset:3px}
+.fairLab :is(.rlStatCard,.fairPractice,.fairScale,.slider,.slider>span){min-width:0}
+.fairLab .slider>span{flex-wrap:wrap;gap:6px}
+.fairLab .slider input{width:100%}
+.fairLab .rlStatCard svg{width:100%;height:auto}
+@media(forced-colors:active){.fairLab .fairHundred i[data-filled=true]{background:CanvasText;forced-color-adjust:none}}
+.fairLab .fairScale{container-type:inline-size}
+.fairLab .fairTools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.fairLab .fairTools .nnTopRightCtrls{justify-content:flex-start}
+.fairLab .fairTools button{min-height:34px}
+.fairLab .fairScale canvas:focus-visible{outline:3px solid var(--ac);outline-offset:-4px}
+@container (max-width:520px){
+  .fairLab .nn3DLabelsLayer{display:grid;grid-template-columns:1fr 1fr;justify-items:center;align-content:start;gap:4px;padding:5px}
+  .fairLab .nn3DTag{position:static;transform:none!important;white-space:normal;text-align:center;padding:3px 6px}
+  .fairLab .nn3DTag:last-child{grid-area:1/1/2/3}
+}

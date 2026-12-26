@@ -298,7 +298,7 @@ try {
           const beam = lines.find(l => l.props.x1 === 92 && l.props.x2 === 268);
           assert.ok(beam && beam.props.y1 !== beam.props.y2, "fair: beam tilts with gap");
           assert.ok(beam.props.y2 < beam.props.y1, "fair: lower-rate side rises (lighter pan)");
-          assert.ok(text.includes(G("Eğik Terazi|Tilted")) && text.includes("Δ31"), "fair: tilted badge + gap");
+          assert.ok(text.includes(G("Hedefe ulaşılmadı|Goal not met")) && text.includes("Δ31"), "fair: tilted badge + gap");
         }
         if (kind === "diff") assert.ok(text.includes(G("Netlik|Clarity") + " %75"), "diff: clarity bar");
         if (kind === "swarm") {
@@ -317,7 +317,7 @@ try {
   let tree = app.draw();
   const beam = all(tree, "line").find(l => l.props.x1 === 92);
   assert.equal(beam.props.y1, beam.props.y2, "fair: balanced beam is level");
-  assert.ok(plain(tree).includes("Adil Denge"));
+  assert.ok(plain(tree).includes("Hedefe ulaşıldı") && !plain(tree).includes("Adil Denge"), "equal rates meet a target but do not guarantee fairness");
   app.unmount();
   app = mountStateful(K6Map, () => ({ kind: "det", sceneKind: "mirror_real", scannerOn: false }));
   tree = app.draw();

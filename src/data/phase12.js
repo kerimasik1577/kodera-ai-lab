@@ -115,12 +115,12 @@ const k12LabVisuals = {
   },
   fair: {
     has3D: true,
-    cue3D: 'Sürükle: 3B Adalet Terazisini döndür · +/−: Yakınlaş · Çift tık veya ↺: Açıyı sıfırla.|Drag: orbit 3D Justice Scale · +/−: zoom · Double-click or ↺: reset view.',
-    cue2D: '2B terazi çubuğu iki grup arasındaki yüzde puan farkına göre eğilir.|The 2D scale beam tilts according to the percentage-point gap between groups.',
+    cue3D: 'Teraziyi açarsan sürükleyerek döndürebilirsin.|Open the scale to rotate it by dragging.',
+    cue2D: 'Terazi iki oran arasındaki farkı gösterir.|The scale shows the gap between two rates.',
     legend: [
       ['●', '#1666b4', '#005a94', 'Grup A / Parlak|Group A / Bright'],
       ['▲', '#9333ea', '#b34900', 'Grup B / Loş|Group B / Dim'],
-      ['⚖', '#059669', '#006752', 'Adil denge|Fair balance'],
+      ['⚖', '#059669', '#006752', 'Hedefe ulaşıldı|Goal met'],
       ['⛨', '#475569', '#212121', 'Gizlilik & denetim|Privacy & oversight']
     ]
   },

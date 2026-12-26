@@ -34,8 +34,9 @@
     var rateA = 90;
     var penalty = (features.neighbourhood ? 30 : 0) + (features.busMinutes ? 24 : 0);
     var rateB = Math.max(36, 88 - penalty);
-    var hasMerit = !!(features.grade || features.project);
-    if (!hasMerit) {
+    // Keep the original rates, including the no-evidence fallback. Both scores are required.
+    var hasMerit = !!(features.grade && features.project);
+    if (!features.grade && !features.project) {
       rateA = 50;
       rateB = 50;
     }
@@ -44,13 +45,32 @@
   }
 
   var PRIVACY_CARDS = [
-    { id: "tc", label: "T.C. Kimlik Numarası|National ID Number", isPrivate: true, why: "Kişisel kimlik numarası gizlidir — yapay zekâya ASLA verilmemeli!|Personal ID is private — NEVER feed it to AI!" },
-    { id: "addr", label: "Ev Adresi ve Telefon|Home Address & Phone", isPrivate: true, why: "Ev adresi ve telefon kişisel gizlilik kapsamındadır; engellenmelidir.|Home address and phone are private PII and must be blocked." },
-    { id: "pass", label: "Hesap Şifresi|Account Password", isPrivate: true, why: "Şifreler asla bir yapay zekâ sohbetine veya veri tablosuna yazılmaz!|Passwords must never be entered into AI prompts or datasets!" },
-    { id: "proj", label: "Bilim Projesi Puanı|Science Project Score", isPrivate: false, why: "Anonim proje puanı adil değerlendirme için güvenli ve yararlı bir özelliktir.|Anonymous project scores are safe, relevant features." },
-    { id: "att", label: "Kulüp Katılım Sayısı|Club Attendance Count", isPrivate: false, why: "Kimliksiz katılım sayısı güvenli bir öğrenme verisidir.|De-identified attendance counts are safe features." },
-    { id: "quiz", label: "Deneme Sınavı Başarısı|Practice Quiz Score", isPrivate: false, why: "Sınav başarısı kişisel kimlik içermediği için güvenli veridir.|Anonymous quiz scores are safe educational features." }
+    { id: "tc", label: "T.C. kimlik numarası|National ID number", isPrivate: true,
+      purpose: "Proje puanlarını karşılaştırmak|Compare project scores",
+      why: "Kimlik numarası öğrenciyi tanıtır. Projenin başarısını göstermez.|An ID identifies the student. It tells us nothing about the project." },
+    { id: "addr", label: "Ev adresi ve telefon|Home address and phone", isPrivate: true,
+      purpose: "Kulübe katılımı saymak|Count club visits",
+      why: "Katılım sayısı yeterli. İletişim bilgileri öğrencinin özel hayatını açığa çıkarır.|A count is enough. Contact details expose private information." },
+    { id: "pass", label: "Hesap şifresi|Account password", isPrivate: true,
+      purpose: "Tekrar edilecek konuyu seçmek|Choose a topic to review",
+      why: "Şifre hesaba erişim sağlar. Konu seçmek için gerekmez. Şifreni paylaşma.|A password gives access to an account. It cannot help choose a topic. Keep it secret." },
+    { id: "proj", label: "İsimsiz bilim projesi puanı|Anonymous science project score", isPrivate: false,
+      purpose: "Proje puanlarını karşılaştırmak|Compare project scores",
+      why: "Bu karşılaştırma için isim olmadan proje puanlarını kullanabiliriz.|We need the scores for this comparison. We can use them without names." },
+    { id: "att", label: "İsimsiz kulüp katılım sayısı|Anonymous club attendance count", isPrivate: false,
+      purpose: "Kulübe katılımı izlemek|Track club attendance",
+      why: "Bu sayı katılımı ölçer. Kimin geldiğini bilmemiz gerekmez.|The count measures attendance. We do not need to know who came." },
+    { id: "quiz", label: "İsimsiz konu testi puanı|Anonymous topic quiz score", isPrivate: false,
+      purpose: "Tekrar edilecek konuyu seçmek|Choose a topic to review",
+      why: "Bu puan hangi konuda desteğe ihtiyaç olduğunu gösterebilir. İsim gerekmez.|The score can show which topic needs practice. Names are unnecessary." }
   ];
+
+  function evalPrivacy(choices) {
+    var total = PRIVACY_CARDS.length;
+    var okCount = PRIVACY_CARDS.filter(c => choices[c.id] === (c.isPrivate ? "block" : "allow")).length;
+    return { total, okCount, scorePct: total ? Math.round(100 * okCount / total) : 0,
+      solved: total === 6 && okCount === total };
+  }
 
   function evalHumanLoop(reviewBand) {
     // reviewBand = width of borderline confidence zone sent to a human teacher (0% .. 45%)
@@ -73,39 +93,39 @@
   var FAIR_MISSIONS = [
     [
       "Veri önyargısı|Data bias",
-      "Eski kulüp verisi %90 Grup A, %10 Grup B içerdiği için kabul oranları arasında büyük fark oluşuyor! Grup B temsiliyetini dengeleyerek farkı ≤ 6 yüzde puanına (yp) indir.|Historical data is 90% Group A vs 10% Group B, causing a large acceptance gap! Balance Group B representation until the gap drops to ≤ 6 percentage points (pp).",
-      "Sadece grup oranını eşitlemek tek başına bir sistemdeki bütün önyargıları ortadan kaldırır mı?|Does balancing group representation alone automatically eliminate every source of bias?",
-      "Grup B temsiliyetini kademeli artırıp kabul oranı farkının ≤ 6 yp’ye inişini gözlemle.|Gradually raise Group B representation until the acceptance-rate gap drops to ≤ 6 pp."
+      "Eğitimde Grup B’nin payını değiştir. Kulübün kabul oranlarını karşılaştır.|Change Group B’s share of training examples. Compare club acceptance rates.",
+      "Kabul oranları aynıysa tek tek kararlar hakkında ne biliyoruz?|If acceptance rates match, what do we know about individual decisions?",
+      "Büyük orandan küçük oranı çıkar. Hedef en fazla 6 yüzde puan.|Subtract the smaller rate from the larger. Aim for at most 6 percentage points."
     ],
     [
-      "Işık ve temsil|Light & diversity",
-      "Kamera modeli ağırlıklı olarak parlak ışıkta eğitildiği için loş ışıkta geri kalıyor! Loş ışık eğitim örneklerini artırıp iki koşul arasındaki farkı ≤ 5 yüzde puanına (yp) düşür.|Trained mostly in bright studios, the camera lags in dim light! Add dim-light training examples until the gap drops to ≤ 5 percentage points (pp).",
-      "Bir görüntü tanıma modelini tek bir ışık/ortam koşulunda eğitmek kime zarar verir?|Who gets harmed if a vision model only trains on one lighting condition?",
-      "Loş ışık örneklerini artırarak farkı ≤ 5 yp (yüzde puanı) sınırına indir.|Increase dim-light examples until the gap drops to ≤ 5 pp."
+      "Işık ve temsil|Lighting and representation",
+      "Aynı nesneyi iki ışıkta incele. Yalnızca loş eğitim örneklerini değiştir.|Look at the same object in two light levels. Change only the dim training examples.",
+      "Loşta tanıma başarısı nasıl değişti?|How did recognition in dim light change?",
+      "Önceki farkla şimdiki farkı karşılaştır. Hedef en fazla 5 yüzde puan.|Compare the initial and current gaps. Aim for at most 5 percentage points."
     ],
     [
-      "Gizli ipucu (Proxy)|Hidden proxy",
-      "'Semt Adı' sütunu kapalı ama kabul oranları arasında hâlâ büyük bir fark var! Hangi sütunun dolaylı önyargı (proxy) taşıdığını deneyerek bul ve başarı ölçütlerini koruyarak farkı ≤ 5 yp'ye düşür!|'District Name' is disabled, yet a large gap remains! Experiment with the columns to identify the indirect proxy and bring the gap to ≤ 5 pp while keeping merit features!",
-      "Hassas bir sütunu silmek neden tek başına dolaylı önyargıyı ortadan kaldırmayabilir?|Why is deleting one sensitive column sometimes not enough to prevent indirect bias?",
-      "Hangi sütunu kapattığında kabul farkının (yp) keskin biçimde düştüğünü test et; başarı ölçütlerini açık tut.|Test toggling columns to see which one sharply lowers the gap (pp) while keeping merit metrics on."
+      "Gizli ipucu (Proxy)|Hidden clue (proxy)",
+      "Kulüp seçiminde mahalleyi, sonra servis süresini kapat. Her seferinde farkı ölç.|For club selection, turn off neighbourhood, then bus time. Check the gap after each step.",
+      "Mahalle bilgisi silinse bile başka hangi bilgi yerini tutabilir?|What else might reveal the neighbourhood after you remove it?",
+      "Ders ve proje başarısını açık tut. Fark en fazla 5 yüzde puan olsun.|Keep both course and project scores on. Aim for at most 5 percentage points."
     ],
     [
       "Gizlilik kalkanı|Privacy shield",
-      "6 veri kartını incele: kişisel kimlik bilgilerini ENGELLE, yalnızca görev için gerekli anonim öğrenme verilerine İZİN VER!|Sort 6 data cards: BLOCK private personal identifiers and ALLOW only task-relevant anonymous features!",
-      "Yapay zekâ sohbetlerine veya eğitim tablolarına neden kişisel kimlik bilgisi eklememeliyiz?|Why should we never paste private personal information into AI prompts or datasets?",
-      "Her kartta şu soruyu sor: Bu bilgi öğrenme başarısını ölçmek için şart mı, yoksa kimliği mi açığa çıkarıyor?|Ask for each card: is it strictly needed to measure learning, or does it expose personal identity?"
+      "Altı kartı amaçlarına göre ayır. Gerçek bilgi girme.|Sort the six cards by purpose. Never enter real details.",
+      "Bir bilgi bir iş için gerekliyse her iş için gerekir mi?|If information is needed for one task, is it needed for all tasks?",
+      "Yalnızca belirtilen iş için gereken isimsiz veriye izin ver.|Allow only anonymous data needed for the stated task."
     ],
     [
-      "İnsan denetimi|Human oversight",
-      "Kararsız sınır başvurularında tek başına otomatik ret yerine 'İnsan İnceleme Bölgesi'ni ayarla: haksız otomatik hatayı ≤ %10’a indirirken öğretmen iş yükünü yönetilebilir tut!|Compare full automation against a Human Review Band for borderline cases: bring auto-errors to ≤ 10% while keeping teacher workload manageable!",
-      "Okul, sağlık veya hukuk kararlarında insan denetimi ve itiraz hakkı neden zorunludur?|Why are human oversight and an appeal mechanism vital for school, medical or legal decisions?",
-      "Önce düşük insan denetiminin hata riskini gözlemle, sonra hata riski ile iş yükü arasındaki dengeli aralığı bul.|First observe high error at low review, then find the balanced band between low error and manageable workload."
+      "İnsan denetimi|Human review",
+      "Bir insan kaç kararı kontrol etsin?|How many decisions should a person check?",
+      "İnceleme arttıkça hata ve iş yükü nasıl değişti?|How did errors and workload change as review increased?",
+      "Hata en fazla %10, iş yükü en fazla %49 olsun. En az 100 karardan 20’sini incelet.|Keep errors at most 10% and workload at most 49%. Have at least 20 in 100 decisions checked."
     ],
     [
       "Adalet düellosu|Fairness duel",
-      "Yan yana iki 3B Adalet Terazisinde 'Eski Dengesiz Veri' ile 'Dengeli + İnsan Denetimli' sistemlerin yüzde puanı (yp) farklarını karşılaştır ve soruyu yanıtla.|Compare the percentage-point (pp) gaps of 'Skewed Data' vs 'Balanced + Human Review' on two 3D Scales and answer the question.",
-      "Sorumlu bir yapay zekâ mühendisi modeli yayına almadan önce hangi denetimleri mutlaka yapmalıdır?|What audits must a responsible AI engineer run before deploying a model?",
-      "'İki politikayı 3B kıyasla'ya bas ve alttaki soruyu yanıtla.|Click 'Compare both in 3D' and answer the reflection question."
+      "Eski ve yeni sistemin kabul farklarını aynı ölçekte karşılaştır.|Compare the old and new acceptance gaps on the same scale.",
+      "Oranlar yakınsa her kararın adil olduğunu bilir miyiz?|If rates are close, do we know every decision is fair?",
+      "İki sistemi karşılaştır. Yanlışlıkla reddedilen bir öğrenciyi düşün.|Compare both systems. Think of a student rejected by mistake."
     ]
   ];
 
@@ -115,7 +135,7 @@
       "Eğitim verisinde bazı gruplar eksik veya geçmişteki adaletsiz kararlar aynen yer aldığında|When some groups are underrepresented or past unfair human decisions are baked into training data",
       "Bilgisayarın kasası koyu renk olduğunda|When the computer case is dark colored",
       "Klavye Türkçe olduğunda|When using a Turkish keyboard",
-      "Yapay zekâ kendisine verilen örnekleri kopyalar; dengesiz veri dengesiz sonuç doğurur.|AI learns from its examples; skewed historical data reproduces skewed outcomes."
+      "Geçmişteki dengesizlikler yeni kararlara yansıyabilir.|Past imbalances can affect new decisions."
     ],
     [
       "Hassas bir sütunu (ör. mahalle adı) sildiğimiz halde önyargının başka bir sütundan (ör. servis süresi) sızmasına ne denir?|When bias leaks through a related column (like bus minutes) even after deleting district name, what is it called?",
@@ -129,7 +149,7 @@
       "Özellikle düşük güvenli veya kritik kararların son onayını bir insan uzmanın vermesi|Having a qualified human review uncertain or high-stakes decisions",
       "İnsanların bilgisayarı hiç kullanmaması|Never using computers at all",
       "Yapay zekânın tüm kararları denetimsiz vermesi|Letting AI decide everything with zero oversight",
-      "Sınırda kalan zor kararlarda insan muhakemesi adaletsiz hataları büyük ölçüde önler.|Human review on borderline cases prevents unfair automated mistakes."
+      "Bir insan bazı yanlış kararları fark edebilir.|A reviewer may catch some mistakes."
     ],
     [
       "Aşağıdakilerden hangisi bir yapay zekâ sohbetine ASLA yazılmaması gereken kişisel (PII) veridir?|Which of the following is private personal data (PII) you must NEVER paste into an AI chat?",
@@ -143,7 +163,7 @@
       "Eğitim verisine farklı ve loş ışık ortamlarından dengeli örnekler ekleyerek|By adding balanced training examples from diverse and dim lighting conditions",
       "Loş ışık sonuçlarını gizleyerek|By hiding the dim-light test results",
       "Kamerayı tamamen kapatarak|By turning off the camera forever",
-      "Temsil çeşitliliğini artırmak modelin her ortamda adil ve güvenilir çalışmasını sağlar.|Diverse training representation ensures reliable performance across all conditions."
+      "Loş örnekler bu kameraya yardımcı olabilir. Sonucu farklı ışıklarda tekrar sınarız.|Dim examples may help this camera. Test again under different lighting."
     ],
     [
       "Genel doğruluğu %92 görünen bir model yine de adaletsiz olabilir mi?|Can a model with 92% overall accuracy still be unfair?",
@@ -167,11 +187,11 @@
       "Gereksiz kişisel veri toplamak hem gizlilik riskini hem proxy önyargısını büyütür.|Collecting only necessary features reduces both privacy risk and hidden bias."
     ],
     [
-      "3B Adalet Terazisinde iki grup arasındaki başarı farkı %38'den %2'ye düştüğünde ne başarmış olduk?|When the accuracy gap between two groups drops from 38% to 2% on the 3D Scale, what did we achieve?",
-      "İki grup için çok daha eşit ve adil bir performans dengesi|Much stronger demographic fairness and equal performance across groups",
+      "Kabul farkı 38 yüzde puandan 2’ye indi. Ne biliyoruz?|The acceptance gap fell from 38 percentage points to 2. What do we know?",
+      "İki grubun kabul oranları birbirine yaklaştı|The two groups’ acceptance rates are closer",
       "Modeli tamamen sildik|We deleted the model",
       "Hiçbir şey değişmedi|Nothing changed",
-      "Gruplar arası performans açığını kapatmak sorumlu AI tasarımının somut hedefidir.|Closing subgroup performance gaps is a concrete goal of responsible AI."
+      "Küçük bir fark, tek bir öğrencinin haksız yere reddedilmediğini kanıtlamaz.|A small gap cannot rule out a wrongful rejection."
     ],
     [
       "Yapay zekâ bir hata yaptığında sorumluluk kime aittir?|When an AI system causes harm or makes an unfair decision, who is responsible?",
@@ -189,10 +209,10 @@
     ],
     [
       "İnsan denetimi bölgesini %0 (tam otomatik) yerine %25 yapmak ne avantaj sağlar?|What is the advantage of setting a 25% human-review band instead of 0% (fully automated)?",
-      "Modelin emin olmadığı sınır vakalar insan uzmana gider, adaletsiz hata oranı hızla düşer.|Uncertain borderline cases go to a human expert, sharply cutting unfair errors.",
+      "Bu örnekte bir insan kararsız başvuruları inceler ve otomatik hata azalır.|In this example a person reviews borderline cases and automatic errors fall.",
       "Model hiç çalışmaz.|The model stops working completely.",
       "Hata oranı iki katına çıkar.|Errors double.",
-      "Dengeli insan denetimi hem yüksek hız hem yüksek adalet sağlar.|A balanced review band combines automation efficiency with human judgment."
+      "Bu örnekte daha çok inceleme iş yükünü artırır. Bazı hataları önleyebilir.|Here more review raises workload and can prevent some errors."
     ]
   ];
 
@@ -242,6 +262,7 @@
     evalHistoricalBias: evalHistoricalBias,
     evalLightingFairness: evalLightingFairness,
     evalProxyBias: evalProxyBias,
+    evalPrivacy: evalPrivacy,
     evalHumanLoop: evalHumanLoop,
     FAIR_COVER_SVG: FAIR_COVER_SVG,
     FAIR_BADGE_SVG: FAIR_BADGE_SVG,

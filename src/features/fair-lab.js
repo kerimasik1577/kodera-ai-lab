@@ -1,9 +1,75 @@
-/*
- * Kodera AI Lab — Lab 11 UI: Adil Yapay Zekâ Mahkemesi (3D AI Fairness, Privacy & Ethics)
- * 6 interactive 3D tabs powered by the live 3D Golden Balance Scale of Justice!
- */
+// All visible rates come from the same simulation as the award checks.
+function fairPct(v) {
+  return G("%" + v + "|" + v + "%");
+}
+function fairPoints(v) {
+  return G(v + " yüzde puan|" + v + (v === 1 ? " percentage point" : " percentage points"));
+}
+function fairEquation(ev) {
+  return Math.max(ev.rateA,ev.rateB) + " − " + Math.min(ev.rateA,ev.rateB) + " = " + fairPoints(ev.gap);
+}
 
-function fairBiasTab({ s, u, go }) {
+// Mount the existing interactive scene only when requested. This also keeps
+// its camera and range controls out of the first keyboard pass.
+function fairScale({ ev, expanded, setExpanded, ...props }) {
+  const h = x.createElement;
+  const [open, setOpen] = x.useState(false);
+  return h("details", {className:"fairScale", onToggle:e=>{
+    setOpen(e.currentTarget.open);
+    if (!e.currentTarget.open) setExpanded?.(false);
+  }},
+    h("summary",null,G("Teraziyi incele|Explore the scale")),
+    open && h(fair3DStage, {rateA:ev.rateA,rateB:ev.rateB,fair:ev.fair,expanded,
+      onToggleExpand:setExpanded && (()=>setExpanded(v=>!v)),...props}));
+}
+
+function fairRates(ev, icons=false) {
+  const h = x.createElement;
+  return h("div",{className:"rlStatsRow fairRates"},
+    ...[ev.rateA,ev.rateB].map((value,i)=>h("div",{className:"rlStatCard"},
+      h("b",null,G(i?"Grup B kabul oranı|Group B acceptance":"Grup A kabul oranı|Group A acceptance")),
+      h("strong",null,fairPct(value)),
+      icons ? h("div",{className:"fairHundred","aria-hidden":true},
+        ...Array.from({length:100},(_,n)=>h("i",{"data-filled":n<value})))
+        : h("progress",{max:100,value,"aria-hidden":true}),
+      icons && h("span",null,G("100’de "+value+"|"+value+" in 100")))));
+}
+
+function fairPractice({ev}) {
+  const h=x.createElement;
+  const [guess,setGuess]=x.useState("");
+  const [checked,setChecked]=x.useState(false);
+  return h("details",{className:"fairPractice"},
+    h("summary",null,G("Farkı kendin hesapla|Calculate the gap yourself")),
+    h("form",{onSubmit:e=>{e.preventDefault();setChecked(true)}},
+      h("label",null,ev.rateA+" − "+ev.rateB+" = ",
+        h("input",{type:"number",inputMode:"numeric",required:true,min:0,max:100,
+          "aria-label":G("Kabul farkı (yüzde puan)|Acceptance gap (percentage points)"),
+          value:guess,onChange:e=>{setGuess(e.target.value);setChecked(false)}})),
+      h("button",{type:"submit"},G("Kontrol et|Check"))),
+    h("div",{role:"status"},checked && (Number(guess)===ev.gap
+      ? G("Doğru! |Correct! ")+fairEquation(ev)
+      : G("Tekrar dene. A’nın kabul oranından B’nin kabul oranını çıkar.|Try again. Subtract B’s acceptance rate from A’s."))));
+}
+
+// The drawing is the same in both frames. Only the lighting differs.
+function fairLighting(ev) {
+  const h=x.createElement;
+  return h("div",{className:"rlStatsRow"},
+    ...[ev.rateA,ev.rateB].map((v,i)=>h("div",{className:"rlStatCard"},
+      h("b",null,G(i?"Loş|Dim":"Aydınlık|Bright")),
+      h("svg",{viewBox:"0 0 150 88","aria-hidden":true},
+        h("rect",{width:150,height:88,rx:10,fill:"#f6e9cb"}),
+        h("ellipse",{cx:75,cy:73,rx:42,ry:6,fill:"#c7bca9"}),
+        h("path",{d:"M96 34h9a12 12 0 0 1 0 24H95",fill:"none",stroke:"#186777",strokeWidth:7}),
+        h("path",{d:"M43 26h57l-4 37q-1 9-11 9H58q-10 0-11-9Z",fill:"#1a8598"}),
+        h("ellipse",{cx:71.5,cy:26,rx:28,ry:6,fill:"#114253",stroke:"#63c8d7",strokeWidth:3}),
+        h("path",{d:"M55 44q17 9 34 0",fill:"none",stroke:"#fff7ed",strokeWidth:4,strokeLinecap:"round"}),
+        i===1 && h("rect",{width:150,height:88,rx:10,fill:"#09102d",opacity:.6})),
+      h("strong",null,fairPct(v)))));
+}
+
+function fairBiasTab({ u }) {
   let FR = window.__KODERA_FAIR__;
   let [shareB, setShareB] = x.useState(12);
   let [expanded, setExpanded] = x.useState(!1);
@@ -22,54 +88,31 @@ function fairBiasTab({ s, u, go }) {
     if (r.fair) u({ biasFixed: !0 }, "fairBias", 0, "gap " + r.gap + " pp");
   }
 
+  const h=x.createElement;
   return W.jsxs("div", {
     className: "nnMainGrid" + (expanded ? " expanded" : ""),
     children: [
-      W.jsxs("section", {
-        className: "panel socFlow",
-        children: [
-          W.jsx(fair3DStage, {
-            rateA: ev.rateA,
-            rateB: ev.rateB,
-            fair: ev.fair,
-            expanded: expanded,
-            onToggleExpand: () => setExpanded(v => !v),
-            badgeText: G("Fark|Gap") + ": " + ev.gap + " " + G("yp|pp"),
-            storyText: ev.fair
-              ? "Temsil dengesi sağlandı (fark " + ev.gap + " yüzde puanı)! Unutma: Tek bir sayısal ölçütü eşitlemek bütün önyargıları otomatik bitirmez — gizli proxy sütunlar ve insan denetimi de incelenmelidir.|Representation balanced (gap " + ev.gap + " percentage points)! Remember: improving one metric alone never guarantees zero bias — proxies and human oversight matter too."
-              : "Geçmiş veride Grup B sadece %" + shareB + " temsil edildiği için kabul farkı " + ev.gap + " yüzde puanı (yp)! Farkı ≤ 6 yp'ye indirene dek temsili kademeli artır!|Group B is only " + shareB + "% of past data, creating a " + ev.gap + " pp acceptance gap! Raise Group B gradually until the gap reaches ≤ 6 pp!"
-          })
-        ]
-      }),
-      W.jsxs("aside", {
-        className: "panel socFlow",
-        children: [
-          W.jsx("h3", { children: G("Kulüp Seçim Verisini Dengele|Balance Training Data") }),
-          W.jsx(bd, {
-            label: "Eğitimdeki Grup B Oranı|Group B Share in Data",
-            value: shareB,
-            min: 10,
-            max: 50,
-            step: 1,
-            format: v => "%" + v + " B / %" + (100 - v) + " A",
-            set: setShare
-          }),
-          W.jsxs("div", {
-            className: "rlStatsRow",
-            children: [
-              W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: G("Grup A kabul oranı|Group A rate") }), W.jsx("strong", { children: "%" + ev.rateA }), W.jsx("span", { children: G("Mavi kule|Cyan tower") })] }),
-              W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: G("Grup B kabul oranı|Group B rate") }), W.jsx("strong", { children: "%" + ev.rateB }), W.jsx("span", { children: G("Fark|Gap") + ": " + ev.gap + " " + G("yp|pp") + (ev.fair ? " ✓" : "") })] })
-            ]
-          }),
-          ev.fair && W.jsx(q, { type: "good", children: G("Temsil açığı ≤ 6 yüzde puanına (yp) indi! Ancak veri oranını eşitlemek tek başına tüm adalet sorunlarını çözmez; sıradaki sekmelerde dolaylı (proxy) değişkenleri ve insan denetimini incele.|The acceptance gap dropped to ≤ 6 percentage points (pp)! Still, equalizing one ratio never eliminates all bias alone — audit indirect proxy columns and human review next.") }),
-          gf(s, 0) && W.jsxs("button", { type: "button", className: "wide accent", onClick: () => go(1), children: [G("Sonraki: Işık ve temsil|Next: Light & diversity"), W.jsx(F, {})] })
-        ]
-      })
+      h("section",{className:"panel socFlow"},
+        h("h3",null,G("Kulübe kabul oranları|Club acceptance rates")),
+        h("p",null,G("Her grup için 100 başvuruluk örnek gösterim. Kareler gerçek kişi sayısını göstermez.|Each group is illustrated using 100 applications. The squares are not real headcounts.")),
+        fairRates(ev,true),
+        h("small",null,G("Dolu kare kabulü, boş kare reddi gösterir.|Filled squares show acceptances. Empty squares show rejections.")),
+        h("strong",{className:"fairEquation",role:"status"},fairEquation(ev)),
+        h(fairPractice,{ev,key:shareB}),
+        h(fairScale,{ev,expanded,setExpanded})),
+      h("aside",{className:"panel socFlow"},
+        h("h3",null,G("Eğitim verisi|Training data")),
+        h(bd,{label:"Grup B’nin eğitimdeki payı|Group B’s training share",value:shareB,min:10,max:50,
+          format:fairPct,set:setShare}),
+        h("p",null,G("Bu pay, modelin gördüğü örneklerin ne kadarının B’den geldiğini gösterir.|This share tells us how many training examples came from B.")),
+        h(q,{type:ev.fair?"good":"warn"},ev.fair
+          ? G("Hedefe ulaştın. Yakın oranlar tek tek kararların adil olduğunu kanıtlamaz.|Goal met. Close rates cannot prove that each decision is fair.")
+          : G("Fark 6 puandan fazla. Bu modelde B’nin payını artırınca ne oluyor?|The gap exceeds 6 points. What happens here if you raise B’s share?")))
     ]
   });
 }
 
-function fairVisionTab({ s, u, go }) {
+function fairVisionTab({ u }) {
   let FR = window.__KODERA_FAIR__;
   let [dimSamples, setDimSamples] = x.useState(8);
   let [expanded, setExpanded] = x.useState(!1);
@@ -88,61 +131,37 @@ function fairVisionTab({ s, u, go }) {
     if (r.fair) u({ lightFixed: !0 }, "fairVision", 1, "gap " + r.gap + " pp");
   }
 
+  const h=x.createElement;
   return W.jsxs("div", {
     className: "nnMainGrid" + (expanded ? " expanded" : ""),
     children: [
-      W.jsxs("section", {
-        className: "panel socFlow",
-        children: [
-          W.jsx(fair3DStage, {
-            rateA: ev.rateA,
-            rateB: ev.rateB,
-            labelA: "Parlak Işık|Bright Light",
-            labelB: "Loş Işık|Dim Light",
-            fair: ev.fair,
-            expanded: expanded,
-            onToggleExpand: () => setExpanded(v => !v),
-            badgeText: G("Fark|Gap") + ": " + ev.gap + " " + G("yp|pp"),
-            storyText: ev.fair
-              ? "Harika! Loş ışık örnekleri eklenince iki ortam arasındaki fark " + ev.gap + " yüzde puanına (yp) düştü.|Great! Adding dim-light training examples narrowed the gap to " + ev.gap + " percentage points (pp)."
-              : "Kamera modeli çoğunlukla parlak ortamda eğitildiği için loş ışıkta %" + ev.rateB + "'de kalıyor (fark " + ev.gap + " yp)! Çeşitli loş ışık örnekleri ekle!|Trained mostly in bright rooms, the camera scores " + ev.rateB + "% in dim light (" + ev.gap + " pp gap)! Add diverse dim-light samples!"
-          })
-        ]
-      }),
-      W.jsxs("aside", {
-        className: "panel socFlow",
-        children: [
-          W.jsx("h3", { children: G("Farklı Işık Koşullarını Ekle|Add Lighting Diversity") }),
-          W.jsx(bd, {
-            label: "Loş Işık Eğitim Fotoğrafı|Dim-Light Training Photos",
-            value: dimSamples,
-            min: 5,
-            max: 50,
-            step: 5,
-            format: v => v + " " + G("örnek|photos"),
-            set: setDim
-          }),
-          W.jsxs("div", {
-            className: "rlStatsRow",
-            children: [
-              W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: G("Parlak ışık doğruluğu|Bright accuracy") }), W.jsx("strong", { children: "%" + ev.rateA }), W.jsx("span", { children: G("Yüksek|High") })] }),
-              W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: G("Loş ışık doğruluğu|Dim accuracy") }), W.jsx("strong", { children: "%" + ev.rateB }), W.jsx("span", { children: ev.fair ? G("Fark ≤ 5 yp ✓|Gap ≤ 5 pp ✓") : G("Fark|Gap") + ": " + ev.gap + " " + G("yp|pp") })] })
-            ]
-          }),
-          gf(s, 1) && W.jsxs("button", { type: "button", className: "wide accent", onClick: () => go(2), children: [G("Sonraki: Gizli ipucu (Proxy)|Next: Hidden proxy"), W.jsx(F, {})] })
-        ]
-      })
+      h("section",{className:"panel socFlow"},
+        h("h3",null,G("Aynı kupa, iki ışık|Same mug, two light levels")),
+        h("p",null,G("Resimler ışık koşullarını gösteriyor. Oranlar modelin o ışıkta nesne tanıma başarısıdır.|The drawings show the lighting. The rates show how often the model recognises objects in that light.")),
+        fairLighting(ev),
+        h("div",{className:"fairEquation",role:"status"},
+          h("div",null,G("Başlangıç (8 örnek) · |Start (8 examples) · ")+fairEquation(FR.evalLightingFairness(8))),
+          h("b",null,G("Şimdi · |Now · ")+fairEquation(ev))),
+        h(fairScale,{ev,expanded,setExpanded,labelA:"Aydınlık|Bright",labelB:"Loş|Dim",measure:"Tanıma başarısı|Recognition rate"})),
+      h("aside",{className:"panel socFlow"},
+        h(bd,{label:"Loş eğitim örneği sayısı|Dim training examples",value:dimSamples,
+          min:5,max:50,step:1,set:setDim}),
+        h("p",null,G("Aydınlık örnekler sabit. Sadece loş örnek sayısını değiştir.|Bright examples stay fixed. Change only the number of dim examples.")),
+        h(q,{type:ev.fair?"good":"warn"},ev.fair
+          ? G("Fark en fazla 5 puan. Bu model loş ışıkta daha başarılı oldu. Başka bir modelde yeniden ölçmek gerekir.|Gap at most 5 points. This model improved in dim light. Test other models separately.")
+          : G("Fark 5 puandan fazla. Loş örnekleri artırmayı dene.|The gap exceeds 5 points. Try adding dim examples.")))
     ]
   });
 }
 
-function fairProxyTab({ s, u, go }) {
+function fairProxyTab({ u }) {
   let FR = window.__KODERA_FAIR__;
-  let [feats, setFeats] = x.useState(() => ({ grade: !0, project: !0, neighbourhood: !1, busMinutes: !0 }));
+  let [feats, setFeats] = x.useState(() => ({ grade: !0, project: !0, neighbourhood: !0, busMinutes: !0 }));
   let [expanded, setExpanded] = x.useState(!1);
   let ev = FR.evalProxyBias(feats);
   typeof k9UseLive === "function" && k9UseLive("fair", 2, {
     gap: ev.gap,
+    ...feats,
     hasMerit: ev.hasMerit,
     fair: ev.fair,
     rateA: ev.rateA,
@@ -156,144 +175,80 @@ function fairProxyTab({ s, u, go }) {
     if (r.fair) u({ proxyFixed: !0 }, "fairProxy", 2, "gap " + r.gap + " pp");
   }
 
+  const h=x.createElement;
   return W.jsxs("div", {
     className: "nnMainGrid" + (expanded ? " expanded" : ""),
     children: [
-      W.jsxs("section", {
-        className: "panel socFlow",
-        children: [
-          W.jsx(fair3DStage, {
-            rateA: ev.rateA,
-            rateB: ev.rateB,
-            fair: ev.fair,
-            expanded: expanded,
-            onToggleExpand: () => setExpanded(v => !v),
-            badgeText: G("Fark|Gap") + ": " + ev.gap + " " + G("yp|pp"),
-            storyText: ev.fair
-              ? "Tebrikler! Dolaylı önyargı taşıyan 'Okul Servis Süresi (dk)' sütununu çıkarıp başarı ölçütlerini koruyunca fark " + ev.gap + " yüzde puanına indi!|Well spotted! Removing the indirect proxy ('Bus Commute') while keeping merit metrics dropped the gap to " + ev.gap + " pp!"
-              : !ev.hasMerit
-              ? "Başarı ölçütlerini kapattığın için model artık rastgele tahmin yapıyor! Adil model ilgili başarı sütunlarını korumalıdır.|With merit features disabled, the model guesses randomly! Keep relevant merit columns enabled."
-              : "'Semt Adı' kapalı ama kabul oranları arasında hâlâ " + ev.gap + " yüzde puanı (yp) fark var! Sütunları deneyerek dolaylı önyargı (proxy) sızdıran değişkeni bul.|'District Name' is off, yet a " + ev.gap + " pp gap remains! Test the columns to identify which variable leaks bias indirectly."
-          })
-        ]
-      }),
-      W.jsxs("aside", {
-        className: "panel socFlow",
-        children: [
-          W.jsx("h3", { children: G("Modelin Gördüğü Veri Sütunları|Model Input Columns") }),
-          [
-            ["grade", "Ders / Sınav Başarısı|Exam Score"],
-            ["project", "Bilim Projesi Puanı|Science Project Score"],
-            ["neighbourhood", "Semt / Mahalle Adı|District Name"],
-            ["busMinutes", "Okul Servis Süresi (dk)|School Bus Commute (min)"]
-          ].map(([k, lbl]) =>
-            W.jsxs(
-              "label",
-              {
-                className: "rlToggle",
-                children: [W.jsx("input", { type: "checkbox", checked: !!feats[k], onChange: () => toggleFeat(k) }), W.jsx("span", { children: G(lbl) })]
-              },
-              k
-            )
-          ),
-          W.jsxs("div", {
-            className: "rlStatsRow",
-            children: [
-              W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: G("Grup A kabul|Group A rate") }), W.jsx("strong", { children: "%" + ev.rateA }), W.jsx("span", { children: G("Kabul oranı|Acceptance") })] }),
-              W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: G("Grup B kabul|Group B rate") }), W.jsx("strong", { children: "%" + ev.rateB }), W.jsx("span", { children: G("Fark|Gap") + ": " + ev.gap + " " + G("yp|pp") })] })
-            ]
-          }),
-          ev.fair && W.jsx(q, { type: "good", children: G("Doğru tespit! Uzak mahallelerle güçlü ilişkisi olan servis süresi dolaylı bir proxy değişkendi. Başarı ölçütlerini koruyarak farkı " + ev.gap + " yp'ye indirdin.|Great audit! Bus commute correlated strongly with outer districts as a proxy variable. Keeping merit features cut the gap to " + ev.gap + " pp.") }),
-          gf(s, 2) && W.jsxs("button", { type: "button", className: "wide accent", onClick: () => go(3), children: [G("Sonraki: Gizlilik kalkanı|Next: Privacy shield"), W.jsx(F, {})] })
-        ]
-      })
+      h("section",{className:"panel socFlow"},
+        h("h3",null,G("Kulüp hangi bilgilere bakıyor?|What does the club consider?")),
+        fairRates(ev),
+        h("strong",{className:"fairEquation"},fairEquation(ev)),
+        h("p",null,G("Aynı mahalledeki öğrenciler aynı servise binebilir. Mahalle silinse de yol süresi benzer bir ipucu verebilir.|Students in one neighbourhood may share a bus. Even without the neighbourhood, travel time can give a similar clue.")),
+        h(fairScale,{ev,expanded,setExpanded})),
+      h("aside",{className:"panel socFlow"},
+        h("h3",null,G("Sütunları tek tek dene|Try one column at a time")),
+        ...[["neighbourhood","Mahalle|Neighbourhood"],["busMinutes","Servis süresi|Bus time"],
+          ["grade","Ders başarısı|Course score"],["project","Proje başarısı|Project score"]].map(([k,label])=>
+          h("label",{className:"rlToggle"},
+            h("input",{type:"checkbox","data-fair":k,checked:!!feats[k],onChange:()=>toggleFeat(k)}),
+            G(label),h("small",{"aria-hidden":true},G(feats[k]?"Açık|On":"Kapalı|Off")))),
+        h("div",{role:"status"},h("b",null,G("Fark · |Gap · ")+fairPoints(ev.gap)),
+          h(q,{type:ev.fair?"good":"warn"},!ev.hasMerit
+            ? G("Düşük fark yetmez. Hem ders hem proje başarısını aç.|A small gap is not enough. Turn both scores on.")
+            : ev.fair ? G("İki başarı ölçütü de açık. Bu örnekte iki gizli ipucunu da kaldırdın.|Both scores are on. You removed both hidden clues in this example.")
+            : G("Fark 5 puandan fazla. Mahalle ve yol bilgilerini kontrol et.|The gap exceeds 5 points. Check neighbourhood and travel clues."))))
     ]
   });
 }
 
-function fairPrivacyTab({ s, u, go }) {
+function fairPrivacyTab({ s, u }) {
   let FR = window.__KODERA_FAIR__;
   let [choices, setChoices] = x.useState({});
   let [expanded, setExpanded] = x.useState(!1);
 
-  let okCount = FR.PRIVACY_CARDS.filter(c => choices[c.id] === (c.isPrivate ? "block" : "allow")).length;
-  let scorePct = Math.round((okCount / FR.PRIVACY_CARDS.length) * 100);
+  const {okCount, total, scorePct} = FR.evalPrivacy(choices);
   typeof k9UseLive === "function" && k9UseLive("fair", 3, { okCount: okCount });
 
   function pick(id, action) {
     let next = { ...choices, [id]: action };
     setChoices(next);
     const card=FR.PRIVACY_CARDS.find(c=>c.id===id);
-    k9Check(s,3,action===(card.isPrivate?'block':'allow'),card.isPrivate
-      ?'Bu bilgi kişinin kimliğini açığa çıkarabilir. Alıştırma için gerçekten gerekli mi?|This could identify a person. Is it needed for the exercise?'
-      :'Bu veri kimliği göstermeden öğrenmeyi ölçüyor. Hangi bilgiler başarıyı izlemeye yarar?|This measures learning anonymously. Which data help track performance?');
-    let cnt = FR.PRIVACY_CARDS.filter(c => next[c.id] === (c.isPrivate ? "block" : "allow")).length;
-    if (cnt === FR.PRIVACY_CARDS.length) {
+    k9Check(s,3,action===(card.isPrivate?'block':'allow'),card.why);
+    if (FR.evalPrivacy(next).solved) {
       u({ privacySolved: !0 }, "fairPrivacy", 3, "6/6");
     }
   }
 
+  const h=x.createElement;
   return W.jsxs("div", {
     className: "nnMainGrid" + (expanded ? " expanded" : ""),
     children: [
-      W.jsxs("section", {
-        className: "panel socFlow",
-        children: [
-          W.jsx(fair3DStage, {
-            rateA: Math.max(40, scorePct),
-            rateB: Math.max(40, okCount === 6 ? 100 : 100 - (6 - okCount) * 10),
-            labelA: "Gizlilik Kalkanı|Privacy Shield",
-            labelB: "Veri Faydası|Data Utility",
-            fair: okCount === 6,
-            expanded: expanded,
-            onToggleExpand: () => setExpanded(v => !v),
-            badgeText: G("Kalkan|Shield") + ": " + okCount + "/6",
-            storyText:
-              okCount === 6
-                ? "6/6 Doğru! Özel kimlik bilgilerini engelledin, yalnızca görev için gerekli anonim öğrenme verilerine izin verdin.|6/6 Correct! Private PII blocked and only task-relevant anonymous features allowed."
-                : "Sağdaki 6 veri kartını ayır: kişisel kimlik bilgilerini ENGELLE, yalnızca anonim başarı verilerine İZİN VER!|Sort the 6 data cards: BLOCK personal identifiers, ALLOW only anonymous learning scores!"
-          })
-        ]
-      }),
-      W.jsxs("aside", {
-        className: "panel socFlow",
-        children: [
-          W.jsx("h3", { children: G("Veri Gizlilik Kalkanı (6 Kart)|Privacy Shield (6 Cards)") }),
-          W.jsx("div", {
-            className: "nnDeltaList",
-            children: FR.PRIVACY_CARDS.map(c => {
-              let ch = choices[c.id];
-              let right = ch && ch === (c.isPrivate ? "block" : "allow");
-              return W.jsxs(
-                "div",
-                {
-                  className: "nnDeltaRow",
-                  children: [
-                    W.jsx("span", { children: G(c.label) }),
-                    W.jsxs("div", {
-                      className: "line",
-                      "data-k9-group": right ? undefined : "fair-privacy-pending",
-                      style: { gap: "4px" },
-                      children: [
-                        W.jsx("button", { type: "button", className: ch === "block" ? (right ? "accent" : "activeTab") : "", style: { padding: "4px 8px", minHeight: "28px", fontSize: ".75rem" }, onClick: () => pick(c.id, "block"), children: G("Engelle|Block") }),
-                        W.jsx("button", { type: "button", className: ch === "allow" ? (right ? "accent" : "activeTab") : "", style: { padding: "4px 8px", minHeight: "28px", fontSize: ".75rem" }, onClick: () => pick(c.id, "allow"), children: G("İzin ver|Allow") })
-                      ]
-                    })
-                  ]
-                },
-                c.id
-              );
-            })
-          }),
-          okCount === 6 && W.jsx(q, { type: "good", children: G("Tebrikler! Veri minimizasyonu ve gizlilik kalkanı 6/6 tamamlandı.|Congrats! Data minimization and privacy shield completed 6/6.") }),
-          gf(s, 3) && W.jsxs("button", { type: "button", className: "wide accent", onClick: () => go(4), children: [G("Sonraki: İnsan denetimi|Next: Human oversight"), W.jsx(F, {})] })
-        ]
-      })
+      h("section",{className:"panel socFlow"},
+        h("h3",null,G("Bu iş için gerekli mi?|Is it needed for this task?")),
+        h("p",null,G("Yalnızca kartları seç. Gerçek kişisel bilgi paylaşma.|Only choose buttons. Never share real personal details.")),
+        ...FR.PRIVACY_CARDS.map((c,i)=>{
+          const choice=choices[c.id],right=choice===(c.isPrivate?"block":"allow");
+          return h("fieldset",{className:"fairPrivacy","data-fair":c.id},
+            h("legend",null,(i+1)+". "+G(c.label)),
+            h("div",null,G("Amaç · |Purpose · ")+G(c.purpose)),
+            h("div",{className:"rlStatsRow","data-k9-group":right ? undefined : "fair-privacy-pending"},
+              ...["block","allow"].map(action=>h("button",{type:"button","aria-pressed":choice===action,
+                className:choice===action ? right?"accent":"activeTab" : "",onClick:()=>pick(c.id,action)},
+                G(action==="block"?"Engelle|Block":"İzin ver|Allow")))),
+            h("div",{role:"status"},choice && h(q,{type:right?"good":"warn"},
+              h("b",null,G(right?"Doğru. |Correct. ":"Tekrar dene. |Try again. ")),G(c.why))));
+        })),
+      h("aside",{className:"panel socFlow"},
+        h("strong",{role:"status"},okCount+"/"+total+G(" doğru| correct")),
+        total>0 && h("progress",{value:okCount,max:total,"aria-label":G("Doğru kartlar|Correct cards")}),
+        h("p",null,G("Aynı bilgi başka bir amaç için gereksiz olabilir.|The same data may be unnecessary for another purpose.")),
+        total>0 && h(fairScale,{ev:{rateA:scorePct,rateB:100,fair:okCount===total},expanded,setExpanded,
+          labelA:"Doğru|Correct",labelB:"Hedef|Goal",measure:"Kartlar|Cards"}))
     ]
   });
 }
 
-function fairHumanTab({ s, u }) {
+function fairHumanTab({ u }) {
   let FR = window.__KODERA_FAIR__;
   let [band, setBand] = x.useState(0);
   let [expanded, setExpanded] = x.useState(!1);
@@ -311,55 +266,29 @@ function fairHumanTab({ s, u }) {
     if (r.solved) u({ humanFixed: !0 }, "fairHuman", 4, "%" + v);
   }
 
+  const h=x.createElement;
   return W.jsxs("div", {
     className: "nnMainGrid" + (expanded ? " expanded" : ""),
     children: [
-      W.jsxs("section", {
-        className: "panel socFlow",
-        children: [
-          W.jsx(fair3DStage, {
-            rateA: ev.rateA,
-            rateB: ev.rateB,
-            labelA: "Otomatik Hız|Auto Speed",
-            labelB: "Adil Doğruluk|Fair Accuracy",
-            fair: ev.solved,
-            expanded: expanded,
-            onToggleExpand: () => setExpanded(v => !v),
-            badgeText: G("İnsan incelemesi|Human review") + ": %" + band,
-            storyText: ev.solved
-              ? "Dengeli insan denetimi kuruldu! Kararsız %" + band + "'lik sınır başvurular öğretmene yönlenince otomatik hata %" + ev.autoError + "'e indi — ayrıca her öğrencinin karar gerekçesini öğrenme ve itiraz hakkı korunmalıdır!|Balanced human review active! Routing " + band + "% borderline cases to a teacher dropped auto-errors to " + ev.autoError + "% — alongside transparent explanations and appeal rights!"
-              : "Şu an %" + band + " insan denetimi var: otomatik hata %" + ev.autoError + ", öğretmen iş yükü %" + ev.humanLoad + ". Hatayı ≤ %10'a indirirken iş yükünü yönetilebilir tutan dengeyi bul!|Human review is " + band + "%: auto-errors are " + ev.autoError + "% and workload is " + ev.humanLoad + "%. Find the band that lowers errors to ≤ 10% while keeping workload manageable!"
-          })
-        ]
-      }),
-      W.jsxs("aside", {
-        className: "panel socFlow",
-        children: [
-          W.jsx("h3", { children: G("İnsan Denetimi ve İtiraz Mekanizması|Human Oversight & Appeal") }),
-          W.jsx("p", {
-            children: G(
-              "Kritik kararlarda yalnızca yapay zekâ puanına güvenilmez: belirsiz vakalar insan uzmana aktarılır ve etkilenen kişiye kararın gerekçesini sorup itiraz etme hakkı tanınır.|High-stakes systems should route uncertain cases to human reviewers and provide clear reasons plus a right to appeal."
-            )
-          }),
-          W.jsx(bd, {
-            label: "İnsan İnceleme Bölgesi|Human Review Band",
-            value: band,
-            min: 0,
-            max: 45,
-            step: 5,
-            format: v => "%" + v,
-            set: changeBand
-          }),
-          W.jsxs("div", {
-            className: "rlStatsRow",
-            children: [
-              W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: G("Haksız otomatik hata|Unfair auto error") }), W.jsx("strong", { children: "%" + ev.autoError }), W.jsx("span", { children: ev.autoError <= 10 ? G("Düşük risk|Low risk") : G("Yüksek risk|High risk") })] }),
-              W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: G("Öğretmen iş yükü|Human workload") }), W.jsx("strong", { children: "%" + ev.humanLoad }), W.jsx("span", { children: band <= 35 ? G("Yönetilebilir|Manageable") : G("Aşırı yoğun|Overloaded") })] })
-            ]
-          }),
-          ev.solved && W.jsx(q, { type: "good", children: G("İyi denge! Sınır vakalar insan denetimine giderken öğretmen iş yükü de yönetilebilir kaldı; şeffaf gerekçe ve itiraz yoluyla sistem hesap verebilir olur.|Good balance! Borderline cases get human review while workload stays sustainable, paired with transparent appeals.") })
-        ]
-      })
+      h("section",{className:"panel socFlow"},
+        h("h3",null,G("Bir insan kaç kararı kontrol etsin?|How many decisions should a person check?")),
+        h("div",{className:"rlStatsRow",role:"status","aria-atomic":"true"},
+          ...[["Haksız otomatik hata|Unfair automatic errors",ev.autoError,10],
+            ["İnceleme yükü|Review workload",ev.humanLoad,49]].map(([label,value,limit])=>
+            h("div",{className:"rlStatCard"},h("b",null,G(label)),h("strong",null,fairPct(value)),
+              h("progress",{max:100,value,"aria-hidden":true}),
+              h("span",null,G(value<=limit?"Sınır içinde|Within limit":"Sınır aşıldı|Over limit")+" · "+G("En fazla |At most ")+fairPct(limit))))),
+        h("p",null,G("Bu modelde bir inceleme zaman alır. İncelenen kararların payı ile iş yükü bu yüzden farklıdır.|Reviewing a decision takes time in this model. The share of decisions checked and the workload are different measures.")),
+        h(fairScale,{ev:{...ev,fair:ev.solved},expanded,setExpanded,labelA:"Otomatik hız|Auto speed",
+          labelB:"Doğruluk|Accuracy",measure:"Model göstergeleri|Model indicators"})),
+      h("aside",{className:"panel socFlow"},
+        h(bd,{label:"İncelenen kararlar|Decisions reviewed",value:band,min:0,max:45,step:1,
+          format:v=>G("100’de "+v+"|"+v+" in 100"),set:changeBand}),
+        h("p",null,G("Alt ve üst sınırlar da geçerli.|Both endpoints count.")),
+        h("div",{role:"status"},h(q,{type:ev.solved?"good":"warn"},ev.solved
+          ? G("İki sınır da sağlandı. Yine de öğrenci hatalı bir karara itiraz edebilmeli.|Both limits met. Students still need a way to appeal mistakes.")
+          : band<20 ? G("En az 20 kararı incelet. Hata oranını izle.|Have at least 20 decisions checked. Watch the error rate.")
+          : G("İş yükü %49’u geçti. İncelemeyi azalt.|Workload exceeds 49%. Reduce the number reviewed."))))
     ]
   });
 }
@@ -373,9 +302,18 @@ function fairDuelTab({ s, u }) {
   let balanced = FR.evalHistoricalBias(48);
   typeof k9UseLive === "function" && k9UseLive("fair", 5, {
     ran: ran,
+    answered: ans===0,
     skewedGap: skewed.gap,
     balancedGap: balanced.gap
   });
+
+  const h=x.createElement;
+  function choose(idx) {
+    if (ans===0) return;
+    setAns(idx);
+    k9Check(s,5,idx===0,idx===0?"":"Aynı orana sahip iki grupta da yanlış ret olabilir.|Both groups can have wrongful rejections even at the same rate.");
+    if (idx === 0) u({ duelDone: !0 }, "fairDuel", 5, "correct");
+  }
 
   return W.jsxs("div", {
     className: "socFlow",
@@ -383,67 +321,33 @@ function fairDuelTab({ s, u }) {
       W.jsxs("div", {
         className: "panel line spread wrapLine",
         children: [
-          W.jsx("b", { children: G("Eski Dengesiz Veri vs Dengeli + İnsan Denetimli Sistem|Skewed Data vs Balanced + Human Oversight") }),
-          W.jsxs("button", {
-            type: "button",
-            className: "accent",
-            onClick: () => { setRan(!0); u({ duelDone: !0 }, "fairDuel", null, "compared"); },
-            children: [W.jsx(vo, {}), G("İki politikayı 3B kıyasla|Compare both in 3D")]
-          })
+          h("b",null,G("İki sistemde de ölçek 0–100. Yalnızca eğitimdeki B payı değişiyor.|Both scales run from 0 to 100. Only B’s training share changes.")),
+          h("button",{type:"button",className:"accent","data-fair":"compare","aria-expanded":ran,"aria-disabled":ran,
+            onClick:()=>{if(!ran){setRan(true);u({duelDone:true},"fairDuel",null,"compared")}}},
+            G(ran?"Karşılaştırıldı ✓|Compared ✓":"İki sistemi karşılaştır|Compare both systems"))
         ]
       }),
-      W.jsxs("div", {
-        className: "two",
-        children: [
-          W.jsxs("section", {
-            className: "panel socFlow",
-            children: [
-              W.jsxs("div", { className: "line spread", children: [W.jsx("h3", { children: G("A · Eski Dengesiz Veri (%18 B)|A · Skewed Data (18% B)") }), W.jsx("span", { className: "tag warn", children: ran ? G("Fark|Gap") + ": " + skewed.gap + " " + G("yp|pp") : G("Hazır|Ready") })] }),
-              W.jsx(fair3DStage, { rateA: skewed.rateA, rateB: ran ? skewed.rateB : skewed.rateA, fair: !ran, compact: !0, badgeText: G("Eğik|Tilted") })
-            ]
-          }),
-          W.jsxs("section", {
-            className: "panel socFlow",
-            children: [
-              W.jsxs("div", { className: "line spread", children: [W.jsx("h3", { children: G("B · Dengeli (%48 B) + İnsan Denetimi|B · Balanced (48% B) + Human") }), W.jsx("span", { className: "tag good", children: ran ? G("Fark|Gap") + ": " + balanced.gap + " " + G("yp|pp") : G("Hazır|Ready") })] }),
-              W.jsx(fair3DStage, { rateA: balanced.rateA, rateB: balanced.rateB, fair: !0, compact: !0, badgeText: G("Dengeli|Balanced") })
-            ]
-          })
-        ]
-      }),
-      ran &&
-        W.jsxs("section", {
-          className: "panel socFlow",
-          children: [
-            W.jsx("h3", { children: G("Etik denetim sorusu|Ethics audit question") }),
-            W.jsx("p", { children: G("Sorumlu bir yapay zekâ mühendisi modeli okula veya hastaneye kurmadan önce mutlaka ne yapmalıdır?|What must a responsible AI engineer always do before deploying a model to schools or hospitals?") }),
-            W.jsx("div", {
-              className: "line wrapLine",
-              "data-k9-group": "fair-duel-quiz",
-              children: [
-                "Her grupta ayrı adalet testi yapmak, proxy değişkenleri denetlemek ve insan itiraz yolu eklemek|Audit subgroup fairness, check proxy variables and include human review and appeal paths",
-                "Sadece tek bir genel doğruluk ortalamasına bakıp modeli hemen yayına almak|Check only one global accuracy average and launch the model immediately",
-                "Hassas sütunu silip diğer sütunları hiç test etmeden önyargının bittiğini varsaymak|Delete one sensitive column and assume bias is gone without auditing other features"
-              ].map((lbl, idx) =>
-                W.jsx(
-                  "button",
-                  {
-                    type: "button",
-                    className: ans === idx ? (idx === 0 ? "accent" : "activeTab") : "",
-                    onClick: () => {
-                      setAns(idx);
-                      k9Check(s,5,idx===0);
-                      if (idx === 0) u({ duelDone: !0 }, "fairDuel", 5, "correct");
-                    },
-                    children: G(lbl)
-                  },
-                  idx
-                )
-              )
-            }),
-            ans >= 0 && W.jsx(q, { type: ans === 0 ? "good" : "warn", children: ans === 0 ? G("Doğru! Alt grup denetimi, proxy kontrolü, gizlilik ve insan itiraz mekanizması birlikte uygulanmalıdır.|Correct! Subgroup audits, proxy checks, privacy and human appeal mechanisms work together.") : ans === 1 ? G("Tek bir genel ortalama azınlık gruplardaki yüksek yüzde puanı farklarını gizleyebilir.|One global average can hide large percentage-point gaps on smaller groups.") : G("Hassas sütun silinse bile servis süresi gibi dolaylı (proxy) değişkenler önyargıyı sürdürebilir.|Even after deleting one sensitive column, proxy variables like bus time can keep leaking bias.") })
-          ]
-        })
+      h("section",{className:"panel socFlow"},
+        h("h3",null,G("Kabul farkı · 0–100 yüzde puan|Acceptance gap · 0–100 percentage points")),
+        ...[skewed,balanced].map((ev,i)=>h("div",{className:"rlStatCard"},
+          h("b",null,G(i?"Yeni · Eğitimde B %48|New · 48% B in training":"Eski · Eğitimde B %18|Old · 18% B in training")),
+          ran && h("div",{className:"fairCompare"},
+            h("span",null,"A "+fairPct(ev.rateA)+" · B "+fairPct(ev.rateB)),
+            h("strong",null,fairEquation(ev)),
+            h("progress",{value:ev.gap,max:100,"aria-label":G(i?"Yeni fark|New gap":"Eski fark|Old gap")}),
+            h(fairScale,{ev,compact:true})))),
+        h("div",{role:"status"},ran && G("Fark "+skewed.gap+" puandan "+balanced.gap+" puana indi.|The gap fell from "+skewed.gap+" points to "+balanced.gap+" points."))),
+      ran && h("section",{className:"panel socFlow"},
+        h("h3",{id:"fair-question"},G(FR.FAIR_MISSIONS[5][2])),
+        h("div",{className:"socFlow",role:"group","aria-labelledby":"fair-question","data-k9-group":"fair-duel-quiz"},
+          ...["Hayır. Hak eden biri yine de reddedilmiş olabilir.|No. A qualified student might still be rejected.",
+            "Evet. Küçük fark tüm kararların doğru olduğunu gösterir.|Yes. A small gap proves that every decision is correct.",
+            "Evet. İki gruptan da öğrenci kabul edilmiş.|Yes. Students from both groups were accepted."].map((text,idx)=>
+            h("button",{type:"button","aria-pressed":ans===idx,"aria-disabled":ans===0,className:ans===idx?(idx===0?"accent":"activeTab"):"",
+              onClick:()=>choose(idx)},G(text)))),
+        h("div",{role:"status"},ans>=0 && h(q,{type:ans===0?"good":"warn"},G(ans===0
+          ? "Doğru. Aynı grupta bir yanlış kabul ve bir haksız ret oranı değiştirmez. İtiraz eden bir öğrencinin hangi bilgilerini kontrol ederdin?|Correct. A mistaken acceptance and a wrongful rejection in one group leave its rate unchanged. What would you check if a student appealed?"
+          : "Tekrar dene. Kabul sayısı aynı kalsa da kabul edilen öğrenciler değişebilir. Bir kişinin hatalı reddedildiğini oranlardan görebilir misin?|Try again. The number accepted can stay the same even if different students get in. Can the rates reveal one wrongful rejection?"))))
     ]
   });
 }
@@ -468,9 +372,9 @@ function fairScene({ s: e, u: t, k: n, go: r, openJournal: i }) {
         className: "line panel socialFooter",
         children: [
           W.jsx("span", { className: "socLogo", children: W.jsx(vo, {}) }),
-          W.jsx("small", { className: "growFlex", children: G("Alt-grup kabul oranı farkı (yp), proxy sızıntı testi ve insan denetimi simülasyonu çevrim dışı çalışır.|Subgroup gap (pp), proxy audit and human-oversight simulation run offline.") }),
+          W.jsx("small", { className: "growFlex", children: G("Çevrim dışı simülasyon. Sonuçlar bu modele aittir.|Offline simulation. Results apply to this model.") }),
           W.jsxs("button", { type: "button", onClick: i, children: [W.jsx(z, {}), G("Gözlem yaz|Record an observation")] }),
-          gf(e, n) && n < 5 && W.jsxs("button", { type: "button", className: "accent", onClick: () => r(n + 1), children: [G(af[10][n + 1]), W.jsx(F, {})] })
+          gf(e, n) && n < 5 && W.jsxs("button", { type: "button", className: "accent", onClick: () => r(n + 1), children: [G(n===3?"Ek deney · İnsan denetimi|Extra · Human review":window.__KODERA_FAIR__.FAIR_MISSIONS[n+1][0]), W.jsx(F, {})] })
         ]
       })
     ]

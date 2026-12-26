@@ -847,7 +847,7 @@ const k10Missions = {
     [
       'diagnose', 'analiz', 'L10-O1',
       'Tarihsel temsil önyargısı|Historical representation bias',
-      'Geçmiş kulüp kayıtlarında bir grup çok az yer aldıysa yapay zekâ yeni başvurularda adil karar verebilir mi?|If one student group barely appeared in past club records, will AI judge new applicants fairly?',
+      'Kulüp geçmişte B grubundan az örnek gördü. Bu durum yeni başvuruları nasıl etkileyebilir?|The club saw few examples from B. How might this affect new applications?',
       'Grup B’nin eğitim verisindeki payını kademeli artırdığında A ve B kabul oranları arasındaki fark nasıl değişir?|As you gradually increase Group B’s share in training data, what happens to the acceptance gap?',
       [
         'Grup B temsili dengeye yaklaştıkça kabul oranı farkı belirgin biçimde küçülür|As representation balances out, the acceptance gap shrinks noticeably',
@@ -855,25 +855,25 @@ const k10Missions = {
         'Oranı eşitlemek sistemdeki her türlü önyargıyı sonsuza dek yok eder|Balancing one ratio permanently eliminates every kind of bias'
       ],
       'Deneyelim! Temsil kaydırıcısını kademeli artırıp farkın (yüzde puan) nasıl daraldığını gözlemle.|Let’s test! Gradually raise Group B’s share and watch how the percentage-point gap narrows.',
-      'Eğitim verisindeki temsil dengesizliği karar farkı doğurur; ancak tek bir sayıyı eşitlemek gizli önyargıları tek başına bitirmez.|Underrepresentation creates outcome gaps, though balancing one ratio alone never guarantees full fairness.'
+      'Bu modelde fark azaldı. Benzer oranlar her kararın adil olduğunu kanıtlamaz.|The gap narrowed in this model. Similar rates cannot prove every decision is fair.'
     ],
     [
       'cause', 'analiz', 'L10-O2',
       'Çeşitli ortam temsili|Diverse lighting representation',
-      'Çoğunlukla parlak stüdyo fotoğraflarıyla eğitilen bir kamera modeli loş sınıfta neden daha çok hata yapar?|Why does a camera model trained mostly in bright studios make more mistakes in dim classrooms?',
+      'Aynı kupayı loş ışıkta tanımak neden daha zor olabilir?|Why might the same mug be harder to recognise in dim light?',
       'Loş ışık eğitim örneklerini artırdığında parlak ve loş ortam doğruluk farkına ne olur?|When you add more dim-light training examples, what happens to the bright-vs-dim accuracy gap?',
       [
         'Loş ışık başarısı yükselir ve iki ortam arasındaki fark daralır|Dim-light accuracy climbs, shrinking the performance gap',
         'Parlak ışık doğruluğu sıfıra düşer|Bright-light accuracy drops to zero',
         'Loş ışık örnekleri kamera başarısını hiç değiştirmez|Dim-light samples do not change camera performance'
       ],
-      'İzleyelim! Loş ışık örneklerini artır ve iki ortam arasındaki yüzde puan farkının ≤ 5 yp’ye inişini gör.|Let’s observe! Add dim-light samples and watch the gap drop to 5 percentage points or less.',
-      'Kapsayıcı eğitim verisi farklı ortam ve kullanıcı koşullarını içermelidir; aksi hâlde teknoloji yalnızca bazı gruplar için iyi çalışır.|Inclusive datasets cover varied environments and users so technology works reliably for everyone.'
+      'Loş örnekleri artır. Fark 5 yüzde puana veya daha aza iniyor mu?|Add dim examples. Does the gap reach 5 percentage points or less?',
+      'Bu modeli farklı ışıklarda ayrı ayrı sınamak gerekir.|Test this model separately in different lighting conditions.'
     ],
     [
       'diagnose', 'analiz', 'L10-O3',
       'Dolaylı önyargı (Proxy değişken)|Proxy bias',
-      'Tablodan hassas bir sütunu silsen bile başka bir sütun (ör. mahalle veya servis süresi) gizlice aynı ayrımcılığı sürdürebilir mi?|Even after deleting a sensitive column, can another column like district or bus time secretly reproduce bias?',
+      'Mahalle silinse bile servis süresi benzer bir ipucu verebilir mi?|Could bus time still give a similar clue after removing neighbourhood?',
       'Başarı ölçütlerini (not, proje) açık bırakıp dolaylı sütunları tek tek kapatınca kabul farkı nasıl değişir?|When you keep merit columns on and test turning off indirect columns one by one, what happens?',
       [
         'Dolaylı ayrımcılık taşıyan sütunların hepsi kapatılınca fark keskin biçimde düşer|Turning off every proxy column causes the gap to drop sharply',
@@ -886,7 +886,7 @@ const k10Missions = {
     [
       'design', 'uygula', 'L10-O4',
       'Veri minimizasyonu ve gizlilik|Data minimization & privacy',
-      'Bir yapay zekâ eğitim sistemine öğrencinin başarısını ölçmek için hangi bilgiler gerçekten gereklidir?|Which student details are truly necessary for an educational AI system, and which put privacy at risk?',
+      'Bir bilgiyi kullanmadan önce amacını bilmek neden önemli?|Why check the purpose before using data?',
       'Bir veri kartına “İzin ver” veya “Engelle” derken hangi ilke en güvenilir pusuladır?|What principle is the best compass when deciding whether to allow or block a data card?',
       [
         'Yalnızca öğrenme görevi için gerekli bilgiye izin ver, kimliği açığa çıkaranı engelle|Allow only what the learning task needs; block identifying personal data',
@@ -899,20 +899,20 @@ const k10Missions = {
     [
       'design', 'degerlendir', 'L10-O2',
       'İnsan denetimi ve itiraz|Human oversight & appeal',
-      'Kararsız sınır başvuruları tamamen robota bırakırsak haksız hatalar artar; hepsini öğretmene verirsek iş yükü taşar. Denge nerededir?|Leaving borderline cases to AI risks unfair errors, while sending everything to teachers overloads them. Where is the balance?',
-      'İnsan inceleme bölgesini %0’dan yukarı doğru artırdığında hata riski ve öğretmen iş yükü birlikte nasıl değişir?|As you raise the human review band from 0%, how do auto-error risk and teacher workload move together?',
+      'Daha çok kararı bir insan kontrol ederse ne değişir?|What changes when a person checks more decisions?',
+      'Bu örnekte daha fazla inceleme, hatayı ve iş yükünü nasıl etkiler?|In this example, how does more review affect errors and workload?',
       [
         'Haksız otomatik hata azalırken öğretmen iş yükü artar; arada dengeli bir bölge vardır|Unfair auto-errors fall while workload rises, leaving a balanced zone in between',
         'İnsan denetimi arttıkça öğretmen iş yükü azalır|More human review reduces teacher workload',
         '%0 insan denetimi hem en hızlı hem en hatasız çözümdür|0% human review is both fastest and error-free'
       ],
-      'Dengeleyelim! Önce %0 denetimdeki riski gözlemle, sonra hata riskini düşük ve iş yükünü yönetilebilir tutan aralığı bul.|Let’s balance! Observe the risk at 0% review first, then find the zone that keeps both error and workload healthy.',
+      '100 karardan 20 ile 35’ini incelet. Hata ve yükü karşılaştır.|Have 20 to 35 out of 100 decisions checked. Compare errors and workload.',
       'Kritik kararlarda insan denetimi, karar gerekçesini açıklama ve itiraz hakkı adil yapay zekânın vazgeçilmez parçalarıdır.|High-stakes AI requires human-in-the-loop review, transparent reasons, and a clear right to appeal.'
     ],
     [
       'evaluate', 'degerlendir', 'L10-O4',
       'Adalet politikası denetimi|Fairness policy audit',
-      'İki farklı başvuru politikasını karşılaştırırken genel doğruluk yüksek olsa bile başka neyi mutlaka denetlemelisin?|When comparing two decision policies, what must you audit even if overall accuracy looks strong?',
+      'İki sistemin kabul farklarını karşılaştır. Hatalı kararlar gizli kalabilir mi?|Compare the two acceptance gaps. Could mistakes stay hidden?',
       'Eski ve yeni politikayı yan yana incelediğinde sorumlu bir mühendis neye bakar?|Comparing the old and revised policies side by side, what does a responsible engineer check?',
       [
         'Grup bazlı kabul farklarına, gizli değişkenlere ve insan itiraz yoluna|Group acceptance gaps, proxy variables, and human appeal paths',
@@ -920,7 +920,7 @@ const k10Missions = {
         'Sadece toplam kabul edilen kişi sayısına|Only the total count of accepted applicants'
       ],
       'Kıyaslayalım! İki politikayı karşılaştır, grup farklarını oku ve adalet sorusunu yanıtla.|Let’s compare! Run both policies side by side, inspect group gaps, and answer the question.',
-      'Adalet denetimi tek seferlik bir ayar değil; grup sonuçlarını, özellikleri ve insan itiraz mekanizmasını sürekli gözden geçirmektir.|Fairness auditing is ongoing—check group outcomes, features, and appeal pathways together.'
+      'Kabul oranları yakın olsa da bir öğrenci haksız yere reddedilebilir. İtirazını incele.|Even with close rates, a student could be wrongly rejected. Check the appeal.'
     ]
   ],
 

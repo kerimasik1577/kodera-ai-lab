@@ -277,7 +277,7 @@ function K6Map(p){
     els.push(h('polygon',{points:'180,34 170,50 190,50',fill:p.fair?'#059669':'#b45309'}));
     line(92,34-tilt*0.5,268,34+tilt*0.5,p.fair?'#059669':'#b45309',3.5);
     dot(92,34-tilt*0.5,colors[0],5);dot(268,34+tilt*0.5,colors[2],5);
-    txt(180,20,(p.fair?g('Adil Denge|Balanced'):g('Eğik Terazi|Tilted'))+' · Δ'+gap+' '+g('yp|pp'),p.fair?'#047857':'#9a3412',11);
+    txt(180,20,(p.fair?g('Hedefe ulaşıldı|Goal met'):g('Hedefe ulaşılmadı|Goal not met'))+' · Δ'+gap+' '+g('yp|pp'),p.fair?'#047857':'#9a3412',11);
     for(const gy of [80,124,168])line(36,gy,324,gy,'#e2ebf5',1,'3 3');
     [[0,rA,p.labelA,colors[0]],[1,rB,p.labelB,colors[2]]].forEach(([i,v,lbl,col])=>{
       const bx=i?216:64,bh=Math.max(4,v*1.05);
@@ -285,7 +285,7 @@ function K6Map(p){
       txt(bx+40,165-bh,'%'+v,'#122e52',12);
       txt(bx+40,192,g(lbl),'#1e293b',11);
     });
-    label=g('Kabul oranı|Admission rate')+' (%) · '+rA+', '+rB;
+    label=g(p.measure||'Kabul oranı|Admission rate')+' (%) · '+rA+', '+rB;
   }else if(p.kind==='swarm'){
     // Eco-island silhouette
     els.push(h('rect',{x:8,y:8,width:344,height:194,rx:12,fill:'#e0f2fe'}));
