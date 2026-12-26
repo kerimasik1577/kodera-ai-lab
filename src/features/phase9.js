@@ -555,47 +555,56 @@ function k9ResolveGuide(slug,n,s,done,live){
     }
   }else if(slug==='diff'){
     if(n===0){
-      const step=L?L.noiseStep:20, anim=L?L.animating:false, clean=L?L.reachedClean:false, sawN=L?L.sawNoisy:true;
-      const needScatter=!anim&&!clean&&step<14&&!sawN;
+      const step=L?.noiseStep??20, anim=!!L?.animating, clean=step===0&&!anim;
+      const scatter=!anim&&!clean&&step<14&&L?.sawNoisy===false;
+      const next=step===20?'Gürültüyü temizle|Denoise':L?.reduced&&step<=10?'0’a geç|Go to 0':'Temizlemeye devam et|Continue denoising';
+      const instruction=anim?'Adım '+step+'/20 · Noktaların nasıl toplandığını izle.|Step '+step+'/20 · Watch the dots gather.'
+        :clean?'Şekil ortaya çıktı.|The shape emerged.'
+        :step===20?'Gürültüyü temizle.|Denoise.'
+        :step===10&&L?.reduced?'10. adımı incele. Hazır olunca “0’a geç” düğmesine bas.|Inspect step 10. When ready, choose “Go to 0”.'
+        :'Adım '+step+'/20 · Temizlemeye devam et.|Step '+step+'/20 · Continue denoising.';
       steps=[
-        ...(needScatter?[mk('scatter','Önce “Gürültüye dağıt” ile 20. adıma çık.|First press “Scatter noise” to reach step 20.',false,'Gürültüye dağıt|Scatter noise')]:[]),
-        mk('denoise',clean&&!anim?'Gürültüyü 20. adımdan 0. adıma temizledin.|You denoised from step 20 down to 0.':anim?'Gürültü temizleniyor (Adım '+step+'/20). Şeklin adım adım netleşmesini izle.|Denoising (Step '+step+'/20). Watch the shape clarify step by step.':'“Gürültüyü temizle (20 → 0)” düğmesine bas.|Press “Denoise (20 → 0)”.',clean&&!anim,anim?'':'Gürültüyü temizle|Denoise',{running:anim,hint1:'Parçacıkların tek seferde değil, 20’den 0’a inerken adım adım şekillendiğini izle.|Watch how the particles clarify gradually from 20 down to 0.'}),
-        mk('obs','Adım 0/20! Alttaki gözlem kontrolü sorusunu yanıtla.|Step 0/20! Answer the observation check below.',done,'@[data-k9-group="diff-denoise-obs"]',{hint1:'Adım 20’den 0’a inerken şekil nasıl ortaya çıktı? Gözlemini seç.|How did the shape emerge from step 20 to 0? Choose what you saw.'})
+        ...(scatter?[mk('scatter','Gürültüye dağıt.|Scatter noise.',false,'Gürültüye dağıt|Scatter noise')]:[]),
+        mk('denoise',instruction,clean,anim?'':next,{running:anim,hint1:'20, 10 ve 0 anlarında noktaların arasındaki boşluğa bak.|Look at the gaps between dots at 20, 10 and 0.'}),
+        mk('obs','Adım 0 · Üç görüntüyü karşılaştır. Gözlem sorusunu yanıtla.|Step 0 · Compare all three views and answer the observation question.',done,'@[data-k9-group="diff-denoise-obs"]')
       ];
       progress=G('Adım |Step ')+step+'/20';
     }else if(n===1){
-      const hasL=L?L.hasLeft:true, hasM=L?L.hasMid:false, hasR=L?L.hasRight:false;
+      const left=L?.hasLeft??true, mid=!!L?.hasMid, right=!!L?.hasRight;
       steps=[
-        mk('left','%0 ucundaki saf şekli incele.|Inspect the pure shape at 0%.',hasL,'@input[type=range]'),
-        mk('mid','“Melez %50”ye bas veya kaydırıcıyı ortaya (%30–70) getir.|Press “Hybrid 50%” or move the slider to 30–70%.',hasM,'Melez %50|Hybrid 50%'),
-        mk('right','Kaydırıcıyı %100 ucuna götürüp ikinci saf şekli incele.|Move the slider to 100% to inspect the second shape.',done,'@input[type=range]')
+        mk('left','%0’daki ilk şekle bak.|Look at the first shape at 0%.',left,'@[data-blend="0"]'),
+        mk('mid','%50’yi seç. Hangi özellik ilk şekilden kaldı?|Choose 50%. Which feature of the first shape remains?',mid,'@[data-blend="0.5"]'),
+        mk('right','%100’ü seç. İkinci şekli karışımla karşılaştır.|Select 100%. Compare the second shape to the blend.',right,'@[data-blend="1"]')
       ];
-      progress=(+hasL + +hasM + +hasR)+'/3 '+G('bölge|zones');
+      progress=(+left + +mid + +right)+'/3 '+G('gözlem|observations');
     }else if(n===2){
-      const bad=L?L.testedBad:false, sc=L?L.score:0;
+      const bad=!!L?.testedBad;
       steps=[
-        mk('unbal','Önce dengesiz bir CFG ayarını (Zayıf 3 veya Aşırı 16) gözlemle.|First observe an unbalanced CFG setting (Weak 3 or Extreme 16).',bad,'Zayıf|Weak'),
-        mk('bal','Kalite %'+sc+' (hedef %90+). CFG kaydırıcısıyla dengeyi bul.|Quality is '+sc+'% (goal 90%+). Tune CFG to reach balance.',done,'@input[type=range]')
+        mk('unbal','Önce 3 veya 16’yı seç. Uyum mu, doğallık mı düştü?|First select 3 or 16. Did fit or naturalness drop?',bad,'@[data-cfg="3"]'),
+        mk('bal','8’i dene. Üç robotu karşılaştır. Bu simülasyonda hedef en az %90.|Try 8. Compare all three robots. Aim for at least 90% in this simulation.',done,'@[data-cfg="8"]')
       ];
-      if(L)progress=G('Kalite|Quality')+' %'+sc;
+      progress=G('Dengesiz deneme|Unbalanced trial')+(bad?' ✓':' ○');
     }else if(n===3){
-      const cnt=L?L.triedCount:0, nextL=L?.nextLabel||'Tohum #101|Seed #101', revL=L?.revisitLabel||'Tohum #101|Seed #101', rem=Math.max(1,3-cnt);
+      const count=L?.triedCount||0, first=L?.firstId, next=L?.nextLabel||'Başlangıç numarası #101|Starting number #101';
+      const back=L?.revisitLabel||'Başlangıç numarası #101|Starting number #101';
       steps=[
-        mk('seeds',cnt>=3?cnt+' farklı tohum numarası denedin.|You tried '+cnt+' different seed numbers.':rem+' farklı tohum numarası daha dene ('+cnt+'/3): “'+G(nextL)+'”.|Try '+rem+' more seed(s) ('+cnt+'/3): “'+G(nextL)+'”.',cnt>=3,nextL),
-        mk('revisit','Önceki bir tohuma geri dönüp aynı imzayı doğrula: “'+G(revL)+'”.|Revisit an earlier seed to verify repeatability: “'+G(revL)+'”.',done,revL)
+        mk('seeds',count>=3?'Üç farklı numara denedin.|You tried three distinct numbers.':count===0?'İlk başlangıç numaranı seç.|Choose your first starting number.':'Ayarları koru. Farklı bir numara seç.|Keep the settings. Choose a different number.',count>=3,next),
+        mk('revisit','İlk numarana dön'+(first?' (#'+first+')':'')+'. İki görüntü aynı mı?|Return to your first number'+(first?' (#'+first+')':'')+'. Do the images match?',done,back)
       ];
-      progress=Math.min(3,cnt)+'/3 '+G('tohum|seeds');
+      if(L?.restore)steps.unshift(mk('restore','Diğer ayarlar değişti. Önce ilk ayarları geri yükle.|Other settings changed. Restore your first settings before comparing.',false,'@[data-diff="restore"]'));
+      progress=Math.min(3,count)+'/3 '+G('numara|numbers');
     }else if(n===4){
-      const sc=L?L.score:95, ok=L?L.solved:true, anim=L?L.animating:false;
+      const anim=!!L?.animating;
       steps=[
-        mk('cfg',ok?'CFG dengeli aralıkta (kalite %'+sc+').|CFG is in the balanced zone (quality '+sc+'%).':'CFG kalitesi %'+sc+' (hedef %90+). Kaydırıcıyı dengeli aralığa getir.|CFG quality is '+sc+'% (goal 90%+). Balance CFG first.',ok,'@input[type=range]'),
-        mk('gen',anim?'Eserin üretiliyor, netleşmeyi izle.|Generating your artwork, watch it clarify.':'Şekil ve paletini seçtiysen “3B Eserimi Üret!”e bas.|Once shape & palette are set, press “Generate My 3D Art!”.',done,anim?'':'Eserimi Üret|Generate My',{running:anim})
+        mk('shape','Önce bir şekil seç.|First pick a shape.',L?.shape,'@[data-diff="shape"]'),
+        mk('palette','Şimdi renk paletini seç.|Choose a color palette.',L?.palette,'@[data-diff="palette"]'),
+        mk('cfg',L?.cfg!=null&&!L.solved?'Bağlılık ayarını 6–10 arasına getir.|Set guidance between 6 and 10.':'Tarife bağlılığı seç. 8’i deneyebilirsin.|Choose prompt guidance. Try 8.',L?.cfg!=null&&L.solved,'@[data-cfg="8"]'),
+        mk('gen',anim?'Görselin oluşuyor. Noktaları izle.|Your image is forming. Watch the dots.':'“Görselimi üret” düğmesine bas.|Press “Generate my image”.',done,anim?'':'@[data-diff="generate"]',{running:anim})
       ];
     }else if(n===5){
-      const ran=L?L.ran:false;
       steps=[
-        mk('race','“İki hızı 3B yarıştır”a bas.|Press “Race both in 3D”.',ran,'İki hızı|Race both'),
-        mk('quiz','4 ve 20 adım sonuçlarını karşılaştırıp soruyu yanıtla.|Compare 4 vs 20 steps and answer below.',done,'@[data-k9-group="diff-duel-quiz"]')
+        mk('compare','“4 ve 20 adımı karşılaştır” düğmesine bas.|Press “Compare 4 and 20 steps”.',L?.ran,'@[data-diff="duel"]'),
+        mk('quiz','İşlemleri say. Roketlerin ayrıntılarını karşılaştır ve soruyu yanıtla.|Count the operations. Compare the rocket details and answer the question.',done,'@[data-k9-group="diff-duel-quiz"]')
       ];
     }
   }else if(slug==='detective'){
@@ -1040,7 +1049,7 @@ function k9ExtractSnapshot(slug,n,s,L){
     if(n===0)return {steps:20};
     if(n===1)return {zones:3};
     if(n===2&&L&&k9Num(L.cfg)!=null&&k9Num(L.score)!=null)return {cfg:L.cfg,score:L.score};
-    if(n===3)return {triedCount:k9Num(L?.triedCount)||3};
+    if(n===3)return {triedCount:k9Num(L?.triedCount)||3,firstId:L?.firstId||null};
     if(n===4&&L&&(k9Num(L.lastScore)??k9Num(L.score))!=null)return {score:k9Num(L.lastScore)??L.score};
     if(n===5)return {duel:true};
     return null;
@@ -1390,17 +1399,21 @@ function k9RenderSummary(slug,n,snap,card){
       changed=G('Kaydırıcı ortadayken iki şeklin ortak özelliklerini taşıyan ara biçim oluştu.|In the middle range, a hybrid shape combined traits from both shapes.');
       why=G('İki şeklin sayısal konumları arasında ilerleyince ara görünümler elde edilir.|Moving between two shape coordinates produces smooth in-between forms.');
     }else if(n===2&&snap.cfg!=null){
-      did=G('Önce dengesiz bir ayar denedin, sonra istem gücü (CFG) kaydırıcısını '+snap.cfg+' yaptın.|You tested an unbalanced setting first, then tuned prompt strength (CFG) to '+snap.cfg+'.');
-      changed=G('Kalite puanı %'+snap.score+' ile dengeli aralığa ulaştı.|Quality reached '+snap.score+'% in the balanced zone.');
+      did=G('Dengesiz bir ayar denedin. Sonra tarife bağlılığı '+snap.cfg+' yaptın.|You tested an unbalanced setting first, then tuned prompt strength (CFG) to '+snap.cfg+'.');
+      changed=G('Bu simülasyondaki denge puanın %'+snap.score+' oldu.|Your balance score in this simulation was '+snap.score+'%.');
       why=G('Çok düşük ayar şekli belirsiz, çok yüksek ayar ise aşırı keskin ve bozuk yapar; orta aralık denge kurar.|Too weak loses the prompt and too strong distorts it; the middle range balances both.');
     }else if(n===3){
-      did=G('En az 3 farklı tohum numarası deneyip öncekine geri döndün.|You tested at least 3 different seed numbers and revisited an earlier one.');
-      changed=G('Farklı tohumlar yeni duruşlar üretti; aynı tohum birebir aynı koordinat imzasını geri verdi.|Different seeds produced fresh poses, while the same seed repeated the exact signature.');
-      why=G('Tohum numarası başlangıçtaki rastgeleliği sabitlediği için aynı sonuç tekrarlanabilir.|A seed locks the starting randomness so the exact same output can be repeated.');
+      did=snap.firstId?G('Üç farklı numaradan sonra ilk numarana (#'+snap.firstId+') döndün.|After three different numbers, you returned to your first (#'+snap.firstId+').'):G('Farklı başlangıç numaralarını karşılaştırdın.|You compared starting numbers.');
+      changed=G('Bu simülasyonda aynı numara ve aynı ayarlar aynı görüntüyü verir.|In this simulation the same number and settings reproduce the same view.');
+      why=G('Başlangıç numarası noktaların ilk dağılımını belirler.|The starting number sets the initial arrangement of the dots.');
     }else if(n===4&&snap.score!=null){
       did=G('Kendi şeklini, renk paletini ve dengeli ayarını seçip üretim yaptın.|You picked your own shape, palette, and balanced setting to generate artwork.');
-      changed=G('Üretilen eser %'+snap.score+' kalite puanına ulaştı.|Your generated artwork reached '+snap.score+'% quality.');
+      changed=G('Bu simülasyondaki denge puanın %'+snap.score+' oldu.|Your balance score in this simulation was '+snap.score+'%.');
       why=G('Şekil, renk stili ve uyum dengesi birlikte net ve tutarlı bir sonuç oluşturdu.|Combining shape, palette, and balanced guidance produced a crisp result.');
+    }else if(n===5){
+      did=G('Aynı başlangıçtan 4 ve 20 adımı karşılaştırdın.|You compared 4 and 20 steps from the same start.');
+      changed=G('Bu örnekte 16 ek işlemle roketin hatları belirginleşti.|In this example 16 extra operations made the rocket clearer.');
+      why=G('Ek adımların etkisi modele göre değişir. Bu deneyde süre ölçülmedi.|The effect of extra steps depends on the model. This experiment did not measure time.');
     }
   }else if(slug==='detective'){
     if(n===0||n===1){

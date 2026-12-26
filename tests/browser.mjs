@@ -414,8 +414,13 @@ try {
     await p.locator('.k9coach .k9buttons button', {hasText: 'Yerini göster'}).click();
     assert.ok((await p.evaluate(() => document.activeElement?.textContent?.trim() || '')).includes('Gürültüyü temizle'));
     await p.locator('.k8stage button', {hasText: 'Gürültüyü temizle'}).click();
+    // Reduced motion leaves the midpoint available until the student advances.
+    assert.equal(await p.locator('.diffLab input[type=range]').inputValue(),'10');
+    assert.equal(await p.locator('[data-diff=noise] figure').count(),3);
+    assert.equal(await p.locator('[data-k9-group="diff-denoise-obs"]').count(),0);
+    await p.locator('.k8stage button',{hasText:'0’a geç'}).click();
     await p.locator('.k8stage [data-k9-group="diff-denoise-obs"]').waitFor({timeout: 5000});
-    assert.ok((await p.locator('.k9coach').innerText()).includes('gözlem kontrolü'), 'Diff M0 0/20 requests observation check');
+    assert.ok((await p.locator('.k9coach').innerText()).includes('Gözlem sorusunu yanıtla'), 'Diff M0 0/20 requests observation check');
     await p.locator('.k9coach .k9buttons button', {hasText: 'Yerini göster'}).click();
     assert.equal(await p.locator('.k8stage [data-k9-group="diff-denoise-obs"][data-k9-focus="true"]').count(), 1, 'Diff M0 0/20 highlights observation group');
 

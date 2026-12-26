@@ -690,8 +690,8 @@ const k10Missions = {
         'Adım 1’e kadar hiçbir şey değişmez, son anda hazır resim yapıştırılır|Nothing changes until Step 0 pastes a saved picture',
         'Adım sayısı azaldıkça şekil daha da bulanıklaşır|Lower noise steps make the image fuzzier'
       ],
-      'İzleyelim! Gürültüyü 20’den 0’a temizle, ara adımları incele ve gözlem kontrolünü tamamla.|Let’s watch! Denoise from 20 to 0, watch intermediate steps, and complete the observation check.',
-      'Bu öğretici simülasyon difüzyonun adım adım temizleme fikrini gösterir; gerçek modeller hazır fotoğraf çekmez, öğrenilmiş örüntülerle yeni görsel üretir.|This simulation models step-by-step denoising; real diffusion models generate new pixels from learned patterns, not stored photos.'
+      '20, 10 ve 0 görüntülerini karşılaştır. Noktalar nasıl yer değiştirdi?|Compare 20, 10 and 0. How did the dots move?',
+      'Bu öğretici parçacık benzetmesinde noktalar hedefe yaklaşır. Gerçek modeller öğrendikleri örüntülerden yararlanır.|In this teaching analogy particles approach a preset shape. Real models use learned patterns.'
     ],
     [
       'cause', 'anla', 'L8-O2',
@@ -708,7 +708,7 @@ const k10Missions = {
     ],
     [
       'design', 'analiz', 'L8-O3',
-      'Komuta bağlılık (CFG)|Classifier-Free Guidance (CFG)',
+      'Tarife bağlılık (CFG)|Prompt guidance (CFG)',
       'Yapay zekâya “komutuma harfiyen uy!” demek her zaman daha güzel ve doğal bir görsel mi verir?|Does forcing an AI to follow your prompt as strictly as possible always make a better image?',
       'CFG ayarını çok düşük veya çok yüksek tutmak görsel kaliteyi nasıl etkiler?|How do very low versus very high CFG values affect visual quality?',
       [
@@ -716,47 +716,47 @@ const k10Missions = {
         'CFG büyüdükçe görsel kalite her zaman %100’e yaklaşır|Higher CFG always pushes quality closer to 100%',
         'CFG yalnızca şeklin boyutunu büyütür|CFG only scales the image size'
       ],
-      'Sınayalım! Önce düşük bir ayarı gözlemle, ardından kaliteyi ≥ %90 yapan dengeli noktayı bul.|Let’s test! Try a low value first, then find the balanced setting that reaches 90%+ quality.',
+      'Aynı robotta 3, 8 ve 16’yı karşılaştır. %90 hedefi bu simülasyona ait.|Compare 3, 8 and 16 on the same robot. The 90% target belongs to this simulation.',
       'CFG, komuta uyum ile görsel doğallık arasındaki dengeyi yönetir; aşırı yüksek ayar şekli yapay biçimde bozabilir.|CFG balances prompt adherence against naturalness; pushing it too high creates harsh artifacts.'
     ],
     [
       'cause', 'uygula', 'L8-O4',
-      'Tohum numarası (Seed)|Deterministic seed',
+      'Başlangıç numarası (tohum)|Starting number (seed)',
       'Aynı komutu yazdığında her seferinde farklı sonuç çıkıyorsa beğendiğin bir tasarımı nasıl birebir tekrar üretirsin?|If the same prompt produces new results each time, how can you reproduce an exact result?',
-      '3 farklı tohum numarası denedikten sonra tüm ayarlar sabitken ilk tohuma dönersen ne olur?|After trying 3 seeds and returning to the first with identical settings, what will happen?',
+      'Üç farklı numaradan sonra aynı ayarlarla ilk başlangıç numarana dönersen ne olur?|What happens when you return to your first number after trying three distinct numbers with identical settings?',
       [
         'Aynı başlangıç gürültüsü kurulduğu için birebir aynı sonuç yeniden oluşur|The exact same starting noise reproduces the identical result',
         'Aynı tohum numarası her seferinde bambaşka bir şekil verir|The same seed yields a completely different shape each time',
         'Tohum yalnızca renk paletini değiştirir|A seed only changes the color palette'
       ],
-      'Doğrulayalım! 3 farklı tohum dene, koordinat imzalarını not et ve ilk tohuma dönüp kontrol et.|Let’s verify! Try 3 seeds, check the coordinate signature, and return to the first seed.',
-      'Tohum (Seed) rastgele başlangıcı sabitleyerek bilimsel ve yaratıcı deneylerin tekrarlanabilir olmasını sağlar.|A seed locks in the random starting noise so experiments and designs can be reproduced.'
+      'Üç farklı numara dene. İlk ayarlarınla ilk numarana dön. Görüntüleri karşılaştır.|Try three different numbers. Restore the original settings and return to your first number. Compare the images.',
+      'Bu simülasyonda aynı başlangıç numarası ve aynı ayarlar aynı sonucu verir.|In this simulation the same starting number and settings reproduce the same result.'
     ],
     [
       'challenge', 'yarat', 'L8-O2',
       'Parametre kombinasyonu|Creative parameter control',
-      'Kendi 3B eserini üretirken şekil, renk paleti ve CFG ayarları sonucu ayrı ayrı nasıl yönlendirir?|When generating your own 3D artwork, how do shape, style palette, and CFG each shape the output?',
+      'Şekil, palet ve tarife bağlılık görselini nasıl etkiler?|How do shape, palette and guidance affect your image?',
       'İstediğin şekli ve paleti seçtikten sonra CFG dengesiz kalırsa üretilen eserde ne olur?|After choosing your shape and palette, what happens if CFG is left out of balance?',
       [
         'Şekil ya silikleşir ya da aşırı bozulur; dengeli CFG temiz sonuç verir|The artwork turns faint or distorted unless CFG is balanced',
         'Stil paleti değişince şeklin geometrisi de rastgele değişir|Changing palette randomly changes the shape itself',
         'CFG ayarı özel stüdyoda sonucu etkilemez|CFG has no effect in the custom studio'
       ],
-      'Üretelim! Şekil ve renk paletini seç, CFG’yi dengele ve 3B eserini oluştur.|Let’s create! Pick a shape and palette, balance CFG, and generate your custom 3D artwork.',
+      'Şekil, palet ve bağlılığı sırayla seç. “Görselimi üret” düğmesine bas.|Choose shape, palette and guidance in order. Press “Generate my image”.',
       'Üretken araçlarda içerik (şekil), stil (palet) ve rehberlik (CFG) farklı kontrollerle birlikte yönetilir.|Generative systems separate content, style, and guidance strength—balancing all three yields clean work.'
     ],
     [
       'evaluate', 'degerlendir', 'L8-O4',
-      'Adım sayısı ve kalite|Step count trade-off',
-      '4 adımda hızlı üretim yapmakla 20 adımda sabırla temizlemek arasında nasıl bir ödünleşim vardır?|What is the trade-off between fast 4-step generation and slower 20-step denoising?',
-      'Aynı şekli 4 adım ve 20 adımda yarıştırdığında hangi farkı gözlemlemeyi beklersin?|Racing 4 steps against 20 steps on the same shape, what difference do you expect?',
+      'İşlem sayısı ve ayrıntı|Operation count and detail',
+      'İki roket de aynı noktalarla başlıyor. 16 ek işlem görünümü nasıl etkiler?|Both rockets start with identical dots. What will 16 extra operations change?',
+      'Bu simülasyonda 4 ve 20 adımın sonunda nasıl bir fark beklersin?|What difference do you predict after 4 and 20 steps in this simulation?',
       [
-        '4 adım hızlı ama dağınıktır; 20 adım daha uzun sürer ama daha net ayrıntı verir|4 steps is faster but noisy; 20 steps takes longer and yields crisper detail',
+        'Bu örnekte 20 adım daha çok işlemle daha belirgin hatlar verir|In this example 20 steps use more operations and give a clearer outline',
         '4 adım her zaman 20 adımdan daha net sonuç verir|4 steps is always sharper than 20 steps',
-        'Adım sayısı ne hızı ne de netliği değiştirir|Step count affects neither speed nor clarity'
+        'Her ikisinde de işlem sayısı aynıdır|Both use the same number of operations'
       ],
-      'Yarıştıralım! İki hızı karşılaştır, kenar netliğini incele ve alttaki soruyu yanıtla.|Let’s race! Compare both speeds, inspect edge clarity, and answer the question below.',
-      'Difüzyonda daha fazla temizleme adımı daha yüksek hesaplama maliyeti karşılığında daha ayrıntılı ve net sonuç üretir.|More denoising steps cost more compute time in exchange for cleaner, finer detail.'
+      'Roketlerin kenarlarına bak. Ayrıntıları ve işlem sayısını ayrı karşılaştır.|Look at the outlines. Compare detail and operation count separately.',
+      'Bu örnekte 16 ek işlem ayrıntıları belirginleştirdi. Ek adımların etkisi modele göre değişir.|In this example 16 extra operations clarified details. The effect of extra steps depends on the model.'
     ]
   ],
 

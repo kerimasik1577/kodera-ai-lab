@@ -1,715 +1,442 @@
-/*
- * Kodera AI Lab — Lab 9 UI: Hayalden Görsele (3D Diffusion & Generative Art Studio)
- * 6 kid-friendly interactive 3D tabs:
- *   0: Gürültüden şekle (denoise) — Forward Noise (0->20) & Animated Reverse Denoising (20->0)!
- *   1: Kavram uzayı (latent)      — Live 3D Latent Space morphing (Cat <-> Robot, Rocket <-> Planet)
- *   2: Prompt gücü (cfg)          — Tune CFG guidance (1 weak -> 7 ideal -> 20 burned spikes!)
- *   3: Tohum (Seed) avı (seed)    — Deterministic Seed variations from the same prompt
- *   4: Kendi 3B sanatım (studio)  — Combine shape + style palette + CFG + denoising animation
- *   5: Adım düellosu (duel)       — Side-by-side 3D race: 4 Steps (Fuzzy) vs 20 Steps (Crisp)
- */
+// Week 8 · Hayalden Görsele. Mission routes, marks and event IDs stay stable.
+function diffCloud(shape, noise = 0, cfg = 8, seed = 101, palette = "original") {
+  return window.__KODERA_DIFF__.computeDiffusedCloud(shape, shape, 0, noise, cfg, seed, palette);
+}
 
-function diffDenoiseTab({ s, u, go }) {
-  let DF = window.__KODERA_DIFF__;
-  let [shapeKey, setShapeKey] = x.useState("rocket");
-  let [noiseStep, setNoiseStep] = x.useState(20);
-  let [sawNoisy, setSawNoisy] = x.useState(!0);
-  let [reachedClean, setReachedClean] = x.useState(!1);
-  let [obsPick, setObsPick] = x.useState(null);
-  let [animating, setAnimating] = x.useState(!1);
-  let [expanded, setExpanded] = x.useState(!1);
-  let timerRef = x.useRef(null);
-  typeof k9UseLive === "function" && k9UseLive("diff", 0, {
-    noiseStep: noiseStep,
-    animating: animating,
-    reachedClean: reachedClean,
-    sawNoisy: sawNoisy,
-    shapeName: DF.SHAPES[shapeKey].name
-  });
+// All comparison images share a fixed camera, scale and depth order. A change
+// of camera angle or a moving turntable must never look like a seed change.
+function diffProjection({ orbs, label, scale = 18, wide = false, clarity = null }) {
+  const h = x.createElement;
+  const dots = orbs.map(({x,y,z=0,c,s}) => ({
+    cx: 60 + (x * .97 - z * .24) * scale,
+    cy: 50 - ((y - 1.65) * .98 - (z * .97 + x * .24) * .18) * scale,
+    depth: z * .97 + x * .24 + y * .18,
+    r: s * .24 * scale, fill: "#" + c.toString(16).padStart(6,"0")
+  })).sort((a,b) => a.depth - b.depth);
+  return h("svg", {className:"diffProjection", viewBox:wide?"0 0 360 210":"0 0 120 100", role:"img", "aria-label":label},
+    clarity!==null && h("g",null,
+      h("rect",{x:12,y:13,width:110,height:5,rx:2.5,fill:"#455c83"}),
+      h("rect",{x:12,y:13,width:1.1*clarity,height:5,rx:2.5,fill:"#68e3e3"}),
+      h("text",{x:133,y:19,fontSize:11,fill:"white"},G("Netlik|Clarity")+" %"+clarity)),
+    h("g",{transform:wide?"translate(60 9) scale(2)":undefined},
+    h("ellipse",{cx:60,cy:91,rx:35,ry:4,fill:"#0d142e",opacity:.32}),
+    ...dots.map(({depth,...dot}) => h("g",null,
+      h("circle",{...dot,stroke:"#111d40",strokeWidth:.42,strokeOpacity:.45}),
+      h("circle",{cx:dot.cx-dot.r*.25,cy:dot.cy-dot.r*.32,r:dot.r*.31,fill:"white",opacity:.48})))));
+}
 
-  let orbs = DF.computeDiffusedCloud(shapeKey, shapeKey, 0, noiseStep, 8, 101, "original");
+function diffCard(label, orbs, caption, active = false, scale = 18) {
+  const h = x.createElement;
+  return h("figure", {className:"diffCard"+(active?" selected":""),key:label},
+    h(diffProjection,{label,orbs,scale}),
+    h("figcaption",null,h("strong",null,label),caption));
+}
 
-  x.useEffect(() => () => timerRef.current && clearInterval(timerRef.current), []);
+function diffButton(text, click, options = {}) {
+  return x.createElement("button",{type:"button",onClick:click,...options},text);
+}
 
-  function runDenoise() {
-    if (timerRef.current) clearInterval(timerRef.current);
-    setAnimating(!0);
-    let cur = noiseStep < 10 ? 20 : noiseStep;
-    setSawNoisy(!0);
-    setNoiseStep(cur);
-    timerRef.current = setInterval(() => {
-      cur -= 2;
-      if (cur <= 0) {
-        clearInterval(timerRef.current);
-        timerRef.current = null;
-        setNoiseStep(0);
-        setReachedClean(!0);
-        setAnimating(!1);
-        u({ denoised: !0 }, "diffDenoise", null, shapeKey);
-      } else {
-        setNoiseStep(cur);
+function diffChecks(items) {
+  const h = x.createElement;
+  return h("div",{className:"diffChecks",role:"list","aria-live":"polite"},
+    ...items.map(([label,ok]) => h("span",{role:"listitem",className:ok?"met":""},
+      h("b",{"aria-label":G(ok?"Tamam|Done":"Bekliyor|Pending")},ok?"✓":"○"),label)));
+}
+
+// A synchronous lock also covers two clicks before React commits the next frame.
+function useDiffRun(reset) {
+  const timer = x.useRef(null);
+  const [busy, setBusy] = x.useState(false);
+  const restart = x.useRef(k6Time.restart);
+  x.useEffect(() => {
+    if (restart.current !== k6Time.restart) {
+      restart.current = k6Time.restart;
+      clearTimeout(timer.current);
+      timer.current = null;
+      setBusy(false);
+      reset();
+    }
+  }, [k6Time.restart]);
+  x.useEffect(() => () => clearTimeout(timer.current), []);
+  function start(step, update, finish) {
+    if (timer.current !== null) return;
+    setBusy(true);
+    update(step);
+    let previous = k6Time.step;
+    function tick() {
+      if (k6Time.paused && previous === k6Time.step) {
+        timer.current = setTimeout(tick, 80);
+        return;
       }
-    }, 110);
+      previous = k6Time.step;
+      step = Math.max(0, step - 1);
+      update(step);
+      if (step > 0) timer.current = setTimeout(tick,(step === 10 ? 1050 : 115) / k6Time.rate);
+      else {
+        timer.current = null;
+        setBusy(false);
+        finish();
+      }
+    }
+    timer.current = setTimeout(tick,115);
   }
+  return [busy,start];
+}
 
-  function answerObs(idx) {
-    setObsPick(idx);
-    let ok = idx === 0;
-    k9Check(s, 0, ok, ok ? "" : "Adım 20’den 0’a inerken noktaların ara adımlarda nasıl kademeli toparlandığına bak — hazır resim tek tıkla açılmadı!|Watch how the points gather gradually across intermediate steps from 20 to 0—no saved photo was opened in one click!");
-    if (ok) u({ denoised: !0, denoiseChecked: !0 }, "diffDenoiseCheck", 0, shapeKey);
+function diffDenoiseTab({ s, u }) {
+  const h = x.createElement, DF = window.__KODERA_DIFF__;
+  const [shape, setShape] = x.useState("rocket");
+  const [step, setStep] = x.useState(20);
+  const [answer, setAnswer] = x.useState(null);
+  const [expanded,setExpanded] = x.useState(false);
+  const [busy,start] = useDiffRun(()=>{setStep(20);setAnswer(null)});
+  const reduced = k9Reduced();
+  const clean = step === 0 && !busy;
+  const name = G(DF.SHAPES[shape].name);
+  k9UseLive("diff",0,{noiseStep:step,animating:busy,reachedClean:clean,sawNoisy:true,
+    shapeName:DF.SHAPES[shape].name,reduced,answered:answer === 0});
+
+  function finish() {
+    u({denoised:true},"diffDenoise",null,shape);
   }
-
-  let obsChoices = [
-    "Gürültü adım adım azaltılarak yapı kademeli netleşti|Noise shrank step by step as structure gradually cleared",
-    "Hazır bir fotoğraf arşivden tek tıkla kopyalandı|A saved photo was copied from storage in one click",
-    "Parçacıklar hiç hareket etmeden aynı yerde kaldı|Particles never moved and stayed unchanged"
-  ];
-
-  let story =
-    noiseStep >= 16
-      ? "Adım " + noiseStep + ": Öğretici 3B difüzyon simülasyonu! 'Gürültüyü temizle'ye basıp gürültünün adım adım nasıl azaldığını gözlemle.|Step " + noiseStep + ": Educational 3D diffusion simulation! Press 'Denoise (20 → 0)' to observe gradual noise removal."
-      : noiseStep === 0
-      ? "Adım 0'da gürültü temizlendi ve 3B " + G(DF.SHAPES[shapeKey].name) + " netleşti. Şimdi alttaki gözlem kontrolüyle ne gördüğünü doğrula.|Noise cleared at Step 0 for the 3D " + G(DF.SHAPES[shapeKey].name) + ". Confirm what you observed in the check below."
-      : "Temizleniyor (Adım " + noiseStep + ")... Her adımda gürültü payı küçülüp yapı netleşiyor.|Denoising (Step " + noiseStep + ")... Residual noise shrinks step-by-step as structure emerges.";
-
+  function scrub(value) {
+    if (busy || step === value) return;
+    setAnswer(null);
+    setStep(value);
+    if (value === 0) finish();
+  }
+  function run(event) {
+    if (busy || clean || event?.detail > 1) return;
+    if (reduced) scrub(step > 10 ? 10 : 0);
+    else start(step,setStep,finish);
+  }
+  function observe(index) {
+    if (!clean || answer === 0) return;
+    setAnswer(index);
+    k9Check(s,0,index === 0,index === 0 ? "" :
+      "20, 10 ve 0 görüntülerinde noktaların arasındaki boşlukları karşılaştır.|Compare the gaps between dots at 20, 10 and 0.");
+    if (index === 0) u({denoised:true,denoiseChecked:true},"diffDenoiseCheck",0,shape);
+  }
+  const story = busy
+    ? k6Time.paused ? "Duraklatıldı. Devam veya Tek adım ile ilerle.|Paused. Choose Resume or Single step." : "Temizleniyor… Noktaların nasıl toplandığını izle.|Denoising… Watch the dots come together."
+    : clean
+    ? answer === 0 ? "Şekil ortaya çıktı. Yeniden dağıtıp deneyebilirsin.|The shape emerged. Scatter the dots to try again."
+                   : "Üç görüntüyü karşılaştır ve gözlem sorusunu yanıtla.|Compare the three views and answer the observation question."
+    : step === 20 ? "Gürültüyü temizle.|Denoise."
+    : "Dağınık kalan noktalara bak. Temizlemeye buradan devam edebilirsin.|Look for scattered dots. You can continue from this step.";
   return W.jsxs("div", {
     className: "nnMainGrid" + (expanded ? " expanded" : ""),
     children: [
-      W.jsxs("section", {
-        className: "panel socFlow",
-        children: [
-          W.jsx("div", {
-            className: "line wrapLine",
-            children: ["rocket", "cat", "robot", "planet", "heart"].map(k =>
-              W.jsx(
-                "button",
-                {
-                  type: "button",
-                  className: shapeKey === k ? "activeTab" : "",
-                  onClick: () => setShapeKey(k),
-                  children: G(DF.SHAPES[k].name)
-                },
-                k
-              )
-            )
-          }),
-          W.jsx(diff3DStage, {
-            orbs: orbs,
-            noiseStep: noiseStep,
-            conceptLabel: G(DF.SHAPES[shapeKey].name),
-            cfgVal: 8,
-            expanded: expanded,
-            onToggleExpand: () => setExpanded(v => !v),
-            badgeText: G("Adım|Step") + " " + noiseStep + "/20",
-            storyText: story
-          }),
-          W.jsxs("div", {
-            className: "line wrapLine",
-            children: [
-              W.jsxs("button", {
-                type: "button",
-                className: "accent",
-                disabled: animating,
-                onClick: runDenoise,
-                children: [W.jsx(ys, {}), G("Gürültüyü temizle (20 → 0)|Denoise (20 → 0)")]
-              }),
-              W.jsxs("button", {
-                type: "button",
-                disabled: animating,
-                onClick: () => { setNoiseStep(20); setSawNoisy(!0); },
-                children: [W.jsx(ao, {}), G("Gürültüye dağıt (Adım 20)|Scatter noise (20)")]
-              })
-            ]
-          })
-        ]
-      }),
-      W.jsxs("aside", {
-        className: "panel socFlow",
-        children: [
-          W.jsx("h3", { children: G("Öğretici Difüzyon Simülasyonu|Educational Diffusion Simulation") }),
-          W.jsx("p", {
-            children: G(
-              "Bu 60 parçacıklı 3B sahne, difüzyonun gürültü temizleme mantığını göstermek için hazırlanmış basitleştirilmiş bir simülasyondur. Gerçek difüzyon modelleri hazır resmi arşivden geri getirmez; öğrendikleri görsel örüntülerle gürültüden yeni görüntüler oluşturur.|This 60-orb 3D stage is a simplified educational simulation of denoising. Real diffusion models do not retrieve stored pictures; they generate new images from learned visual patterns."
-            )
-          }),
-          W.jsx(bd, {
-            label: "Gürültü Adımı (t)|Noise Step (t)",
-            value: noiseStep,
-            min: 0,
-            max: 20,
-            step: 1,
-            format: v => G("Adım|Step") + " " + v + " (%" + Math.round((v / 20) * 100) + ")",
-            set: v => {
-              setNoiseStep(v);
-              if (v >= 14) setSawNoisy(!0);
-              if (v === 0 && sawNoisy) {
-                setReachedClean(!0);
-                u({ denoised: !0 }, "diffDenoise", null, shapeKey);
-              }
-            }
-          }),
-          W.jsxs("div", {
-            className: "rlStatsRow",
-            children: [
-              W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: G("Kalan gürültü|Noise left") }), W.jsx("strong", { children: "%" + Math.round((noiseStep / 20) * 100) }), W.jsx("span", { children: noiseStep === 0 ? G("Temizlendi|Cleaned") : G("Gürültülü|Noisy") })] }),
-              W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: G("Şeklin netliği|Clarity") }), W.jsx("strong", { children: "%" + Math.round((1 - noiseStep / 20) * 100) }), W.jsx("span", { children: G(DF.SHAPES[shapeKey].name) })] })
-            ]
-          }),
-          (reachedClean || gf(s, 0)) &&
-            W.jsxs("div", {
-              className: "socFlow",
-              "data-k9-group": "diff-denoise-obs",
-              children: [
-                W.jsx("b", { children: G("Gözlem kontrolü: Adım 20’den 0’a giderken şekil nasıl ortaya çıktı?|Observation check: How did the shape emerge from Step 20 to Step 0?") }),
-                obsChoices.map((c, idx) =>
-                  W.jsx(
-                    "button",
-                    {
-                      type: "button",
-                      className: obsPick === idx ? (idx === 0 ? "accent" : "activeTab") : "",
-                      onClick: () => answerObs(idx),
-                      children: G(c)
-                    },
-                    idx
-                  )
-                ),
-                obsPick !== null &&
-                  W.jsx(q, {
-                    type: obsPick === 0 ? "good" : "warn",
-                    children: G(
-                      obsPick === 0
-                        ? "Doğru! Difüzyon modelleri hazır fotoğrafı arşivden çekmez; gürültüyü adım adım azaltarak yeni yapı oluşturur.|Correct! Diffusion models do not retrieve stored photos—they reduce noise step by step to form new structure."
-                        : "Kaydırıcıyı 20 → 10 → 0 arasında hareket ettirip parçacıkların nasıl adım adım şekillendiğine tekrar bak.|Move the slider through 20 → 10 → 0 and watch how the particles gradually form the outline."
-                    )
-                  })
-              ]
-            }),
-          gf(s, 0) &&
-            W.jsxs("button", {
-              type: "button",
-              className: "wide accent",
-              onClick: () => go(1),
-              children: [G("Sonraki: Kavram uzayı|Next: Latent space"), W.jsx(F, {})]
-            })
-        ]
-      })
+      h("section",{className:"panel socFlow"},
+        h(diff3DStage,{showClarity:true,orbs:diffCloud(shape,step),noiseStep:step,conceptLabel:name,cfgVal:8,expanded,
+          onToggleExpand:()=>setExpanded(v=>!v),badgeText:G("Adım |Step ")+step+"/20",storyText:story}),
+        (clean || step === 10 || (busy && step < 10)) && h("div",{className:"diffStrip","data-diff":"noise",style:clean?{order:-1}:undefined},
+          ...[20,10,0].map((n,i)=>diffCard(G("Adım |Step ")+n,diffCloud(shape,n),
+            G(["Dağınık|Scattered","Toplanıyor|Forming","Belirgin|Clear"][i]),step===n,13)))),
+      h("aside",{className:"panel socFlow"},
+        !clean && diffButton(G(busy?"Temizleniyor…|Denoising…":step===20?"Gürültüyü temizle|Denoise":
+          reduced && step<=10?"0’a geç|Go to 0":"Temizlemeye devam et|Continue denoising"),run,
+          {className:"accent wide",disabled:busy,"data-diff":"clean"}),
+        h(bd,{label:"Gürültü adımı|Noise step",min:0,max:20,value:step,disabled:busy,set:scrub,format:v=>v+"/20"}),
+        clean && h("div",{className:"socFlow","data-k9-group":"diff-denoise-obs"},
+          h("b",null,G("Gözlem kontrolü · Şekil nasıl ortaya çıktı?|Observation check · How did the shape emerge?")),
+          ...["Gürültü adım adım azaltılarak şekil belirginleşti.|Noise decreased step by step and the shape became clearer.",
+              "Hazır bir fotoğraf arşivden tek tıkla açıldı.|A saved photo opened in one click.",
+              "Noktaların yeri hiç değişmedi.|The dots stayed in place."].map((label,i)=>
+            diffButton(G(label),()=>observe(i),{disabled:answer===0,className:answer===i?"activeTab":""})),
+          answer !== null && h(q,{type:answer===0?"good":"warn"},
+            G(answer===0?"Doğru! 10’da hâlâ dağınık olan noktalar 0’da şekli oluşturdu.|Correct! Dots still scattered at 10 formed the shape at 0.":
+              "10. adıma bak. Noktalar 20’deki konumlarında mı?|Look at step 10. Are the dots still where they were at 20?")),
+          answer !== null && diffButton(G("Gürültüye dağıt|Scatter noise"),()=>scrub(20),{"data-diff":"scatter"})),
+        h("div",{className:"galChipList"},...Object.keys(DF.SHAPES).map(k=>
+          diffButton(G(DF.SHAPES[k].name),()=>{if(k!==shape){setShape(k);scrub(20)}},
+            {disabled:busy,"aria-pressed":shape===k,className:shape===k?"activeTab":""}))),
+        h("small",null,G("Bu, 60 parçacıkla yapılan öğretici bir benzetme. Burada noktalar önceden çizilmiş bir şekle yaklaşır. Gerçek modeller öğrendikleri örüntülerden yararlanır.|This teaching analogy moves 60 particles toward a preset shape. Real models use learned patterns.")))
     ]
   });
 }
 
-function diffLatentTab({ s, u, go }) {
-  let DF = window.__KODERA_DIFF__;
-  let pairs = [
-    ["cat", "robot", "Kedi ↔ Robot|Cat ↔ Robot"],
-    ["rocket", "planet", "Roket ↔ Gezegen|Rocket ↔ Planet"],
-    ["heart", "cat", "Kalp ↔ Kedi|Heart ↔ Cat"]
-  ];
-  let [pairIdx, setPairIdx] = x.useState(0);
-  let [alpha, setAlpha] = x.useState(0);
-  let [zones, setZones] = x.useState(() => new Set(["left"]));
-  let [expanded, setExpanded] = x.useState(!1);
-
-  let [kA, kB] = pairs[pairIdx];
-  let orbs = DF.computeDiffusedCloud(kA, kB, alpha, 0, 8, 101, "original");
-  let pctB = Math.round(alpha * 100);
-  let pctA = 100 - pctB;
-  typeof k9UseLive === "function" && k9UseLive("diff", 1, {
-    hasLeft: zones.has("left"),
-    hasMid: zones.has("mid"),
-    hasRight: zones.has("right"),
-    pctB: pctB
-  });
-
-  function changeAlpha(v) {
+function diffLatentTab({ s, u }) {
+  const h=x.createElement, DF=window.__KODERA_DIFF__;
+  const pairs=[["cat","robot"],["rocket","planet"],["heart","cat"]];
+  const [pair,setPair]=x.useState(0), [alpha,setAlpha]=x.useState(0);
+  const [zones,setZones]=x.useState(()=>new Set(["left"]));
+  const [expanded,setExpanded]=x.useState(false);
+  const [a,b]=pairs[pair], pct=Math.round(alpha*100);
+  const name=k=>G(DF.SHAPES[k].name);
+  const mix=v=>DF.computeDiffusedCloud(a,b,v,0,8,101,"original");
+  const label=name(a)+" → "+name(b)+" · "+G("%"+pct+"|"+pct+"%");
+  k9UseLive("diff",1,{hasLeft:zones.has("left"),hasMid:zones.has("mid"),hasRight:zones.has("right"),pctB:pct,pair});
+  function change(v) {
+    const next=new Set(zones);
+    if (v===0) next.add("left");
+    if (v>=.3 && v<=.7) next.add("mid");
+    if (v===1) next.add("right");
+    setZones(next);
     setAlpha(v);
-    let next = new Set(zones);
-    if (v <= 0.15) next.add("left");
-    if (v >= 0.3 && v <= 0.7) next.add("mid");
-    if (v >= 0.85) next.add("right");
-    setZones(next);
-    if (next.has("left") && next.has("mid") && next.has("right")) {
-      u({ morphed: !0 }, "diffLatent", 1, kA + "-" + kB + "@" + Math.round(v * 100));
-    }
+    if(next.size===3 && zones.size!==3) u({morphed:true},"diffLatent",1,a+"-"+b);
   }
-
   return W.jsxs("div", {
     className: "nnMainGrid" + (expanded ? " expanded" : ""),
     children: [
-      W.jsxs("section", {
-        className: "panel socFlow",
-        children: [
-          W.jsx("div", {
-            className: "line wrapLine",
-            children: pairs.map((p, idx) =>
-              W.jsx(
-                "button",
-                {
-                  type: "button",
-                  className: pairIdx === idx ? "activeTab" : "",
-                  onClick: () => {
-                    setPairIdx(idx);
-                    setAlpha(0);
-                  },
-                  children: G(p[2])
-                },
-                idx
-              )
-            )
-          }),
-          W.jsx(diff3DStage, {
-            orbs: orbs,
-            noiseStep: 0,
-            conceptLabel: "%" + pctA + " " + G(DF.SHAPES[kA].name) + " + %" + pctB + " " + G(DF.SHAPES[kB].name),
-            cfgVal: 8,
-            expanded: expanded,
-            onToggleExpand: () => setExpanded(v => !v),
-            badgeText: G("Gizli Uzay|Latent") + " · %" + pctB,
-            storyText:
-              "İki uç kavramı (%0 ve %100) ve orta melez bölgeyi (%30–%70) birlikte karşılaştır!|Compare both endpoint concepts (0% and 100%) alongside the hybrid blend (30–70%)!"
-          })
-        ]
-      }),
-      W.jsxs("aside", {
-        className: "panel socFlow",
-        children: [
-          W.jsx("h3", { children: G("3B Gizli Uzay (Latent Space)|3D Latent Space") }),
-          W.jsx("p", {
-            children: G(
-              "Gizli uzay, kavram özelliklerinin sayısal koordinatlara dönüştürüldüğü sürekli bir haritadır. Burada öğretici 3B noktalar arasında geçiş yaparak ara karışımı gözlemlersin.|Latent space maps learned features onto continuous coordinates. Here you compare pure concepts and hybrid midpoints in our 3D model."
-            )
-          }),
-          W.jsx(bd, {
-            label: "Dönüşüm Oranı|Morph Blend",
-            value: +alpha.toFixed(2),
-            min: 0,
-            max: 1,
-            step: 0.05,
-            format: v => "%" + Math.round((1 - v) * 100) + " / %" + Math.round(v * 100),
-            set: changeAlpha
-          }),
-          W.jsxs("div", {
-            className: "line wrapLine",
-            children: [
-              W.jsx("button", { type: "button", onClick: () => changeAlpha(0), children: G(DF.SHAPES[kA].name) + " (%100)" }),
-              W.jsx("button", { type: "button", className: "accent", onClick: () => changeAlpha(0.5), children: G("Melez %50|Hybrid 50%") }),
-              W.jsx("button", { type: "button", onClick: () => changeAlpha(1), children: G(DF.SHAPES[kB].name) + " (%100)" })
-            ]
-          }),
-          W.jsx("div", {
-            className: "line checkpoints",
-            children: [
-              [G("Uç A (%0)|End A (0%)"), zones.has("left")],
-              [G("Ara melez (%30–%70)|Hybrid blend (30–70%)"), zones.has("mid")],
-              [G("Uç B (%100)|End B (100%)"), zones.has("right")]
-            ].map(([lbl, ok], idx) => W.jsxs("span", { className: ok ? "done" : "", children: [ok && W.jsx(H, {}), lbl] }, idx))
-          }),
-          gf(s, 1) &&
-            W.jsxs("button", {
-              type: "button",
-              className: "wide accent",
-              onClick: () => go(2),
-              children: [G("Sonraki: Prompt gücü (CFG)|Next: CFG guidance"), W.jsx(F, {})]
-            })
-        ]
-      })
+      h("section",{className:"panel socFlow"},
+        h("div",{className:"diffStrip","data-diff":"blend"},
+          diffCard("%0 · "+name(a),mix(0),null,pct===0),
+          diffCard(G("Karışım|Blend")+" · %"+pct,mix(alpha),null,pct>0&&pct<100),
+          diffCard("%100 · "+name(b),mix(1),null,pct===100)),
+        h(diff3DStage,{orbs:mix(alpha),conceptLabel:label,cfgVal:8,expanded,onToggleExpand:()=>setExpanded(v=>!v),
+          badgeText:label,storyText:"Hangi özellik ilk şekilden kaldı?|Which feature of the first shape remains?"})),
+      h("aside",{className:"panel socFlow"},
+        h("div",{className:"galChipList"},...pairs.map(([left,right],i)=>diffButton(name(left)+" ↔ "+name(right),()=>{
+          if(pair===i)return;
+          setPair(i); setAlpha(0); setZones(new Set(["left"]));
+        },{"aria-pressed":pair===i,className:pair===i?"activeTab":""}))),
+        h(bd,{label:"İkinci şeklin payı|Share of the second shape",value:alpha,min:0,max:1,step:.05,set:change,format:v=>"%"+Math.round(v*100)}),
+        h("div",{className:"diffChoices"},...[0,.5,1].map(v=>diffButton("%"+(100*v),()=>change(v),
+          {"data-blend":v,"aria-pressed":v===alpha,className:v===alpha?"activeTab":""}))),
+        diffChecks([["%0 · "+name(a),zones.has("left")],["%30–70 · "+G("Karışım|Blend"),zones.has("mid")],["%100 · "+name(b),zones.has("right")]]),
+        h("b",null,G("Hangi özellik ilk şekilden kaldı?|Which feature of the first shape remains?")),
+        h("small",null,G("Ortadaki görüntüyü iki uçla karşılaştır. Renkleri ve dış çizgiyi incele.|Compare the middle image with both ends. Look at the colors and the outline.")))
     ]
   });
 }
 
-function diffCfgTab({ s, u, go }) {
-  let DF = window.__KODERA_DIFF__;
-  let [cfg, setCfg] = x.useState(16);
-  let [zones, setZones] = x.useState(() => new Set());
-  let [expanded, setExpanded] = x.useState(!1);
-
-  let orbs = DF.computeDiffusedCloud("robot", "robot", 0, 0, cfg, 101, "original");
-  let ev = DF.evaluateCfgQuality(cfg);
-  typeof k9UseLive === "function" && k9UseLive("diff", 2, {
-    testedBad: zones.has("weak") || zones.has("burn"),
-    solved: ev.solved,
-    score: ev.score,
-    cfg: cfg
-  });
-
-  function updateCfg(v) {
+function diffCfgTab({ s, u }) {
+  const h=x.createElement, DF=window.__KODERA_DIFF__;
+  const [cfg,setCfg]=x.useState(8), [bad,setBad]=x.useState(null);
+  const [expanded,setExpanded]=x.useState(false);
+  const ev=DF.evaluateCfgQuality(cfg);
+  const robot=v=>diffCloud("robot",0,v,101);
+  k9UseLive("diff",2,{testedBad:bad!==null,bad,solved:ev.solved,score:ev.score,cfg});
+  function select(v) {
+    const score=DF.evaluateCfgQuality(v);
     setCfg(v);
-    let r = DF.evaluateCfgQuality(v);
-    let next = new Set(zones);
-    next.add(r.status); // "weak", "burn", or "ideal"
-    setZones(next);
-    let testedUnbalanced = next.has("weak") || next.has("burn");
-    if (r.solved && testedUnbalanced) {
-      u({ cfgSolved: !0 }, "diffCfg", 2, "CFG=" + v + " (" + r.score + "%)");
-    }
+    if(!score.solved) setBad(v);
+    else if(bad!==null && !gf(s,2)) u({cfgSolved:true},"diffCfg",2,bad+" → "+v+" ("+score.score+"%)");
   }
-
-  let testedBad = zones.has("weak") || zones.has("burn");
-
+  const presets=[3,8,16];
   return W.jsxs("div", {
     className: "nnMainGrid" + (expanded ? " expanded" : ""),
     children: [
-      W.jsxs("section", {
-        className: "panel socFlow",
-        children: [
-          W.jsx(diff3DStage, {
-            orbs: orbs,
-            noiseStep: 0,
-            conceptLabel: G("Robot|Robot"),
-            cfgVal: cfg,
-            expanded: expanded,
-            onToggleExpand: () => setExpanded(v => !v),
-            badgeText: "CFG = " + cfg + " · %" + ev.score,
-            storyText: ev.text
-          })
-        ]
-      }),
-      W.jsxs("aside", {
-        className: "panel socFlow",
-        children: [
-          W.jsx("h3", { children: G("Prompt Gücü (CFG) Dengesi|Prompt Guidance (CFG)") }),
-          W.jsx("p", {
-            children: G(
-              "Kalite puanı iki bileşenden hesaplanır: İstem Uyumu ve Görsel Doğallık. Zayıf CFG'de uyum düşer; aşırı CFG'de doğallık bozulur. En az bir dengesiz bölgeyi (%90 altı) test edip dengeli aralığı (%90+) yakala!|Quality combines Prompt Adherence and Visual Naturalness. Weak CFG lowers adherence; excessive CFG hurts naturalness. Test at least one unbalanced zone (<90%) and find the balanced zone (90%+)!"
-            )
-          }),
-          W.jsx(bd, {
-            label: "Prompt Gücü (CFG)|Guidance Scale (CFG)",
-            value: cfg,
-            min: 1,
-            max: 20,
-            step: 1,
-            format: v => "CFG " + v,
-            set: updateCfg
-          }),
-          W.jsxs("div", {
-            className: "rlStatsRow",
-            children: [
-              W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: G("İstem uyumu|Adherence") }), W.jsx("strong", { children: "%" + ev.adherence }), W.jsx("span", { children: ev.adherence >= 85 ? G("Güçlü|Strong") : G("Zayıf|Weak") })] }),
-              W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: G("Görsel doğallık|Naturalness") }), W.jsx("strong", { children: "%" + ev.naturalness }), W.jsx("span", { children: ev.naturalness >= 85 ? G("Doğal|Natural") : G("Aşırı yanık|Over-cooked") })] }),
-              W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: G("Kalite puanı|Quality score") }), W.jsx("strong", { children: "%" + ev.score }), W.jsx("span", { children: ev.solved ? G("Hedef: %90+ ✓|Goal: 90%+ ✓") : G("Hedef: %90+|Goal: 90%+") })] })
-            ]
-          }),
-          W.jsxs("div", {
-            className: "line wrapLine",
-            children: [
-              W.jsx("button", { type: "button", className: cfg <= 5 ? "activeTab" : "", onClick: () => updateCfg(3), children: G("Zayıf (3)|Weak (3)") }),
-              W.jsx("button", { type: "button", className: ev.solved ? "accent" : "", onClick: () => updateCfg(8), children: G("Dengeli (8)|Balanced (8)") }),
-              W.jsx("button", { type: "button", className: cfg >= 11 ? "activeTab" : "", onClick: () => updateCfg(16), children: G("Aşırı (16)|Extreme (16)") })
-            ]
-          }),
-          W.jsx("div", {
-            className: "line checkpoints",
-            children: [
-              [G("Dengesiz CFG dene (≤5 veya ≥11)|Test unbalanced CFG (≤5 or ≥11)"), testedBad],
-              [G("Kalite ≥ %90 dengeyi bul|Find 90%+ balanced CFG"), ev.solved]
-            ].map(([lbl, ok], idx) => W.jsxs("span", { className: ok ? "done" : "", children: [ok && W.jsx(H, {}), lbl] }, idx))
-          }),
-          W.jsx(q, { type: ev.solved ? "good" : "warn", children: G(ev.text) }),
-          gf(s, 2) &&
-            W.jsxs("button", {
-              type: "button",
-              className: "wide accent",
-              onClick: () => go(3),
-              children: [G("Sonraki: Tohum (Seed) avı|Next: Seed explorer"), W.jsx(F, {})]
-            })
-        ]
-      })
+      h("section",{className:"panel socFlow"},
+        h("b",null,G("Aynı tarif ve başlangıç numarası · Robot #101|Same prompt and starting number · Robot #101")),
+        h("div",{className:"diffStrip","data-diff":"cfg"},...presets.map(v=>{
+          const r=DF.evaluateCfgQuality(v);
+          return diffCard("CFG "+v,robot(v),h("div",{className:"diffScores"},
+            h("span",null,G("Uyum|Fit")+" %"+r.adherence),h("span",null,G("Doğallık|Naturalness")+" %"+r.naturalness)),cfg===v,17);
+        })),
+        h(diff3DStage,{orbs:robot(cfg),conceptLabel:"Robot #101",cfgVal:cfg,expanded,onToggleExpand:()=>setExpanded(v=>!v),
+          badgeText:"CFG "+cfg,storyText:ev.text})),
+      h("aside",{className:"panel socFlow"},
+        h("h3",null,G("Tarife bağlılık (CFG)|Prompt guidance (CFG)")),
+        h("div",{className:"diffChoices"},...presets.map((v,i)=>diffButton(
+          G(["Zayıf|Weak","Dengeli|Balanced","Aşırı|Extreme"][i])+" ("+v+")",()=>select(v),
+          {"data-cfg":v,"aria-pressed":v===cfg,className:v===cfg?"activeTab":""}))),
+        h(bd,{label:"Tarife bağlılık|Prompt guidance",min:1,max:20,value:cfg,set:select}),
+        h("div",{className:"diffMeters"},...[[G("Tarife uyum|Prompt fit"),ev.adherence],[G("Doğallık|Naturalness"),ev.naturalness]].map(([label,value])=>
+          h("label",null,label,h("progress",{max:100,value,"aria-label":label}),h("b",null,"%"+value)))),
+        h("b",null,G("Denge puanı|Balance score")+" %"+ev.score),
+        h("small",null,G("Puanlar ve %90 hedefi yalnızca bu simülasyona ait.|These scores and the 90% target apply only to this simulation.")),
+        diffChecks([[G("Dengesiz bir ayar dene (1–5 veya 11–20)|Try an unbalanced value (1–5 or 11–20)")+(bad!==null?" · "+bad:""),bad!==null],
+          [G("Sonra en az %90 puana ulaş|Then reach a score of at least 90%"),bad!==null&&ev.solved]]))
     ]
   });
 }
 
-function diffSeedTab({ s, u, go }) {
-  let DF = window.__KODERA_DIFF__;
-  let seeds = [
-    { id: 101, label: "Tohum #101|Seed #101" },
-    { id: 202, label: "Tohum #202|Seed #202" },
-    { id: 303, label: "Tohum #303|Seed #303" },
-    { id: 404, label: "Tohum #404|Seed #404" }
-  ];
-  let [seedIdx, setSeedIdx] = x.useState(0);
-  let [tried, setTried] = x.useState(() => new Set());
-  let [reverified, setReverified] = x.useState(!1);
-  let [expanded, setExpanded] = x.useState(!1);
+function diffSeedTab({ s, u }) {
+  const h=x.createElement, DF=window.__KODERA_DIFF__;
+  const ids=[101,202,303,404];
+  const [expanded,setExpanded]=x.useState(false);
+  // Store the first deliberate choice, in selection order, with its full recipe.
+  // Regenerate its view from that recipe instead of persisting pixels or meshes.
+  const stored=s.diffSeedTrial, recipe=stored?.first?.settings;
+  const trial=recipe && Object.hasOwn(DF.SHAPES,recipe.shape) && Object.hasOwn(DF.PALETTES,recipe.palette)
+    && Number.isInteger(recipe.cfg) && recipe.cfg>=1 && recipe.cfg<=20
+    && Array.isArray(stored.tried) && stored.tried.every(id=>ids.includes(id))
+    && new Set(stored.tried).size===stored.tried.length && stored.tried.includes(stored.current)
+    && stored.tried[0]===stored.first.id ? stored : null;
+  const first=trial?.first;
+  const tried=trial?.tried||[];
+  const defaults={shape:"planet",palette:"original",cfg:8};
+  const [settings,setSettings]=x.useState(()=>first?.settings||defaults);
+  const current=trial?.current||ids[0];
+  const [pending,setPending]=x.useState(null);
+  const {shape,palette,cfg}=settings;
+  const changed=!!first && Object.keys(defaults).some(k=>first.settings[k]!==settings[k]);
+  const seedLabel=id=>"Başlangıç numarası #"+id+"|Starting number #"+id;
+  const next=ids.find(id=>!tried.includes(id));
+  const render=(id,r)=>diffCloud(r.shape,0,r.cfg,id,r.palette);
+  const original=first && render(first.id,first.settings);
+  const orbs=render(current,settings);
+  const match=!!first && !changed && first.id===current && JSON.stringify(original)===JSON.stringify(orbs);
+  const verified=!!trial?.verified && match && tried.length>=3;
+  k9UseLive("diff",3,{triedCount:tried.length,reverified:verified,restore:changed,
+    firstId:first?.id||null,current,nextLabel:next?seedLabel(next):"",revisitLabel:first?seedLabel(first.id):""});
 
-  let cur = seeds[seedIdx];
-  let nextSeed = seeds.find((_, idx) => !tried.has(idx));
-  let firstSeed = seeds.find((_, idx) => tried.has(idx));
-  typeof k9UseLive === "function" && k9UseLive("diff", 3, {
-    triedCount: tried.size,
-    reverified: reverified,
-    nextLabel: nextSeed ? nextSeed.label : "",
-    revisitLabel: firstSeed ? firstSeed.label : ""
-  });
-  // Same prompt ("planet"), same palette ("original"), same CFG (8): ONLY Seed changes!
-  let orbs = DF.computeDiffusedCloud("planet", "planet", 0, 0, 8, cur.id, "original");
-  let sig = Math.round(orbs[0].x * 100) + "," + Math.round(orbs[0].y * 100) + "," + Math.round(orbs[0].z * 100);
-
-  function pickSeed(idx) {
-    let wasTried = tried.has(idx);
-    let next = new Set(tried);
-    next.add(idx);
-    let nextRever = reverified || (wasTried && next.size >= 2);
-    setSeedIdx(idx);
-    setTried(next);
-    setReverified(nextRever);
-    let patch = { seedsTried: Math.max(s.seedsTried || 0, next.size) };
-    let done = next.size >= 3 && nextRever;
-    u(patch, "diffSeed", done ? 3 : null, "#" + seeds[idx].id);
+  function pick(id,restoring=false) {
+    if(changed && !restoring){setPending(id);return}
+    if(trial && id===trial.current && !restoring)return;
+    const recipe=restoring?first.settings:settings;
+    const initial=first||{id,settings:recipe};
+    const seen=tried.includes(id)?tried:[...tried,id];
+    const same=tried.length>=3 && id===initial.id &&
+      JSON.stringify(render(id,recipe))===JSON.stringify(original);
+    setPending(null);
+    u({diffSeedTrial:{first:initial,tried:seen,current:id,verified:same},
+      seedsTried:Math.max(s.seedsTried||0,seen.length)},"diffSeed",same&&!gf(s,3)?3:null,"#"+id);
   }
-
+  function restore() {
+    setSettings(first.settings);
+    if(pending!==null)pick(pending,true);
+    setPending(null);
+  }
+  function edit(patch) {
+    setSettings({...settings,...patch});
+    setPending(null);
+  }
+  const selector=(label,key,list)=>h("label",{className:"diffSetting"},G(label),
+    h("select",{value:settings[key],onChange:e=>edit({[key]:e.target.value})},
+      ...Object.keys(list).map(k=>h("option",{value:k},G(list[k].name)))));
+  const describe=r=>G(DF.SHAPES[r.shape].name)+" · "+G(DF.PALETTES[r.palette].name)+" · CFG "+r.cfg;
+  const story=changed?"Ayarlar değişti. Karşılaştırma için ilk ayarları geri yükle.|Settings changed. Restore the original settings to compare."
+    :verified?"İki görüntü eşleşti. 60 parçacığın konumu, boyutu ve rengi aynı.|Both images match. All 60 particles have identical positions, sizes and colors."
+    : "Başlangıç numarası ilk dağılımı belirler. Şeklin duruşuna ve noktaların yerlerine bak.|The starting number determines the initial arrangement. Look at the pose and the dots.";
   return W.jsxs("div", {
     className: "nnMainGrid" + (expanded ? " expanded" : ""),
     children: [
-      W.jsxs("section", {
-        className: "panel socFlow",
-        children: [
-          W.jsx(diff3DStage, {
-            orbs: orbs,
-            noiseStep: 0,
-            conceptLabel: G("Gezegen|Planet") + " #" + cur.id,
-            cfgVal: 8,
-            expanded: expanded,
-            onToggleExpand: () => setExpanded(v => !v),
-            badgeText: G(cur.label) + " · ID " + sig,
-            storyText: "Aynı 'Gezegen' komutu ve aynı renk paleti — yalnızca Tohum (Seed) değişiyor! Daha önce seçtiğin bir tohuma geri dönünce koordinat imzasının (ID) birebir aynı kaldığını gör!|Same 'Planet' prompt and palette — only the Seed changes! Revisit an earlier seed to verify the coordinate signature matches identically!"
-          })
-        ]
-      }),
-      W.jsxs("aside", {
-        className: "panel socFlow",
-        children: [
-          W.jsx("h3", { children: G("Rastgele Tohum (Seed) ve Tekrarlanabilirlik|Seed Explorer & Reproducibility") }),
-          W.jsx("p", {
-            children: G(
-              "Tohum numarası başlangıçtaki rastgele gürültüyü sabitler. Farklı tohumlar aynı komuttan yeni pozlar üretir; aynı tohum ve ayarlar her zaman birebir aynı sonucu verir.|The seed fixes the initial noise. Different seeds yield fresh poses for the same prompt; reusing a seed with identical settings reproduces the exact same output."
-            )
-          }),
-          W.jsx("div", {
-            className: "socFlow",
-            children: seeds.map((sd, idx) =>
-              W.jsxs(
-                "button",
-                {
-                  type: "button",
-                  className: "wide " + (seedIdx === idx ? "activeTab" : ""),
-                  onClick: () => pickSeed(idx),
-                  children: [W.jsx(dn, {}), G(sd.label), tried.has(idx) ? " ✓" : ""]
-                },
-                sd.id
-              )
-            )
-          }),
-          W.jsxs("div", {
-            className: "rlStatCard",
-            children: [
-              W.jsx("small", { children: G("3B koordinat imzası|3D coordinate signature") + " (#" + cur.id + ")" }),
-              W.jsx("strong", { children: sig }),
-              W.jsx("span", { children: G("Aynı tohum = her seferinde aynı imza|Same seed = identical signature") })
-            ]
-          }),
-          W.jsx("div", {
-            className: "line checkpoints",
-            children: [
-              [G("En az 3 farklı tohum dene|Try 3+ distinct seeds") + " (" + tried.size + "/3)", tried.size >= 3],
-              [G("Bir tohuma dönüp tekrarlanabilirliği doğrula|Revisit a seed to verify repeatability"), reverified]
-            ].map(([lbl, ok], idx) =>
-              W.jsxs("span", { className: ok ? "done" : "", children: [ok && W.jsx(H, {}), lbl] }, idx)
-            )
-          }),
-          gf(s, 3) &&
-            W.jsxs("button", {
-              type: "button",
-              className: "wide accent",
-              onClick: () => go(4),
-              children: [G("Sonraki: Kendi 3B sanatım|Next: My 3D art"), W.jsx(F, {})]
-            })
-        ]
-      })
+      h("section",{className:"panel socFlow"},
+        first && h("div",{className:"diffStrip pair","data-diff":"seed"},
+          diffCard(G("İlk|First")+" #"+first.id,original,describe(first.settings)),
+          diffCard(G("Şimdi|Now")+" #"+current,orbs,describe(settings),verified)),
+        h(diff3DStage,{orbs,conceptLabel:G(DF.SHAPES[shape].name)+" #"+current,cfgVal:cfg,expanded,
+          onToggleExpand:()=>setExpanded(v=>!v),badgeText:"#"+current,storyText:story})),
+      h("aside",{className:"panel socFlow"},
+        h("h3",null,G("Başlangıç numarası|Starting number")),
+        h("div",{className:"diffChoices seeds"},...ids.map(id=>diffButton("#"+id+(tried.includes(id)?" ✓":""),()=>pick(id),
+          {"data-seed":id,"aria-label":G(seedLabel(id)),"aria-pressed":!!first&&current===id,
+            className:first&&current===id?"activeTab":""}))),
+        h("b",null,first?G("İlk numaran|Your first number")+" · #"+first.id:G("İlk numaranı sen seç.|Choose your first number.")),
+        diffChecks([[G("Farklı numara|Distinct numbers")+" · "+Math.min(tried.length,3)+"/3",tried.length>=3],
+          [first?G("İlk numaraya dön|Return to the first number")+" · #"+first.id:G("İlk numaraya dön|Return to the first number"),verified]]),
+        changed && h("div",{className:"socFlow",role:"status"},
+          h("p",null,G("Diğer ayarlar değişti. Bu deneme sayılmaz. İlk ayarların|Other settings changed. This trial does not count. Original settings")+" · "+describe(first.settings)),
+          diffButton(G("İlk ayarları geri yükle|Restore first settings")+(pending!==null?" → #"+pending:""),restore,{className:"accent","data-diff":"restore"})),
+        verified && h(q,{type:"good"},G("Görüntüler aynı. Bu simülasyonda aynı numara ve aynı ayarlar aynı sonucu verdi.|The images match. In this simulation, the same number and settings reproduced the result.")),
+        h("details",{className:"diffOptions"},
+          h("summary",null,G("Diğer ayarlar|Other settings")),
+          selector("Şekil|Shape","shape",DF.SHAPES),selector("Palet|Palette","palette",DF.PALETTES),
+          h(bd,{label:"Tarife bağlılık|Prompt guidance",min:1,max:20,value:cfg,set:v=>edit({cfg:v})})))
     ]
   });
 }
 
 function diffStudioTab({ s, u }) {
-  let DF = window.__KODERA_DIFF__;
-  let [shapeKey, setShapeKey] = x.useState("heart");
-  let [palKey, setPalKey] = x.useState("neon");
-  let [cfg, setCfg] = x.useState(8);
-  let [step, setStep] = x.useState(0);
-  let [animating, setAnimating] = x.useState(!1);
-  let [lastRun, setLastRun] = x.useState(null);
-  let [expanded, setExpanded] = x.useState(!1);
-  let ivRef = x.useRef(null);
-
-  x.useEffect(() => () => ivRef.current && clearInterval(ivRef.current), []);
-
-  let orbs = DF.computeDiffusedCloud(shapeKey, shapeKey, 0, step, cfg, 707, palKey);
-  let cfgEv = DF.evaluateCfgQuality(cfg);
-  typeof k9UseLive === "function" && k9UseLive("diff", 4, {
-    animating: animating,
-    score: cfgEv.score,
-    solved: cfgEv.solved,
-    lastScore: lastRun ? lastRun.score : null
-  });
-
-  function generateArt() {
-    if (ivRef.current) clearInterval(ivRef.current);
-    setAnimating(!0);
-    setStep(18);
-    let cur = 18;
-    let snapCfg = cfg;
-    let snapShape = shapeKey;
-    let snapPal = palKey;
-    ivRef.current = setInterval(() => {
-      cur -= 3;
-      if (cur <= 0) {
-        clearInterval(ivRef.current);
-        ivRef.current = null;
-        setStep(0);
-        setAnimating(!1);
-        let ev = DF.evaluateCfgQuality(snapCfg);
-        setLastRun({ cfg: snapCfg, score: ev.score, solved: ev.solved });
-        k9Check(s, 4, ev.solved, ev.solved ? "" : "CFG ayarı dengesiz kaldığı için kalite %" + ev.score + " oldu. Kaliteyi ≥ %90 yapan bir CFG seçip tekrar üret!|CFG was unbalanced so quality scored " + ev.score + "%. Tune CFG for ≥ 90% quality and regenerate!", "@input[type=range]");
-        u({ artCreated: ev.solved || !!s.artCreated }, "diffArt", ev.solved ? 4 : null, snapShape + "-" + snapPal + "-CFG" + snapCfg);
-      } else {
-        setStep(cur);
-      }
-    }, 95);
+  const h=x.createElement, DF=window.__KODERA_DIFF__;
+  const [shape,setShape]=x.useState(null), [palette,setPalette]=x.useState(null);
+  const [cfg,setCfg]=x.useState(null), [step,setStep]=x.useState(0);
+  const [result,setResult]=x.useState(null), [expanded,setExpanded]=x.useState(false);
+  const [busy,start]=useDiffRun(()=>{setStep(0);setResult(null)});
+  const ev=DF.evaluateCfgQuality(cfg??8);
+  const orbs=diffCloud(shape||"heart",step,cfg??8,707,palette||"original");
+  const ready=!!shape && !!palette && cfg!==null;
+  const title=G(DF.SHAPES[shape||"heart"].name)+" · "+G(DF.PALETTES[palette||"original"].name);
+  k9UseLive("diff",4,{shape,palette,cfg,animating:busy,score:ev.score,solved:ready&&ev.solved,lastScore:result?.score??null});
+  function generate(event) {
+    if(!ready||busy||event?.detail>1||result)return;
+    function finish(){
+      setResult(ev);
+      k9Check(s,4,ev.solved,ev.solved?"":"Bu simülasyonda en az %90 için 6–10 aralığını dene.|Try 6–10 for at least 90% in this simulation.","@input[type=range]");
+      u({artCreated:ev.solved||!!s.artCreated},"diffArt",ev.solved&&!gf(s,4)?4:null,shape+"-"+palette+"-CFG"+cfg);
+    }
+    if(k9Reduced()) finish();
+    else start(20,setStep,finish);
   }
-
+  function choices(list,selected,choose,group) {
+    return h("div",{className:"galChipList","data-diff":group},...Object.keys(list).map(k=>
+      diffButton(G(list[k].name),()=>{if(selected!==k){choose(k);setResult(null)}},
+        {disabled:busy,"aria-pressed":k===selected,className:k===selected?"activeTab":""})));
+  }
+  function tune(v){setCfg(v);setResult(null)}
+  const story=busy?(k6Time.paused?"Duraklatıldı. Devam veya Tek adım ile ilerle.|Paused. Choose Resume or Single step.":"Görselin oluşuyor…|Creating your image…"):
+    result?"Görselin hazır. Bir ayarı değiştirip yeniden üretebilirsin.|Your image is ready. Change a setting to try again.":
+    "Bu bir önizleme. Şekil konuyu, palet renkleri, bağlılık ise tarife uyumu değiştirir.|Preview. Shape sets the subject, palette sets the colors and guidance affects prompt fit.";
   return W.jsxs("div", {
     className: "nnMainGrid" + (expanded ? " expanded" : ""),
     children: [
-      W.jsxs("section", {
-        className: "panel socFlow",
-        children: [
-          W.jsx(diff3DStage, {
-            orbs: orbs,
-            noiseStep: step,
-            conceptLabel: G(DF.SHAPES[shapeKey].name) + " · " + G(DF.PALETTES[palKey].name),
-            cfgVal: cfg,
-            expanded: expanded,
-            onToggleExpand: () => setExpanded(v => !v),
-            badgeText: G(DF.PALETTES[palKey].name) + " · CFG " + cfg,
-            storyText: "Şeklini, stil paletini ve dengeli CFG ayarını seçip '3B Eserimi Üret!'e bas — bu öğretici simülasyonda gürültüden 3B sanat oluştur!|Pick your shape, style palette and a balanced CFG, then press 'Generate My 3D Art!' to denoise your custom piece!"
-          })
-        ]
-      }),
-      W.jsxs("aside", {
-        className: "panel socFlow",
-        children: [
-          W.jsx("h3", { children: G("1. Şekil seç|1. Pick shape") }),
-          W.jsx("div", {
-            className: "galChipList",
-            children: Object.keys(DF.SHAPES).map(k =>
-              W.jsx("button", { type: "button", className: shapeKey === k ? "activeTab" : "", onClick: () => setShapeKey(k), children: G(DF.SHAPES[k].name) }, k)
-            )
-          }),
-          W.jsx("h3", { children: G("2. Stil paleti seç|2. Pick style palette") }),
-          W.jsx("div", {
-            className: "galChipList",
-            children: Object.keys(DF.PALETTES).map(k =>
-              W.jsx("button", { type: "button", className: palKey === k ? "activeTab" : "", onClick: () => setPalKey(k), children: G(DF.PALETTES[k].name) }, k)
-            )
-          }),
-          W.jsx(bd, { label: "Prompt Gücü (CFG)|CFG", value: cfg, min: 3, max: 16, step: 1, format: v => "CFG " + v + " (%" + DF.evaluateCfgQuality(v).score + ")", set: setCfg }),
-          W.jsx(q, { type: cfgEv.solved ? "good" : "warn", children: G(cfgEv.text) }),
-          lastRun && !lastRun.solved &&
-            W.jsx(q, { type: "warn", children: G("Son üretim CFG " + lastRun.cfg + " ile %" + lastRun.score + " kalite verdi. Hedef ≥ %90: CFG'yi dengeleyip yeniden üret!|Last run scored " + lastRun.score + "% at CFG " + lastRun.cfg + ". Target ≥ 90%: balance CFG and regenerate!") }),
-          W.jsxs("button", {
-            type: "button",
-            className: "accent wide",
-            disabled: animating,
-            onClick: generateArt,
-            children: [W.jsx(ys, {}), G("3B Eserimi Üret!|Generate My 3D Art!")]
-          })
-        ]
-      })
+      h("section",{className:"panel socFlow"},
+        result && h("figure",{className:"diffOutput","data-diff":"output"},
+          h("figcaption",null,G("Görselim|My image")+" · "+title+" · CFG "+cfg),
+          h(diffProjection,{orbs,label:title,wide:true,scale:21})),
+        !(result && k6Flat()) && h(diff3DStage,{orbs,noiseStep:step,conceptLabel:title,cfgVal:cfg??8,expanded,onToggleExpand:()=>setExpanded(v=>!v),
+          badgeText:busy?G("Adım |Step ")+step:G("Önizleme|Preview"),storyText:story})),
+      h("aside",{className:"panel socFlow"},
+        h("h3",null,G("1. Şekil seç|1. Choose a shape")),
+        choices(DF.SHAPES,shape,setShape,"shape"),
+        shape && h("h3",null,G("2. Palet seç|2. Choose a palette")),
+        shape && choices(DF.PALETTES,palette,setPalette,"palette"),
+        palette && h("div",{className:"socFlow"},
+          h("h3",null,G("3. Tarife bağlılık|3. Prompt guidance")),
+          h("div",{className:"diffChoices"},...[3,8,16].map(v=>diffButton("CFG "+v,()=>tune(v),
+            {disabled:busy,"data-cfg":v,"aria-pressed":cfg===v,className:cfg===v?"activeTab":""}))),
+          h(bd,{label:"Tarife bağlılık|Prompt guidance",value:cfg??8,min:3,max:16,set:tune,disabled:busy}),
+          h("small",null,G("Bu simülasyonda hedef en az %90. Düğmeyle veya kaydırıcıyla bir değer seç.|Aim for at least 90% in this simulation. Choose a preset or move the slider.")),
+          ready && h("b",null,G("Denge puanı|Balance score")+" %"+ev.score),
+          diffButton(G(busy?"Görselin oluşuyor…|Creating your image…":"Görselimi üret|Generate my image"),generate,
+            {className:"accent wide",disabled:!ready||busy||!!result,"data-diff":"generate"}),
+          result && h(q,{type:result.solved?"good":"warn"},G(result.solved?"Görselin hazır. Şekli koruyup başka bir palet deneyebilirsin.|Your image is ready. Keep the shape and try another palette.":
+            "Denge puanın %90’ın altında. Bağlılığı 6–10 arasına getirip tekrar üret.|Your balance score is below 90%. Set guidance to 6–10 and try again."))))
     ]
   });
 }
 
 function diffDuelTab({ s, u }) {
-  let DF = window.__KODERA_DIFF__;
-  let [ran, setRan] = x.useState(!1);
-  let [ans, setAns] = x.useState(-1);
-
-  let fastEval = DF.evaluateStepsQuality(4);
-  let detailEval = DF.evaluateStepsQuality(20);
-  typeof k9UseLive === "function" && k9UseLive("diff", 5, {
-    ran: ran,
-    fastClarity: fastEval.clarity,
-    detailClarity: detailEval.clarity
-  });
-  let fastOrbs = DF.computeDiffusedCloud("rocket", "rocket", 0, ran ? fastEval.residualNoiseStep : 20, 8, 101, "original");
-  let detailOrbs = DF.computeDiffusedCloud("rocket", "rocket", 0, ran ? detailEval.residualNoiseStep : 20, 8, 101, "original");
-
+  const h=x.createElement, DF=window.__KODERA_DIFF__;
+  const [ran,setRan]=x.useState(false), [answer,setAnswer]=x.useState(null);
+  const [a,b]=[4,20].map(DF.evaluateStepsQuality);
+  k9UseLive("diff",5,{ran,fastClarity:a.clarity,detailClarity:b.clarity,answered:answer===0});
+  function compare(){
+    if(ran)return;
+    setRan(true);
+    u({duelDone:true},"diffDuel",null,"4 vs 20");
+  }
+  function check(i){
+    if(answer===0)return;
+    setAnswer(i);
+    k9Check(s,5,i===0,i===0?"":"İki roketin burnuna ve kanatlarına bak. Hangi tarafta daha az dağınık nokta var?|Compare the noses and fins. Which has fewer scattered points?");
+    if(i===0)u({duelDone:true},"diffDuel",5,"correct");
+  }
   return W.jsxs("div", {
     className: "socFlow",
     children: [
       W.jsxs("div", {
         className: "panel line spread wrapLine",
         children: [
-          W.jsx("b", { children: G("Aynı gürültü bulutu: 4 Adım vs 20 Adım!|Same noise cloud: 4 Steps vs 20 Steps!") }),
-          W.jsxs("button", {
-            type: "button",
-            className: "accent",
-            onClick: () => { setRan(!0); u({ duelDone: !0 }, "diffDuel", null, "4 vs 20"); },
-            children: [W.jsx(ba, {}), G("İki hızı 3B yarıştır|Race both in 3D")]
-          })
+          h("b",null,G("Aynı başlangıç · Roket #101 · Bağlılık 8|Same start · Rocket #101 · Guidance 8")),
+          diffButton(G("4 ve 20 adımı karşılaştır|Compare 4 and 20 steps"),compare,{className:"accent",disabled:ran,"data-diff":"duel"}),
+          h("small",null,G("Bir adım, bu örnekte bir temizleme işlemini temsil eder. Süre ölçülmüyor.|Each step represents one cleaning operation in this example. No timing is measured.")),
+          ran && h("p",null,G("20 adımda 16 ek işlem var. Daha fazla adım her modelde daha iyi sonuç vermeyebilir.|20 steps means 16 extra operations. More steps may not improve every model.")),
+          ran && h("div",{className:"socFlow","data-k9-group":"diff-duel-quiz"},
+            h("b",null,G("Bu iki görüntüden ne anladın?|What do these two images show?")),
+            ...["20 adımda daha çok işlem yapıldı ve roketin hatları daha belirgin oldu.|20 steps used more operations and gave this rocket a clearer outline.",
+                "İşlem sayısı aynı kaldı.|Both used the same number of operations.",
+                "Roketler farklı başlangıç numaraları kullandı.|The rockets started with different numbers."].map((label,i)=>
+              diffButton(G(label),()=>check(i),{disabled:answer===0,className:answer===i?"activeTab":""})),
+            answer!==null && h(q,{type:answer===0?"good":"warn"},G(answer===0?
+              "Doğru! Bu örnekte fazladan 16 işlem roketin ayrıntılarını belirginleştirdi.|Correct! In this example 16 extra operations brought out more detail.":
+              "İkisi de #101 ile başladı. İşlem sayılarına ve roketin hatlarına tekrar bak.|Both started at #101. Check the counts and outlines again.")))
         ]
       }),
-      W.jsxs("div", {
-        className: "two",
-        children: [
-          W.jsxs("section", {
-            className: "panel socFlow",
-            children: [
-              W.jsxs("div", { className: "line spread", children: [W.jsx("h3", { children: G("A · 4 Adım (Hızlı)|A · 4 Steps (Fast)") }), W.jsx("span", { className: "tag warn", children: ran ? G("Netlik|Clarity") + ": %" + fastEval.clarity : G("Hazır|Ready") })] }),
-              W.jsx(diff3DStage, { orbs: fastOrbs, noiseStep: ran ? fastEval.residualNoiseStep : 20, compact: !0, badgeText: G("4 Adım|4 Steps") })
-            ]
-          }),
-          W.jsxs("section", {
-            className: "panel socFlow",
-            children: [
-              W.jsxs("div", { className: "line spread", children: [W.jsx("h3", { children: G("B · 20 Adım (Detaylı)|B · 20 Steps (Detailed)") }), W.jsx("span", { className: "tag good", children: ran ? G("Netlik|Clarity") + ": %" + detailEval.clarity : G("Hazır|Ready") })] }),
-              W.jsx(diff3DStage, { orbs: detailOrbs, noiseStep: ran ? detailEval.residualNoiseStep : 20, compact: !0, badgeText: G("20 Adım|20 Steps") })
-            ]
-          })
-        ]
-      }),
-      ran &&
-        W.jsxs("section", {
-          className: "panel socFlow",
-          children: [
-            W.jsx("h3", { children: G("Düello sorusu|Duel question") }),
-            W.jsx("p", { children: G("Neden 20 adımlı difüzyon 4 adımlıya göre çok daha net bir 3B roket üretti?|Why did 20 diffusion steps produce a much sharper 3D rocket than 4 steps?") }),
-            W.jsx("div", {
-              className: "line wrapLine",
-              "data-k9-group": "diff-duel-quiz",
-              children: [
-                "Her ekstra adımda kalan gürültünün bir kısmı daha hassas biçimde temizlendiği için|Because each extra step removes another portion of residual noise carefully",
-                "4 adımda model başlangıç gürültüsünü hiç değiştirmeden bıraktığı için|Because 4 steps leave the starting noise completely untouched",
-                "20 adımda model arşivden hazır bir roket fotoğrafı indirdiği için|Because 20 steps retrieve a stored rocket photo from memory"
-              ].map((lbl, idx) =>
-                W.jsx(
-                  "button",
-                  {
-                    type: "button",
-                    className: ans === idx ? (idx === 0 ? "accent" : "activeTab") : "",
-                    onClick: () => {
-                      setAns(idx);
-                      k9Check(s,5,idx===0);
-                      if (idx === 0) u({ duelDone: !0 }, "diffDuel", 5, "correct");
-                    },
-                    children: G(lbl)
-                  },
-                  idx
-                )
-              )
-            }),
-            ans >= 0 && W.jsx(q, { type: ans === 0 ? "good" : "warn", children: ans === 0 ? G("Doğru! Difüzyon adım sayısı arttıkça kalan gürültü azalır ve ayrıntılar keskinleşir.|Correct! More denoising steps leave less residual noise and sharper details.") : ans === 1 ? G("4 adım da gürültüyü bir miktar temizledi (netlik %" + fastEval.clarity + "), ancak 20 adım kadar ayrıntı işleyemedi.|4 steps did remove some noise (" + fastEval.clarity + "% clarity), just not enough to refine all details.") : G("Difüzyon modelleri hazır fotoğraf indirmez; adım adım gürültü azaltarak üretir.|Diffusion models do not fetch stored photos; they refine shapes by gradual denoising.") })
-          ]
-        })
+      h("div",{className:"two","data-diff":"duel-pair"},...[a,b].map(r=>{
+        const noise=ran?r.residualNoiseStep:20;
+        const label=r.steps+G(" adım| steps");
+        const orbs=diffCloud("rocket",noise);
+        return h("section",{className:"panel socFlow"},
+          h("h3",null,label),
+          h(diff3DStage,{orbs,noiseStep:noise,cfgVal:8,conceptLabel:G("Roket #101|Rocket #101"),compact:true,badgeText:label}),
+          h("b",null,G("İşlem sayısı|Operation count")+" · "+(ran?r.steps:0)),
+          h("span",null,G("Ayrıntı|Detail")+" · "+G(!ran?"Başlangıç gürültüsü|Initial noise":r.steps===4?
+            "Roketin hatları dağınık|Scattered outline":"Burun ve kanatlar belirgin|Distinct nose and fins")));
+      }))
     ]
   });
 }
@@ -734,7 +461,7 @@ function diffScene({ s: e, u: t, k: n, go: r, openJournal: i }) {
         className: "line panel socialFooter",
         children: [
           W.jsx("span", { className: "socLogo", children: W.jsx(ys, {}) }),
-          W.jsx("small", { className: "growFlex", children: G("Öğretici 3B difüzyon simülasyonu: gürültü çizelgesi, gizli uzay, CFG ve tohum deneyleri çevrim dışı çalışır.|Educational 3D diffusion simulation: noise schedule, latent space, CFG and seed experiments run offline.") }),
+          W.jsx("small", { className: "growFlex", children: G("Bu parçacık benzetmesi çevrim dışı çalışır.|This particle analogy runs offline.") }),
           W.jsxs("button", { type: "button", onClick: i, children: [W.jsx(z, {}), G("Gözlem yaz|Record an observation")] }),
           gf(e, n) && n < 5 && W.jsxs("button", { type: "button", className: "accent", onClick: () => r(n + 1), children: [G(af[8][n + 1]), W.jsx(F, {})] })
         ]

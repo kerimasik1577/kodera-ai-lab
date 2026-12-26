@@ -1,5 +1,5 @@
 /*
- * Kodera AI Lab — Lab 9: Hayalden Görsele (3D Diffusion, Latent Space Morphing & CFG Guidance)
+ * Kodera AI Lab — Week 8: Hayalden Görsele (3D Diffusion, Latent Space Morphing & CFG Guidance)
  *
  * 100% offline 3D mathematical diffusion engine:
  *   - 5 sculptural 60-orb 3D clay shapes (Rocket, Cat, Robot, Saturn Planet, Heart)
@@ -234,7 +234,16 @@
         cy = 1.65 + (cy - 1.65) * spike;
       }
 
-      var col = alpha < 0.5 ? a.c : b.c;
+      // Blend color along with geometry so the first shape's color does not
+      // disappear abruptly at the halfway point.
+      var col = a.c;
+      if (a.c !== b.c && alpha > 0) {
+        col = 0;
+        for (var shift = 0; shift <= 16; shift += 8) {
+          var channel = ((a.c >> shift) & 255) * (1 - alpha) + ((b.c >> shift) & 255) * alpha;
+          col |= Math.round(channel) << shift;
+        }
+      }
       if (pal.remap) col = pal.remap[(i + seedTintShift) % pal.remap.length];
       if (overSpike > 0.16 && i % 3 === 0) col = 0xff1e56; // burned over-saturated artifact
 
@@ -270,7 +279,7 @@
         score: score,
         status: "weak",
         solved: false,
-        text: "İstem uyumu düşük (%" + adherence + "): Şekil gürültü içinde dağılıyor; CFG'yi biraz yükselt.|Low prompt adherence (" + adherence + "%): Shape drifts in noise; try raising CFG."
+        text: "Tarife uyum düşük. Noktalar dağınık. Bağlılığı biraz artır.|Prompt fit is low. The dots scatter. Raise guidance a little."
       };
     }
     if (c > 10) {
@@ -281,7 +290,7 @@
         score: score,
         status: "burn",
         solved: false,
-        text: "Görsel doğallık düştü (%" + naturalness + "): Aşırı CFG renkleri yakıp 3B şekli bozuyor!|Naturalness dropped (" + naturalness + "%): Excessive CFG burns colours and warps the shape!"
+        text: "Doğallık azaldı. Fazla bağlılık renkleri ve şekli bozdu.|Naturalness dropped. Excessive guidance distorted colors and shape."
       };
     }
     return {
@@ -291,7 +300,7 @@
       score: score,
       status: "ideal",
       solved: solved,
-      text: "Dengeli CFG (" + c + "): İstem uyumu %" + adherence + ", doğallık %" + naturalness + " — net ve doğal sonuç!|Balanced CFG (" + c + "): Adherence " + adherence + "%, naturalness " + naturalness + "% — crisp and natural!"
+      text: "Bu örnekte şekil tarife uyuyor ve doğal görünüyor.|In this example the shape fits the prompt and looks natural."
     };
   }
 
@@ -310,39 +319,39 @@
   var DIFF_MISSIONS = [
     [
       "Gürültüden şekle|Noise to shape",
-      "Bu öğretici 3B difüzyon simülasyonunda şekli gürültüye dağıt (Adım 20), sonra 'Gürültüyü temizle' ile adım adım yeniden netleştir!|In this educational 3D diffusion simulation, scatter the shape into noise (Step 20), then rebuild it via reverse denoising!",
-      "Üretken görsel yapay zekâsı hazır resmi geri getirmek yerine sıfırdan nasıl şekil üretir?|How does generative image AI sculpt from noise rather than retrieving a stored picture?",
-      "Önce yüksek gürültüyü (16–20) gözlemle, sonra 'Gürültüyü temizle (20 → 0)' ile Adım 0'a ulaş.|Observe high noise (16–20), then run 'Denoise (20 → 0)' down to Step 0."
+      "Gürültüyü temizle.|Denoise.",
+      "Gürültü azalınca ne değişti?|What changed as noise decreased?",
+      "20’deki dağınık noktalar 10’da ne kadar yaklaştı? 0’da hangi şekil ortaya çıktı?|How close were the dots at 10 compared to 20? What shape appeared at 0?"
     ],
     [
-      "Kavram uzayı|Latent space",
-      "3B Gizli Uzay (Latent Space) kaydırıcısıyla uç noktaları (%0 / %100) ve ara melez bölgeyi (%30–%70) karşılaştırarak canlı 3B dönüşümü keşfet!|Compare the endpoints (0% / 100%) and hybrid midpoint (30–70%) in 3D Latent Space to observe smooth morphing!",
-      "İki kavramın tam ortasında (%50) durduğunda neden hem kediye hem robota benzeyen yeni bir tasarım ortaya çıktı?|Why does pausing at 50% create a hybrid design blending both concepts?",
-      "Kaydırıcıyı bir uç noktadan (%0 veya %100) orta melez bölgeye (%30–%70) getirerek iki durumu karşılaştır.|Move the blend slider between an endpoint (0% or 100%) and the midpoint (30–70%) to compare both."
+      "Kavram uzayı|Concept space",
+      "%0’daki şekli incele. %50’yi ve %100’ü seç.|Inspect the shape at 0%. Select 50% and 100%.",
+      "Hangi özellik ilk şekilden kaldı?|Which feature of the first shape remains?",
+      "İki uç sabit. Ortadaki şeklin rengine ve dış çizgisine bak.|The ends stay fixed. Look at the color and outline in the middle."
     ],
     [
-      "Prompt gücü (CFG)|Prompt guidance",
-      "CFG kaydırıcısında önce düşük veya aşırı yüksek bir ayarın istem uyumu ve doğallığı nasıl etkilediğini ölç, sonra kalite skorunu %90+ yapan dengeyi bul!|Test how too-low or too-high CFG affects adherence and naturalness, then find the balanced zone scoring 90%+!",
-      "Prompt gücü (CFG) çok düşük ya da çok aşırı yüksek olursa istem uyumu ve doğallık nasıl değişir?|How do adherence and naturalness trade off when CFG is too low vs too high?",
-      "En az bir bozuk bölgeyi (CFG ≤ 5 veya ≥ 11) ve bir dengeli değeri deneyip iki sonucu kıyasla.|Test at least one unbalanced zone (CFG ≤ 5 or ≥ 11) and one balanced setting to compare."
+      "Tarife bağlılık|Prompt guidance",
+      "Aynı robotta 3, 8 ve 16’yı karşılaştır.|Compare 3, 8 and 16 on the same robot.",
+      "Bağlılık artınca uyum ve doğallık birlikte mi arttı?|Did fit and naturalness both increase with guidance?",
+      "3’te uyumu, 16’da doğallığı incele. İkisini de 8 ile karşılaştır.|Check fit at 3 and naturalness at 16. Compare both with 8."
     ],
     [
-      "Tohum (Seed) avı|Seed explorer",
-      "Aynı komutta ve aynı renk paletinde 3 farklı Tohum (Seed) dene; sonra daha önce denediğin bir tohuma geri dönerek tekrarlanabilirliği doğrula!|Try 3 different Seeds with the same prompt and palette, then revisit an earlier seed to verify reproducibility!",
-      "Aynı prompt, aynı ayarlar ve aynı tohum numarasıyla tekrar üretirsek sonuç değişir mi?|If we reuse the exact same prompt, settings and seed number, does the output change?",
-      "3 farklı Tohum dene (#101, #202, #303/#404) ve birine tekrar tıklayarak aynı sonucun döndüğünü doğrula.|Try 3 distinct seeds and revisit one to confirm exact reproducibility."
+      "Başlangıç numarası|Starting number",
+      "Bir başlangıç numarası seç.|Choose a starting number.",
+      "İlk görüntüyü yeniden elde etmek için neleri aynı tuttun?|What did you keep the same to reproduce the first image?",
+      "İlk numaran ekranda yazıyor. Ayarlar değiştiyse önce onları geri yükle.|Your first number is on screen. Restore your first settings if they changed."
     ],
     [
-      "Kendi 3B sanatım|My 3D art",
-      "Kendi kavramını, stil paletini ve dengeli CFG ayarını seçip öğretici difüzyon simülasyonuyla özel 3B eserini gürültüden üret!|Choose your concept, style palette and balanced CFG to generate your own 3D piece from noise!",
-      "Stil kelimesini değiştirmek 3B nesnenin şeklini mi yoksa doku/rengini mi değiştirdi?|Did changing the style palette change the shape or the colours/finish?",
-      "Bir şekil, bir stil paleti seçip '3B Eserimi Üret!' düğmesine bas.|Pick a shape and style palette, then press 'Generate My 3D Art!'."
+      "Kendi görselimi oluşturuyorum|Create my own image",
+      "Önce bir şekil, sonra bir palet seç.|Choose a shape, then a palette.",
+      "Yalnızca paleti değiştirince ne değişti?|What changed when you switched only the palette?",
+      "Önce şekil ve paleti seç. Bağlılığı 8 yapıp görselini üret.|Choose shape and palette, set guidance to 8 and generate your image."
     ],
     [
-      "Adım düellosu|Steps duel",
-      "Yan yana 3B sahnede '4 Adım (Hızlı)' ile '20 Adım (Detaylı)' difüzyon sonuçlarını yarıştır ve soruyu yanıtla.|Race '4 Steps (Fast)' vs '20 Steps (Detailed)' side-by-side in 3D and answer the reflection question.",
-      "Daha az gürültü giderme adımı (4 adım) neden şekli dağınık ve bulanık bıraktı?|Why did fewer denoising steps (4 steps) leave the sculpture fuzzy?",
-      "'İki hızı 3B yarıştır'a bas ve alttaki soruyu yanıtla.|Click 'Race both in 3D' and answer the question below."
+      "Adım düellosu|Step duel",
+      "“4 ve 20 adımı karşılaştır” düğmesine bas.|Press “Compare 4 and 20 steps”.",
+      "Hangi rokette daha çok ayrıntı gördün? Kaç ek işlem vardı?|Which rocket had more detail? How many extra operations were there?",
+      "İki roket de #101 ile başladı. Burun ve kanatların ne kadar belirgin olduğuna bak.|Both rockets started at #101. Compare the outlines of the nose and fins."
     ]
   ];
 
@@ -362,14 +371,14 @@
       "Gizli uzay pürüzsüz bir kavram haritasıdır; ara noktalar iki fikri akıcı biçimde birleştirir.|Latent space is a continuous concept map where midpoints smoothly blend features."
     ],
     [
-      "Prompt gücü (CFG) ayarı ÇOK AŞIRI YÜKSEK (ör. 20) yapılırsa görselde ne bozulma olur?|What happens when Prompt Guidance (CFG) is cranked way too high (e.g., 20)?",
+      "Tarife bağlılık (CFG) ayarı ÇOK AŞIRI YÜKSEK (ör. 20) yapılırsa görselde ne bozulma olur?|What happens when Prompt Guidance (CFG) is cranked way too high (e.g., 20)?",
       "Renkler yanar ve kenarlar aşırı abartılı, yapay biçimde bozulur.|Colors oversaturate and shapes warp into exaggerated artifacts.",
       "Görsel her zaman %100 daha gerçekçi olur.|The image always becomes 100% more realistic.",
       "Gürültü hiç temizlenmez.|Noise is never touched.",
       "Orta CFG (6–10) isteme uyum ile görsel doğallık arasında en iyi dengeyi kurar.|Balanced CFG (6–10) keeps prompt adherence high without burning textures."
     ],
     [
-      "Prompt gücü (CFG) ÇOK DÜŞÜK (ör. 1) bırakılırsa ne olur?|What happens when Prompt Guidance (CFG) is too low (e.g., 1)?",
+      "Tarife bağlılık (CFG) ÇOK DÜŞÜK (ör. 1) bırakılırsa ne olur?|What happens when Prompt Guidance (CFG) is too low (e.g., 1)?",
       "Model yazdığın istemi neredeyse dinlemez, dağınık/rastgele sonuç çıkar.|The model barely follows your prompt and drifts randomly.",
       "Model istemi harfi harfine mükemmel çizer.|The model draws the prompt perfectly.",
       "Tüm pikseller beyaza döner.|Every pixel turns white.",
@@ -383,11 +392,11 @@
       "Farklı seed numaraları aynı komuttan yeni varyasyonlar üretmenin en kolay yoludur.|Changing the seed creates fresh variations from the exact same prompt."
     ],
     [
-      "Gürültü giderme adım sayısı 4 yerine 20 yapıldığında ne değişir?|What changes when increasing denoising steps from 4 to 20?",
-      "Üretim biraz daha uzun sürer ama detaylar ve şekil çok daha netleşir.|Generation takes slightly longer, but details become much sharper and cleaner.",
+      "Bu simülasyonda 4 yerine 20 adım seçince ne gözledin?|What did you see at 20 steps compared to 4 in this simulation?",
+      "16 ek işlemle roketin hatları belirginleşti.|The rocket outline became clearer with 16 extra operations.",
       "Şekil tamamen kaybolur.|The shape vanishes completely.",
       "Hiçbir fark oluşmaz.|Nothing changes at all.",
-      "Her ekstra adım kalan gürültünün küçük bir parçasını daha hassas temizler.|Extra steps refine fine details by removing residual noise gradually."
+      "Burada ek işlemler ayrıntıları belirginleştirdi. Sonuç modele göre değişebilir.|Extra operations clarified details here. Results can vary by model."
     ],
     [
       "Difüzyon modelleri eğitilirken ilk aşamada (ileri difüzyon) eğitim görsellerine ne yapılır?|During training, what happens to real images in the forward diffusion stage?",
@@ -425,11 +434,11 @@
       "Farklı başlangıç gürültüsü, gürültü temizleme yolunu farklı yaratıcı varyasyonlara götürür.|Different initial noise guides denoising toward distinct creative variations."
     ],
     [
-      "Difüzyon modellerinde hız ile kalite arasındaki dengeyi hangi ayar doğrudan yönetir?|Which setting directly trades off speed vs detail quality in diffusion?",
+      "Bu örnekte işlem sayısını hangi ayar belirler?|Which setting controls the number of operations here?",
       "Gürültü giderme adım sayısı (Steps)|The number of denoising steps",
       "Ekranın ses düzeyi|Screen volume",
       "Farenin hızı|Mouse cursor speed",
-      "Az adım hızlı ama bulanık, yeterli adım daha yavaş ama net sonuç verir.|Fewer steps are fast yet rough; more steps yield sharper details."
+      "Her adım bir temizleme işlemini temsil eder. Etkisi modele bağlıdır.|Each step represents one cleaning operation. Its effect depends on the model."
     ]
   ];
 
@@ -437,24 +446,24 @@
     target:
       "Öğrenci, üretken görsel yapay zekânın (difüzyon) rastgele gürültüden adım adım nasıl şekil oluşturduğunu, latent uzay karıştırmayı ve CFG dengesini 3B olarak açıklar.|Explain how diffusion turns random noise into 3D shapes step-by-step, latent morphing and CFG guidance.",
     prep:
-      "İlk sekmede Roketi Adım 20'ye dağıtıp 'Gürültüyü temizle'ye basarak çocuklara 'sihir değil, adım adım gürültü temizleme' fikrini canlı gösterin.|Scatter the Rocket to Step 20 and animate Reverse Denoising to demystify image generation.",
+      "“Gürültüyü temizle” ile başlayın. 20, 10 ve 0 anlarını karşılaştırın.|Start with “Denoise”. Compare 20, 10 and 0.",
     hook:
       "Yapay zekâya 'uzaya giden roket çiz' dediğimizde eline fırça mı alıyor, yoksa karlı televizyon gürültüsünün içinden roketi mi oyuyor?|When we ask AI to draw a rocket, does it hold a brush — or carve a rocket out of TV static noise?",
     plan: [
-      "Gürültüden şekle sekmesinde ileri gürültü (0→20) ve ters temizleme (20→0) döngüsünü izletin.|Run forward noise (0→20) and reverse denoising (20→0) on the 3D Rocket.",
+      "Gözlem sorusunu yanıtladıktan sonra parçacıkları yeniden dağıtın.|After the observation question, scatter the particles again.",
       "Kavram uzayında Kedi↔Robot kaydırıcısını %50'ye getirip gizli uzaydaki melez tasarımı tartışın.|Pause the Cat↔Robot morph at 50% and discuss latent-space blending.",
-      "Prompt gücü (CFG) deneyinde 1, 8 ve 20 değerlerini karşılaştırıp 'aşırı yanık' bozulmasını gösterin.|Compare CFG 1, 8 and 20 to show weak drift vs over-saturated spikes.",
-      "Tohum (Seed) avında aynı komuttan 3 farklı varyasyon ürettirin.|Generate 3 variations from the same prompt using different seeds.",
-      "Kendi 3B sanatım stüdyosunda öğrencilerin stil + şekil seçip eser üretmelerini sağlayın.|Have students craft custom 3D sculptures with style palettes.",
-      "Adım düellosunda 4 adım vs 20 adım hız-kalite dengesini karşılaştırın.|Compare 4 vs 20 steps side-by-side in Steps duel.",
+      "Aynı robotta 3, 8 ve 16 ayarlarının uyum ve doğallık puanlarını karşılaştırın.|Compare fit and naturalness at 3, 8 and 16 on the same robot.",
+      "Üç farklı başlangıç numarasından sonra aynı ayarlarla ilkine dönün.|After three different starting numbers, return to the first with the same settings.",
+      "Şekil, palet ve tarife bağlılık sırasını izleyip görsel üretin.|Choose shape, palette and guidance in order and create an image.",
+      "Aynı başlangıçta 4 ve 20 adımı karşılaştırın. İşlem sayısı ile ayrıntıyı ayırın.|Compare 4 and 20 steps from the same start. Separate operation count from detail.",
       "Etik üretim kuralı ve 12 soruluk kısa test ile dersi tamamlayın.|Conclude with responsible AI rules and the 12-question quiz."
     ],
-    variable: "Gürültü adımı (Steps), Prompt gücü (CFG) ve Tohum (Seed)|Denoising steps, Prompt guidance (CFG) and Random Seed",
+    variable: "Gürültü adımı, tarife bağlılık ve başlangıç numarası|Noise step, prompt guidance and starting number",
     control: "Aynı 3B kavram ve aynı 60 parçacıklı difüzyon modeli|Same 3D concept and same 60-orb diffusion model",
-    rows: ["A · 4 Adım (Hızlı)|A · 4 Steps (Fast)", "B · 20 Adım (Detaylı)|B · 20 Steps (Detailed)"],
-    cols: ["Netlik|Sharpness", "Kalan gürültü|Residual noise", "Hız|Speed"],
-    why: "Prompt gücü (CFG) 20 gibi çok yüksek seçildiğinde görsel neden iyileşmek yerine bozuldu?|Why did setting CFG to 20 make the sculpture worse instead of better?",
-    challenge: "Kendi 3B sanatım sekmesinde ideal CFG (6–10) ve 20 adımla iki farklı stilde 3B eser üret.|Create two distinct 3D sculptures using balanced CFG (6–10) and 20 steps.",
+    rows: ["A · 4 adım|A · 4 steps", "B · 20 adım|B · 20 steps"],
+    cols: ["İşlem sayısı|Operations", "Ayrıntı|Detail", "Kalan gürültü|Remaining noise"],
+    why: "Tarife bağlılık (CFG) 20 gibi çok yüksek seçildiğinde görsel neden iyileşmek yerine bozuldu?|Why did setting CFG to 20 make the sculpture worse instead of better?",
+    challenge: "Aynı şekil ve bağlılıkla iki farklı palette görsel üret.|Create two images using the same shape and guidance with two different palettes.",
     exit: "Bir arkadaşın 'Yapay zekâ resimleri internetten kesip yapıştırıyor' derse ona difüzyonun gerçekte nasıl çalıştığını nasıl açıklarsın?|How would you explain how diffusion really works to a friend who thinks AI just copy-pastes pictures?",
     answer:
       "Difüzyon modelleri hazır resim kopyalamaz; rastgele gürültü bulutuyla başlayıp öğrendiği örüntüler sayesinde gürültüyü adım adım temizleyerek yeni bir şekil oluşturur.|Diffusion does not copy-paste; it starts from random noise and denoises step-by-step using learned patterns.",

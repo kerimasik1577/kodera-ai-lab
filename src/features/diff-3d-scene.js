@@ -11,6 +11,7 @@ function diff3DStage({
   noiseStep = 0,
   conceptLabel = "",
   cfgVal = 7,
+  showClarity = false,
   compact = !1,
   expanded = !1,
   onToggleExpand = null,
@@ -23,7 +24,7 @@ function diff3DStage({
   let lblNoiseRef = x.useRef(null);
 
   let [camMode, setCamMode] = x.useState(0); // 0: 3B Heykel, 1: Yakın, 2: Üstten
-  let [showLabels, setShowLabels] = x.useState(!compact);
+  let [showLabels, setShowLabels] = x.useState(false);
   let [webglFailed, setWebglFailed] = x.useState(!1);
 
   let stateRef = x.useRef({ orbs: orbs, noiseStep: noiseStep, camMode: camMode, showLabels: showLabels });
@@ -189,7 +190,8 @@ function diff3DStage({
       rafId = requestAnimationFrame(animate);
       if(!perf6.advance(now)) return;
       now=t0+perf6.time;
-      let elapsed = perf6.time / 1000;
+      const still = k6Reduced() || compact;
+      let elapsed = still ? 0 : perf6.time / 1000;
       let st = stateRef.current;
 
       let w = container.clientWidth;
@@ -214,20 +216,22 @@ function diff3DStage({
       sparkles.rotation.y = elapsed * 0.06;
 
       let list = st.orbs || [];
-      let jitter = (st.noiseStep / 20) * 0.08;
+      // Keep the three reference frames accurate even on slow GPUs.
+      const blend = still || (showClarity && st.noiseStep % 10 === 0) ? 1 : 0.16;
+      let jitter = still ? 0 : (st.noiseStep / 20) * 0.08;
       for (let i = 0; i < N; i++) {
         let it = orbItems[i];
         let tgt = list[i];
         if (!tgt) continue;
         let jx = jitter ? Math.sin(elapsed * 6 + i * 1.7) * jitter : 0;
         let jy = jitter ? Math.cos(elapsed * 5.5 + i * 2.1) * jitter : 0;
-        it.mesh.position.x += (tgt.x + jx - it.mesh.position.x) * 0.16;
-        it.mesh.position.y += (tgt.y + jy - it.mesh.position.y) * 0.16;
-        it.mesh.position.z += (tgt.z - it.mesh.position.z) * 0.16;
-        let curSc = it.mesh.scale.x + ((tgt.s || 1) - it.mesh.scale.x) * 0.16;
+        it.mesh.position.x += (tgt.x + jx - it.mesh.position.x) * blend;
+        it.mesh.position.y += (tgt.y + jy - it.mesh.position.y) * blend;
+        it.mesh.position.z += (tgt.z - it.mesh.position.z) * blend;
+        let curSc = it.mesh.scale.x + ((tgt.s || 1) - it.mesh.scale.x) * blend;
         it.mesh.scale.setScalar(curSc);
         it.targetCol.setHex(tgt.c || 0xf97316);
-        it.curCol.lerp(it.targetCol, 0.14);
+        it.curCol.lerp(it.targetCol, still ? 1 : 0.14);
         it.mat.color.copy(it.curCol);
         it.mat.emissive.copy(it.curCol).multiplyScalar(0.18);
       }
@@ -236,7 +240,7 @@ function diff3DStage({
       let pitch = st.camMode === 2 ? 1.25 : st.camMode === 1 ? Math.min(orbitPitch, 0.28) : orbitPitch;
       let lookY = st.camMode === 2 ? 1.1 : 1.65;
       let horiz = dist * Math.cos(pitch);
-      camera.position.lerp(new Z(Math.sin(orbitYaw) * horiz, lookY + dist * Math.sin(pitch), Math.cos(orbitYaw) * horiz), 0.12);
+      camera.position.lerp(new Z(Math.sin(orbitYaw) * horiz, lookY + dist * Math.sin(pitch), Math.cos(orbitYaw) * horiz), still || camera.position.lengthSq() === 0 ? 1 : 0.12);
       camera.lookAt(0, lookY, 0);
 
       renderer.render(scene, camera);
@@ -261,7 +265,10 @@ function diff3DStage({
     };
   }, [compact, U.settings.dark, k6quality(), webglFailed]);
 
-  if (webglFailed || k6Flat()) return W.jsx(K6Map,{kind:"diff",orbs,noiseStep,conceptLabel,cfgVal,badgeText,storyText});
+  if (webglFailed || k6Flat()) {
+    if (compact) return W.jsx(diffProjection,{orbs,label:conceptLabel+" · "+badgeText,scale:14});
+    return W.jsx(K6Map,{kind:"diff",orbs,noiseStep,conceptLabel,cfgVal,badgeText,storyText,showClarity});
+  }
 
   return W.jsxs("div", {
     className: "nnStageWrap",

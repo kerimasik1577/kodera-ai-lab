@@ -98,8 +98,8 @@ const k12LabVisuals = {
     legend: [
       ['✦', '#d9480f', '#b34900', 'Gürültü adımı|Noise step'],
       ['◆', '#2563eb', '#005a94', 'Netleşen yapı|Emerging shape'],
-      ['◎', '#059669', '#006752', 'CFG dengesi|CFG balance'],
-      ['↻', '#7c3aed', '#663c7a', 'Tohum (Seed)|Seed']
+      ['◎', '#059669', '#006752', 'Tarife bağlılık|Prompt guidance'],
+      ['↻', '#7c3aed', '#663c7a', 'Başlangıç numarası|Starting number']
     ]
   },
   detective: {

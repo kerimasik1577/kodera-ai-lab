@@ -258,34 +258,34 @@ const koderaStartGuides = {
   ],
   diff: [
     [
-      "“Gürültüyü temizle (20 → 0)” düğmesine bas.|Press “Denoise (20 → 0)”.",
-      "Ara adımlarda gürültü azalırken şeklin netleşmesini izle.|Watch the shape clarify across intermediate steps as noise shrinks.",
-      "Adım 0’a ulaşıp gözlem kontrolünü doğru yanıtla.|Reach step 0 and answer the observation check correctly."
+      "Gürültüyü temizle.|Denoise.",
+      "20, 10 ve 0 anlarındaki noktaları karşılaştır.|Compare the dots at steps 20, 10 and 0.",
+      "20, 10 ve 0 anlarını karşılaştırıp gözlem sorusunu yanıtla.|Compare steps 20, 10 and 0 and answer the observation question."
     ],
     [
-      "İki şekil seç. Kaydırıcıyı hem %0 hem %100 uçlarında incele.|Pick a shape pair. Inspect both the 0% and 100% ends.",
-      "Kaydırıcıyı orta bölgeye (%30–70) getir. Melez biçimi karşılaştır.|Move the slider to the middle (30–70%). Compare the hybrid form.",
-      "İki ucu ve ortadaki karışımı birlikte incelemiş ol.|Check that both ends and the middle blend are marked."
+      "%0’daki şekli incele. %50’yi ve %100’ü seç.|Inspect the shape at 0%. Select 50% and 100%.",
+      "Hangi özellik ilk şekilden kaldı?|Which feature of the first shape remains?",
+      "Aynı çiftte %0, %30–70 ve %100 için üç gözlem işaretini topla.|Collect three marks for the same pair at 0%, 30–70% and 100%."
     ],
     [
-      "CFG, modelin komuta bağlılığını ayarlar. Önce düşük bir ayarı gözlemle.|CFG controls how closely the model follows the prompt. Observe a low setting first.",
-      "Ayarı kademeli artır. Komuta uyum ile doğallık arasındaki dengeyi izle.|Raise the setting gradually. Watch the balance between prompt fit and naturalness.",
-      "İlk denemeden sonra kaliteyi en az %90’a çıkar.|After the first trial, reach at least 90% quality."
+      "Aynı robotta 3, 8 ve 16’yı karşılaştır.|Compare 3, 8 and 16 on the same robot.",
+      "Önce 3 veya 16’yı dene. Uyum ve doğallığı ayrı incele.|First try 3 or 16. Examine fit and naturalness separately.",
+      "Dengesiz bir ayardan sonra bu simülasyonda en az %90 puan al.|Try an unbalanced setting, then reach at least 90% in this simulation."
     ],
     [
-      "Bir tohum numarası seç. Şeklin ayrıntılarına bak.|Pick a seed number and look closely at the shape.",
-      "İki farklı numara daha dene. Diğer ayarlar aynı kalsın.|Try two more numbers. Keep other settings the same.",
-      "3 farklı tohumdan sonra ilkine dön. Aynı sonuç geldi mi?|After 3 different seeds, return to the first. Did the result repeat?"
+      "Bir başlangıç numarası seç.|Choose a starting number.",
+      "Ayarları değiştirmeden iki farklı numara daha dene.|Try two other numbers using the same settings.",
+      "Üç farklı numaradan sonra ilkine dön. İki görüntüyü karşılaştır.|After three distinct numbers return to the first and compare both images."
     ],
     [
-      "Bir şekil ve renk paleti seç.|Pick a shape and colour palette.",
-      "CFG ayarını doğallık ve uyum dengesine getir. “3B Eserimi Üret!”e bas.|Balance CFG for prompt fit and naturalness, then generate your artwork.",
-      "En az %90 kaliteyle kendi 3B eserini üret.|Generate your artwork with at least 90% quality."
+      "Önce bir şekil, sonra bir palet seç.|Choose a shape, then a palette.",
+      "Tarife bağlılığı ayarla. “Görselimi üret” düğmesine bas.|Set prompt guidance. Press “Generate my image”.",
+      "Şekil, palet ve bağlılığı seçip bu simülasyonda en az %90 puanla görsel üret.|Choose shape, palette and guidance and make an image scoring at least 90% in this simulation."
     ],
     [
-      "“İki hızı 3B yarıştır”a bas.|Compare the two speeds.",
-      "4 ve 20 adımda oluşan şekillerin ayrıntılarına bak.|Compare the details after 4 and 20 steps.",
-      "Hız ve ayrıntı sorusunu sonuçlara göre doğru yanıtla.|Use the results to answer the speed and detail question correctly."
+      "“4 ve 20 adımı karşılaştır” düğmesine bas.|Press “Compare 4 and 20 steps”.",
+      "İşlem sayılarını ve roketlerin ayrıntılarını ayrı incele.|Examine operation counts and rocket details separately.",
+      "Aynı başlangıçtan çıkan iki görüntüyü karşılaştırıp soruyu yanıtla.|Compare both images from the same starting point and answer the question."
     ]
   ],
   detective: [
@@ -522,12 +522,12 @@ function koderaHint(lab, m) {
     'sound-3':'En az 2 farklı notayla toplam 6 notalık dizi oluşturunca öğrenilen geçiş tablosunda hangi notadan sonra hangisinin geldiğine bak.|Once you enter at least 6 notes across 2+ pitches, check the learned transitions table before composing.',
     'sound-4':'Her kayıtta ton canlılığı ve nefes boşluğu değerlerine birlikte bak: hangi ipuçları insan sesiyle yapay klonu ayırıyor?|Compare pitch life and breath gaps in each clip: which clues distinguish a human voice from an AI clone?',
     'sound-5':'Aynı 6 kaydın temiz ve gürültülü ortamdaki doğruluk ve güven farklarına bak; frekans çubukları nasıl değişti?|Compare accuracy, confidence, and frequency bars for the same 6 clips in quiet vs. noisy rooms.',
-    'diff-0':'Gürültü 20’den 0’a inerken ara adımlarda şeklin nasıl netleştiğini izle, sonra alttaki gözlem sorusunu yanıtla.|Watch how the shape clarifies across intermediate steps from 20 to 0, then complete the observation check.',
-    'diff-1':'İki uçtaki saf şekilleri (%0 ve %100) ayrı ayrı gördükten sonra orta bölgedeki melez karışımı karşılaştır.|Inspect both pure shapes at 0% and 100%, then compare the hybrid blend in the middle zone.',
-    'diff-2':'Önce dengesiz bir CFG değerinde uyum ile doğallığın nasıl ayrıştığını gör, sonra kalite puanı en az %90 olana dek denge noktasını ara.|Observe how adherence and naturalness diverge at unbalanced CFG, then tune until quality reaches at least 90%.',
-    'diff-3':'Farklı tohumlarda değişen koordinat imzasını izle; önceki bir tohuma döndüğünde imzanın birebir aynı kaldığını doğrula.|Watch the coordinate signature change across seeds, then revisit an earlier seed to confirm it repeats identically.',
-    'diff-4':'Şeklini ve paletini seçtikten sonra kalite puanının en az %90 olacağı dengeli bir CFG ayarıyla üretim yap.|After picking your shape and palette, tune CFG so the quality balance reaches at least 90% before generating.',
-    'diff-5':'4 adım ile 20 adımın netlik puanlarını ve kenar ayrıntılarını karşılaştır; fazla adım kalan gürültüyü nasıl etkiledi?|Compare clarity scores and outline detail between 4 steps and 20 steps to see how extra steps reduce noise.',
+    'diff-0':'20’deki dağınık noktalar 10’da ne kadar yaklaştı? 0’da hangi şekil ortaya çıktı?|How close were the dots at 10 compared to 20? What shape appeared at 0?',
+    'diff-1':'İki uç sabit. Ortadaki şeklin rengine ve dış çizgisine bak.|The ends stay fixed. Look at the color and outline in the middle.',
+    'diff-2':'3’te uyumu, 16’da doğallığı incele. İkisini de 8 ile karşılaştır.|Check fit at 3 and naturalness at 16. Compare both with 8.',
+    'diff-3':'İlk numaran ekranda yazıyor. Ayarlar değiştiyse önce onları geri yükle.|Your first number is on screen. Restore your first settings if they changed.',
+    'diff-4':'Önce şekil ve paleti seç. Bağlılığı 8 yapıp görselini üret.|Choose shape and palette, set guidance to 8 and generate your image.',
+    'diff-5':'İki roket de #101 ile başladı. Burun ve kanatların ne kadar belirgin olduğuna bak.|Both rockets started at #101. Compare the outlines of the nose and fins.',
     'detective-0':'Her vakada güneşin yeri ve gölge yönlerine birlikte bak; ışık belirsizse kesin yargı için kanıt yeterli mi düşün.|Check sun position and both shadow directions in each case; if lighting is unclear, ask whether evidence is sufficient.',
     'detective-1':'Aynanın görünen bölümündeki yansıma ile gerçek nesneyi karşılaştır; görüş engelliyse kanıt yeterli mi kontrol et.|Compare visible reflections with real objects; if the view is blocked or frosted, check whether evidence suffices.',
     'detective-2':'Tarama kaydının ne bildirdiğini oku: doğrulanmış kamera kaydı, AI bildirimi ve eksik kayıt birbirinden farklı kanıtlardır.|Read what each scan reports: verified camera provenance, declared AI, and missing metadata are distinct evidence.',

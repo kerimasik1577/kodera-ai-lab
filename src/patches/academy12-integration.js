@@ -31,7 +31,7 @@ export const ACADEMY12_PATCHES = [
     replacement:
       "`Kendi galaksim|My galaxy`,`Başlangıç tuzağı|Start trap`]," +
       "[`Ses dalgası|Sound wave`,`Komut dinle|Voice cmd`,`Gürültü sil|Denoise`,`AI Besteci|AI Composer`,`Ses klonu|Voice clone`,`Ses düellosu|Audio duel`]," +
-      "[`Gürültüden şekle|Denoise 3D`,`Kavram karıştır|Latent mix`,`Söz dinleme|CFG scale`,`Tohum kapısı|Random seed`,`Hayal stüdyom|My studio`,`Stil düellosu|Style duel`]," +
+      "[`Gürültüden şekle|Noise to shape`,`Kavram uzayı|Concept space`,`Tarife bağlılık|Prompt guidance`,`Başlangıç numarası|Starting number`,`Kendi görselimi oluşturuyorum|Create my own image`,`Adım düellosu|Step duel`]," +
       "[`Gölge avı|Shadow physics`,`Ayna testi|Mirror test`,`Filigran tara|C2PA scan`,`Bot dedektifi|Bot swarm`,`Büyük sınav|Case exam`,`Dedektif düellosu|Forensic duel`]," +
       "[`Geçmiş önyargı|Historical bias`,`Işık adaleti|Lighting bias`,`Gizli ipucu|Proxy leak`,`Gizlilik kalkanı|Privacy shield`,`İnsan onayı|Human loop`,`Adalet düellosu|Fairness duel`]," +
       "[`Sürü kuralları|Boids rules`,`Fırtınadan kaç|Storm avoid`,`Ada kurtarma|Island rescue`,`12 hafta final|Capstone`,`Sürü ölçeği|Swarm scale`,`Final düellosu|Grand duel`]],of=["
@@ -249,7 +249,7 @@ export const ACADEMY12_PATCHES = [
     replacement:
       "if(t===6){return[[`Kümeleme adımı|Steps`,e.steps||0],[`Dirsek (K=4)|Elbow K=4`,e.elbowSolved?G(`Bulundu|Found`):`—`],[`Kelime oku|Analogies`,e.analogiesDone||0],[`Anomali radarı|Radar`,e.anomalyPerfect?G(`%100|100%`):`—`]]}" +
       "if(t===7){return[[`Çalınan ses|Sounds`,e.played||0],[`Komut başarısı|Voice acc`,(e.cmdAcc||0)+`%`],[`Netlik skoru|Clarity`,(e.clarity||0)+`%`],[`AI beste|Composed`,e.composed||0]]}" +
-      "if(t===8){return[[`3B arıtma|Denoised`,e.denoised?G(`Tamam|Done`):`—`],[`Kavram karışımı|Latent mix`,e.morphed?G(`Tamam|Done`):`—`],[`CFG ayarı|CFG tuned`,e.cfgSolved?G(`Tamam|Done`):`—`],[`Tohum denemesi|Seeds`,e.seedsTried||0]]}" +
+      "if(t===8){return[[`3B arıtma|Denoised`,e.denoised?G(`Tamam|Done`):`—`],[`Kavram karışımı|Latent mix`,e.morphed?G(`Tamam|Done`):`—`],[`CFG ayarı|CFG tuned`,e.cfgSolved?G(`Tamam|Done`):`—`],[`Başlangıç numaraları|Starting numbers`,e.seedsTried||0]]}" +
       "if(t===9){return[[`Gölge fiziği|Shadow`,e.shadowFound?G(`Yakalandı|Caught`):`—`],[`Ayna testi|Mirror`,e.mirrorFound?G(`Yakalandı|Caught`):`—`],[`C2PA tarama|Watermark`,e.watermarksSolved?G(`Tamam|Done`):`—`],[`Sınav skoru|Exam`,(e.examScore||0)+`/4`]]}" +
       "if(t===10){return[[`Tarihsel adalet|Hist. bias`,e.biasFixed?G(`Dengeli|Balanced`):`—`],[`Işık adaleti|Lighting`,e.lightFixed?G(`Dengeli|Balanced`):`—`],[`Proxy sızıntısı|Proxy`,e.proxyFixed?G(`Önlendi|Fixed`):`—`],[`Gizlilik kalkanı|Privacy`,e.privacySolved?G(`Korundu|Safe`):`—`]]}" +
       "if(t===11){return[[`Sürü uyumu|Harmony`,(e.harmony||0)+`%`],[`Fırtına güvenliği|Storm safe`,e.stormSafe?G(`Güvenli|Safe`):`—`],[`Ada kurtarma|Rescue`,e.rescued?G(`4/4`):`—`],[`Final puanı|Capstone`,(e.capstoneScore||0)+`%`]]}"
@@ -260,7 +260,7 @@ export const ACADEMY12_PATCHES = [
     replacement:
       "var bR={" +
       "sndWave:`3B ses dalgası çalındı|3D sound wave played`,sndCmd:`Ses komutu test edildi|Voice command tested`,sndDenoise:`Gürültü filtrelendi|Noise filtered`,sndCompose:`AI melodi besteledi|AI melody composed`,sndClone:`Ses klonu incelendi|Voice clone checked`,sndDuel:`Ses düellosu|Audio duel`," +
-      "diffDenoise:`3B difüzyon arıtıldı|3D diffusion denoised`,diffLatent:`Kavramlar karıştırıldı|Latent concepts mixed`,diffCfg:`CFG ayarı çözüldü|CFG scale solved`,diffSeed:`Yeni tohum denendi|New random seed tried`,diffArt:`Özel 3B sanat üretildi|Custom 3D art made`,diffDuel:`Stil düellosu|Style duel`," +
+      "diffDenoise:`3B difüzyon arıtıldı|3D diffusion denoised`,diffLatent:`Kavramlar karıştırıldı|Latent concepts mixed`,diffCfg:`CFG ayarı çözüldü|CFG scale solved`,diffSeed:`Başlangıç numarası seçildi|Starting number chosen`,diffArt:`Görsel üretildi|Image generated`,diffDuel:`Adım düellosu|Step duel`," +
       "detShadow:`Gölge hatası yakalandı|Shadow fake caught`,detMirror:`Ayna hatası yakalandı|Mirror fake caught`,detWatermark:`C2PA filigran tarandı|C2PA watermark scanned`,detBot:`Bot sürüsü yakalandı|Bot swarm caught`,detExam:`Dedektif sınavı|Detective exam`,detDuel:`Dedektif düellosu|Forensic duel`," +
       "fairBias:`Tarihsel önyargı düzeltildi|Historical bias fixed`,fairVision:`Işık adaleti sağlandı|Lighting fairness fixed`,fairProxy:`Gizli proxy engellendi|Proxy leak fixed`,fairPrivacy:`Gizlilik kalkanı kuruldu|Privacy shield passed`,fairHuman:`İnsan onayı ayarlandı|Human-in-the-loop tuned`,fairDuel:`Adalet düellosu|Fairness duel`," +
       "swarmBoids:`Sürü uyumu sağlandı|Swarm harmony tuned`,swarmAvoid:`Fırtınadan kaçış|Storm avoidance passed`,swarmRescue:`Eko-Ada kurtarıldı|Eco-Island rescued`,swarmCapstone:`12 haftalık final sistemi|12-week capstone built`,swarmScale:`Sürü ölçeği testi|Swarm scale tested`,swarmDuel:`Final düellosu|Grand finale duel`," +

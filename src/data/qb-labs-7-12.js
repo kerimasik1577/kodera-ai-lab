@@ -254,7 +254,7 @@
       "Difüzyon köşeden köşeye tek geçişte boyamaz; görüntünün tamamını adım adım netleştirir.|Diffusion refines the entire image globally step by step rather than painting corner to corner."
     ],
     [
-      "Üretken modellerde 'tohum (seed)' sayısı ne işe yarar?|What does the 'seed' number control in a generative model?",
+      "Bu simülasyonda başlangıç numarası (tohum) ne işe yarar?|What does the starting number (seed) control in this simulation?",
       "Başlangıç gürültüsünü belirler; aynı ayarlarda aynı sonucu tekrarlar.|It fixes starting noise so matching settings repeat the output.",
       "Üretilen görüntünün ekrandaki piksel genişliğini santimetre birimine çevirir.|It converts the image's screen pixel width into physical centimeters.",
       "Prompt metnini İngilizceye çevirir.|It translates prompts into English.",
@@ -263,11 +263,11 @@
       "Seed dil çevirisi yapmaz; üretim başlangıcındaki rastgele gürültü düzenini sabitler.|A seed does not translate text; it fixes the starting noise layout."
     ],
     [
-      "CFG (Prompta Bağlılık) değerini aşırı yükseltmek (18–20) neden görseli bozar?|Why does setting CFG (Guidance Scale) extremely high (18–20) degrade the visual?",
+      "Bu simülasyonda tarife bağlılığı (CFG) 16’ya çıkarmak görseli neden bozdu?|Why did setting prompt guidance (CFG) to 16 distort the image in this simulation?",
       "Komutu aşırı zorladığı için renkler yanar ve biçim bozulur.|Over-forcing the prompt burns colours and creates sharp distortions.",
       "Model promptu unutup boş beyaz bir tuval verir.|The model forgets the prompt and draws blank white.",
       "Gürültü adımları sıfırlanır ve işlem hiç başlamaz.|All steps drop to zero so nothing generates.",
-      "Çok yüksek CFG modeli aşırı keskinleştirmeye iter; dengeli orta değerler (6–10) hem komuta uyum hem görsel doğallık sağlar.|Excessive CFG over-sharpens and distorts outputs; moderate values (6–10) balance adherence and naturalness.",
+      "Bu simülasyonda 6–10 aralığı tarife uyumla doğallığı dengeler. En uygun ayar gerçek modellerde değişebilir.|In this simulation 6–10 balances fit and naturalness. The best setting can vary in real models.",
       "Promptu unutup dağılma çok yüksek değil, çok düşük CFG (örneğin 1–2) ayarlarında görülür.|Ignoring the prompt happens at very low CFG (like 1–2), not at high CFG.",
       "Yüksek CFG adımları iptal etmez; her adımda prompt itişini aşırı büyüterek görüntüyü sertleştirir.|High CFG still runs every step, but pushes prompt guidance so hard that shapes distort."
     ],
@@ -281,28 +281,28 @@
       "Model kilitlenmez; tam tersine iki kavramın özelliklerini tek bir tutarlı ara biçimde birleştirir.|The model does not crash; it combines attributes of both concepts smoothly."
     ],
     [
-      "Difüzyon adım sayısı çok az (örneğin 4) tutulursa sonuç neden pürüzlü kalır?|Why does an output stay rough when only very few diffusion steps (like 4) run?",
+      "Bu simülasyonda 4 adımın sonunda roketin hatları neden dağınık kaldı?|Why did the rocket still look scattered after 4 steps in this simulation?",
       "Gürültü yeterince kademeli temizlenemediği için.|Too few passes leave leftover noise behind.",
       "Dört adımda modelin renk paletini kullanması yazılım tarafından yasaklanmıştır.|At four steps the model is blocked from applying any colour palette.",
       "Adım sayısı yalnızca tohum sayısını küçültür.|Step count only shrinks the seed number.",
-      "Her adım gürültünün küçük bir bölümünü temizler; çok az adım bırakıldığında gürültü tam çözülemez ve şekil pürüzlü kalır.|Each step removes a portion of noise; stopping too early leaves noise behind and blurs details.",
+      "Bu örnekte 4 adım sonunda hâlâ gürültü vardı. Ek adımların etkisi modele göre değişir.|This example still had noise after 4 steps. The effect of extra steps depends on the model.",
       "Renkler ilk adımlarda da vardır; pürüzlülüğün nedeni gürültünün yeterince kademeli temizlenmemesidir.|Colours exist early on; roughness happens because noise was not refined across enough steps.",
       "Adım sayısı seed değerini değiştirmez; gürültü temizleme işleminin kaç aşamada yapılacağını belirler.|Step count does not alter the seed; it controls how many denoising iterations run."
     ],
     [
-      "CFG deneyinde CFG=2’de uyum düşük, CFG=8’de kalite en yüksek, CFG=19’da doğallık düşük çıktı. Bu neyi özetler?|In the CFG lab, CFG=2 had low adherence, CFG=8 peaked in quality, and CFG=19 lost naturalness. What does this show?",
+      "Tarife bağlılık 3 iken uyum, 16 iken doğallık düşük çıktı. 8’de iki puan da yüksekti. Bu neyi gösterir?|Prompt fit was low at 3 and naturalness was low at 16. Both scored high at 8. What does this show?",
       "Uyum ile doğallık arasında dengeli orta bir aralık vardır.|Quality peaks in a balanced middle zone between adherence and naturalness.",
       "CFG büyüdükçe kalite hep yükselir.|Higher CFG always improves quality.",
       "Fark tamamen rastgele oluşmuştur.|The change was purely random.",
       "Ne çok düşük (dağınık) ne de çok yüksek (yanık/bozuk) ayar idealdir; kalite iki ölçütün dengesinde zirveye ulaşır.|Neither too low (drifting) nor too high (distorted) works best; quality peaks where adherence and naturalness balance.",
-      "Deneyde CFG=19’da kalite keskin biçimde düştü; yani daha yüksek CFG her zaman daha iyi değildir.|CFG=19 dropped sharply in the experiment, proving higher CFG is not always better.",
+      "Deneyde CFG=16’da kalite keskin biçimde düştü; yani daha yüksek CFG her zaman daha iyi değildir.|CFG=16 dropped sharply in the experiment, proving higher CFG is not always better.",
       "Aynı seed ile tekrar edildiğinde aynı eğri çıkar; fark rastgele değil CFG dengesinden kaynaklanır.|With a fixed seed the same curve repeats; the change comes directly from CFG guidance."
     ],
     [
-      "Seed #42 ile 3B kedi ürettin, başka tohumlar denedin, sonra aynı ayarlarla tekrar Seed #42’ye döndün. Ne olur?|You generate a 3D cat with Seed #42, try other seeds, then return to Seed #42 with matching settings. What happens?",
+      "Bu simülasyonda ilk başlangıç numaran #303. İki farklı numaradan sonra aynı ayarlarla #303’e döndün. Ne olur?|You start this simulation with #303, try two other numbers, then return to #303 with matching settings. What happens?",
       "Aynı 3B yerleşim birebir yeniden oluşur.|The exact same 3D layout repeats.",
       "Her seferinde tamamen bambaşka ve rastgele bir hayvan türü ortaya çıkar.|A completely different random animal species appears on every single run.",
-      "Seed #42 bir kez kullanıldığı için ikinci denemede geçersiz sayılır.|Seed #42 expires after one try and becomes permanently unusable.",
+      "#303 bir kez kullanıldığı için ikinci denemede geçersiz sayılır.|The number #303 expires after one try and can never be reused.",
       "Sabit tohum (deterministik PRNG) deneylerin tekrar üretilebilir olmasını sağlar; aynı ayarlarla aynı sonuca geri dönebilirsin.|Deterministic seeding guarantees repeatability, so returning to the same seed and settings reproduces the exact result.",
       "Aynı seed ve aynı prompt ile sonuç rastgele değişmez; farklı varyasyonlar için farklı seed seçilir.|With identical seed and prompt, the result repeats; changing the seed creates new variations.",
       "Tohum sayıları tükenmez; bilimsel deneylerde sonuçları paylaşmak ve tekrarlamak için defalarca kullanılabilir.|Seeds never expire; scientists reuse them specifically to reproduce and compare runs."
