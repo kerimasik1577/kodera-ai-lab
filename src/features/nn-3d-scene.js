@@ -7,9 +7,13 @@
 
 function nn3DStage({
   net,
+  prevNet = null,
   data = [],
   testData = null,
+  showTrain = !0,
   showTest = !1,
+  showTestErrors = !1,
+  highlightIndices = null,
   sampleIdx = -1,
   sampleActs = null,
   waveSignal = null, // { id: number, kind: "forward" | "backprop" }
@@ -38,9 +42,13 @@ function nn3DStage({
 
   let stateRef = x.useRef({
     net: net,
+    prevNet: prevNet,
     data: data,
     testData: testData,
+    showTrain: showTrain,
     showTest: showTest,
+    showTestErrors: showTestErrors,
+    highlightIndices: highlightIndices,
     sampleIdx: sampleIdx,
     sampleActs: sampleActs,
     waveSignal: waveSignal,
@@ -52,9 +60,13 @@ function nn3DStage({
   });
   stateRef.current = {
     net: net,
+    prevNet: prevNet,
     data: data,
     testData: testData,
+    showTrain: showTrain,
     showTest: showTest,
+    showTestErrors: showTestErrors,
+    highlightIndices: highlightIndices,
     sampleIdx: sampleIdx,
     sampleActs: sampleActs,
     waveSignal: waveSignal,
@@ -268,6 +280,9 @@ function nn3DStage({
     let pointsRoot = new Ey();
     terrainRoot.add(pointsRoot);
 
+    let boundaryRoot = new Ey();
+    terrainRoot.add(boundaryRoot);
+
     let paintCursor = new E3(
       new wb(0.32, 0.055, 10, 28),
       new m3({ color: 0xfde047, transparent: !0, opacity: 0.92 })
@@ -280,13 +295,72 @@ function nn3DStage({
     let sphereGeo = new Cb(0.205, 18, 14);
     let testConeGeo = new vb(0.185, 0.26, 4);
     let misRingGeo = new wb(0.285, 0.042, 8, 22);
+    let diffRingGeo = new wb(0.355, 0.046, 8, 24);
     let selRingGeo = new wb(0.38, 0.058, 10, 28);
     let cyanPtMat = new c8({ color: 0x06b6d4, emissive: 0x0284c7, shininess: 120, specular: 0xe0f2fe });
     let coralPtMat = new c8({ color: 0xfb7185, emissive: 0xe11d48, shininess: 120, specular: 0xffe4e6 });
     let cyanTestMat = new c8({ color: 0x38bdf8, emissive: 0x0284c7, shininess: 130 });
     let coralTestMat = new c8({ color: 0xfb923c, emissive: 0xc2410c, shininess: 130 });
     let misRingMat = new m3({ color: 0xfde047, transparent: !0, opacity: 0.96 });
+    let diffRingMat = new m3({ color: 0xa855f7, transparent: !0, opacity: 0.95 });
     let selRingMat = new m3({ color: 0xfbbf24, transparent: !0, opacity: 0.98 });
+    let curLineMat = new m3({ color: 0xffffff, transparent: !0, opacity: 0.95 });
+    let prevDashMat = new m3({ color: 0xf59e0b, transparent: !0, opacity: 0.96 });
+    let dashBarGeo = new gb(1, 0.045, 0.085);
+
+    function linearBoundarySegment(netObj) {
+      if (!netObj || !netObj.sizes || netObj.sizes.length !== 2 || netObj.sizes[0] !== 2 || netObj.sizes[1] !== 1) return null;
+      let w1 = netObj.layers[0].W[0][0];
+      let w2 = netObj.layers[0].W[0][1];
+      let b = netObj.layers[0].b[0];
+      if (Math.hypot(w1, w2) < 1e-4) return null;
+      let hits = [];
+      function pushHit(x1, x2) {
+        if (x1 < -1.001 || x1 > 1.001 || x2 < -1.001 || x2 > 1.001) return;
+        x1 = Math.max(-1, Math.min(1, x1));
+        x2 = Math.max(-1, Math.min(1, x2));
+        for (let k = 0; k < hits.length; k++) {
+          if (Math.hypot(hits[k][0] - x1, hits[k][1] - x2) < 0.01) return;
+        }
+        hits.push([x1, x2]);
+      }
+      if (Math.abs(w2) > 1e-6) {
+        pushHit(-1, -(b - w1) / w2);
+        pushHit(1, -(b + w1) / w2);
+      }
+      if (Math.abs(w1) > 1e-6) {
+        pushHit(-(b - w2) / w1, -1);
+        pushHit(-(b + w2) / w1, 1);
+      }
+      if (hits.length < 2) return null;
+      return [hits[0], hits[1]];
+    }
+
+    function addBoundaryRibbon(seg, curNN, curNet, dashed, mat) {
+      if (!seg) return;
+      let count = dashed ? 11 : 18;
+      let dx = seg[1][0] - seg[0][0];
+      let dz = seg[1][1] - seg[0][1];
+      for (let i = 0; i < count; i++) {
+        let t0 = i / count;
+        let t1 = dashed ? (i + 0.56) / count : (i + 1) / count;
+        let ax1 = seg[0][0] + dx * t0, ax2 = seg[0][1] + dz * t0;
+        let bx1 = seg[0][0] + dx * t1, bx2 = seg[0][1] + dz * t1;
+        let ay = probToY(curNN.forward(curNet, ax1, ax2).prob) + (dashed ? 0.068 : 0.048);
+        let by = probToY(curNN.forward(curNet, bx1, bx2).prob) + (dashed ? 0.068 : 0.048);
+        let p0 = new Z(ax1 * HALF_SPAN, ay, ax2 * HALF_SPAN);
+        let p1 = new Z(bx1 * HALF_SPAN, by, bx2 * HALF_SPAN);
+        let diff = new Z().subVectors(p1, p0);
+        let len = diff.length();
+        if (len < 0.02) continue;
+        let bar = new E3(dashBarGeo, mat);
+        bar.position.set((p0.x + p1.x) * 0.5, (p0.y + p1.y) * 0.5, (p0.z + p1.z) * 0.5);
+        bar.lookAt(p1);
+        bar.rotateY(Math.PI / 2);
+        bar.scale.set(len, dashed ? 1.15 : 0.9, dashed ? 1.15 : 0.85);
+        boundaryRoot.add(bar);
+      }
+    }
 
     // =========================================================================
     // 2. BIGGER, BOLDER 3D CRYSTALLINE NEURAL NETWORK + BRIGHT ENERGY PULSES
@@ -520,44 +594,61 @@ function nn3DStage({
       }
       wireGeo.attributes.position.needsUpdate = !0;
 
+      // 1b. Crisp dividing line (solid) and previous dividing line (dashed) for linear models
+      while (boundaryRoot.children.length) boundaryRoot.remove(boundaryRoot.children[0]);
+      addBoundaryRibbon(linearBoundarySegment(st.net), curNN, st.net, !1, curLineMat);
+      if (st.prevNet) addBoundaryRibbon(linearBoundarySegment(st.prevNet), curNN, st.net, !0, prevDashMat);
+
       // 2. Rebuild oversized glossy 3D Data Spheres & Exam Diamonds
       while (pointsRoot.children.length) pointsRoot.remove(pointsRoot.children[0]);
       selectedBeacon = null;
 
+      let hlSet = st.highlightIndices
+        ? (st.highlightIndices instanceof Set ? st.highlightIndices : new Set(st.highlightIndices))
+        : null;
       let pts = st.data || [];
-      for (let i = 0; i < pts.length; i++) {
-        let pt = pts[i];
-        let pred = curNN.forward(st.net, pt.x1, pt.x2).prob;
-        let wx = pt.x1 * HALF_SPAN;
-        let wz = pt.x2 * HALF_SPAN;
-        let wy = probToY(pred) + 0.23;
-        let wrong = (pred >= 0.5 ? 1 : 0) !== pt.y;
+      if (st.showTrain !== !1) {
+        for (let i = 0; i < pts.length; i++) {
+          let pt = pts[i];
+          let pred = curNN.forward(st.net, pt.x1, pt.x2).prob;
+          let wx = pt.x1 * HALF_SPAN;
+          let wz = pt.x2 * HALF_SPAN;
+          let wy = probToY(pred) + 0.23;
+          let wrong = (pred >= 0.5 ? 1 : 0) !== pt.y;
 
-        let sp = new E3(sphereGeo, pt.y === 1 ? cyanPtMat : coralPtMat);
-        sp.position.set(wx, wy, wz);
-        sp.castShadow = !0;
-        pointsRoot.add(sp);
+          let sp = new E3(sphereGeo, pt.y === 1 ? cyanPtMat : coralPtMat);
+          sp.position.set(wx, wy, wz);
+          sp.castShadow = !0;
+          pointsRoot.add(sp);
 
-        if (wrong) {
-          let ring = new E3(misRingGeo, misRingMat);
-          ring.rotation.x = Math.PI / 2;
-          ring.position.set(wx, wy - 0.08, wz);
-          pointsRoot.add(ring);
-        }
+          if (wrong) {
+            let ring = new E3(misRingGeo, misRingMat);
+            ring.rotation.x = Math.PI / 2;
+            ring.position.set(wx, wy - 0.08, wz);
+            pointsRoot.add(ring);
+          }
 
-        if (i === st.sampleIdx) {
-          let sGroup = new Ey();
-          let sRing = new E3(selRingGeo, selRingMat);
-          sRing.rotation.x = Math.PI / 2;
-          let beam = new E3(
-            new _b(0.04, 0.08, 2.2, 10, 1, !0),
-            new m3({ color: 0xfbbf24, transparent: !0, opacity: 0.42, depthWrite: !1, side: 2 })
-          );
-          beam.position.y = 1.1;
-          sGroup.add(sRing, beam);
-          sGroup.position.set(wx, wy, wz);
-          pointsRoot.add(sGroup);
-          selectedBeacon = sRing;
+          if (hlSet && hlSet.has(i)) {
+            let dRing = new E3(diffRingGeo, diffRingMat);
+            dRing.rotation.x = Math.PI / 2;
+            dRing.position.set(wx, wy + 0.05, wz);
+            pointsRoot.add(dRing);
+          }
+
+          if (i === st.sampleIdx) {
+            let sGroup = new Ey();
+            let sRing = new E3(selRingGeo, selRingMat);
+            sRing.rotation.x = Math.PI / 2;
+            let beam = new E3(
+              new _b(0.04, 0.08, 2.2, 10, 1, !0),
+              new m3({ color: 0xfbbf24, transparent: !0, opacity: 0.42, depthWrite: !1, side: 2 })
+            );
+            beam.position.y = 1.1;
+            sGroup.add(sRing, beam);
+            sGroup.position.set(wx, wy, wz);
+            pointsRoot.add(sGroup);
+            selectedBeacon = sRing;
+          }
         }
       }
 
@@ -578,6 +669,12 @@ function nn3DStage({
           dg.add(topC, botC);
           dg.position.set(tx, ty, tz);
           pointsRoot.add(dg);
+          if (st.showTestErrors && (tpred >= 0.5 ? 1 : 0) !== tp.y) {
+            let tring = new E3(misRingGeo, misRingMat);
+            tring.rotation.x = Math.PI / 2;
+            tring.position.set(tx, ty - 0.12, tz);
+            pointsRoot.add(tring);
+          }
         }
       }
 
@@ -884,7 +981,7 @@ function nn3DStage({
 
   x.useEffect(() => {
     sceneApiRef.current && sceneApiRef.current.sync();
-  }, [net, data, testData, showTest, sampleIdx, sampleActs]);
+  }, [net, prevNet, data, testData, showTrain, showTest, showTestErrors, highlightIndices, sampleIdx, sampleActs]);
 
   x.useEffect(() => {
     if (waveSignal && waveSignal.id && waveSignal.id !== lastWaveIdRef.current) {
@@ -893,7 +990,7 @@ function nn3DStage({
     }
   }, [waveSignal]);
 
-  if (webglFailed || k6Flat()) return W.jsx(K6Map,{kind:"nn",net,data,showTest,testData,onPointClick,onTerrainClick,sampleIdx,badgeText,storyText});
+  if (webglFailed || k6Flat()) return W.jsx(K6Map,{kind:"nn",net,prevNet,data,showTrain,showTest,showTestErrors,testData,highlightIndices,onPointClick,onTerrainClick,sampleIdx,badgeText,storyText});
 
   return W.jsxs("div", {
     className: "nnStageWrap",

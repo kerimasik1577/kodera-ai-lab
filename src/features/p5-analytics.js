@@ -996,6 +996,13 @@ function p5MergeStudentPacket(targetState, packet, mode = "device", targetGroupO
     let cur = existing?.labs?.[idx] || {};
     let inc = incoming.labs?.[idx] || {};
     const mergedMarks = Academy.mergeMarks(cur.marks,inc.marks);
+    let mergedResults = {};
+    for (let src of newer ? [cur.missionResults, inc.missionResults] : [inc.missionResults, cur.missionResults]) {
+      if (!k6Object(src)) continue;
+      for (let [mk, mv] of Object.entries(src)) {
+        if (k6Object(mv)) mergedResults[mk] = { ...mv };
+      }
+    }
     let mergedAttempts = { ...(cur.attempts || {}) };
     for (let [qi, ia] of Object.entries(inc.attempts || {})) {
       if (!ia || typeof ia !== "object") continue;
@@ -1031,6 +1038,7 @@ function p5MergeStudentPacket(targetState, packet, mode = "device", targetGroupO
       ..._u(idx), ...(newer?cur:inc), ...(newer?inc:cur),
       running:false,hold:false,playing:false,training:false,sorting:false,paused:false,waiting:false,velocity:0,
       marks: mergedMarks,
+      ...(Object.keys(mergedResults).length ? { missionResults: mergedResults } : {}),
       ...(idx===11&&(cur.final13||inc.final13)?{final13:k13Merge((newer?cur:inc).final13,(newer?inc:cur).final13)}:{}),
       attempts: mergedAttempts,
       answers: mergedAnswers,

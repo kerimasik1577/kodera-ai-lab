@@ -162,33 +162,33 @@ const koderaStartGuides = {
   ],
   brain: [
     [
-      "“+30 adım eğit”e bas.|Press “Train +30 steps”.",
-      "İki rengi ayıran sınırı izle. Gerekirse “+10 adım”ı dene.|Watch the boundary between colours. Try “+10 steps” if needed.",
+      "Önce çizgiyi dene, sonra “Robotu 30 adım eğit”e bas.|Try the line first, then press “Train robot 30 steps”.",
+      "Önceki kesik çizgi ile yeni çizgiyi ve sarı halkaları karşılaştır. Gerekirse “+10 adım”ı dene.|Compare the previous dashed line with the new line and yellow rings. Try “+10 steps” if needed.",
       "Doğruluk en az %90 olsun.|Reach at least 90% accuracy."
     ],
     [
-      "Tahminini seç. Önce gizli katman olmadan eğit.|Make a prediction. Train without hidden layers first.",
-      "Gizli katmanlı bir ağ seçip yeniden eğit.|Choose a network with a hidden layer and retrain.",
-      "İki sonucu karşılaştır. Gizli katmanla en az %90 doğruluğa ulaş.|Compare the results. Reach at least 90% with a hidden layer."
+      "Tahminini seç. Aynı veride önce tek çizgiyi (0 gizli katman) eğit.|Make a prediction. Train the single line (0 hidden) on this data first.",
+      "Yardımcı katmanlı (1 gizli katman) ağı aynı veride eğitip farklı karar noktalarına bak.|Train the helper-layer network on the same data and inspect disagreed points.",
+      "İki sonucu karşılaştır. Yardımcı katmanla en az %90 doğruluğa ulaş.|Compare the results. Reach at least 90% with a hidden layer."
     ],
     [
-      "Bir top seç. “İleri geçiş”e bas.|Pick a ball and run a forward pass.",
-      "“Geri yayılım”a bas. Hangi bağlantılar değişti?|Run backpropagation. Which connections changed?",
-      "Aynı iki adımı tekrarla. Toplam 2 düzeltme yap.|Repeat both steps to make 2 corrections in total."
+      "Bir top seç. “Tahmin et” (İleri geçiş) adımına bas.|Pick a ball and run a forward pass (Predict).",
+      "“Hatayı düzelt” (Geri yayılım) adımına bas. Aynı topun önceki ve yeni tahminini karşılaştır.|Run backpropagation (Fix error) and compare the same ball’s previous and new guess.",
+      "“Tahmin et → Hatayı düzelt” döngüsünü iki kez tamamla.|Complete the “Predict → Fix error” loop twice."
     ],
     [
-      "Büyük ağı (8+8) seç. Eğit ve sınav yap.|Choose the large network (8+8). Train and test.",
-      "Daha küçük bir ağ seçip yeniden sına. İki sınav puanını karşılaştır.|Test a smaller network and compare the test scores.",
-      "İki ayarı dene. Test puanın en az %90 olsun.|Try two settings and reach at least 90% on the test."
+      "8+8 ağı (Dev beyin) seç. Eğit ve çalıştığı/ilk kez gördüğü puanlara bak.|Choose the 8+8 net (Huge). Train and compare studied vs unseen scores.",
+      "Aynı ayrımda küçük ağı (Sade beyin) eğitip iki sonucu karşılaştır.|Train the small net (Simple) on the same split and compare both results.",
+      "İki ağı kıyasla. İlk kez gördüklerinde en az %90 doğruluğa ulaş.|Compare both nets and reach at least 90% on unseen examples."
     ],
     [
-      "İki rengi de kullanarak en az 4 yeni top ekle.|Add at least 4 new balls using both colours.",
+      "Renk seçip sahneye tıklayarak veya X–Y girerek iki renkten toplam en az 4 yeni nokta ekle.|Pick a colour and add at least 4 new points across both colours by clicking or typing X–Y.",
       "Bir ağ seç. “90 adım eğit”e bas.|Choose a network. Train for 90 steps.",
-      "En az %85 doğruluğa ulaş. Gerekirse top ekleyip yeniden eğit.|Reach at least 85% accuracy. Add points and retrain if needed."
+      "En az %85 doğruluğa ulaş. Altındaysa çakışan noktaları incele.|Reach at least 85% accuracy. If below, inspect overlapping points."
     ],
     [
-      "Bir veri kümesi seç. “İki beyni 3B yarıştır”a bas.|Choose a dataset and race both networks.",
-      "İki ağın renkleri nasıl ayırdığını ve doğruluklarını karşılaştır.|Compare how the networks separate colours and their accuracy.",
+      "Halka veya sarmal seç. Aynı veride “İki beyni 3B yarıştır”a bas.|Choose Ring or Spiral and race both networks on the same data.",
+      "İki ağın farklı karar verdiği örneği yakından incele.|Inspect the close-up example where both networks disagreed.",
       "Yarışın altındaki soruyu sonuçlara göre doğru yanıtla.|Use the results to answer the question below the race correctly."
     ]
   ],

@@ -27,6 +27,9 @@
 .k9debrief dl{margin:0;display:grid;gap:7px}
 .k9debrief dt{font-size:.8rem;font-weight:800;color:var(--success)}
 .k9debrief dd{margin:2px 0 0;font-size:.89rem;line-height:1.42;color:var(--ink)}
+.k9srcTag{display:inline-flex;align-items:center;margin-bottom:6px;padding:2px 8px;border-radius:999px;background:var(--paper);color:var(--success);font-size:.74rem;font-weight:800;border:1px solid color-mix(in srgb,var(--success) 32%,var(--paper))}
+.k9newTrial{margin-top:8px;padding:7px 9px;border-radius:9px;background:var(--paper);border:1px dashed var(--bord);font-size:.81rem;line-height:1.38;color:var(--ink)}
+.k9newTrial b{display:block;font-size:.76rem;color:var(--ac);margin-bottom:2px}
 .k9honest{display:block;margin-top:8px;padding-top:7px;border-top:1px solid color-mix(in srgb,var(--success) 25%,var(--paper));font-size:.79rem;line-height:1.38;color:var(--muted)}
 .k9missing{margin:6px 0;padding:8px 10px;border-radius:10px;background:var(--sub);border-left:3px solid #b84d00;font-size:.85rem}
 .k9coach p{font-size:.94rem;line-height:1.46;margin:5px 0 0;color:var(--ink)}
@@ -41,7 +44,7 @@
 .k9peek button:last-child{min-width:38px;font-size:1.2rem}
 .k8stage [data-k9-focus]{outline:3px solid #b84d00!important;outline-offset:3px!important;box-shadow:0 0 0 3px #fff,0 0 0 7px #ffd76a!important;scroll-margin-block:80px;transition:outline-color .18s ease,box-shadow .18s ease}
 body[data-reduce=true] .k8stage [data-k9-focus]{transition:none!important}
-body[data-contrast=true] .k9coach :is(.k9head,.k9bubble,.k9offer,.k9steps li.isNow){color:var(--ink);background:var(--paper);border:2px solid currentColor}
+body[data-contrast=true] .k9coach :is(.k9head,.k9bubble,.k9offer,.k9steps li.isNow,.k9srcTag,.k9newTrial){color:var(--ink);background:var(--paper);border:2px solid currentColor}
 .k8rail:has(.k9think[open]){position:static}
 @media(max-width:760px){
  .k9coach{margin:8px 0 4px}

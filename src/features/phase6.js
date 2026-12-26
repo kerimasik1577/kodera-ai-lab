@@ -101,12 +101,30 @@ function K6Map(p){
   const add=(cb,n,limit)=>row(...['X','Y','Z'].slice(0,n).map((v,i)=>h('label',null,v+' '+xy[i],
     h('input',{type:'range',min:-limit,max:limit,step:.1,value:xy[i],onChange:e=>move(xy.map((z,j)=>i===j?+e.target.value:z))}))),
     h('button',{onClick:()=>cb(...xy.slice(0,n))},g('Nokta ekle|Add point')));
+  let svgClick=null;
   if(p.kind==='gal'||p.kind==='nn'){
-    const nn=p.kind==='nn',list=nn?(p.showTest&&p.testData||p.data):p.points;
+    const nn=p.kind==='nn';
+    const trainList=nn?(p.showTrain!==false?(p.data||[]):[]):p.points;
+    const testList=nn&&p.showTest&&p.testData?p.testData:[];
+    const list=nn?[...trainList,...testList]:trainList;
     const points=list.map(v=>[+(v.x??v.x1??0),+(nn?(v.x2??0):(v.y??0))]);
-    const maxAbs=Math.max(.1,...points.flat().map(Math.abs));
+    const maxAbs=Math.max(nn?1:.1,...points.flat().map(Math.abs));
     const scale=80/maxAbs;
     const coord=([vx,vy])=>[180+vx*scale,105-vy*scale];
+    const nnSeg=netObj=>{
+      if(!netObj||!netObj.sizes||netObj.sizes.length!==2||netObj.sizes[0]!==2||netObj.sizes[1]!==1)return null;
+      const w1=netObj.layers[0].W[0][0],w2=netObj.layers[0].W[0][1],b=netObj.layers[0].b[0];
+      if(Math.hypot(w1,w2)<1e-4)return null;
+      const hits=[];
+      const push=(x1,x2)=>{
+        if(x1<-1.001||x1>1.001||x2<-1.001||x2>1.001)return;
+        x1=Math.max(-1,Math.min(1,x1));x2=Math.max(-1,Math.min(1,x2));
+        if(!hits.some(q=>Math.hypot(q[0]-x1,q[1]-x2)<0.01))hits.push([x1,x2]);
+      };
+      if(Math.abs(w2)>1e-6){push(-1,-(b-w1)/w2);push(1,-(b+w1)/w2)}
+      if(Math.abs(w1)>1e-6){push(-(b-w2)/w1,-1);push(-(b+w2)/w1,1)}
+      return hits.length>=2?[hits[0],hits[1]]:null;
+    };
     // Soft decision-boundary heatmap grid for Neural Net 2D view
     if(nn&&p.net&&window.__KODERA_NN__?.forward){
       const cols=16,rows=10,cw=320/cols,ch=184/rows;
@@ -124,6 +142,15 @@ function K6Map(p){
     for(const gy of [55,155])line(16,gy,344,gy,'#e2ebf5',1,'3 3');
     line(16,105,344,105,'#94aecd',1.6);line(180,10,180,200,'#94aecd',1.6);
     txt(348,101,nn?'x₁':'X','#64748b',10);txt(190,18,nn?'x₂':'Y','#64748b',10);
+    // Dividing lines for linear neural nets (dashed previous line + solid current line)
+    if(nn&&p.prevNet){
+      const ps=nnSeg(p.prevNet);
+      if(ps){const [a,b]=ps.map(coord);line(a[0],a[1],b[0],b[1],'#d97706',2.6,'6 4')}
+    }
+    if(nn&&p.net){
+      const cs=nnSeg(p.net);
+      if(cs){const [a,b]=cs.map(coord);line(a[0],a[1],b[0],b[1],'#ffffff',4.2);line(a[0],a[1],b[0],b[1],'#0f172a',2.2)}
+    }
     // Galaxy anomaly radar ring around cluster centroids
     if(!nn&&p.anomalyRadius>0&&p.centroids?.length){
       p.centroids.forEach(c=>{
@@ -131,25 +158,40 @@ function K6Map(p){
         els.push(h('circle',{cx,cy,r:Math.min(95,p.anomalyRadius*scale),fill:'#0a7568',fillOpacity:.08,stroke:'#0a7568',strokeWidth:1.5,strokeDasharray:'4 3'}));
       });
     }
+    const hlSet=p.highlightIndices?(p.highlightIndices instanceof Set?p.highlightIndices:new Set(p.highlightIndices)):null;
+    const trainCount=trainList.length;
     points.forEach((pt,i)=>{
-      let [cx,cy]=coord(pt),v=list[i],id=nn?v.y:p.assignments[i],chosen=nn?i===p.sampleIdx:v.id===p.selectedWordId;
+      const isTest=nn&&i>=trainCount;
+      let [cx,cy]=coord(pt),v=list[i],id=nn?v.y:p.assignments[i],chosen=nn?(!isTest&&i===p.sampleIdx):v.id===p.selectedWordId;
       if(p.centroids?.[id]){let c=p.centroids[id];line(cx,cy,...coord([c.x,c.y]),colors[id%5]||'#94aecd',1.2,'2 2')}
-      shape(nn?(id?0:1):(id>=0?id%4:0),cx,cy,nn?(id?colors[0]:colors[1]):colors[id%5]||'#47638a',chosen?9:5.5);
-      if(nn&&p.net){
+      shape(nn?(isTest?2:(id?0:1)):(id>=0?id%4:0),cx,cy,nn?(id?colors[0]:colors[1]):colors[id%5]||'#47638a',chosen?9:5.5);
+      if(nn&&p.net&&(!isTest||p.showTestErrors)){
         const pred=window.__KODERA_NN__.forward(p.net,v.x1,v.x2).prob>=.5?1:0;
         if(pred!==Number(id))els.push(h('circle',{cx,cy,r:chosen?13:9,stroke:'#d97706',strokeWidth:2.2,fill:'none'}));
       }
+      if(nn&&!isTest&&hlSet&&hlSet.has(i))els.push(h('circle',{cx,cy,r:11.5,stroke:'#7c3aed',strokeWidth:2.3,strokeDasharray:'3 2',fill:'none'}));
       if(p.anomalyFlags?.[i])els.push(h('circle',{cx,cy,r:10,stroke:'#d97706',strokeWidth:2,strokeDasharray:'3 2',fill:'none'}));
-      if(nn||id>=0||p.anomalyFlags?.[i])txt(cx,cy-8,p.anomalyFlags?.[i]?'!':String(id),'#122e52',10);
+      if(!nn&&(id>=0||p.anomalyFlags?.[i]))txt(cx,cy-8,p.anomalyFlags?.[i]?'!':String(id),'#122e52',10);
     });
     p.centroids?.forEach((v,i)=>{
       const [cx,cy]=coord([v.x,v.y]);
       els.push(h('circle',{cx,cy,r:11,fill:'#fff',fillOpacity:.85,stroke:colors[i%5]||'#122e52',strokeWidth:2}));
       txt(cx,cy+4,'✚',colors[i%5]||'#122e52',12);
     });
-    label=(nn?g('Katmanlar|Layers')+' '+(p.net?.sizes||[]).join(' → '):g('Kümeler|Clusters')+' '+p.centroids.length)+' · '+list.length+g(' örnek| samples');
+    label=(nn?(p.prevNet?g('Kesik çizgi: önceki · Düz çizgi: yeni|Dashed: previous · Solid: current'):g('Ayırma görünümü|Boundary view')):g('Kümeler|Clusters')+' '+p.centroids.length)+' · '+list.length+g(' örnek| samples');
+    if(nn&&p.onTerrainClick){
+      svgClick=ev=>{
+        const rect=ev.currentTarget.getBoundingClientRect();
+        if(!rect.width||!rect.height)return;
+        const vx=((ev.clientX-rect.left)/rect.width)*360;
+        const vy=((ev.clientY-rect.top)/rect.height)*210;
+        const x1=Math.max(-0.95,Math.min(0.95,+((vx-180)/scale).toFixed(2)));
+        const x2=Math.max(-0.95,Math.min(0.95,+((105-vy)/scale).toFixed(2)));
+        p.onTerrainClick(x1,x2);
+      };
+    }
     if(p.onDropStar||p.onTerrainClick)actions=add(p.onDropStar||p.onTerrainClick,nn?2:3,nn?1:2);
-    if(p.onPointClick||p.onPickWord)actions=h('label',null,g('Örnek seç|Select sample'),h('select',{value:nn?p.sampleIdx:p.selectedWordId,onChange:e=>nn?p.onPointClick(+e.target.value):p.onPickWord(e.target.value)},...list.map((v,i)=>h('option',{value:nn?i:v.id},v.label?g(v.label):'#'+(i+1)))));
+    if(p.onPointClick||p.onPickWord)actions=h('label',null,g('Örnek seç|Select sample'),h('select',{value:nn?p.sampleIdx:p.selectedWordId,onChange:e=>nn?p.onPointClick(+e.target.value):p.onPickWord(e.target.value)},...trainList.map((v,i)=>h('option',{value:nn?i:v.id},v.label?g(v.label):'#'+(i+1)))));
   }else if(p.kind==='diff'){
     els.push(h('rect',{x:10,y:10,width:340,height:190,rx:12,fill:'#0f172a'}));
     const clarity=Math.round((1-(p.noiseStep||0)/20)*100);
@@ -254,7 +296,7 @@ function K6Map(p){
     txt(180,198,p.clueFound?g('✓ İpucu bulundu|✓ Clue found'):label,'#122e52',11);
   }
   return h('figure',{className:'k6map'},h('figcaption',null,'2D · '+label),
-   h('svg',{viewBox:'0 0 360 210',role:'img','aria-label':label},...els),actions,
+   h('svg',{viewBox:'0 0 360 210',role:'img','aria-label':label,onClick:svgClick||void 0,style:svgClick?{cursor:'crosshair'}:void 0},...els),actions,
    p.storyText&&h('small',null,k7MapStory(p)),p.badgeText&&h('small',null,p.badgeText));
 }
 let k6Pack;

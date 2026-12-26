@@ -481,21 +481,21 @@
   var NN_MISSIONS = [
     [
       "İlk nöron|First neuron",
-      "Tek nöronun ağırlıklarını (w₁, w₂) ve eşiğini (b) ayarla ya da eğiterek 3B karar yüzeyini bük ve en az %90 doğruluğa ulaş.|Tune a single neuron’s weights (w₁, w₂) and bias (b) or train it to tilt the 3D decision surface to 90%+ accuracy.",
-      "Bir nöronun ağırlıklarını değiştirmek 3B karar yüzeyini nasıl etkiliyor?|How does changing a neuron’s weights affect the 3D decision surface?",
-      "Kaydırıcıları oyna ya da '+30 adım eğit' düğmesine bas; 3B sinapsların kalınlaşıp renk değiştirmesini izle.|Move the sliders or click '+30 epochs' and watch the 3D synapses thicken and shift colour."
+      "Önce ayırma çizgisini elle dene, sonra 'Robotu 30 adım eğit' ile modelin hatalarına bakarak çizgiyi nasıl değiştirdiğini gör ve en az %90 doğruluğa ulaş.|Try the dividing line first, then click 'Train robot 30 steps' to see how the model shifts its line from mistakes and reach 90%+ accuracy.",
+      "Model hatalarına bakarak ayırma çizgisini nasıl değiştiriyor?|How does the model shift its dividing line by looking at its mistakes?",
+      "Önce çizgi tuşlarını dene, sonra 'Robotu 30 adım eğit'e basıp önceki çizgiyi kesik çizgi olarak karşılaştır.|Try the line buttons first, then click 'Train robot 30 steps' to compare against the previous dashed line."
     ],
     [
       "Gizli katman|Hidden layer",
-      "Çapraz XOR deseninde önce 0 gizli katmanlı ağı dene, sonra gizli katman ekleyip 3B karar yüzeyini bükerek %95+ doğruluğa ulaş.|Try 0 hidden layers on Cross XOR first, then add a hidden layer to bend the 3D surface past 95% accuracy.",
-      "Tek bir düzlem neden çapraz XOR noktalarını ayıramadı?|Why could a single flat plane not separate the Cross XOR points?",
-      "Önce tahminini seç, '0 gizli katmanla dene'ye basıp neden %50'de kaldığını gör; sonra 'Gizli katman ekle (6 nöron)' ile eğit.|Pick your prediction, run 'Try 0 hidden layers' to see it stall at 50%, then add 6 hidden neurons and train."
+      "Aynı veri üzerinde önce tek çizgiyi (0 gizli katman), sonra yardımcı katmanlı ağı eğitip %90+ doğruluğa ulaş.|Train the single line (0 hidden layers) first, then the helper-layer network on the same data to reach 90%+ accuracy.",
+      "Tek çizgi nerede yetmedi?|Where did one straight line fall short?",
+      "Önce tahminini seç, tek çizgiyi eğit; sonra yardımcı katmanlı ağı eğitip farklı karar verilen mor halkalı noktaları incele.|Pick your prediction, train the single line, then train the helper-layer net and inspect the purple-ringed disagreed points."
     ],
     [
       "Geri yayılım|Backprop",
-      "Bir veri noktası seçip önce 'İleri geçiş' ile tahmini gör, sonra 'Geri yayılım' ile 3B hata dalgasının ağırlıkları nasıl düzelttiğini izle.|Pick a sample point, run 'Forward pass' to see its prediction, then trigger 'Backprop' to watch the 3D error wave update weights.",
-      "Geri yayılım sırasında hangi sinaps bağlantıları daha çok güncellenir?|Which synapse weights change the most during backpropagation?",
-      "En az 2 kez 'İleri geçiş → Geri yayılım' adımını uygula ve öğrenme hızı (η) deneyini çalıştır.|Run 'Forward → Backprop' at least twice and test the learning rate (η) comparison."
+      "Aynı top için 'Tahmin et → Hatayı düzelt' döngüsünü iki kez çalıştır; gerçek renk, önceki ve yeni tahmini yan yana karşılaştır.|Run the 'Predict → Fix error' cycle twice on the same ball and compare true colour, previous guess and new guess side by side.",
+      "Düzeltme adımının büyüklüğü tahmini nasıl etkiler?|How does the correction step size affect the prediction?",
+      "En az 2 kez 'Tahmin et → Hatayı düzelt' döngüsünü uygula; istersen büyük adımla kötüleşmeyi de gözlemle.|Run 'Predict → Fix error' at least twice; you can also try a large step to see if it worsens."
     ],
     [
       "Aşırı öğrenme|Overfitting",

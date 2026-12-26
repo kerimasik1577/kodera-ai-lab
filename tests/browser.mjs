@@ -373,7 +373,7 @@ try {
     await p.locator('.k9coach .k9buttons button', {hasText: 'Yerini göster'}).click();
     assert.ok((await p.evaluate(() => document.activeElement?.textContent?.trim() || '')).includes('Yıldızları bağla'), 'Galaxy M0 reset restores first target');
 
-    // 2c. RL M0 0/20/40+ transitions + dynamic Show me
+    // 2c. RL M0 0/20/40/60 transitions + past-tense completed step text + dynamic Show me
     await p.goto('http://localhost/index.html#rl/arena');
     await p.locator('.page-rl .k9coach').waitFor();
     assert.ok((await p.locator('.k9coach').innerText()).includes('iki kez bas'), 'RL M0 starts at 0/40');
@@ -382,7 +382,14 @@ try {
     await p.locator('.k9coach .k9buttons button', {hasText: 'Yerini göster'}).click();
     assert.ok((await p.evaluate(() => document.activeElement?.textContent?.trim() || '')).includes('+20 tur eğit'));
     await p.locator('.k8stage button', {hasText: '+20 tur eğit'}).click();
-    assert.ok((await p.locator('.k9coach').innerText()).includes('Öğrenilen yolu oynat'), 'RL M0 transitions to 40+/40');
+    const rl40Txt = await p.locator('.k9coach').innerText();
+    assert.ok(rl40Txt.includes('Robotu 40 tur eğittin.') && !rl40Txt.includes('0 tur kaldı'), `RL M0 40/40 completed step text: ${rl40Txt}`);
+    assert.ok(rl40Txt.includes('Öğrenilen yolu oynat'), 'RL M0 transitions to 40/40 active next step');
+    await p.locator('.k9coach .k9buttons button', {hasText: 'Yerini göster'}).click();
+    assert.ok((await p.evaluate(() => document.activeElement?.textContent?.trim() || '')).includes('Öğrenilen yolu oynat'));
+    await p.locator('.k8stage button', {hasText: '+20 tur eğit'}).click();
+    const rl60Txt = await p.locator('.k9coach').innerText();
+    assert.ok(rl60Txt.includes('Robotu 60 tur eğittin.') && !rl60Txt.includes('0 tur kaldı'), `RL M0 60 rounds completed step text: ${rl60Txt}`);
     await p.locator('.k9coach .k9buttons button', {hasText: 'Yerini göster'}).click();
     assert.ok((await p.evaluate(() => document.activeElement?.textContent?.trim() || '')).includes('Öğrenilen yolu oynat'));
 
@@ -523,6 +530,65 @@ try {
     await p.locator('.page-rl .k8head > small').waitFor();
     assert.equal((await p.locator('.k8head > small').innerText()).trim(), '50 XP');
     await p.locator('.k8stage button[aria-label="Sıfırla"]').click();
+    assert.equal((await p.locator('.k8head > small').innerText()).trim(), '50 XP');
+
+    // 6b. Brain M0 completion -> reload -> revisit -> new experiment -> profile isolation -> legacy save (no duplicate XP)
+    await loadState(fresh, '/index.html#brain/studio');
+    await p.locator('.page-brain .k9coach').waitFor();
+    await p.locator('.k8stage button', {hasText: 'Robotu 30 adım eğit'}).click();
+    await p.locator('.page-brain .k9debrief').waitFor({timeout: 5000});
+    const brWinTxt = await p.locator('.page-brain .k9debrief').innerText();
+    assert.ok(brWinTxt.includes('30 kez') && brWinTxt.includes('12 → 32') && brWinTxt.includes('%100'), `Brain M0 initial win debrief: ${brWinTxt}`);
+    assert.equal((await p.locator('.k8head > small').innerText()).trim(), '50 XP');
+
+    // Reload -> must display saved 100% (12 -> 32), NEVER initial 38% (12/32)
+    await p.reload();
+    await p.locator('.page-brain .k9debrief').waitFor({timeout: 5000});
+    const brReloadTxt = await p.locator('.page-brain .k9debrief').innerText();
+    assert.equal(await p.locator('.page-brain .k9debrief').getAttribute('data-source'), 'saved');
+    assert.ok(brReloadTxt.includes('30 kez') && brReloadTxt.includes('12 → 32') && brReloadTxt.includes('%100'), `Brain M0 reload debrief: ${brReloadTxt}`);
+    assert.ok(!brReloadTxt.includes('%38'), `Brain M0 reload leaked initial 38%: ${brReloadTxt}`);
+    assert.equal(await p.locator('.page-brain .k9newTrial').count(), 0, 'Untouched reload has no new-experiment callout');
+
+    // Navigate away and revisit -> saved result still preserved
+    await p.goto('http://localhost/index.html#rl/arena');
+    await p.locator('.page-rl .k9coach').waitFor();
+    await p.goto('http://localhost/index.html#brain/studio');
+    await p.locator('.page-brain .k9debrief').waitFor({timeout: 5000});
+    const brRevisitTxt = await p.locator('.page-brain .k9debrief').innerText();
+    assert.ok(brRevisitTxt.includes('12 → 32') && brRevisitTxt.includes('%100') && !brRevisitTxt.includes('%38'), `Brain M0 revisit debrief: ${brRevisitTxt}`);
+
+    // New experiment after completion (+10 steps) -> distinguishes saved result from new trial, keeps saved result & 50 XP
+    await p.locator('.k8stage button', {hasText: '+10 adım'}).click();
+    await p.locator('.page-brain .k9newTrial').waitFor({timeout: 5000});
+    const brNewTxt = await p.locator('.page-brain .k9newTrial').innerText();
+    assert.ok(brNewTxt.includes('10 adım') && brNewTxt.includes('Yeni deneme'), `Brain M0 new trial callout: ${brNewTxt}`);
+    assert.ok((await p.locator('.page-brain .k9debrief dl').innerText()).includes('%100'), 'Saved result stays primary during new trial');
+    // Re-complete via +30 steps -> XP stays 50, reload still shows original 30-step saved result
+    await p.locator('.k8stage button', {hasText: 'Robotu 30 adım eğit'}).click();
+    assert.equal((await p.locator('.k8head > small').innerText()).trim(), '50 XP');
+    await p.reload();
+    await p.locator('.page-brain .k9debrief').waitFor({timeout: 5000});
+    assert.ok((await p.locator('.page-brain .k9debrief dl').innerText()).includes('30 kez'), 'Reload preserves original saved completion');
+    assert.equal((await p.locator('.k8head > small').innerText()).trim(), '50 XP');
+
+    // Profile isolation: second profile Mert must not see Ada's completion or saved summary
+    const twoProfiles = await p.evaluate(() => JSON.parse(localStorage.getItem('kodera-studio-3')));
+    twoProfiles.users.Mert = structuredClone(fresh.users.Ada);
+    twoProfiles.who = 'Mert';
+    await loadState(twoProfiles, '/index.html#brain/studio');
+    await p.locator('.page-brain .k9coach').waitFor();
+    assert.equal(await p.locator('.page-brain .k9debrief').count(), 0, 'Profile Mert does not inherit Ada completion');
+    assert.equal((await p.locator('.k8head > small').innerText()).trim(), '0 XP');
+
+    // Legacy completion without missionResults -> neutral completion message, zero fake 38% / 12/32
+    const legacyBrain = structuredClone(fresh);
+    legacyBrain.users.Ada.labs[5] = {marks: {0: 1700000000000}, epochs: 120, bestAcc: 100};
+    await loadState(legacyBrain, '/index.html#brain/studio');
+    await p.locator('.page-brain .k9debrief').waitFor({timeout: 5000});
+    assert.equal(await p.locator('.page-brain .k9debrief').getAttribute('data-source'), 'legacy');
+    const legacyTxt = await p.locator('.page-brain .k9debrief').innerText();
+    assert.ok(!/%38|12\/32|120/.test(legacyTxt), `Legacy Brain M0 showed fake/initial metrics: ${legacyTxt}`);
     assert.equal((await p.locator('.k8head > small').innerText()).trim(), '50 XP');
 
     // 7. Teacher report still preserves outcome codes (L0-O1)

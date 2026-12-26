@@ -129,7 +129,7 @@
     r=k9ResolveGuide('galaxy',0,gs,false,{phase:'start',round:0,assignedCount:0});
     assert.equal(r.current.query,'Yıldızları bağla|Assign stars');
   }
-  // 2. RL M0 0/20/40+ and failed-route instruction transitions
+  // 2. RL M0 0/20/40/60+ and failed-route instruction transitions (TR & EN)
   {
     const rs=vu('7A').labs[4];
     let r=k9ResolveGuide('rl',0,rs,false,{episodes:0,playing:false,greedyStatus:''});
@@ -139,11 +139,53 @@
     assert.ok(G(r.current.text).includes('20 tur kaldı'));
     assert.equal(r.current.query,'+20');
     r=k9ResolveGuide('rl',0,rs,false,{episodes:40,playing:false,greedyStatus:''});
+    assert.equal(r.activeIndex,1);
+    assert.equal(r.steps[0].done,true);
+    assert.equal(G(r.steps[0].text,0),'Robotu 40 tur eğittin.');
+    assert.equal(G(r.steps[0].text,1),'You trained the robot for 40 episodes.');
+    assert.ok(!G(r.steps[0].text,0).includes('0 tur kaldı')&&!G(r.steps[0].text,1).includes('0 episodes left'));
     assert.ok(G(r.current.text).includes('Öğrenilen yolu oynat'));
     assert.equal(r.current.query,'Öğrenilen yolu oynat|Play learned path');
     r=k9ResolveGuide('rl',0,rs,false,{episodes:40,playing:false,greedyStatus:'miss'});
+    assert.equal(G(r.steps[0].text,0),'Robotu 40 tur eğittin.');
     assert.ok(G(r.current.text).includes('biraz daha eğit'));
     assert.equal(r.current.query,'+20');
+    r=k9ResolveGuide('rl',0,rs,false,{episodes:60,playing:false,greedyStatus:''});
+    assert.equal(r.activeIndex,1);
+    assert.equal(G(r.steps[0].text,0),'Robotu 60 tur eğittin.');
+    assert.equal(G(r.steps[0].text,1),'You trained the robot for 60 episodes.');
+    assert.equal(r.current.query,'Öğrenilen yolu oynat|Play learned path');
+  }
+  // 2b. Equivalent completed steps across shared guide never display zero-remaining or imperative counts
+  {
+    const checks=[
+      ['training',1,s=>{s.pack=1;s.runs=[{id:1,pack:1,source:0,data:wm(1,32),test:{acc:0.7}}];s.data=wm(0,32);s.audit=true;s.stage=0},null,2],
+      ['training',3,s=>{s.data=[...wm(0,32),[400,0,1],[401,1,1],[402,2,1],[403,3,1]];s.stage=1},null,0],
+      ['city',3,s=>{s.distance=198;s.panel=0},null,0],
+      ['social',2,s=>{s.bubbleData={step:6,n:[2,5]}},null,0],
+      ['social',3,s=>{s.tests=2;s.lastTest=4},null,1],
+      ['rl',1,null,{gap:35,guess:-1,ran:false},0],
+      ['rl',3,null,{walls:4,hazards:2,brush:1,ran:false,goal:false},0],
+      ['rl',3,null,{walls:4,hazards:2,brush:2,ran:false,goal:false},1],
+      ['brain',2,null,{stage:'forward',bpCount:1},0],
+      ['brain',4,null,{addedCount:5,hasCyan:true,hasCoral:true},0],
+      ['galaxy',1,null,{triedCount:3,nextK:5},0],
+      ['galaxy',4,null,{added:6},0],
+      ['sound',0,null,{playedCount:3,nextInst:''},0],
+      ['sound',1,null,{trainedCount:3,missingLabel:'',tested:false,testAcc:null},0],
+      ['sound',3,null,{noteCount:6,distinctCount:3,canCompose:true},0],
+      ['diff',3,null,{triedCount:3,reverified:false,nextLabel:'',revisitLabel:'Tohum #101|Seed #101'},0],
+      ['swarm',4,null,{triedCount:3,nextLabel:''},0]
+    ];
+    for(const [slug,m,mut,lv,doneIdx] of checks){
+      const st=vu('7A').labs[ff.indexOf(slug)];
+      if(mut)mut(st);
+      const r=k9ResolveGuide(slug,m,st,false,lv);
+      assert.ok(r.steps[doneIdx].done,slug+':'+m+' step '+doneIdx+' should be done');
+      const tr=G(r.steps[doneIdx].text,0), en=G(r.steps[doneIdx].text,1);
+      assert.ok(!/0\s+\S+\s+kaldı|0 hatalı|daha\s+(ekle|dene|çal|yerleştir|etiketle)|daha kaldı/i.test(tr),slug+':'+m+' TR completed step leaked imperative: '+tr);
+      assert.ok(!/0\s+\S+\s+left|Fix 0|more\s+(wall|sphere|point|K|star|instrument|note|seed|fleet|material)/i.test(en),slug+':'+m+' EN completed step leaked imperative: '+en);
+    }
   }
   // 3. Training M0 selected-package transitions (Dengeli -> Modeli eğit -> Eğitimi başlat -> Test bandı -> remaining unique objects)
   {
@@ -226,6 +268,91 @@
     const emptyTrain=vu('7A').labs[0];
     const honest=k9LiveDebrief('training',0,emptyTrain,k9Cards.training[0],0);
     assert.ok(!/%/.test(honest.changed));
+  }
+  // 7b. Completed mission summary persistence, reload/revisit, new experiment, profile isolation, legacy saves & XP invariance
+  {
+    // Profile Ada completes Brain M0 (30 steps, 12 -> 32, 100%)
+    const ada=vu('7A'), mert=vu('7A');
+    const adaBrain=ada.labs[5], mertBrain=mert.labs[5];
+    const initLive={epochs:0,sessionSteps:0,acc:38,correct:12,total:32,initCorrect:12,touched:false};
+    const winLive={epochs:30,sessionSteps:30,acc:100,correct:32,total:32,initCorrect:12,touched:true};
+    k9PublishLive('brain',0,initLive);
+    const earned1=Academy.applyUpdate(adaBrain,5,{epochs:30,bestAcc:100,firstDone:true},'nnTrain',0,false,1000);
+    assert.deepEqual(Array.from(earned1),[0]);
+    k9AfterUpdate(adaBrain,5,{epochs:30,bestAcc:100,firstDone:true},'nnTrain',0,earned1,false);
+    // Before post-commit live arrives, initial 38% state must NOT be saved!
+    assert.equal(adaBrain.missionResults?.[0],undefined,'Initial 38% state must never be saved');
+    // Post-commit layoutEffect publishes winning 100% (32/32) live state
+    k9PublishLive('brain',0,winLive);
+    assert.ok(adaBrain.missionResults?.[0],'Snapshot persisted on completion');
+    assert.equal(adaBrain.missionResults[0].acc,100);
+    assert.equal(adaBrain.missionResults[0].correct,32);
+    assert.equal(adaBrain.missionResults[0].initCorrect,12);
+    assert.equal(adaBrain.missionResults[0].steps,30);
+    assert.equal(Academy.xp(adaBrain),50);
+
+    // Simulate reload/revisit: clone persisted JSON and mount fresh initial 38% (12/32) live state
+    const reloaded=JSON.parse(JSON.stringify(adaBrain));
+    k9PublishLive('brain',0,null);
+    k9PublishLive('brain',0,initLive);
+    assert.equal(reloaded.missionResults[0].acc,100,'Initial live mount never overwrites saved snapshot');
+    const afterReload=k9LiveDebrief('brain',0,reloaded,k9Cards.brain[0],5,initLive);
+    assert.equal(afterReload.source,'saved');
+    assert.ok(afterReload.did.includes('30')&&afterReload.changed.includes('12 → 32')&&afterReload.changed.includes('%100'));
+    assert.ok(!afterReload.changed.includes('%38'),'Must not show initial 38% after reload');
+    assert.equal(afterReload.newTrial,'','Untouched initial mount must not show new-experiment box');
+    // English translation uses saved numeric snapshot cleanly
+    U.settings.lang=1;
+    const afterReloadEn=k9LiveDebrief('brain',0,reloaded,k9Cards.brain[0],5,initLive);
+    assert.ok(afterReloadEn.did.includes('30')&&afterReloadEn.changed.includes('12/32 to 32/32')&&afterReloadEn.changed.includes('100%'));
+    U.settings.lang=0;
+
+    // New exploratory experiment after completion (+10 steps -> 22/32, 69%)
+    const partialLive={epochs:10,sessionSteps:10,acc:69,correct:22,total:32,initCorrect:12,touched:true};
+    k9PublishLive('brain',0,partialLive);
+    const duringNew=k9LiveDebrief('brain',0,reloaded,k9Cards.brain[0],5,partialLive);
+    assert.equal(duringNew.source,'saved');
+    assert.ok(duringNew.changed.includes('%100')&&duringNew.changed.includes('12 → 32'),'Saved result stays primary');
+    assert.ok(duringNew.newTrial.includes('10 adım')&&duringNew.newTrial.includes('22/32')&&duringNew.newTrial.includes('%69'),'New experiment is clearly distinguished');
+    assert.equal(reloaded.missionResults[0].acc,100,'Partial trial never overwrites saved result');
+
+    // New passing experiment after completion: no duplicate XP and saved snapshot preserved
+    const winLive2={epochs:40,sessionSteps:40,acc:100,correct:32,total:32,initCorrect:12,touched:true};
+    const earned2=Academy.applyUpdate(reloaded,5,{epochs:70,bestAcc:100,firstDone:true},'nnTrain',0,false,2000);
+    assert.equal(earned2.length,0,'No duplicate XP on repeat completion');
+    k9AfterUpdate(reloaded,5,{epochs:70,bestAcc:100,firstDone:true},'nnTrain',0,earned2,false);
+    k9PublishLive('brain',0,winLive2);
+    assert.equal(Academy.xp(reloaded),50);
+    assert.equal(reloaded.missionResults[0].steps,30,'Original saved snapshot remains preserved');
+
+    // Profile isolation: Mert has no completion and can complete independently via manual sliders
+    assert.equal(Academy.done(mertBrain,0),false);
+    assert.equal(mertBrain.missionResults,undefined);
+    const mertManual={epochs:0,sessionSteps:0,acc:94,correct:30,total:32,initCorrect:12,touched:true};
+    const mertEarned=Academy.applyUpdate(mertBrain,5,{firstDone:true,bestAcc:94},'nnFirst',0,false,3000);
+    k9AfterUpdate(mertBrain,5,{firstDone:true,bestAcc:94},'nnFirst',0,mertEarned,false);
+    k9PublishLive('brain',0,mertManual);
+    assert.equal(mertBrain.missionResults[0].acc,94);
+    assert.equal(mertBrain.missionResults[0].steps,0);
+    assert.equal(reloaded.missionResults[0].acc,100);
+    assert.equal(reloaded.missionResults[0].steps,30);
+
+    // Legacy completion without saved metrics: neutral message, zero fake/initial values
+    const legacyBrain=vu('7A').labs[5];
+    legacyBrain.marks[0]=1700000000000;
+    legacyBrain.epochs=290;
+    legacyBrain.bestAcc=100;
+    k9PublishLive('brain',0,initLive);
+    const legDebrief=k9LiveDebrief('brain',0,legacyBrain,k9Cards.brain[0],5,initLive);
+    assert.equal(legDebrief.source,'legacy');
+    assert.ok(!/%|38|12\/32|290/.test(legDebrief.did+' '+legDebrief.changed+' '+legDebrief.why),'Legacy completion must not show fake or initial values: '+legDebrief.did+' / '+legDebrief.changed);
+    assert.equal(legDebrief.newTrial,'');
+    // Partial experiment on legacy completion shows live newTrial without overwriting legacy completion
+    const legNew=k9LiveDebrief('brain',0,legacyBrain,k9Cards.brain[0],5,partialLive);
+    assert.equal(legNew.source,'legacy');
+    assert.ok(legNew.newTrial.includes('22/32'));
+    assert.equal(legacyBrain.missionResults,undefined);
+    k9PublishLive('brain',0,null);
   }
   // 8. Parameterized automated intermediate guide-target checks across ALL 72 missions (TR & EN)
   {

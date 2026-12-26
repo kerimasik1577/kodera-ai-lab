@@ -40,6 +40,7 @@ export function wireAcademy(app, {source,labs}) {
   section('gf=(e,t)=>!!e?.marks?.[t]',',J=[`Plastik', 'gf=Academy.done,_f=Academy.count,vf=Academy.xp');
   section('if(e&&e.marks){let pm=b.marks', 'w()}},redraw:w',
     'const earned=Academy.applyUpdate(b,_,e,t,n,!!k6Projection);'+
+    'if(typeof k9AfterUpdate==="function")k9AfterUpdate(b,_,e,t,n,earned,!!k6Projection);'+
     'if(t)ud(b,t,r);for(const task of earned){ud(b,"mission",String(task));_d(2);'+
     'T(G(hf[_][task][0])+"  +"+Academy.points(task)+" XP",task)}');
   return app;

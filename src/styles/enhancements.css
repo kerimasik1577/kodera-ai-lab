@@ -919,6 +919,305 @@
   color: #fb7185;
 }
 
+.nnDashSwatch {
+  display: inline-block;
+  width: 18px;
+  height: 0;
+  border-top: 2.5px dashed #d97706;
+}
+
+.nnDiffSwatch {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  border: 2.2px solid #7c3aed;
+}
+
+.nnSubLabel {
+  color: var(--muted);
+  font-size: .78rem;
+  font-weight: 650;
+}
+
+.nnSubHeading {
+  margin: 4px 0 0;
+  font-size: .86rem;
+}
+
+.nnLinePad {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.nnLinePad button {
+  justify-content: center;
+  min-height: 38px;
+  font-size: .84rem;
+}
+
+.nnHowDetails {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--sub);
+  padding: 8px 12px;
+}
+
+.nnHowDetails > summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: .86rem;
+  color: var(--ac);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nnHowDetails > summary::after {
+  content: "+";
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.nnHowDetails[open] > summary::after {
+  content: "−";
+}
+
+.nnHowBody {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.nnLossExplain {
+  margin: 6px 0 0;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: var(--pale);
+  color: var(--ink);
+  font-size: .79rem;
+  font-weight: 600;
+  line-height: 1.38;
+}
+
+.nnDiffCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: var(--sub);
+  border: 1px solid var(--line);
+}
+
+.nnDiffSample {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: var(--card, var(--bg));
+  border: 1px solid var(--line);
+  font-size: .8rem;
+  font-weight: 650;
+}
+
+.nnCompare3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 560px) {
+  .nnCompare3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.nnCycleGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 520px) {
+  .nnCycleGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.nnCycleCard {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--sub);
+  border: 1px solid var(--line);
+  font-size: .79rem;
+}
+
+.nnCycleCard.isDone {
+  border-color: rgba(16, 185, 129, .55);
+  background: rgba(16, 185, 129, .09);
+}
+
+.nnCycleCard.isWarn {
+  border-color: rgba(245, 158, 11, .65);
+  background: rgba(245, 158, 11, .11);
+}
+
+.nnViewSplit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.nnViewSplit button {
+  flex: 1 1 auto;
+  font-size: .8rem;
+  min-height: 36px;
+}
+
+.nnOverfitTable {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--sub);
+  border: 1px solid var(--line);
+}
+
+.nnCompareRows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nnCompareHead,
+.nnCompareRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  font-size: .8rem;
+  padding: 5px 8px;
+  border-radius: 8px;
+}
+
+.nnCompareHead {
+  color: var(--muted);
+  font-weight: 700;
+  font-size: .74rem;
+}
+
+.nnCompareRow {
+  background: var(--card, var(--bg));
+  border: 1px solid var(--line);
+}
+
+.isGoodTxt {
+  color: #059669;
+  font-weight: 750;
+}
+
+.dark .isGoodTxt {
+  color: #34d399;
+}
+
+.isWarnTxt {
+  color: #d97706;
+  font-weight: 750;
+}
+
+.dark .isWarnTxt {
+  color: #fbbf24;
+}
+
+.nnCoordBar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--sub);
+  border: 1px solid var(--line);
+}
+
+.nnCoordBar small {
+  font-weight: 700;
+  color: var(--muted);
+  font-size: .76rem;
+}
+
+.nnCoordInputs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.nnCoordInputs label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: .82rem;
+  font-weight: 700;
+}
+
+.nnCoordInputs input[type="number"] {
+  width: 74px;
+  min-height: 34px;
+  padding: 4px 7px;
+  border-radius: 8px;
+  border: 1px solid var(--bord, var(--line));
+  background: var(--bg);
+  color: var(--ink);
+  font-size: .84rem;
+}
+
+.nnSpotlightGrid {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+
+@media (max-width: 640px) {
+  .nnSpotlightGrid {
+    grid-template-columns: 1fr;
+  }
+  .nnZoomSvg {
+    max-width: 132px;
+  }
+}
+
+.nnZoomSvg {
+  width: 120px;
+  height: 120px;
+  display: block;
+}
+
+.nnBridgeCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-color: color-mix(in srgb, var(--ac) 35%, var(--line));
+  background: var(--pale);
+}
+
+.nnBridgeCard p {
+  margin: 0;
+  font-size: .87rem;
+  line-height: 1.42;
+}
+
 .nnFallback {
   padding: 24px 16px;
   border-radius: 16px;

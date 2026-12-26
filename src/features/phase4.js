@@ -270,7 +270,9 @@ function KoderaPractice({lab,onClose}){
   }
   if(lab==='brain'){
     const l=m.last;
-    controls=div('stack',range('Başlangıç ağırlığı|Initial weight','weight',-2,2,1,'',{epochs:0}),
+    controls=div('stack',
+      p('Renk kararında noktaların konumu nasıl Mavi veya Mercan tahminini belirliyorsa, sulama kararında da toprağın kuruluğu ve etiket bilgisi aynı mantıkla sula/sulama olasılığını belirler.|Just as point positions drive the Cyan or Coral colour decision in the lab, soil dryness and sticker signals drive the water/skip probability here using the same rule.'),
+      range('Başlangıç ağırlığı|Initial weight','weight',-2,2,1,'',{epochs:0}),
       pick('Nöronun girdileri|Neuron inputs','sticker',['Kuruluk|Dryness','Kuruluk + etiket|Dryness + sticker'],{epochs:0}),
       row(btn('1 adım eğit|Train 1 step',()=>edit({epochs:d.epochs+1}),undefined,d.epochs>=30),
         btn('5 adım eğit|Train 5 steps',()=>edit({epochs:Math.min(30,d.epochs+5)}),undefined,d.epochs>=30)),
