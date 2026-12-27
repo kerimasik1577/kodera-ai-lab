@@ -326,11 +326,35 @@
     const gRep=k9ResolveGuide('social',0,repState,false,{likedNow:false,savedNow:false});
     assert.equal(gRep.current.query,'=Geç|=Skip');
   }
-  // 3. Training M0 selected-package transitions (Dengeli -> Modeli eğit -> Eğitimi başlat -> Test bandı -> remaining unique objects)
+  // 3. Training M0 unscored intro + real-experiment transitions (intro loading/loaded/wrong/right -> skip/continue -> desk -> train -> belt -> unique objects)
   {
     const ts=vu('7A').labs[0];
-    let r=k9ResolveGuide('training',0,ts,false);
-    assert.equal(r.current.query,'Modeli eğit|Train model','Dengeli already selected skips to Modeli eğit');
+    let r=k9ResolveGuide('training',0,ts,false,{ready:false,introOpen:true,introAnswer:null,introCorrect:false,introReplay:false});
+    assert.equal(r.current.id,'intro');
+    assert.equal(r.current.query,'','Loading cards must never target an invisible control');
+    assert.equal(r.current.running,true);
+    assert.ok(!r.progress.includes('2/5'));
+    r=k9ResolveGuide('training',0,ts,false,{ready:true,introOpen:true,introAnswer:null,introCorrect:false,introReplay:false});
+    assert.equal(r.current.id,'intro');
+    assert.equal(r.current.query,'@[data-k9-group="tr-intro"]');
+    assert.equal(G(r.current.text,0),'Plastik ve metal örneklerine bak. Yeni şişeyi hangi kutuya koyarsın?');
+    r=k9ResolveGuide('training',0,ts,false,{ready:true,introOpen:true,introAnswer:1,introCorrect:false,introReplay:false});
+    assert.equal(r.current.id,'intro');
+    assert.equal(r.current.query,'@[data-k9-group="tr-intro"]');
+    assert.ok(G(r.current.text,0).includes('Tekrar dene'));
+    r=k9ResolveGuide('training',0,ts,false,{ready:true,introOpen:true,introAnswer:0,introCorrect:true,introReplay:false});
+    assert.equal(r.current.id,'intro-next');
+    assert.equal(r.current.query,'@[data-tr="desk"]');
+    ts.introDone=true;
+    r=k9ResolveGuide('training',0,ts,false);
+    assert.equal(r.activeIndex,0,'Real experiment starts at step 1, not 2/5');
+    assert.equal(r.current.query,'Modeli eğit|Train model');
+    assert.equal(G(r.current.text,0),'Dört malzemenin örneklerine bak. Hazır olduğunda Modeli eğit’i aç.');
+    ts.pack=1;
+    r=k9ResolveGuide('training',0,ts,false);
+    assert.equal(r.current.id,'pack');
+    assert.equal(r.current.query,'Dengeli|Balanced');
+    ts.pack=0;
     ts.stage=1;
     r=k9ResolveGuide('training',0,ts,false);
     assert.equal(r.current.query,'Eğitimi başlat|Start training');
@@ -339,10 +363,11 @@
     r=k9ResolveGuide('training',0,ts,false);
     assert.equal(r.current.query,'Test bandı|Test belt');
     ts.stage=2;
-    ts.tests=[{v:1,i:0}];
+    ts.tests=[{v:1,i:0},{v:1,i:0},{v:1,i:0},{v:2,i:1},{v:2,i:2}];
     r=k9ResolveGuide('training',0,ts,false);
     assert.ok(G(r.current.text).includes('2 farklı nesne')&&G(r.current.text).includes('1/3'));
     assert.equal(r.current.query,'@.beltControls button.accent');
+    assert.equal(k9ExtractSnapshot('training',0,ts),null);
     ts.tests=[{v:1,i:0},{v:1,i:1},{v:1,i:2}];
     const debrief=k9LiveDebrief('training',0,ts,k9Cards.training[0],0);
     assert.ok(debrief.changed.includes('%88'));

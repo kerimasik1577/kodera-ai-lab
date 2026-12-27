@@ -148,14 +148,47 @@ function k9ResolveGuide(slug,n,s,done,live){
       const onBalRun=!!(activeRun&&activeRun.pack===0&&ah(activeRun));
       const uniq=onBalRun?trainingCount(s?.tests||[],activeRun.id):0;
       const rem=Math.max(0,3-uniq);
-      steps=[
-        mk('pack','“Dengeli” paketini seç.|Select the “Balanced” pack.',balReady||hasBalRun,'Dengeli|Balanced',{tab:'Veri masası|Data desk',hint1:'Veri masasında dört sınıfın da eşit sayıda doğru örneği olduğuna bak.|Check that all four classes have equal correct items at the data desk.'}),
-        mk('open-train','“Modeli eğit” sekmesini aç.|Open the “Train model” tab.',hasBalRun||stage===1,'Modeli eğit|Train model',{hint1:'Dengeli paket hazır. Şimdi eğitim ekranına geçebilirsin.|Your balanced pack is ready. Move to the training tab now.'}),
-        mk('train',s?.training?'Eğitim sürüyor. Bitmesini bekle.|Training is running. Wait for it to finish.':'“Eğitimi başlat”a bas.|Press “Start training”.',hasBalRun,s?.training?'':'Eğitimi başlat|Start training',{tab:'Modeli eğit|Train model',running:!!s?.training,hint1:'Eğitim sırasında hata düşüşünü ve doğruluğun nasıl değiştiğini izle.|Watch accuracy and error change during training.'}),
-        mk('open-belt','“Test bandı” sekmesini aç.|Open the “Test belt” tab.',hasBalRun&&stage===2,'Test bandı|Test belt',{hint1:'Eğitim bitti. Modelin yeni nesnelerde nasıl çalıştığını görmek için test bandına geç.|Training finished. Open the test belt to try unseen items.'}),
-        mk('sort',!onBalRun?'Yüklü model listesinden dengeli sürümünü seç.|Choose your balanced version from Loaded model.':s?.sorting?'Nesne ayrılıyor. Tahmini izle.|Sorting object. Watch the prediction.':rem===0?'3 farklı nesneyi sınadın (3/3).|You tested 3 unique objects (3/3).':rem+' farklı nesne daha sına ('+uniq+'/3).|Test '+rem+' more unique object(s) ('+uniq+'/3).',done,!onBalRun?'@.chooseBoard select':s?.sorting?'':'@.beltControls button.accent',{tab:'Test bandı|Test belt',running:!!s?.sorting,hint1:'Modelin tahmini ile gerçek malzeme eşleşiyor mu? Her yeni nesnede sonucu karşılaştır.|Does the model’s prediction match the true material on each new object?'})
-      ];
-      if(hasBalRun)progress=uniq+'/3 '+G('nesne|items');
+      const defaultIntro=typeof trainingIntroDefaultOpen==='function'?trainingIntroDefaultOpen(s):false;
+      const introOpen=L&&typeof L.introOpen==='boolean'?L.introOpen:defaultIntro;
+      const cardsReady=L&&typeof L.ready==='boolean'?L.ready:true;
+      if(introOpen){
+        const answered=L&&L.introAnswer!=null;
+        const introCorrect=!!L?.introCorrect;
+        const introReplay=!!L?.introReplay;
+        steps=[
+          mk('intro',
+            !cardsReady
+              ?'Plastik ve metal örneklerine bak. Yeni şişeyi hangi kutuya koyarsın?|Look at the plastic and metal examples. Which bin would you put the new bottle in?'
+              :introCorrect
+                ?'Yeni şişeyi plastik kutusuna koydun.|You placed the new bottle in the plastic bin.'
+                :answered
+                  ?'Tekrar dene: plastik ve metal örneklerine bakıp yeni şişeyi doğru kutuya koy.|Try again: compare the plastic and metal examples and pick the right bin for the new bottle.'
+                  :'Plastik ve metal örneklerine bak. Yeni şişeyi hangi kutuya koyarsın?|Look at the plastic and metal examples. Which bin would you put the new bottle in?',
+            introCorrect,
+            cardsReady?'@[data-k9-group="tr-intro"]':'',
+            {running:!cardsReady,loading:!cardsReady,hint1:'Eğitim örneklerinde malzeme etiketi görünür. Yeni test şişesinin etiketi saklı; şekline ve malzemesine bak.|Training examples show their label. The new test bottle’s label is hidden; check its shape and material.'}),
+          mk('intro-next',
+            introReplay
+              ?'Hazırsan “Gösterimi kapat”a bas.|Press “Close demo” when ready.'
+              :'Hazırsan “Dört malzemeyle devam et”e bas.|Press “Continue with four materials” when ready.',
+            false,
+            cardsReady?'@[data-tr="desk"]':'',
+            {running:!cardsReady,loading:!cardsReady,hint1:'Gösterim puansızdır. Dört malzemeli gerçek çalışma ekranında 0 XP ile başlarsın.|The demo is unscored. You start the four-material workspace with 0 XP.'})
+        ];
+        progress=G('Tanıtım · Puansız|Intro · Unscored');
+      }else{
+        const packStep=!balReady&&!hasBalRun
+          ?[mk('pack','“Dengeli” paketini seç.|Select the “Balanced” pack.',false,cardsReady?'Dengeli|Balanced':'',{tab:'Veri masası|Data desk',running:!cardsReady,loading:!cardsReady,hint1:'Veri masasında dört sınıfın da eşit sayıda doğru örneği olduğuna bak.|Check that all four classes have equal correct items at the data desk.'})]
+          :[];
+        steps=[
+          ...packStep,
+          mk('open-train','Dört malzemenin örneklerine bak. Hazır olduğunda Modeli eğit’i aç.|Look at the four materials’ examples. Open Train model when ready.',hasBalRun||stage===1,cardsReady?'Modeli eğit|Train model':'',{running:!cardsReady,loading:!cardsReady,hint1:'Veri masasında dört malzemenin etiketli örneklerine bak. Hazır olduğunda Modeli eğit sekmesini aç.|Review the labelled examples of all four materials at the data desk. Open Train model when ready.'}),
+          mk('train',s?.training?'Eğitim sürüyor. Bitmesini bekle.|Training is running. Wait for it to finish.':'“Eğitimi başlat”a bas.|Press “Start training”.',hasBalRun,s?.training||!cardsReady?'':'Eğitimi başlat|Start training',{tab:'Modeli eğit|Train model',running:!!s?.training||!cardsReady,loading:!cardsReady,hint1:'Eğitim sırasında hata düşüşünü ve doğruluğun nasıl değiştiğini izle.|Watch accuracy and error change during training.'}),
+          mk('open-belt','“Test bandı” sekmesini aç.|Open the “Test belt” tab.',hasBalRun&&stage===2,cardsReady?'Test bandı|Test belt':'',{running:!cardsReady,loading:!cardsReady,hint1:'Eğitim bitti. Modelin yeni nesnelerde nasıl çalıştığını görmek için test bandına geç.|Training finished. Open the test belt to try unseen items.'}),
+          mk('sort',!onBalRun?'Yüklü model listesinden dengeli sürümünü seç.|Choose your balanced version from Loaded model.':s?.sorting?'Nesne ayrılıyor. Tahmini izle.|Sorting object. Watch the prediction.':rem===0?'3 farklı nesneyi sınadın (3/3).|You tested 3 unique objects (3/3).':rem+' farklı nesne daha sına ('+uniq+'/3).|Test '+rem+' more unique object(s) ('+uniq+'/3).',done,!cardsReady?'':!onBalRun?'@.chooseBoard select':s?.sorting?'':'@.beltControls button.accent',{tab:'Test bandı|Test belt',running:!!s?.sorting||!cardsReady,loading:!cardsReady,hint1:'Modelin tahmini ile gerçek malzeme eşleşiyor mu? Her yeni nesnede sonucu karşılaştır.|Does the model’s prediction match the true material on each new object?'})
+        ];
+        if(hasBalRun)progress=uniq+'/3 '+G('nesne|items');
+      }
     }else if(n===1){
       const noisyRun=!!trainingBaseline(s);
       const wrongLeft=s?.pack===1&&typeof eh==='function'?eh(s.data).length:0;
@@ -930,6 +963,9 @@ function k9ControlLabel(node,spec){
   return '';
 }
 function k9WhereCopy(spec,node){
+  if(spec?.loading){
+    return G('Örnek kartlar hazırlanıyor. Açıldığında ilgili alan vurgulanacak.|Sample cards are loading. The area will be highlighted once ready.');
+  }
   if(spec?.running){
     return G('Simülasyon şu an çalışıyor; tamamlandığında sıradaki araç etkinleşecek.|The simulation is currently running; the next control will unlock once it finishes.');
   }
@@ -1039,7 +1075,7 @@ function k9ExtractSnapshot(slug,n,s,L,patch){
   if(slug==='training'){
     const runs=Array.isArray(s?.runs)?s.runs:[];
     const r0=runs.find(r=>r.id===s?.selected)||runs[0];
-    if(n===0&&r0){
+    if(n===0&&r0&&r0.pack===0&&ah(r0)){
       const tested=trainingCount(s.tests||[],r0.id);
       return tested>=3?{tested,acc:r0.test.acc}:null;
     }
@@ -1836,18 +1872,33 @@ function K9Coach({n,steps,mission,show,paused,initialHint,select}){
   const activeStep=resolved.activeIndex;
   const current=resolved.current;
   const stepSpec=current
-    ?{tab:current.tab,subtab:current.subtab,query:current.query||'',altQuery:current.altQuery,running:current.running}
+    ?{tab:current.tab,subtab:current.subtab,query:current.query||'',altQuery:current.altQuery,running:current.running,loading:current.loading}
     :{query:first};
   const level=done?0:info.level,offer=idle&&!done&&!paused;
   const stage=()=>box.current?.closest('.k8work')?.querySelector('.k8stage');
 
   // Reset hint progression cleanly whenever the active step changes (progress, reset, phase shift),
-  // without wiping out a graded miss reported during the exact same user click (e.g. auto-enabling a scanner).
+  // without wiping out a graded miss reported during the exact same user click (e.g. auto-enabling a scanner)
+  // or losing an active highlight/jump request while sample cards finish loading.
   const prevStepKey=x.useRef(resolved.stepKey);
+  const prevStepId=x.useRef(done?'done':activeStep+':'+(current?.id||''));
+  const prevLoading=x.useRef(!!stepSpec.loading);
+  const pendingJump=x.useRef(false);
   x.useEffect(()=>{
+    const curStepId=done?'done':activeStep+':'+(current?.id||'');
+    const wasLoading=prevLoading.current;
+    const nowLoading=!!stepSpec.loading;
+    prevLoading.current=nowLoading;
+    const finishedLoading=wasLoading&&!nowLoading&&prevStepId.current===curStepId;
+    prevStepId.current=curStepId;
     if(prevStepKey.current!==resolved.stepKey){
       prevStepKey.current=resolved.stepKey;
       if(justChecked.current){justChecked.current=false;return}
+      if(finishedLoading){
+        if(pendingJump.current){pendingJump.current=false;request(i=>i+1)}
+        return;
+      }
+      pendingJump.current=false;
       retry.current=null;
       warn(false);
       setWhereNote('');
@@ -1902,6 +1953,7 @@ function K9Coach({n,steps,mission,show,paused,initialHint,select}){
     handled.current=jump;
     if(paused||done||folded||(!explicit&&level!==2))return;
     if(stepSpec.running&&!info.control){
+      if(explicit&&stepSpec.loading)pendingJump.current=true;
       setWhereNote(k9WhereCopy(stepSpec,null));
       warn(false);
       return;
@@ -2036,7 +2088,7 @@ function K9Coach({n,steps,mission,show,paused,initialHint,select}){
             futureSteps.map((st,i)=>h('li',{key:st.id+'-f'+i},
               h('span',{'aria-hidden':true},activeStep+2+i),
               h('span',null,say(st.text))))))),
-      !done&&!level&&initialHint&&h('p',{className:'k9starter'},say(mission[3])),
+      !done&&!level&&initialHint&&h('p',{className:'k9starter'},say(current?.hint1||mission[3])),
       !done&&!offer&&h('div',{className:'k9buttons'},
         level<3&&btn(level===0?'İpucu al|Get a hint':level===1?'Vurgula|Highlight':'Örnek gör|See example',more,'k9primary'),
         btn('Yerini göster|Show me',locate),

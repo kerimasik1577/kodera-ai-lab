@@ -317,22 +317,34 @@ try {
     }
 
     // 2. Live step progression & dynamic Show me across Training, Galaxy, RL, Diffusion, LLM, and City:
-    // 2a. Training M0: Dengeli pre-selected -> focuses 'Modeli eğit'; open 'Modeli eğit' -> focuses 'Eğitimi başlat';
-    //     finish training -> focuses 'Test bandı'; open 'Test bandı' -> shows remaining unique objects & focuses 'Nesneyi ayır'!
+    // 2a. Training M0: unscored intro shown first (never 2/5), Show me highlights examples without marking correct bin;
+    //     skip -> real experiment starts at step 0 ('Dört malzemenin örneklerine bak...') -> Modeli eğit -> Eğitimi başlat -> Test bandı -> Nesneyi ayır!
     await p.goto('http://localhost/index.html#training');
-    await p.locator('.dataRows').waitFor();
-    assert.equal(await p.locator('.k9coach').getAttribute('data-step'), '1', 'Training M0 skips already-selected Dengeli');
+    await p.locator('.trIntro').waitFor();
+    assert.equal(await p.locator('.k9coach').getAttribute('data-step'), '0', 'Training M0 starts on unscored intro');
+    const introCoachText = await p.locator('.k9coach').innerText();
+    assert.ok(introCoachText.includes('Plastik ve metal örneklerine bak. Yeni şişeyi hangi kutuya koyarsın?'), 'Intro Koda text matches');
+    assert.ok(!introCoachText.includes('2/5'), 'Intro suppresses old 2/5 message');
     await p.locator('.k9coach .k9buttons button', {hasText: 'Yerini göster'}).click();
     await p.locator('.k8stage [data-k9-focus="true"]').first().waitFor({timeout: 5000});
-    assert.ok((await p.evaluate(() => document.activeElement?.textContent?.trim() || '')).includes('Modeli eğit'), 'Training M0 focuses Modeli eğit first');
+    assert.equal(await p.evaluate(() => document.activeElement?.getAttribute('data-k9-group') || ''), 'tr-intro', 'Show me focuses intro group, not the correct bin button');
+    assert.equal(await p.locator('.trIntro button[aria-pressed="true"]').count(), 0, 'Show me never selects an answer');
+    await p.locator('[data-tr="skip"]').click();
+    await p.locator('.trIntro').waitFor({state: 'detached'});
+    assert.equal(await p.locator('.k9coach').getAttribute('data-step'), '0', 'Real experiment starts at step 0');
+    assert.ok((await p.locator('.k9coach').innerText()).includes('Dört malzemenin örneklerine bak. Hazır olduğunda Modeli eğit’i aç.'));
+    assert.ok((await p.locator('[data-tr="count"]').innerText()).includes('0/3'));
+    await p.locator('.k9coach .k9buttons button', {hasText: 'Yerini göster'}).click();
+    await p.locator('.k8stage [data-k9-focus="true"]').first().waitFor({timeout: 5000});
+    assert.ok((await p.evaluate(() => document.activeElement?.textContent?.trim() || '')).includes('Modeli eğit'), 'Training M0 focuses Modeli eğit first in real experiment');
     await p.locator('.k8stage .workflow button', {hasText: 'Modeli eğit'}).click();
     await p.locator('.trainingGrid').waitFor();
-    assert.equal(await p.locator('.k9coach').getAttribute('data-step'), '2', 'Opening Modeli eğit advances to Eğitimi başlat');
+    assert.equal(await p.locator('.k9coach').getAttribute('data-step'), '1', 'Opening Modeli eğit advances to Eğitimi başlat');
     await p.locator('.k9coach .k9buttons button', {hasText: 'Yerini göster'}).click();
     await p.locator('.k8stage [data-k9-focus="true"]').first().waitFor({timeout: 5000});
     assert.ok((await p.evaluate(() => document.activeElement?.textContent?.trim() || '')).includes('Eğitimi başlat'), 'Training tab open focuses Eğitimi başlat');
     await p.locator('.k8stage button', {hasText: 'Eğitimi başlat'}).click();
-    await p.locator('.k9coach[data-step="3"]').waitFor({timeout: 15000});
+    await p.locator('.k9coach[data-step="2"]').waitFor({timeout: 15000});
     await p.locator('.k9coach .k9buttons button', {hasText: 'Yerini göster'}).click();
     await p.locator('.k8stage [data-k9-focus="true"]').first().waitFor({timeout: 5000});
     assert.ok((await p.evaluate(() => document.activeElement?.textContent?.trim() || '')).includes('Test bandı'), 'Training complete focuses Test bandı');

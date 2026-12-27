@@ -18,10 +18,11 @@ export function wireTraining(app,read){
     once(part,'W.jsx(TrainingDetails,{fold:'+condition+',label:"'+label+'",children:'+part+'})');
   }
 
-  after('className:`recycle`,children:[','e.mission===0&&W.jsx(TrainingSteps,{state:e,model:d}),');
+  after('let{notify:r}=pd(),[i,a]=x.useState(xm.length===768),','[trIntro,setTrIntro]=x.useState({replay:false,answer:null}),');
+  after('className:`recycle`,children:[','e.mission===0&&W.jsx(TrainingSteps,{state:e,model:d,ready:i,intro:trIntro,setIntro:setTrIntro,introOpen:trIntro.replay||trainingIntroDefaultOpen(e)}),');
   after('A=Math.max(...T)',',baseline=r.mission===1&&r.pack===1&&trainingBaseline(r),locked=r.mission===1&&r.pack===1&&!baseline');
-  after('className:`panel dataRows`,children:[',
-    'r.mission===0&&!r.runs.some(run=>run.pack===0&&ah(run))&&W.jsx(TrainingIntro,{state:r,choose:j}),');
+  before('f===0&&W.jsx(oI,{changeStage:b,start:m,ready:i}),',
+    'e.mission===0&&(trIntro.replay||trainingIntroDefaultOpen(e))&&W.jsx(TrainingIntro,{state:e,update:t,intro:trIntro,setIntro:setTrIntro}),');
   fold('W.jsx(`select`,{"aria-label":G(`Paket büyüklüğü',']})','r.mission===0','Paket boyutu|Set size');
   before('W.jsxs(`div`,{className:`line spread dataTip`','r.mission===1&&W.jsx(TrainingAudit,{state:r,update:i,stage:n}),');
   after('className:`textAction `+(r.audit?`isOn`:``),','disabled:locked,"aria-pressed":!!r.audit,');

@@ -239,7 +239,166 @@ async function exercise(width,lang){
   assert.equal(end.events.filter(e=>e.code==='mission').length,6);
   await p.close();
 }
+
+async function exerciseIntroAndPersistence(width){
+  // Acceptance Test 1a: delayed cards + Show me while loading -> stable highlight once cards open,
+  // plus skip path landing on real desk at 0/3 & 0 XP and persisting across reload.
+  {
+    const p=await browser.newPage({viewport:{width,height:width<600?844:768},reducedMotion:'reduce'});
+    p.setDefaultTimeout(15000);
+    p.on('pageerror',e=>errors.push(String(e)));
+    let release;
+    const gate=new Promise(r=>{release=r});
+    await p.route('**/*',async route=>{
+      const {origin,pathname}=new URL(route.request().url());
+      if(origin!=='http://localhost'||!/^\/(index\.html|samples\/[\w.-]+)$/.test(pathname))return route.abort();
+      if(pathname==='/samples/learning.js')await gate;
+      const contentType={html:'text/html',js:'application/javascript',webp:'image/webp'}[pathname.split('.').pop()];
+      await route.fulfill({body:await readFile(new URL('..'+pathname,import.meta.url)),contentType});
+    });
+    await p.addInitScript(profile=>{
+      if(!localStorage.getItem('kodera-studio-3'))localStorage.setItem('kodera-studio-3',JSON.stringify(profile));
+    },{version:3,who:'Skipper',users:{Skipper:{group:'7A',labs:Array.from({length:12},()=>({}))}},
+      groups:{'7A':{lab:0,level:1,mission:0}},settings:{lang:0,motion:false,graphics6:'flat',reduce6:true}});
+    await p.goto(url);
+    await p.locator('.k9coach').waitFor();
+    await p.locator('.emptyState').waitFor();
+    const loadingText=await p.locator('.k9coach').innerText();
+    assert.ok(loadingText.includes('Plastik ve metal örneklerine bak. Yeni şişeyi hangi kutuya koyarsın?'));
+    assert.ok(!loadingText.includes('2/5'));
+    await p.locator('.k9coach .k9buttons button',{hasText:'Yerini göster'}).click();
+    assert.equal(await p.locator('.k8stage [data-k9-focus]').count(),0,'No hidden control targeted while loading');
+    release();
+    await p.locator('.trIntro').waitFor();
+    await p.locator('.k8stage [data-k9-group="tr-intro"][data-k9-focus="true"]').waitFor();
+    assert.equal(await p.locator('.trIntro button[aria-pressed="true"]').count(),0,'Show me never selects correct bin');
+    await p.locator('[data-tr="skip"]').press('Enter');
+    await p.locator('.trIntro').waitFor({state:'detached'});
+    assert.equal(await p.locator('.k8head > small').innerText(),'0 XP');
+    assert.ok((await p.locator('[data-tr="count"]').innerText()).includes('0/3'));
+    assert.ok((await p.locator('.k9coach').innerText()).includes('Dört malzemenin örneklerine bak. Hazır olduğunda Modeli eğit’i aç.'));
+    await p.reload();
+    await p.locator('.dataRows').waitFor();
+    assert.equal(await p.locator('.trIntro').count(),0,'Skip preference persists across reload');
+    assert.equal(await p.locator('.k8head > small').innerText(),'0 XP');
+    await p.close();
+  }
+
+  // Acceptance Test 1b + 2 + 3: direct correct path, wrong->retry->correct path, 3x same item != 3/3,
+  // separate model tests never merge, mission switch + reload + replay preserve model/1-of-3/edited pack/paused training,
+  // and second completion awards no extra XP.
+  {
+    const p=await open(width,0);
+    const lab=p.locator('.recycle');
+    const read=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('kodera-studio-3')).users.Test.labs[0]);
+    const demo=lab.locator('.trIntro');
+    await demo.waitFor();
+    // Wrong answer -> rationale + retry button -> correct answer -> continue
+    await demo.locator('button').nth(1).press('Space');
+    assert.match(await demo.locator('[role=status]').innerText(),/Tekrar bak/);
+    assert.ok(await demo.locator('[data-tr="retry"]').isVisible());
+    await demo.locator('[data-tr="retry"]').press('Enter');
+    assert.equal(await demo.locator('button[aria-pressed="true"]').count(),0);
+    await demo.locator('button').nth(0).press('Space');
+    assert.match(await demo.locator('[role=status]').innerText(),/Doğru/);
+    await demo.locator('[data-tr="desk"]').press('Enter');
+    await demo.waitFor({state:'detached'});
+    assert.equal(await p.locator('.k8head > small').innerText(),'0 XP');
+    assert.ok((await lab.locator('[data-tr="count"]').innerText()).includes('0/3'));
+
+    // Train an imbalanced run first (V1) and test 2 objects on it -> must NOT merge with balanced model V2!
+    await lab.locator('.dataRows .segments button').nth(2).press('Enter');
+    assert.ok((await p.locator('.k9coach').innerText()).includes('Dengeli'));
+    await lab.locator('.workflow button').nth(1).press('Enter');
+    await lab.locator('[data-tr="start"]').press('Enter');
+    await lab.locator('.trainView .tag').filter({hasText:/V1/}).waitFor();
+    await lab.locator('.workflow button').nth(2).press('Enter');
+    const sort=lab.locator('.beltControls .accent');
+    await sort.press('Enter');
+    await lab.locator('.historyRow button').first().waitFor();
+    await sort.press('Enter');await sort.press('Enter');
+    await p.waitForFunction(()=>JSON.parse(localStorage.getItem('kodera-studio-3')).users.Test.labs[0].tests.length>=2);
+    assert.ok((await lab.locator('[data-tr="count"]').innerText()).includes('0/3'),'Imbalanced tests do not count for M0');
+
+    // Switch back to Balanced pack, pause mid-training, open & close replay -> paused training preserved!
+    await lab.locator('.workflow button').nth(0).press('Enter');
+    await lab.locator('.dataRows .segments button').nth(0).press('Enter');
+    await lab.locator('.workflow button').nth(1).press('Enter');
+    await lab.locator('[data-tr="start"]').press('Enter');
+    await lab.locator('.trainView .line b').first().filter({hasText:/[1-9]\d*\//}).waitFor();
+    await lab.locator('.optionsPanel .trainCall button').first().press('Enter');
+    const pausedRound=await lab.locator('.trainView .line b').first().innerText();
+    await lab.locator('[data-tr="replay"]').press('Enter');
+    await demo.waitFor();
+    await demo.locator('button').nth(0).press('Space');
+    await demo.locator('[data-tr="desk"]').press('Enter');
+    await demo.waitFor({state:'detached'});
+    assert.equal(await lab.locator('.trainView .line b').first().innerText(),pausedRound,'Replay preserves paused training');
+    await lab.locator('.optionsPanel .trainCall button').first().press('Enter');
+    await lab.locator('.trainView .tag').filter({hasText:/V2/}).waitFor();
+
+    // Test belt on V2: counter starts at 0/3 (NOT 2/3 from V1!)
+    await lab.locator('.workflow button').nth(2).press('Enter');
+    await lab.locator('[data-tr="count"]').filter({hasText:'0/3'}).waitFor();
+    await sort.press('Enter');
+    await lab.locator('[data-tr="count"]').filter({hasText:'1/3'}).waitFor();
+    await p.waitForFunction(()=>JSON.parse(localStorage.getItem('kodera-studio-3')).users.Test.labs[0].tests.some(t=>t.v===2));
+
+    // Revisit the same object twice via test-set toggle -> still 1/3, not 3/3!
+    for(let k=0;k<2;k++){
+      await lab.locator('.beltControls .segments button').nth(1).press('Enter');
+      await lab.locator('.beltControls .segments button').nth(0).press('Enter');
+      await lab.locator('.historyRow button').first().press('Enter');
+      await p.locator('dialog[open]').waitFor();
+      await p.keyboard.press('Escape');
+      await lab.locator('[data-tr="count"]').filter({hasText:'1/3'}).waitFor();
+    }
+    assert.equal(await p.locator('.k8success').count(),0,'Revisiting same item never earns completion');
+
+    // Acceptance Test 3: switch mission -> return -> reload -> replay open/close preserves model V2, 1/3 & edited desk!
+    const beforeNav=await read();
+    await p.locator('.k8picker').press('Enter');
+    await p.locator('dialog[open] .listMission').nth(1).press('Enter');
+    await p.locator('.k8picker[data-mission="1"]').waitFor();
+    await p.locator('.k8picker').press('Enter');
+    await p.locator('dialog[open] .listMission').nth(0).press('Enter');
+    await p.locator('.k8picker[data-mission="0"]').waitFor();
+    await p.reload();
+    await p.locator('.dataRows').waitFor();
+    assert.equal(await demo.count(),0,'Reload keeps intro closed');
+    await lab.locator('[data-tr="count"]').filter({hasText:'1/3'}).waitFor();
+    // Edit a desk item (manual add), then open & close replay -> edited desk + runs + tests all stay intact!
+    await lab.locator('.handPanel .labelPick button').first().press('Enter');
+    await p.waitForFunction(len=>JSON.parse(localStorage.getItem('kodera-studio-3')).users.Test.labs[0].data.length===len,beforeNav.data.length+1);
+    const beforeReplay=await read();
+    await lab.locator('[data-tr="replay"]').press('Enter');
+    await demo.waitFor();
+    await demo.locator('button').nth(1).press('Space');
+    await demo.locator('[data-tr="desk"]').press('Enter');
+    await demo.waitFor({state:'detached'});
+    const afterReplay=await read();
+    assert.deepEqual(afterReplay.data,beforeReplay.data,'Replay preserves edited desk');
+    assert.equal(afterReplay.selected,beforeNav.selected,'Replay preserves selected model');
+    assert.deepEqual(afterReplay.tests,beforeNav.tests,'Replay preserves tests');
+    assert.deepEqual(afterReplay.runs,beforeNav.runs,'Replay preserves runs');
+
+    // Finish 2 more distinct items on V2 -> earns 50 XP once; extra item awards no duplicate XP!
+    await lab.locator('.workflow button').nth(2).press('Enter');
+    await lab.locator('[data-tr="count"]').filter({hasText:'1/3'}).waitFor();
+    for(const n of [2,3]){
+      await sort.press('Enter');await sort.press('Enter');
+      await lab.locator('[data-tr="count"]').filter({hasText:n+'/3'}).waitFor();
+    }
+    await p.locator('.k8success').waitFor();
+    assert.equal(await p.locator('.k8head > small').innerText(),'50 XP');
+    await sort.press('Enter');await sort.press('Enter');
+    await p.waitForTimeout(250);
+    assert.equal(await p.locator('.k8head > small').innerText(),'50 XP','No duplicate XP on extra test');
+    await p.close();
+  }
+}
 try{
+  for(const width of [390,1366])await exerciseIntroAndPersistence(width);
   for(const width of [390,1366])for(const lang of [0,1])await exercise(width,lang);
   assert.deepEqual(errors,[]);
 }finally{if(errors.length)console.log(errors);await browser.close()}

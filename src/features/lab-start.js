@@ -2,8 +2,8 @@
 const koderaStartGuides = {
   training: [
     [
-      "Önce puansız gösterimi dene. Dengeli pakette dört malzemeyi incele.|Try the unscored demo. Review four materials in Balanced.",
-      "“Modeli eğit”i aç. Eğitimi başlat. Bitince test bandına geç.|Open Train model. Start training, then open Test belt.",
+      "İstersen puansız gösterimi dene. Sonra dört malzemenin örneklerine bak.|Try the optional unscored demo, then look at the four materials’ examples.",
+      "Hazır olduğunda Modeli eğit’i aç. Eğitimi başlat, bitince Test bandı’na geç.|Open Train model when ready. Start training, then open Test belt.",
       "Aynı modelle 3 farklı nesneyi sına.|Test 3 different objects with the same model."
     ],
     [
@@ -480,7 +480,7 @@ const koderaMissionCopy = hf.map((missions, idx) => missions.map(([title, origin
 
 function koderaHint(lab, m) {
   const hints = {
-    'training-0':'Dört sınıfta da eşit örnek olduğunu ve test bandında modelin yeni nesnelerde nasıl tahmin yaptığını izle.|Notice the balanced classes at the desk and check how the trained model predicts unseen items on the test belt.',
+    'training-0':'Eğitimde malzeme etiketi görünür, testte yeni nesnenin etiketi saklanır. İstersen puansız gösterimle başla, sonra dört malzemeyi inceleyip modeli eğit ve üç yeni nesneyle sına.|Training shows the material label; testing hides the label of a new item. Start with the optional unscored demo, then review the four materials, train the model, and test three new items.',
     'training-1':'Hatalı paketi önce olduğu gibi eğitip doğruluğa bak; sonra “Etiket kontrolü”ndeki çerçeveli örneklerin malzemesini kontrol et.|Check test accuracy on the noisy pack first, then compare flagged items in “Check labels” with their actual materials.',
     'training-2':'Dengesiz pakette hangi sınıfın çok az örneği olduğuna bak; iki sürümü “Karşılaştır” ekranında sınıf bazında kıyasla.|Notice which class has very few items in the imbalanced pack, then compare both runs side by side in “Compare”.',
     'training-3':'Kendi eklediğin örneklerin malzemesiyle seçtiğin etiketin uyuştuğunu kontrol et; sonuç tablosunda dolu bir hücreyi incele.|Check that each manually labelled item matches its material, then inspect a non-empty cell in the results table.',

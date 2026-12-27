@@ -1,51 +1,105 @@
 // Model Studio uses the original model, splits and saved runs. The two-card
-// warm-up only reads existing pictures and keeps its choice in component state.
-function TrainingIntro({state:s,choose}) {
-  const h=x.createElement,[answer,setAnswer]=x.useState(null);
-  const sample=ym(1).find(i=>i%4===0&&mm(i)===0&&i!==Ch(0));
-  const [finished,finish]=x.useState(false);
-  if(finished)return h('button',{type:'button',className:'textAction',onClick:()=>{finish(false);setAnswer(null)}},G('Gösterimi tekrar izle|Replay demo'));
-  const ready=s.pack===0&&ah(s);
+// warm-up only reads existing pictures and stores only its dismiss preference.
+function trainingIntroSample(){
+  return ym(1).find(i=>i%4===0&&mm(i)===0&&i!==Ch(0));
+}
+function trainingIntroDefaultOpen(s){
+  if(!s||s.introDone)return false;
+  if(typeof gf==='function'&&gf(s,0))return false;
+  if((s.stage??0)!==0)return false;
+  if(Array.isArray(s.tests)&&s.tests.length>0)return false;
+  if(Array.isArray(s.runs)&&s.runs.some(r=>r.pack===0&&ah(r)))return false;
+  return true;
+}
+function TrainingIntro({state:s,update,intro,setIntro}) {
+  const h=x.createElement;
+  const sample=trainingIntroSample();
+  const answer=intro?.answer??null;
+  const replay=!!intro?.replay;
+  const correct=answer!=null&&answer===sample%4;
+  const setAnswer=v=>setIntro(prev=>({...prev,answer:v}));
+  const groupRef=x.useRef(null);
   function card(i,caption){
     return h('div',{className:'trCard','data-object':i},
       h(tI,{i,size:58}),h('small',null,caption),h('b',null,xF(i)));
   }
-  return h('div',{className:'trIntro'},
-    h('div',{className:'line spread'},h('b',null,G('Önce iki malzeme|Start with two materials')),
-      h('span',{className:'tag'},G('Puansız gösterim|Unscored demo'))),
-    h('p',null,G('Eğitimde etiketi gösteririz. Testte yeni nesnenin etiketini saklarız.|Training shows the label. Testing hides the label of a new item.')),
-    h('div',{className:'trDemo'},
-      ...[0,1].map(i=>card(i,G('Eğitim · |Training · ')+G(J[i]))),
-      card(sample,G('Yeni test · ?|New test · ?'))),
-    h('b',null,G('Yeni nesne hangi kutuya gider?|Which bin fits the new item?')),
-    h('div',{className:'line'},...[0,1].map(i=>h('button',{type:'button','aria-pressed':answer===i,
-      onClick:()=>setAnswer(i)},G(J[i])))),
-    h('div',{role:'status'},answer!=null&&G(answer===sample%4?
-      '✓ Doğru. Yeni nesne plastik. Şimdi dört malzemeyle çalış.|✓ Correct. The new item is plastic. Now use four materials.':
-      'Tekrar bak. Yeni nesne plastik. Eğitimdeki örnekten farklı.|Look again. This new bottle is plastic. It differs from the training example.')),
-    h('button',{type:'button',className:'accent','data-tr':'desk',onClick:ev=>{
-      if(!ready)choose(0);
-      else {
-        const heading=ev.currentTarget.closest('.dataRows').querySelector('h3');
-        finish(true);
-        heading.tabIndex=-1;
-        heading.focus();
-        heading.scrollIntoView({block:'center'});
-      }
-    }},G('Dört sınıflı Dengeli pakete geç|Go to the four-class Balanced set')));
+  function closeIntro(ev){
+    const root=ev.currentTarget.closest('.recycle');
+    const heading=s.stage===0?root?.querySelector('.dataRows h3'):null;
+    setIntro({replay:false,answer:null});
+    if(!s.introDone)update({introDone:true});
+    if(heading){
+      heading.tabIndex=-1;
+      heading.focus({preventScroll:true});
+      heading.scrollIntoView?.({block:'center'});
+    }
+  }
+  function retry(){
+    setAnswer(null);
+    groupRef.current?.focus({preventScroll:true});
+  }
+  const hasWork=s.stage>0||(s.runs||[]).some(r=>r.pack===0&&ah(r))||(s.tests||[]).length>0;
+  const continueLabel=replay&&hasWork
+    ?'Gösterimi kapat|Close demo'
+    :'Dört malzemeyle devam et|Continue with four materials';
+  return h('section',{className:'trIntro','aria-label':G('Puansız gösterim|Unscored demo')},
+    h('div',{className:'line spread'},
+      h('b',null,G('Önce iki malzeme|Start with two materials')),
+      h('span',{className:'tag'},G('Puansız gösterim · 0 XP|Unscored demo · 0 XP'))),
+    h('p',null,G('Eğitimde malzeme etiketini görürsün. Testte yeni nesnenin etiketi saklanır; model bunu tahmin eder.|Training shows the material label. Testing hides the label of a new item so the model must predict it.')),
+    h('div',{ref:groupRef,className:'trDemoGroup','data-k9-group':'tr-intro',tabIndex:-1},
+      h('div',{className:'trDemo'},
+        ...[0,1].map(i=>card(i,G('Eğitim · |Training · ')+G(J[i]))),
+        card(sample,G('Yeni test · ?|New test · ?'))),
+      h('b',null,G('Yeni şişeyi hangi kutuya koyarsın?|Which bin would you put the new bottle in?')),
+      h('div',{className:'line'},...[0,1].map(i=>h('button',{type:'button','aria-pressed':answer===i,
+        onClick:()=>setAnswer(i)},G(J[i]))))),
+    h('div',{role:'status',className:'trIntroFeedback'},
+      answer!=null&&h('span',null,G(correct
+        ?'✓ Doğru. Yeni şişe plastik. Eğitimde etiketli örneklerden öğreniriz; testte etiketsiz yeni nesneyi ayırırız.|✓ Correct. The new bottle is plastic. Training uses labelled examples; testing asks us to sort an unseen item without its label.'
+        :'Tekrar bak. Yeni şişe plastik; eğitimdeki şişeden farklı görünse de aynı malzemeden. Eğitimde etiket görünür, testte yeni nesnenin etiketi saklanır.|Look again. The new bottle is plastic—even though it differs from the training example, it is the same material. Training shows labels; testing hides the label.')),
+      answer!=null&&h('button',{type:'button',className:'textAction','data-tr':'retry',onClick:retry},G('Yeniden dene|Try again'))),
+    h('div',{className:'line trIntroActions'},
+      h('button',{type:'button',className:'accent','data-tr':'desk',onClick:closeIntro},G(continueLabel)),
+      !replay&&h('button',{type:'button',className:'textAction','data-tr':'skip',onClick:closeIntro},G('Gösterimi atla|Skip demo'))));
 }
 
 function trainingCount(tests,id){
   return new Set(tests.filter(t=>t.v===id).map(t=>t.i)).size;
 }
-function TrainingSteps({state:s,model:m}){
+function TrainingSteps({state:s,model:m,ready=true,intro,setIntro,introOpen=false}){
   const h=x.createElement;
+  const hasBalRun=(s.runs||[]).some(r=>r.pack===0&&ah(r));
   const count=m&&m.pack===0&&ah(m)?trainingCount(s.tests,m.id):0;
+  const sample=trainingIntroSample();
+  const introAnswer=intro?.answer??null;
+  const introCorrect=introAnswer!=null&&introAnswer===sample%4;
+  const introReplay=!!intro?.replay;
+  const replayBtn=x.useRef(null);
+  const wasIntroOpen=x.useRef(introOpen);
+  x.useEffect(()=>{
+    if(wasIntroOpen.current&&!introOpen&&s.stage!==0&&(!document.activeElement||document.activeElement===document.body)){
+      replayBtn.current?.focus({preventScroll:true});
+    }
+    wasIntroOpen.current=introOpen;
+  },[introOpen,s.stage]);
+  x.useEffect(()=>()=>{setIntro?.({replay:false,answer:null})},[]);
+  k9UseLive('training',0,{ready:!!ready,introOpen:!!introOpen,introAnswer,introCorrect,introReplay});
+  const subtitle=introOpen
+    ?'Eğitimde etiketi görürsün, testte yeni nesnenin etiketi saklanır. Hazırsan gösterimi atlayabilirsin.|Training shows labels; testing hides the label of a new item. Skip anytime if ready.'
+    :!hasBalRun&&s.stage===0
+      ?'Dört malzemenin örneklerine bak. Hazır olduğunda Modeli eğit’i aç.|Look at the four materials’ examples. Open Train model when ready.'
+      :!hasBalRun&&s.stage===1
+        ?'Eğitimi başlat ve doğruluk ile hatanın nasıl değiştiğini izle.|Start training and watch accuracy and error change.'
+        :hasBalRun&&s.stage!==2
+          ?'Model hazır. Üç farklı yeni nesneyi sınamak için Test bandı’nı aç.|Model ready. Open Test belt to test three different new items.'
+          :'Yeni nesneler eğitimde kullanılmadı. Aynı nesne yalnız bir kez sayılır.|These objects were left out of training. Each item counts once.';
   return h('div',{className:'trSteps',role:'status'},
-    h('b',null,G('Örnekleri incele → Modeli eğit → Test bandı|Review examples → Train model → Test belt')),
+    h('b',null,G(introOpen?'Puansız gösterim · İki malzeme|Unscored demo · Two materials':'Örnekleri incele → Modeli eğit → Test bandı|Review examples → Train model → Test belt')),
     h('span',{className:'tag','data-tr':'count'},Math.min(3,count)+'/3 '+G('farklı nesne|different items')),
-    h('small',null,G(s.stage===2?'Yeni nesneler eğitimde kullanılmadı. Aynı nesne yalnız bir kez sayılır.|These objects were left out of training. Each item counts once.':
-      'Eğitimde dört malzemenin etiketli örneklerini kullan. Sonra üç yeni nesneyi sına.|Train on labelled examples of four materials. Then test three new items.')));
+    !introOpen&&ready&&setIntro&&h('button',{ref:replayBtn,type:'button',className:'textAction','data-tr':'replay',
+      onClick:()=>setIntro({replay:true,answer:null})},G('Gösterimi yeniden göster|Replay demo')),
+    h('small',null,G(subtitle)));
 }
 
 function trainingBaseline(s){
