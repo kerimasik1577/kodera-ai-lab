@@ -273,15 +273,15 @@ const k10Missions = {
     [
       'explore', 'anla', 'L3-O1',
       'Etkileşim sinyalleri|Interaction signals',
-      'Bir videoyu beğenip diğerini hemen geçtiğinde akışın sıradaki önerileri neden anında değişir?|Why does your feed shift right after you like one clip and skip another?',
-      'Üç klipte farklı tepkiler (Beğen, Kaydet, Geç) verdiğinde öneri puanları nasıl etkilenir?|How do three distinct actions (Like, Save, Skip) affect the next clip scores?',
+      'Bir klibi beğenince ilgi puanın ve sıradaki önerilerin nasıl etkilenir?|When you like a clip, how are your interest score and upcoming recommendations affected?',
+      'Üç klipte farklı tepkiler (Beğen, Kaydet, Geç) verdiğinde ilgi puanın ve ilk önerilerin nasıl etkilenir?|How do three distinct actions (Like, Save, Skip) affect your interest score and top recommendations?',
       [
-        'Beğenilen ve kaydedilen konular öne çıkar, geçilenler geriler|Liked and saved topics rise while skipped ones drop',
+        'Beğeni ve kayıt puanı artırabilir, geçme düşürebilir; öneri sırası değişebilir ya da aynı kalabilir|Likes and saves can raise scores while skips can lower them; top recommendations may change or stay the same',
         'Yalnızca videoların uzunluğu sırayı değiştirir|Only video duration affects the order',
-        'Tepkilerin ertesi güne kadar akışı hiç etkilemez|Reactions have no effect on the upcoming feed'
+        'Tepkilerin ilgi puanını ve akışı hiç etkilemez|Reactions never affect interest scores or the feed'
       ],
-      'Deneyelim! İlk 3 klipte Beğen, Kaydet ve Geç tepkilerini verip akışın nasıl değiştiğini izle.|Let’s test! Try Like, Save, and Skip across three clips and watch the queue respond.',
-      'Öneri sistemleri her tıklamayı, beğeniyi ve geçme davranışını bir puan sinyaline çevirerek sırayı günceller.|Recommender systems convert likes, saves, and skips into numeric signals that reorder your feed.'
+      'Deneyelim! Üç klipte Beğen, Kaydet ve Geç tepkilerini ver; ilgi puanının ve ilk üç önerinin değişip değişmediğine bak.|Let’s test! Try Like, Save, and Skip on three clips and check whether your interest score and top three recommendations change.',
+      'Öneri sistemleri beğeni, kaydetme ve geçme tepkilerini ilgi puanına çevirebilir. Puan değiştiğinde sıradaki öneriler değişebilir; fark yetmezse ya da kural puanı kullanmıyorsa aynı da kalabilir.|Recommender systems can turn likes, saves, and skips into interest scores. Upcoming recommendations may change when scores shift, or stay the same if the gap is small or the rule ignores scores.'
     ],
     [
       'cause', 'analiz', 'L3-O1',
@@ -930,14 +930,14 @@ const k10Missions = {
       'explore', 'uygula', 'L11-O1',
       'Sürü kuralları (Boids)|Swarm Boids rules',
       'Lideri olmayan bir kuş veya drone sürüsü çarpışmadan tek bir takım gibi nasıl uçabilir?|How can a flock of birds or drones fly like one team without a single leader?',
-      'Ayrılma çok düşük kalırsa Hizalanma ve Birlik yüksek olsa bile sürü güvenli uçar mı?|If Separation is too low, can the swarm still fly safely when Alignment and Cohesion are high?',
+      'Mesafeni koru çok düşük kalırsa Aynı yöne uç ve Takıma yakın kal yüksek olsa bile sürü güvenli uçar mı?|If Keep your distance is too low, can the swarm still fly safely when Fly the same way and Stay close to the team are high?',
       [
         'Hayır; dronlar birbirine çok yaklaşıp çarpışma riski oluşturur|No; drones crowd too closely and risk colliding',
-        'Evet; Hizalanma yüksekse çarpışma hiç olmaz|Yes; high Alignment prevents all collisions',
-        'Birlik %0 olursa sürü hep en uyumlu hâline geçer|0% Cohesion always maximizes flock harmony'
+        'Evet; Aynı yöne uç yüksekse çarpışma hiç olmaz|Yes; high Fly the same way prevents all collisions',
+        'Takıma yakın kal %0 olursa sürü hep en uyumlu hâline geçer|0% Stay close to the team always maximizes flock harmony'
       ],
-      'Keşfedelim! Üç kuralı adım adım ayarla: çarpışma uyarısını gider ve yüksek sürü uyumuna ulaş.|Let’s explore! Tune all three rules step by step to clear collision risks and achieve high harmony.',
-      'Sürü zekâsında karmaşık takım hareketi üç basit yerel kuralın (Ayrılma, Hizalanma, Birlik) dengesinden doğar.|In swarm intelligence, coordinated motion emerges from balancing three local rules: Separation, Alignment, Cohesion.'
+      'Keşfedelim! Vurgulanan kuraldan başlayıp üç kuralı sırayla ayarla: çarpışma uyarısını gider ve %85+ uyuma ulaş.|Let’s explore! Start with the highlighted rule and tune all three in turn to clear collision risks and reach 85%+ harmony.',
+      'Sürü zekâsında takım hareketi üç yerel kuralın (Mesafeni koru, Aynı yöne uç, Takıma yakın kal) dengesinden doğar.|In swarm intelligence, coordinated motion emerges from balancing three local rules: Keep your distance, Fly the same way, and Stay close to the team.'
     ],
     [
       'cause', 'analiz', 'L11-O1',
@@ -1002,7 +1002,7 @@ const k10Missions = {
         'Bir drone arızalanınca tüm sürü anında kapanır|One failure always shuts down the entire swarm'
       ],
       'Final yarışı başlasın! Sonuçları karşılaştır ve 12 haftalık mezuniyet sorusunu yanıtla.|Start the finale! Compare both runs and answer the graduation question from your evidence.',
-      'Dağıtık sürü mimarisi tek nokta arızasına karşı dayanıklılık sağlar; sorumluluk paylaşımı sistemi ayakta tutar.|Distributed swarm design avoids single points of failure by reassigning tasks when one unit drops out.'
+      'Dağıtık sürü mimarisi tek nokta arızasına karşı dayanıklılık sağlar; ancak tek bir ada senaryosu sürünün her görevde her zaman daha hızlı olacağını garantilemez.|Distributed swarm design avoids single points of failure, though one island scenario does not guarantee a swarm is always faster in every task.'
     ]
   ]
 };

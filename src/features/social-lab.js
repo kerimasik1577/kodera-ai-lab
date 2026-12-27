@@ -127,6 +127,145 @@ function socCreateCommitGuard() {
   };
 }
 
+function socRuleUsesInterest(policy, own) {
+  let rule = bl[policy] || own || yl;
+  return !!(rule && Array.isArray(rule.weights) && rule.weights[0] > 0);
+}
+
+function socFeedComparison(log, policy = 0, own = yl, limit = 3) {
+  let list = Array.isArray(log) ? log : [];
+  let cap = Math.max(1, Number(limit) || 3);
+  let usesInterest = socRuleUsesInterest(policy, own);
+  let invalid = {
+    valid: false,
+    limit: cap,
+    usesInterest,
+    orderChanged: null,
+    movedPositions: 0,
+    diff: null,
+    before: [],
+    after: [],
+    beforeIds: [],
+    afterIds: [],
+    topic: -1,
+    clipId: null,
+    scoreBefore: null,
+    scoreAfter: null,
+    scoreDelta: 0,
+    scoreChanged: false
+  };
+  if (!list.length) return invalid;
+  let last = list[list.length - 1];
+  let clip = last && typeof last.id === "number" ? gl[last.id] : null;
+  if (!clip) return invalid;
+
+  let prevLog = list.slice(0, -1);
+  let pool = eu(list);
+  let before = El(prevLog, policy, own, cap, pool);
+  let after = El(list, policy, own, cap, pool);
+  if (!before.length || !after.length) {
+    return { ...invalid, topic: clip.topic, clipId: clip.id };
+  }
+
+  let diff = socRankingDiff(before, after);
+  let prevScores = Tl(prevLog).scores;
+  let nextScores = Tl(list).scores;
+  let scoreBefore = Math.round(prevScores[clip.topic]);
+  let scoreAfter = Math.round(nextScores[clip.topic]);
+  let scoreDelta = scoreAfter - scoreBefore;
+  return {
+    valid: true,
+    limit: cap,
+    usesInterest,
+    orderChanged: diff.orderChanged,
+    movedPositions: diff.movedPositions,
+    diff,
+    before,
+    after,
+    beforeIds: before.map(row => row.id),
+    afterIds: after.map(row => row.id),
+    topic: clip.topic,
+    clipId: clip.id,
+    scoreBefore,
+    scoreAfter,
+    scoreDelta,
+    scoreChanged: scoreDelta !== 0
+  };
+}
+
+function socFeedVerdictText(cmp, policy = 0, pending = false) {
+  let valid = !!(cmp && (cmp.valid === true || cmp.compared === true) && typeof cmp.orderChanged === "boolean");
+  if (!valid) {
+    return G(
+      "Geçerli bir önce/sonra karşılaştırması oluşmadığı için ilk üç önerideki değişim ölçülemedi.|No valid before/after comparison was available, so changes in the top three recommendations could not be measured."
+    );
+  }
+  let topicName = typeof cmp.topic === "number" && fl[cmp.topic] ? G(fl[cmp.topic]) : G("Konu|Topic");
+  let ruleName = G(_l[policy] || _l[0]);
+  let hasScores = typeof cmp.scoreBefore === "number" && typeof cmp.scoreAfter === "number";
+  let delta = typeof cmp.scoreDelta === "number" ? cmp.scoreDelta : (hasScores ? cmp.scoreAfter - cmp.scoreBefore : 0);
+  let scoreChanged = typeof cmp.scoreChanged === "boolean" ? cmp.scoreChanged : delta !== 0;
+  let scorePair = hasScores ? cmp.scoreBefore + " → " + cmp.scoreAfter : "";
+  let scoreWithDelta = hasScores ? scorePair + ", " + sp(delta) : "";
+  let moved = Math.max(1, Number(cmp.movedPositions) || 1);
+  let posEn = moved === 1 ? "1 position" : moved + " positions";
+
+  if (cmp.orderChanged) {
+    if (scoreChanged) {
+      return pending
+        ? G(
+            "Önizleme: " + topicName + " puanın değişir (" + scoreWithDelta + "). İlk üç öneride " + moved + " sıra değişir.|Preview: your " + topicName + " score would change (" + scoreWithDelta + "). " + posEn + " would change in the top three recommendations."
+          )
+        : G(
+            "Puanın değişti (" + topicName + ": " + scoreWithDelta + "). İlk üç öneride " + moved + " sıra değişti.|Your score changed (" + topicName + ": " + scoreWithDelta + "). " + posEn + " changed in the top three recommendations."
+          );
+    }
+    return pending
+      ? G(
+          "Önizleme: " + topicName + " puanı aynı kalır" + (scorePair ? " (" + scorePair + ")" : "") + ", ancak diğer sinyallerle ilk üç öneride " + moved + " sıra değişir.|Preview: " + topicName + " score stays the same" + (scorePair ? " (" + scorePair + ")" : "") + ", yet other signals would change " + posEn + " in the top three recommendations."
+        )
+      : G(
+          topicName + " puanı aynı kaldı" + (scorePair ? " (" + scorePair + ")" : "") + ", ancak diğer sinyallerle ilk üç öneride " + moved + " sıra değişti.|" + topicName + " score stayed the same" + (scorePair ? " (" + scorePair + ")" : "") + ", yet other signals changed " + posEn + " in the top three recommendations."
+        );
+  }
+
+  if (cmp.usesInterest === false) {
+    if (scoreChanged) {
+      return pending
+        ? G(
+            "Önizleme: " + topicName + " puanın değişir (" + scoreWithDelta + "), ancak etkin kural (“" + ruleName + "”) ilgi puanını kullanmadığı için ilk üç öneri aynı sırada kalır.|Preview: your " + topicName + " score would change (" + scoreWithDelta + "), yet the top three recommendations stay in the same order because the active rule (“" + ruleName + "”) does not use interest scores."
+          )
+        : G(
+            "Puanın değişti (" + topicName + ": " + scoreWithDelta + "), ancak etkin kural (“" + ruleName + "”) ilgi puanını kullanmadığı için ilk üç öneri aynı sırada kaldı.|Your score changed (" + topicName + ": " + scoreWithDelta + "), yet the top three recommendations stayed in the same order because the active rule (“" + ruleName + "”) does not use interest scores."
+          );
+    }
+    return pending
+      ? G(
+          "Önizleme: " + topicName + " puanı aynı kalır" + (scorePair ? " (" + scorePair + ")" : "") + ". Etkin kural (“" + ruleName + "”) ilgi puanını kullanmadığı için ilk üç öneri aynı sırada kalır.|Preview: " + topicName + " score stays the same" + (scorePair ? " (" + scorePair + ")" : "") + ". The top three recommendations stay in the same order because the active rule (“" + ruleName + "”) does not use interest scores."
+        )
+      : G(
+          topicName + " puanı aynı kaldı" + (scorePair ? " (" + scorePair + ")" : "") + ". Etkin kural (“" + ruleName + "”) ilgi puanını kullanmadığı için ilk üç öneri aynı sırada kaldı.|" + topicName + " score stayed the same" + (scorePair ? " (" + scorePair + ")" : "") + ". The top three recommendations stayed in the same order because the active rule (“" + ruleName + "”) does not use interest scores."
+        );
+  }
+
+  if (scoreChanged) {
+    return pending
+      ? G(
+          "Önizleme: Puanın değişir (" + topicName + ": " + scoreWithDelta + "). İlk üç öneri aynı sırada kalır.|Preview: your score would change (" + topicName + ": " + scoreWithDelta + "). The top three recommendations would stay in the same order."
+        )
+      : G(
+          "Puanın değişti (" + topicName + ": " + scoreWithDelta + "). İlk üç öneri aynı sırada kaldı.|Your score changed (" + topicName + ": " + scoreWithDelta + "). The top three recommendations stayed in the same order."
+        );
+  }
+  return pending
+    ? G(
+        "Önizleme: " + topicName + " puanı aynı kalır" + (scorePair ? " (" + scorePair + ")" : "") + ". İlk üç öneri aynı sırada kalır.|Preview: " + topicName + " score stays the same" + (scorePair ? " (" + scorePair + ")" : "") + ". The top three recommendations stay in the same order."
+      )
+    : G(
+        topicName + " puanı aynı kaldı" + (scorePair ? " (" + scorePair + ")" : "") + ". İlk üç öneri aynı sırada kaldı.|" + topicName + " score stayed the same" + (scorePair ? " (" + scorePair + ")" : "") + ". The top three recommendations stayed in the same order."
+      );
+}
+
 function socMatchById(listA, listB) {
   let indexA = new Map(listA.map((row, idx) => [row.id, idx + 1]));
   let indexB = new Map(listB.map((row, idx) => [row.id, idx + 1]));
@@ -177,58 +316,107 @@ function vp({ r: e, n: t, on: n, marked: r = !1, meta: i, big: a = !1, showId: o
   });
 }
 
-function yp({ rows: e, log: t, policy: n, own: r, pending: i }) {
-  let a = t.at(-1).id % 8;
-  let o = El(t.slice(0, -1), n, r, 8, eu(t));
-  let s = nu(o);
-  let c = nu(e);
-  let diff = socRankingDiff(o, e);
-  let policyNoInterest = (bl[n] || r).weights[0] === 0 && (bl[n] || r).weights[3] === 0;
+function yp({ rows: e, log: t, policy: n, own: r, pending: i, currentId = null }) {
+  let cmp = socFeedComparison(t, n, r, 3);
+  if (!cmp.valid) {
+    return W.jsxs("div", {
+      className: "changeStrip",
+      "data-order-changed": "missing",
+      "data-compare-mode": i ? "preview" : "saved",
+      "data-compare-limit": "3",
+      children: [
+        W.jsx("b", { children: G(i ? "Önizleme|Preview" : "Son kaydedilen karar|Last saved decision") }),
+        W.jsx("small", {
+          className: "socOrderVerdict isSame",
+          children: socFeedVerdictText(cmp, n, !!i)
+        })
+      ]
+    });
+  }
+
+  let verdict = socFeedVerdictText(cmp, n, !!i);
+  let showPlayingNote = !i && currentId != null && cmp.after[0]?.id === currentId;
 
   return W.jsxs("div", {
     className: "changeStrip",
-    "data-order-changed": diff.orderChanged ? "true" : "false",
+    "data-order-changed": cmp.orderChanged ? "true" : "false",
+    "data-compare-mode": i ? "preview" : "saved",
+    "data-compare-limit": String(cmp.limit),
+    "data-uses-interest": cmp.usesInterest ? "true" : "false",
     children: [
       W.jsxs("div", {
         className: "line spread",
         children: [
-          W.jsx("b", { children: G(i ? "Kararı onaylarsan|If applied" : "Son kararın sıralamaya etkisi|Ranking effect") }),
-          W.jsx(fp, { k: a })
+          W.jsx("b", {
+            children: G(i ? "Sonraki klip ile onaylarsan|If confirmed with Next clip" : "Son kaydedilen karar|Last saved decision")
+          }),
+          W.jsx("span", {
+            className: "socCompareMode" + (i ? " isPreview" : " isSaved"),
+            children: G(i ? "Önizleme|Preview" : "Kaydedildi|Saved")
+          })
         ]
       }),
-      W.jsx("div", {
-        className: "shapeCompare",
-        children: [o, e].map((list, idx) =>
-          W.jsxs(
-            "div",
-            {
-              children: [
-                W.jsx("small", { children: G(idx ? "Sonra|After" : "Önce|Before") }),
-                list.map((item, pos) =>
-                  W.jsx(
-                    "i",
-                    {
-                      title: ap(item.id) + " · " + G(fl[item.topic]),
-                      style: cp(item.topic),
-                      className: item.topic === a ? "match" : ""
-                    },
-                    pos
-                  )
-                ),
-                W.jsxs("b", { children: [idx ? c.mix[a] : s.mix[a], "/8"] })
-              ]
-            },
-            idx
-          )
-        )
+      W.jsxs("div", {
+        className: "socScoreDelta",
+        children: [
+          W.jsx(fp, { k: cmp.topic }),
+          W.jsx("span", { className: "socClipId", children: ap(cmp.clipId) }),
+          W.jsxs("b", {
+            children: [cmp.scoreBefore, " → ", cmp.scoreAfter, " (", sp(cmp.scoreDelta), ")"]
+          })
+        ]
       }),
+      W.jsxs("div", {
+        className: "socTop3Compare",
+        "aria-label": G("İlk üç öneri karşılaştırması|Top three recommendations comparison"),
+        children: [
+          W.jsx("small", { className: "socTop3Head", children: G("İlk üç öneri (aynı aday havuzu)|Top three recommendations (same pool)") }),
+          [cmp.before, cmp.after].map((list, sideIdx) =>
+            W.jsxs(
+              "div",
+              {
+                className: "socTop3Row",
+                "data-side": sideIdx ? "after" : "before",
+                children: [
+                  W.jsx("small", { children: G(sideIdx ? "Sonra|After" : "Önce|Before") }),
+                  W.jsx("div", {
+                    className: "socTop3Chips",
+                    children: list.map((item, pos) => {
+                      let posChanged = sideIdx === 1 && cmp.before[pos]?.id !== item.id;
+                      return W.jsxs(
+                        "span",
+                        {
+                          className: "socTop3Chip" + (posChanged ? " isMoved" : "") + (item.topic === cmp.topic ? " isTopic" : ""),
+                          style: cp(item.topic),
+                          "data-clip-id": item.id,
+                          title: "#" + (pos + 1) + " · " + ap(item.id) + " · " + G(item.title) + " (" + G(fl[item.topic]) + ")",
+                          children: [
+                            W.jsx("i", { "aria-hidden": "true" }),
+                            W.jsx("em", { children: pos + 1 + "." }),
+                            W.jsx("b", { children: ap(item.id) }),
+                            W.jsx("span", { children: G(fl[item.topic]) }),
+                            posChanged && W.jsx("u", { "aria-hidden": "true", children: "↕" })
+                          ]
+                        },
+                        sideIdx + "-" + pos + "-" + item.id
+                      );
+                    })
+                  })
+                ]
+              },
+              sideIdx
+            )
+          )
+        ]
+      }),
+      showPlayingNote &&
+        W.jsx("small", {
+          className: "socTop3Note",
+          children: G("1. öneri şu an ekranda, 2. ve 3. öneri Sıradaki listesinde.|Pick 1 is now playing; picks 2 and 3 are Up next.")
+        }),
       W.jsx("small", {
-        className: "socOrderVerdict" + (diff.orderChanged ? " isChanged" : " isSame"),
-        children: diff.orderChanged
-          ? G("İlk 8’de " + diff.movedPositions + " sıra değişti.|" + diff.movedPositions + " positions changed in the top 8.")
-          : policyNoInterest
-          ? G("Sıralama değişmedi. Bu kural ilgi puanını kullanmıyor.|Ranking did not change. This rule does not use interest scores.")
-          : G("Sıralama değişmedi (ilk 8 kart aynı sırada).|Ranking did not change (same top 8 order).")
+        className: "socOrderVerdict" + (cmp.orderChanged ? " isChanged" : " isSame"),
+        children: verdict
       })
     ]
   });

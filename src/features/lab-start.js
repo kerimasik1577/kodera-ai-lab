@@ -354,34 +354,34 @@ const koderaStartGuides = {
   ],
   swarm: [
     [
-      "Ayrılma kaydırıcısını oynatıp çarpışma uyarısının ne zaman kaybolduğunu gözlemle.|Adjust Separation and watch when the collision warning clears.",
-      "Hizalanma ve Birlik ayarlarını sürü tek takım gibi uçana dek dengele.|Tune Alignment and Cohesion until the flock flies smoothly together.",
-      "Üç kural da güvenli onay alsın ve sürü uyumu en az %85 olsun.|Satisfy all 3 safety rules and reach at least 85% harmony."
+      "Vurgulanan “1. Mesafeni koru” ayarını çarpışma uyarısı kalkana dek artır.|Adjust the highlighted “1. Keep your distance” slider until the collision warning clears.",
+      "Sırayla “2. Aynı yöne uç” ve “3. Takıma yakın kal” kurallarını dengele.|Next, balance “2. Fly the same way” and “3. Stay close to the team” one by one.",
+      "Üç güvenlik işareti de onaylansın ve sürü uyumu en az %85 olsun.|Satisfy all 3 safety checks and reach at least 85% harmony."
     ],
     [
-      "Fırtına sensörünü aç.|Turn on the storm sensor.",
-      "Kaçınma yarıçapını kademeli artır. Dronların rotasını ve çarpışma sayısını izle.|Gradually increase the avoidance radius. Watch flight paths and collisions.",
-      "Fırtına çarpışması sayısı 0 olsun.|Bring storm collisions down to 0."
+      "Fırtına sensörünü aç ve sahnedeki kaçınma halkasını incele.|Turn on the storm sensor and inspect the avoidance ring on stage.",
+      "“Tehlikeden ne kadar uzakta dönsün?” mesafesini ayarla ve “Uçuşu dene”ye bas.|Set “How far from danger should it turn?” and press “Test flight”.",
+      "Uçuş sonucunda fırtına çarpışması 0 olsun.|Reach 0 storm collisions in a tested flight."
     ],
     [
-      "Sensörü ve kaçınma mesafesini güvenli uçuşa göre ayarla.|Configure the sensor and avoidance margin for safe flight.",
-      "Görev paylaşımını seçip “Kurtarma Uçuşunu Simüle Et”e bas.|Choose a task-sharing mode and simulate the rescue flight.",
-      "Çarpışmadan 4 hedefe de ulaş. Sayaç 4/4 olsun.|Reach all 4 targets with no collisions for 4/4."
+      "Sırayla 1) Sensör, 2) Kaçınma mesafesi ve 3) Görev paylaşımını ayarla.|Configure in order: 1) Sensor, 2) Avoidance distance, and 3) Task sharing.",
+      "4. adımda “Kurtarma Uçuşunu Simüle Et”e bas ve 4 hedefin her birini izle.|In step 4, press “Simulate Rescue Flight” and watch all 4 targets.",
+      "Çarpışma 0 olsun ve 4 hedefin hepsine ulaşılsın (4/4).|Reach all 4 targets (4/4) with 0 collisions."
     ],
     [
-      "Beş konudan birini seç. Kimin hangi sorununu çözeceğini yaz.|Pick one of five topics. Explain whose problem you want to solve.",
-      "En az iki veri seç. Karar eşiğini belirle ve iki farklı modeli karşılaştır.|Select at least two signals, set a decision threshold and compare two models.",
-      "En az 6/8 doğru veren bir model seç. Riskleri açıkla ve proje raporunu oluştur.|Choose a model with at least 6/8 correct. Explain the risks and create your report."
+      "Beş konudan birini seç. Gerekirse her adımda “Bir örnek göster”i incele.|Pick one of five topics. Open “Show an example” on any step if needed.",
+      "İki veri, karar eşiği, iki model (A/B) ve insan kontrolü gerekçeni tamamla.|Complete two signals, a threshold, two models (A/B), and your human oversight rationale.",
+      "En az 6/8 doğru veren sürümü seçip gerçek seçimlerini portfolyo özetine kaydet.|Choose a version with at least 6/8 correct and save your real choices to your portfolio summary."
     ],
     [
-      "2, 8 ve 14 dronluk filoları tek tek dene. Tarama sürelerini not et.|Try 2, 8 and 14 drones one by one and note each scan time.",
-      "2→8 ile 8→14 geçişlerindeki süre kazancını karşılaştır.|Compare the time saved from 2→8 versus 8→14.",
-      "Üç boyutu da denedikten sonra gözlem sorusunu doğru yanıtla.|After testing all 3 sizes, answer the observation check correctly."
+      "2, 8 ve 14 dronluk filoları dene; tarama süreleri otomatik kaydedilir.|Try 2, 8, and 14 drones; scan times are recorded automatically.",
+      "2→8 ile 8→14 geçişlerinde kazanılan süre kartlarını karşılaştır.|Compare the separate time-saved cards for 2→8 and 8→14.",
+      "Üç boyutu da kaydettikten sonra gözlem sorusunu doğru yanıtla.|After recording all 3 sizes, answer the observation check correctly."
     ],
     [
-      "“Final Yarışını Başlat”a bas.|Start the final race.",
-      "Tek dron ile 10 dronun adayı nasıl taradığını karşılaştır.|Compare how one drone and a team of 10 scan the island.",
-      "Yarışın sonucuna göre mezuniyet sorusunu doğru yanıtla.|Use the race result to answer the graduation question correctly."
+      "“Final Yarışını Başlat”a bas.|Press “Start Finale Race”.",
+      "Aynı adada 1 drone ile 10 dronun sonucunu karşılaştır.|Compare how 1 drone and 10 drones perform on the same island.",
+      "Sonuca göre dayanıklılığı ve senaryonun sınırlarını doğru değerlendir.|Evaluate resilience and the scenario’s limits from the result."
     ]
   ],
   photo: [
@@ -463,13 +463,19 @@ const koderaStartGuides = {
   ]
 };
 
+const koderaMissionQuestions = {
+  'social-0': 'Bir klibi beğenince ilgi puanın ve sıradaki önerilerin nasıl etkilenir?|When you like a clip, how are your interest score and upcoming recommendations affected?'
+};
+
 // The mission picker and read-aloud control use the same instructions as the guide.
 const koderaMissionCopy = hf.map((missions, idx) => missions.map(([title, original, question, hint], m) => {
   const key = ff[idx];
+  const nextQuestion = koderaMissionQuestions[`${key}-${m}`] || question;
+  if (nextQuestion !== question && hf[idx]?.[m]) hf[idx][m][2] = nextQuestion;
   const steps = koderaStartGuides[key]?.[m];
-  if (!steps) return [title, original, question, hint];
+  if (!steps) return [title, original, nextQuestion, hint];
   const instructions = [0,1].map(lang => steps.map(step => step.split('|')[lang]).join(' ')).join('|');
-  return [title, instructions, question, koderaHint(key, m) || hint];
+  return [title, instructions, nextQuestion, koderaHint(key, m) || hint];
 }));
 
 function koderaHint(lab, m) {
@@ -492,7 +498,7 @@ function koderaHint(lab, m) {
     'llm-3':'Arama benzer sözcükleri bulur; seçtiğin belgedeki cümle soruyu gerçekten yanıtlıyor mu yoksa bilgi eksik mi kontrol et.|Search matches keywords; verify whether the document actually answers the question or leaves evidence insufficient.',
     'llm-4':'Kısa ve uzun bağlam pencerelerinde önceki kaç sözcüğün kullanıldığına ve aday yüzdelerinin değişip değişmediğine bak.|Check how many earlier words each context window sees and whether candidate percentages change between A and B.',
     'llm-5':'Eklediğin iki cümlenin ortak başlangıcından sonra hazır metinlerde olmayan yeni bir sözcük adayı görünüyor mu kontrol et.|Check whether a brand-new candidate word appears after the shared start of your two added sentences.',
-    'social-0':'“Geç” klibi hemen değiştirir; beğeni ve kaydı onaylamak için “Sonraki klip”e bas ve öneri sırasındaki değişimi izle.|Skip advances immediately; confirm likes and saves with “Next clip” and watch how upcoming suggestions shift.',
+    'social-0':'“Geç” klibi hemen değiştirir; beğeni ve kaydı onaylamak için “Sonraki klip”e bas. İlgi puanı ve ilk üç öneri değişebilir ya da aynı kalabilir.|Skip advances immediately; confirm likes and saves with “Next clip”. Your interest score and top three recommendations can change or stay the same.',
     'social-1':'A ve B aynı klibi görür; yalnızca izleme süreleri farklıyken ilgi puanlarının nasıl ayrıştığına bak.|A and B view the same clip; watch how interest scores diverge when only their watch times differ.',
     'social-2':'En az 6 tur sonunda iki akıştaki kart renklerini say: her farklı renk ayrı bir konuyu gösterir.|After at least 6 rounds, count the distinct card colours in each feed—each colour marks a different topic.',
     'social-3':'Kuralları sınadıktan sonra hangi hedefin eksik kaldığına bak: çeşitlilik eksikse konu sınırını daralt, ilgi düşükse ilgi ağırlığını artır.|After testing your rules, check which goal missed: tighten the topic cap for variety or raise interest weight for relevance.',
@@ -540,12 +546,12 @@ function koderaHint(lab, m) {
     'fair-3':'Kararını kartın amacına göre ver. Kişiyi tanımak gerekiyor mu?|Consider the purpose on each card. Must you identify the person?',
     'fair-4':'İnceleme azsa hatayı, fazlaysa iş yükünü kontrol et.|Check errors when review is low and workload when it is high.',
     'fair-5':'Aynı sayıda başvuru kabul edilse de yanlış kişi seçilmiş olabilir mi?|Could the wrong person be selected even if the total accepted stays the same?',
-    'swarm-0':'Dronlar çarpışıyorsa Ayrılma’yı, yönleri dağınıksa Hizalanma’yı, sürü kopuyorsa Birlik’i ayarla; üç kural da onaylandığında uyumu kontrol et.|Adjust Separation for collisions, Alignment for scattered headings, and Cohesion for drifting drones until all three rules pass.',
-    'swarm-1':'Sensör kapalıyken çarpışmaları gör; sensörü açtıktan sonra dronların fırtınadan erken dönebilmesi için kaçınma yarıçapını kademeli genişlet.|Observe hits with the sensor off; once enabled, widen the avoidance radius gradually until drones steer clear with 0 collisions.',
-    'swarm-2':'Simülasyon başarısız olursa uyarıyı oku: çarpışma varsa güvenlik ayarlarını, hedefler bitmiyorsa görev paylaşımını değiştirip tekrar dene.|If a run fails, read the diagnosis: adjust sensing/margin for collisions or task sharing if beacons remain unreached.',
-    'swarm-3':'A ve B modellerinde yalnızca bir ayarı değiştirip fazladan işlem ile kaçan kararların nasıl değiştiğini tabloda karşılaştır.|Change one setting between models A and B and compare how extra actions vs. missed cases shift in the table.',
-    'swarm-4':'2, 8 ve 14 dronluk tarama sürelerini yan yana karşılaştır; eklenen her yeni dronun aynı hız kazancını verip vermediğine bak.|Compare scan times for 2, 8, and 14 drones side by side and notice whether each added drone yields the same speedup.',
-    'swarm-5':'Fırtınada bir drone durduğunda tek araç ile 10’lu sürü arasında görevlerin nasıl etkilendiğini karşılaştır.|Compare what happens to unfinished rescue zones if one drone stops in a solo mission vs. a 10-drone swarm.'
+    'swarm-0':'Önce vurgulu ayarı düzenle: çarpışma için Mesafeni koru, yön için Aynı yöne uç, kopma için Takıma yakın kal; üç işaret onaylanınca %85+ uyumu kontrol et.|Adjust the highlighted rule first: Keep your distance for collisions, Fly the same way for headings, Stay close to the team for grouping; then check 85%+ harmony.',
+    'swarm-1':'Sensörü açıp kaçınma halkasını gör, mesafeyi kademeli artır ve her ayardan sonra “Uçuşu dene”ye bas.|Turn on the sensor to view the avoidance ring, widen the distance gradually, and press “Test flight” after each change.',
+    'swarm-2':'Başarısızlık kartlarında çarpışma ile ziyaret edilmeyen hedefi ayrı incele: çarpışma varsa sensör/mesafeyi, eksik hedef varsa görev paylaşımını değiştir.|Inspect collisions separately from unvisited targets: fix sensing/distance for collisions and task sharing for unvisited targets.',
+    'swarm-3':'Gerekirse “Bir örnek göster”i oku ama kendi cümleni yaz. A ve B’de tek ayarı değiştirip insan kontrolü gerekçeni açıkla.|Read “Show an example” if helpful, then write your own answer. Change one setting between A and B and explain why human oversight is needed.',
+    'swarm-4':'Otomatik kaydedilen 2, 8, 14 drone süreleri ile 2→8 ve 8→14 kazanç kartlarını yan yana karşılaştır.|Compare the auto-recorded times for 2, 8, and 14 drones alongside both transition savings cards (2→8 and 8→14).',
+    'swarm-5':'Aynı adada 1 ve 10 dronun sonucunu incele; bir drone durursa görev paylaşımının etkisini düşün ve tek deneyden genel hız garantisi çıkarma.|Compare 1 vs 10 drones on the same island; think about task sharing if one fails without claiming a universal speed guarantee.'
   };
   return hints[lab+'-'+m];
 }

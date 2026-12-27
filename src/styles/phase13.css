@@ -74,7 +74,52 @@ dialog.pop.k13slide{width:min(1000px,94vw)}
  .k13body{gap:11px}
  .k13table :is(td,th){font-size:.82rem;padding:7px}
 }
-@media(forced-colors:active){.k13project [aria-pressed=true],.k13path [aria-current]{outline:3px solid Highlight}}
+/* Lab 12 split entry bar, single-rule focus, ordered rescue steps, and Phase 13 examples */
+.swarmEntryBar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.swarmEntry{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:14px;border:1px solid var(--bord);background:var(--paper);color:var(--ink);text-decoration:none;min-width:0;transition:border-color .15s,background .15s}
+.swarmEntry svg{flex:none;color:var(--ac)}
+.swarmEntry span{display:grid;gap:2px;min-width:0}
+.swarmEntry strong{font-size:.95rem;line-height:1.25}
+.swarmEntry small{font-size:.78rem;color:var(--muted);line-height:1.25}
+.swarmEntry.isActive{background:var(--pale);border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac);color:var(--ac)}
+.swarmEntry.isActive small{color:var(--ac)}
+.swarmEntry:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.swarmRuleCard{display:grid;gap:6px;padding:10px 12px;border-radius:12px;border:1px solid var(--bord);background:var(--sub);transition:border-color .15s,background .15s}
+.swarmRuleCard.isFocus{background:var(--pale);border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
+.swarmRuleCard.isDone{border-color:color-mix(in srgb,var(--success,#059669) 45%,var(--bord))}
+.swarmRuleCard.isWait{opacity:.82}
+.swarmRuleHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.swarmRuleTag{font-size:.76rem;font-weight:750;color:var(--muted)}
+.swarmRuleCard.isFocus .swarmRuleTag{color:var(--ac)}
+.swarmRuleCard.isDone .swarmRuleTag{color:var(--success,#047857)}
+.swarmChecks span{gap:5px}
+.swarmStepCard{display:grid;gap:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--bord);background:var(--sub)}
+.swarmStepNum{font-size:.76rem;font-weight:800;letter-spacing:.01em;color:var(--ac);text-transform:uppercase}
+.swarmTargetList .nnDeltaRow.isOk{border-left:3px solid var(--success,#059669);padding-left:8px}
+.swarmTargetList .nnDeltaRow.isMiss{border-left:3px solid #b91c1c;padding-left:8px}
+.swarmIdx{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--pale);color:var(--ac);font-size:.78rem;margin-right:4px}
+.swarmFailSplit .rlStatCard.isAlert{border-color:#d97706;background:color-mix(in srgb,#fef3c7 55%,var(--paper))}
+.swarmFailSplit .rlStatCard.isClear{border-color:color-mix(in srgb,var(--success,#059669) 50%,var(--bord))}
+.swarmScaleTable .nnDeltaRow.isFocus{background:var(--pale);border-radius:8px;padding:6px 8px}
+.swarmSubNote{display:block;font-size:.82rem;color:var(--muted);margin-top:2px}
+.swarmBeaconTag.isReached{border-color:#059669}
+.swarmBeaconTag.isMissed{border-color:#b91c1c}
+.k13sample{display:grid;gap:8px;justify-items:start}
+.k13sampleBtn{font-size:.86rem;font-weight:700;background:var(--sub);border:1px solid var(--bord);color:var(--ac);padding:7px 12px;border-radius:10px}
+.k13sampleBox{width:100%;padding:11px 14px;border-radius:12px;border:1px dashed var(--ac);background:var(--pale);color:var(--ink);display:grid;gap:4px}
+.k13sampleBox strong{font-size:.82rem;color:var(--ac)}
+.k13sampleBox p{margin:0;font-size:.92rem}
+.k13req{font-size:.88rem;font-weight:700;color:var(--muted);margin:0}
+.k13req.isOk{color:var(--success,#047857)}
+.k13portfolio{display:inline-flex;align-items:center;gap:6px;text-decoration:none;padding:9px 14px;border-radius:11px;border:1px solid var(--ac);color:var(--ac);background:var(--pale);font-weight:700}
+.k13shelfCard{padding:10px 0;border-top:1px solid var(--bord);display:grid;gap:4px}
+.k13shelfCard p{margin:0;font-size:.9rem;line-height:1.45}
+.k13shelfCard .k13intro{padding:0;border-top:0}
+@media(max-width:560px){
+ .swarmEntryBar{grid-template-columns:1fr}
+ .swarmEntry{padding:9px 12px}
+}
+@media(forced-colors:active){.k13project [aria-pressed=true],.k13path [aria-current],.swarmEntry.isActive,.swarmRuleCard.isFocus{outline:3px solid Highlight}}
 
 /* One row for all five project topics on a full-size bench. Keep the
    legend and every control available on short classroom laptop screens. */

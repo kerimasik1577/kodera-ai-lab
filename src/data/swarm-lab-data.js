@@ -43,15 +43,15 @@
     if (!sepSafe) {
       failReason =
         s < 40
-          ? "Ayrılma (%" + s + ") çok düşük: drone'lar çarpışma riskinde! Güvenli mesafe için biraz artır.|Separation (" + s + "%) is too low: drones risk colliding! Increase it for safe spacing."
-          : "Ayrılma (%" + s + ") aşırı yüksek: drone'lar birbirinden çok uzaklaşıyor; biraz düşür.|Separation (" + s + "%) is too high: drones scatter apart; lower it slightly.";
+          ? "Mesafeni koru (%" + s + ") çok düşük: dronlar çarpışma riskinde! Güvenli mesafe için artır.|Keep your distance (" + s + "%) is too low: drones risk colliding! Increase it for safe spacing."
+          : "Mesafeni koru (%" + s + ") çok yüksek: dronlar birbirinden çok uzaklaşıyor; biraz düşür.|Keep your distance (" + s + "%) is too high: drones scatter apart; lower it slightly.";
     } else if (!aliOk) {
-      failReason = "Hizalanma (%" + a + ") düşük: drone'lar ortak yön tutturamıyor; biraz artır.|Alignment (" + a + "%) is too low: drones cannot hold a common heading; raise it.";
+      failReason = "Aynı yöne uç (%" + a + ") düşük: dronlar ortak yön tutturamıyor; biraz artır.|Fly the same way (" + a + "%) is too low: drones cannot hold a common heading; raise it.";
     } else if (!cohOk) {
       failReason =
         c < 40
-          ? "Birlik (%" + c + ") düşük: sürü bütünlüğü dağılıyor; biraz artır.|Cohesion (" + c + "%) is too low: the flock drifts apart; raise it."
-          : "Birlik (%" + c + ") aşırı yüksek: drone'lar merkeze sıkışıyor; biraz düşür.|Cohesion (" + c + "%) is too high: drones crowd the center; lower it slightly.";
+          ? "Takıma yakın kal (%" + c + ") düşük: sürü bütünlüğü dağılıyor; biraz artır.|Stay close to the team (" + c + "%) is too low: the flock drifts apart; raise it."
+          : "Takıma yakın kal (%" + c + ") çok yüksek: dronlar merkeze sıkışıyor; biraz düşür.|Stay close to the team (" + c + "%) is too high: drones crowd the center; lower it slightly.";
     }
     return {
       harmony: harmony,
@@ -85,8 +85,8 @@
       solved: collisions === 0,
       reason:
         collisions === 0
-          ? "Tüm drone'lar fırtına kürelerinden güvenli yay çizerek geçti (0 çarpışma)!|All drones curved safely around both storm domes (0 collisions)!"
-          : "Kaçınma yarıçapı (" + rad.toFixed(2) + " m) dar kaldığı için " + collisions + " fırtına çarpışması yaşandı — erken manevra için yarıçapı biraz genişlet!|Avoidance radius (" + rad.toFixed(2) + " m) is too tight (" + collisions + " collisions) — widen the radius for earlier avoidance!"
+          ? "Tüm dronlar fırtına alanından güvenli yay çizerek geçti (0 çarpışma)!|All drones curved safely around both storm domes (0 collisions)!"
+          : "Kaçınma mesafesi (" + rad.toFixed(2) + " m) dar kaldığı için " + collisions + " fırtına çarpışması yaşandı — daha uzaktan dönmeleri için mesafeyi artır!|Avoidance distance (" + rad.toFixed(2) + " m) is too tight (" + collisions + " collisions) — widen the distance so drones turn earlier!"
     };
   }
 
@@ -105,17 +105,18 @@
     var squads =
       strategy === "parallel"
         ? [
-            { x: 0.58, z: -0.62, targets: [0], tIdx: 0, alive: true },
-            { x: -0.68, z: -0.82, targets: [1], tIdx: 0, alive: true },
-            { x: -0.22, z: 0.28, targets: [2], tIdx: 0, alive: true },
-            { x: 1.28, z: 0.68, targets: [3], tIdx: 0, alive: true }
+            { x: 0.58, z: -0.62, targets: [0], tIdx: 0, alive: true, hitMask: 0 },
+            { x: -0.68, z: -0.82, targets: [1], tIdx: 0, alive: true, hitMask: 0 },
+            { x: -0.22, z: 0.28, targets: [2], tIdx: 0, alive: true, hitMask: 0 },
+            { x: 1.28, z: 0.68, targets: [3], tIdx: 0, alive: true, hitMask: 0 }
           ]
-        : [{ x: 0.58, z: -0.62, targets: [0, 1, 2, 3], tIdx: 0, alive: true }];
+        : [{ x: 0.58, z: -0.62, targets: [0, 1, 2, 3], tIdx: 0, alive: true, hitMask: 0 }];
 
     var rescuedMask = [0, 0, 0, 0];
     var timeline = [];
     var collisions = 0;
     var stepsUsed = 0;
+    var glancing = sensorOn && avoidRadius >= 1.05 && avoidRadius < 1.25;
 
     for (var step = 1; step <= maxSteps; step++) {
       stepsUsed = step;
@@ -160,18 +161,34 @@
         dr.z += (vz / vMag) * speed;
 
         // Real storm collision check
-        var hitStorm = false;
+        var hitStormIdx = -1;
         for (var si2 = 0; si2 < STORMS.length; si2++) {
           var stm2 = STORMS[si2];
           if (Math.hypot(dr.x - stm2.x, dr.z - stm2.z) < stm2.r * stormCoreScale) {
-            hitStorm = true;
+            hitStormIdx = si2;
             break;
           }
         }
-        if (hitStorm) {
-          collisions++;
-          dr.alive = false;
-          continue;
+        if (hitStormIdx >= 0) {
+          if (glancing) {
+            var bit = 1 << hitStormIdx;
+            if (!(dr.hitMask & bit)) {
+              dr.hitMask |= bit;
+              collisions++;
+            }
+            // Borderline margin: drone clips storm edge, logs collision, deflects outward and keeps flying
+            var stHit = STORMS[hitStormIdx];
+            var hx = dr.x - stHit.x;
+            var hz = dr.z - stHit.z;
+            var hd = Math.hypot(hx, hz) + 1e-6;
+            var pushR = stHit.r * stormCoreScale + 0.05;
+            dr.x = stHit.x + (hx / hd) * pushR - (hz / hd) * 0.06;
+            dr.z = stHit.z + (hz / hd) * pushR + (hx / hd) * 0.06;
+          } else {
+            collisions++;
+            dr.alive = false;
+            continue;
+          }
         }
 
         // Real beacon arrival check
@@ -187,23 +204,33 @@
     }
 
     var rescuedCount = rescuedMask[0] + rescuedMask[1] + rescuedMask[2] + rescuedMask[3];
+    var unvisitedBeacons = BEACONS.filter(function (_, idx) { return !rescuedMask[idx]; }).map(function (b) { return b.id; });
+    var unvisitedCount = unvisitedBeacons.length;
+    var collisionFailed = collisions > 0;
+    var unvisitedFailed = unvisitedCount > 0;
     var solved = rescuedCount === 4 && collisions === 0;
     var failReason = "";
     if (!solved) {
-      if (!sensorOn) {
-        failReason = "Fırtına sensörü kapalı olduğu için " + collisions + " drone fırtına bölgesine girdi ve yalnızca " + rescuedCount + "/4 hedefe ulaşılabildi.|Storm sensor was off: " + collisions + " drone(s) crashed into storms, reaching only " + rescuedCount + "/4 beacons.";
-      } else if (collisions > 0) {
-        failReason = "Kaçınma yarıçapı (" + avoidRadius.toFixed(2) + " m) dar kaldığı için " + collisions + " çarpışma oldu (" + rescuedCount + "/4 kurtarıldı). Yarıçapı ≥ 1.25 m yap!|Avoidance radius (" + avoidRadius.toFixed(2) + " m) was too small: " + collisions + " collision(s), " + rescuedCount + "/4 rescued. Raise radius to ≥ 1.25 m!";
+      if (collisionFailed && !unvisitedFailed) {
+        failReason = "4/4 hedefe ulaşıldı, ancak " + collisions + " fırtına çarpışması oldu — çarpışmalı uçuş başarılı sayılmaz! Kaçınma mesafesini artır.|All 4/4 targets were reached, but " + collisions + " storm collision(s) occurred — a flight with collisions does not pass! Widen the avoidance distance.";
+      } else if (!sensorOn) {
+        failReason = "Fırtına sensörü kapalı: " + collisions + " çarpışma oldu ve " + unvisitedCount + " hedef ziyaret edilmedi (" + rescuedCount + "/4).|Storm sensor was off: " + collisions + " collision(s) occurred and " + unvisitedCount + " target(s) were not visited (" + rescuedCount + "/4).";
+      } else if (collisionFailed && unvisitedFailed) {
+        failReason = "Kaçınma mesafesi (" + avoidRadius.toFixed(2) + " m) dar: " + collisions + " çarpışma oldu ve " + unvisitedCount + " hedef ziyaret edilmedi (" + rescuedCount + "/4). Mesafeyi artır!|Avoidance distance (" + avoidRadius.toFixed(2) + " m) was too tight: " + collisions + " collision(s) and " + unvisitedCount + " unvisited target(s) (" + rescuedCount + "/4). Widen the distance!";
       } else if (strategy === "single") {
-        failReason = "Tek sıralı uçuş pil/süre sınırında (" + maxSteps + " adım) yalnızca " + rescuedCount + "/4 hedefe yetişebildi! Filoyu paralel görev paylaşımına geçir.|A single sequential drone ran out of battery/time (" + maxSteps + " steps) at " + rescuedCount + "/4 beacons! Switch to parallel swarm assignment.";
+        failReason = "0 çarpışma, ancak " + unvisitedCount + " hedef ziyaret edilmedi (" + rescuedCount + "/4). Tek sıralı uçuş süre sınırında (" + maxSteps + " adım) yetişemedi; paralel sürü paylaşımını seç.|0 collisions, but " + unvisitedCount + " target(s) were not visited (" + rescuedCount + "/4). Sequential flight ran out of time (" + maxSteps + " steps); switch to parallel swarm split.";
       } else {
-        failReason = "Tüm hedeflere ulaşılamadı (" + rescuedCount + "/4). Sensör, yarıçap ve paralel görev ayarlarını kontrol et.|Not all beacons reached (" + rescuedCount + "/4). Check sensor, radius and parallel strategy.";
+        failReason = "0 çarpışma, ancak " + unvisitedCount + " hedef ziyaret edilmedi (" + rescuedCount + "/4). Ayarlarını kontrol et.|0 collisions, but " + unvisitedCount + " target(s) were not visited (" + rescuedCount + "/4). Check your settings.";
       }
     }
 
     return {
       rescuedMask: rescuedMask,
       rescuedCount: rescuedCount,
+      unvisitedCount: unvisitedCount,
+      unvisitedBeacons: unvisitedBeacons,
+      collisionFailed: collisionFailed,
+      unvisitedFailed: unvisitedFailed,
       collisions: collisions,
       stepsUsed: stepsUsed,
       timeline: timeline,
@@ -270,39 +297,39 @@
   var SWARM_MISSIONS = [
     [
       "Sürü kuralları|Swarm rules",
-      "Ayrılma, Hizalanma ve Birlik kurallarını dengeleyerek 10 3B drone'u çarpışmasız ve uyumlu (%85+) bir sürüye dönüştür!|Balance Separation, Alignment and Cohesion to guide 10 3D drones into a safe, harmonious flock (85%+)!",
-      "Ayrılma çok düşük kalırsa neden diğer ayarlar yüksek olsa bile sürü güvenli sayılmaz?|Why is a swarm unsafe when Separation is too low, even if Alignment and Cohesion are high?",
-      "Dronlar çarpışıyorsa Ayrılma’yı, yönleri dağınıksa Hizalanma’yı, sürü kopuyorsa Birlik’i ayarla; üç kural da onaylansın.|Adjust Separation for collisions, Alignment for scattered headings, and Cohesion for drifting drones until all three pass."
+      "Mesafeni koru, Aynı yöne uç ve Takıma yakın kal kurallarını sırayla dengeleyerek 10 dronu çarpışmasız ve uyumlu (%85+) bir sürüye dönüştür!|Balance Keep your distance, Fly the same way, and Stay close to the team to guide 10 drones into a safe, harmonious flock (85%+)!",
+      "Mesafeni koru çok düşük kalırsa diğer iki ayar yüksek olsa bile sürü neden güvenli sayılmaz?|Why is a swarm unsafe when Keep your distance is too low, even if the other two rules are high?",
+      "Önce vurgulu kuralı ayarla: çarpışma varsa Mesafeni koru’yu, yön dağınıksa Aynı yöne uç’u, sürü kopuyorsa Takıma yakın kal’ı düzenle.|Adjust the highlighted rule first: Keep your distance for collisions, Fly the same way for heading, and Stay close to the team for cohesion."
     ],
     [
       "Fırtınadan kaç|Dodge storms",
-      "Fırtına Sensörünü aç ve 3B Kaçınma Yarıçapını ayarlayarak tüm drone filosunun kırmızı fırtına kürelerinden 0 çarpışmayla geçmesini sağla!|Turn on the Storm Sensor and tune the 3D Avoidance Radius so the fleet flies with 0 collisions!",
-      "Sensör kapalıyken veya kaçınma yarıçapı çok küçükken sürüye ne oldu?|What happened to the swarm when the sensor was off or avoidance radius was too small?",
-      "Önce sensörü aç, sonra dronların fırtınadan erken dönebilmesi için kaçınma yarıçapını kademeli genişlet.|Enable the storm sensor first, then gradually widen the avoidance radius until collisions hit 0."
+      "Fırtına sensörünü aç, tehlikeden ne kadar uzakta döneceklerini ayarla ve uçuşu dene: 0 çarpışmaya ulaş!|Turn on the storm sensor, set how far from danger drones should turn, and test the flight to reach 0 collisions!",
+      "Sensör kapalıyken veya kaçınma mesafesi çok kısayken uçuşta ne oldu?|What happened during flight when the sensor was off or avoidance distance was too short?",
+      "Önce sensörü açıp kaçınma halkasını gör, mesafeyi genişlet ve her değişiklikten sonra “Uçuşu dene”ye bas.|Turn on the sensor to see the avoidance ring, widen the distance, and press “Test flight” after each change."
     ],
     [
       "Kurtarma görevi|Rescue mission",
-      "Sensör, kaçınma yarıçapı ve görev paylaşımı ayarlarını belirleyip uçuş simülasyonunu çalıştır: 0 çarpışma ile 4/4 hedefe ulaş!|Configure sensor, avoidance radius and task-sharing strategy, then simulate the rescue flight to reach 4/4 beacons with 0 collisions!",
-      "Ayarların eksik olduğunda (ör. sensör kapalı veya tek sıralı uçuş) görev neden başarısız oldu?|Why did the rescue fail when the sensor was off, radius was tight or drones flew sequentially?",
-      "Simülasyon başarısız olursa uyarıyı oku: çarpışma varsa güvenlik ayarlarını, hedefler bitmiyorsa görev paylaşımını değiştir.|If a run fails, check the diagnosis: adjust sensing/margin for collisions or task sharing if targets remain unreached."
+      "Sırayla sensör, mesafe, görev paylaşımı ve uçuş simülasyonunu ayarla: 0 çarpışmayla 4 hedefin hepsine ulaş!|Configure sensor, distance, task sharing, and simulation in order: reach all 4 targets with 0 collisions!",
+      "Başarısız bir uçuşta çarpışma hatasıyla ziyaret edilmeyen hedef hatası arasında nasıl bir fark gördün?|In a failed run, what difference did you notice between collision failures and unvisited targets?",
+      "Sonuçta çarpışma varsa sensör ve mesafeyi, ziyaret edilmeyen hedef varsa görev paylaşımını değiştirip tekrar simüle et.|If collisions occur adjust sensing and distance; if targets stay unvisited switch task sharing and retry."
     ],
     [
       "Kendi AI sistemim|My AI system",
-      "Beş problemden birini seç. İki modeli sına, hataları ve etik riskleri incele, proje raporunu sınıfa sun.|Choose a problem, test two models, examine errors and ethical risks and present your report.",
-      "Hangi hatayı azaltmayı seçtin? Bu karar kimi etkiliyor?|Which error did you choose to reduce? Who is affected?",
-      "Eşiği değiştir, fazladan verilen ve kaçırılan kararları karşılaştır.|Change the threshold and compare unnecessary actions and misses."
+      "Beş konudan birini seç. İki veri, eşik, iki model ve insan kontrolü gerekçeni tamamlayıp portfolyo özetini oluştur.|Choose one of five topics. Complete two signals, a threshold, two models, and your human oversight rationale to build your portfolio summary.",
+      "Hangi hatayı azaltmayı seçtin ve insan kontrolü kimi koruyor?|Which error did you choose to reduce, and who does human oversight protect?",
+      "Takılırsan her adımdaki “Bir örnek göster”i incele, ama kendi seçimini kendin yaz. A ve B modellerini aynı 8 örnekte karşılaştır.|If stuck, inspect “Show an example” on any step, then write your own answer. Compare models A and B on the same 8 cases."
     ],
     [
       "Sürü boyutu|Swarm size",
-      "Aynı adada 2, 8 ve 14 drone boyutlarını deneyerek iş birliği ölçeğinin tarama süresine etkisini keşfet ve gözlemini doğrula.|Test 2, 8 and 14 drones on the same island to explore how swarm size affects scan time and confirm your observation.",
-      "Drone sayısını artırmak tarama süresini neden doğrusal değil azalan hızla kısalttı?|Why does adding more drones shorten scan time with diminishing returns?",
-      "2, 8 ve 14 dronluk tarama sürelerini yan yana karşılaştır; eklenen her dronun aynı hız kazancını verip vermediğine bak.|Compare scan times for 2, 8 and 14 drones side by side and notice whether each added drone gives the same speedup."
+      "Aynı adada 2, 8 ve 14 dronluk tarama sürelerini otomatik kaydet; 2→8 ve 8→14 geçişlerinde kazanılan süreleri karşılaştır.|Auto-record scan times for 2, 8, and 14 drones on the same island; compare time saved across 2→8 and 8→14.",
+      "İkinci +6 drone neden ilk +6 drone kadar süre kazandırmadı?|Why did the second +6 drones save less time than the first +6 drones?",
+      "2, 8 ve 14 dronun kayıtlı sürelerine ve iki geçişin kazanç kartlarına bakıp gözlem sorusunu yanıtla.|Compare the recorded times for 2, 8, and 14 drones and both transition savings cards, then answer the check."
     ],
     [
       "Tek vs Sürü|Solo vs Swarm",
-      "Yan yana 3B Eko-Ada sahnesinde gerçek simülasyonla 'Tek Drone' ve '10'lu İş Birlikçi Sürü'yü yarıştır ve mezuniyet sorusunu çöz!|Race 'Solo Drone' vs '10-Drone Cooperative Swarm' using the live flight simulation and answer the finale question!",
-      "Bir drone arızalandığında tek robotlu sistem mi yoksa sürü zekâsı mı göreve devam edebilir?|If one drone fails, can a solo system or a swarm keep completing the rescue?",
-      "'Final Yarışını Başlat'a bas ve mezuniyet sorusunu yanıtla.|Press 'Start Finale Race' and answer the graduation reflection."
+      "Aynı adada 1 drone ile 10 dronu yarıştır; sonuçtan sonra dayanıklılığı ve bu senaryonun sınırlarını değerlendir!|Compare 1 drone against 10 drones on the same island; after seeing the result, evaluate resilience and the scenario’s limits!",
+      "Bir drone arızalandığında tek robotlu sistem mi yoksa sürü mü görevi sürdürebilir? Bu sonuç her durumda hız garantisi verir mi?|If one drone fails, can a solo system or a swarm keep working? Does this guarantee speed in every case?",
+      "“Final Yarışını Başlat”a bas, iki sonucu incele ve mezuniyet sorusunu yanıtla.|Press “Start Finale Race”, inspect both outcomes, and answer the graduation question."
     ]
   ];
 

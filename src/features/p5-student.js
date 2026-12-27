@@ -1154,20 +1154,34 @@ function P5RecommendationsView({ recs, move, onSwitchSection }) {
 function P5StudentDashboard() {
   let { user, group, redraw, notify, move, openLearners } = pd();
   let mode = p5ModeTag(xu);
-  let [section, selectView] = x.useState("overview");
+  let [section, selectView] = x.useState(() => {
+    let initial = window.__KODERA_PROGRESS_TAB__ || "overview";
+    window.__KODERA_PROGRESS_TAB__ = "";
+    return initial;
+  });
   const [target, setTarget] = x.useState(null);
   function setSection(name,item=null){setTarget(item);selectView(name)}
-  let [store, setStore] = x.useState(() => p5ReadStudentStore(U.who, mode));
+  let storeKey = U.who + ":" + mode;
+  let [storeBox, setStoreBox] = x.useState(() => ({ key: storeKey, data: p5ReadStudentStore(U.who, mode) }));
+  let store = storeBox.key === storeKey ? storeBox.data : p5ReadStudentStore(U.who, mode);
   let [classicPrint, setClassicPrint] = x.useState(null);
   let [classicBadge, setClassicBadge] = x.useState(null);
   let [p5Print, setP5Print] = x.useState(null);
 
   x.useEffect(() => {
-    setStore(p5ReadStudentStore(U.who, mode));
-  }, [U.who, mode]);
+    setStoreBox({ key: storeKey, data: p5ReadStudentStore(U.who, mode) });
+  }, [storeKey]);
+
+  x.useEffect(() => {
+    if (window.__KODERA_PROGRESS_TAB__) {
+      let nextTab = window.__KODERA_PROGRESS_TAB__;
+      window.__KODERA_PROGRESS_TAB__ = "";
+      selectView(nextTab);
+    }
+  });
 
   function updateStore(next) {
-    setStore(next);
+    setStoreBox({ key: storeKey, data: next });
     let res = p5WriteStudentStore(U.who, mode, next);
     if (!res.ok) {
       notify(G("Kaydedilemedi: tarayıcı depolaması kullanılamıyor.|Could not save: browser storage unavailable."));
@@ -1447,7 +1461,7 @@ function P5StudentDashboard() {
       section === "recommendations" && W.jsx(P5RecommendationsView, { recs, move, onSwitchSection: setSection }),
       section === "trends" && hasTrends && W.jsx(P5TrendsView, { user }),
       section === "badges" && hasBadges5D && W.jsx(P5MasteryBadgesView, { user, who: U.who, mode, store, onOpenClassic: setClassicBadge }),
-      section === "portfolio" && hasPortfolio && W.jsx(P5PortfolioView, { user, who: U.who, mode, store, updateStore, analytics, notebookEntries, openP5Print: setP5Print, notify }),
+      section === "portfolio" && hasPortfolio && W.jsx(P5PortfolioView, { user, who: U.who, mode, store, updateStore, analytics, notebookEntries, openP5Print: setP5Print, notify }, storeKey),
 
       classicBadge !== null &&
         W.jsxs(Sd, {

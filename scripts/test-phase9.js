@@ -290,6 +290,42 @@
     assert.deepEqual(paused.head,uninterrupted.head);
     assert.deepEqual(paused.hist,uninterrupted.hist);
   }
+  // Social M0: truthful top-3 comparison across changed, unchanged (interest rule), non-interest rule, missing, and legacy snapshots
+  {
+    const tSame=[
+      {id:0,watched:0,like:true,save:false,skip:false},
+      {id:48,watched:0,like:false,save:true,skip:false},
+      {id:4,watched:0,like:false,save:false,skip:true}
+    ];
+    const snapSame=k9ExtractSnapshot('social',0,{trail:tSame,total:3,policy:0,own:yl},null);
+    assert.equal(snapSame.compared,true);
+    assert.equal(snapSame.usesInterest,true);
+    assert.equal(snapSame.orderChanged,false);
+    const sumSame=k9RenderSummary('social',0,snapSame,k9Cards.social[0]);
+    assert.ok(sumSame.changed.includes('İlk üç öneri aynı sırada kaldı')&&!sumSame.changed.includes('ilgi puanını kullanmadığı'));
+
+    const snapPop=k9ExtractSnapshot('social',0,{trail:tSame,total:3,policy:1,own:yl},null);
+    assert.equal(snapPop.usesInterest,false);
+    const sumPop=k9RenderSummary('social',0,snapPop,k9Cards.social[0]);
+    assert.ok(sumPop.changed.includes('ilgi puanını kullanmadığı'));
+
+    const snapMiss=k9ExtractSnapshot('social',0,{trail:[],total:3,policy:0,own:yl},null);
+    assert.equal(snapMiss.compared,false);
+    const sumMiss=k9RenderSummary('social',0,snapMiss,k9Cards.social[0]);
+    assert.ok(sumMiss.changed.includes('ölçülemedi'));
+
+    const sumLegacy=k9RenderSummary('social',0,{total:3,orderChanged:false},k9Cards.social[0]);
+    assert.ok(!sumLegacy.changed.includes('ilgi puanını kullanmadığı'));
+
+    // Guide step 3 when skip exists but uniq < 3 must point to enabled Skip button
+    const repState={...vu('7A').labs[ff.indexOf('social')],trail:[
+      {id:0,watched:0,like:true,save:false,skip:false},
+      {id:0,watched:0,like:false,save:true,skip:false},
+      {id:0,watched:0,like:false,save:false,skip:true}
+    ]};
+    const gRep=k9ResolveGuide('social',0,repState,false,{likedNow:false,savedNow:false});
+    assert.equal(gRep.current.query,'=Geç|=Skip');
+  }
   // 3. Training M0 selected-package transitions (Dengeli -> Modeli eğit -> Eğitimi başlat -> Test bandı -> remaining unique objects)
   {
     const ts=vu('7A').labs[0];

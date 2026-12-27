@@ -973,7 +973,7 @@ function bp({ s: e, u: t, go: n }) {
                   children: [W.jsx(bo, {}), G("Neden bu klip?|Why this clip?")]
                 }),
               !oe && W.jsx("small", { children: G("Ekrandaki klip senin seçimin. Alttaki kartlar yeni kurala göre sıralandı.|You picked the current clip. The cards below use the selected rule.") }),
-              (ae || I) && W.jsx(yp, { rows: I ? ee : jQueue, log: I ? P : E, policy: O, own: k, pending: I }),
+              (ae || I) && W.jsx(yp, { rows: I ? ee : jQueue, log: I ? P : E, policy: O, own: k, pending: I, currentId: M.id }),
               W.jsx("div", {
                 className: "socList",
                 children: ee.slice(0, 5).map((row, idx) => W.jsx(vp, { r: row, n: idx + 1, on: () => v(row) }, row.id))

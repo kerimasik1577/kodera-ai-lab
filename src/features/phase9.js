@@ -319,7 +319,7 @@ function k9ResolveGuide(slug,n,s,done,live){
       steps=[
         mk('like',L?.likedNow?'Beğenini kaydetmek için “Sonraki klip”e bas.|Press “Next clip” to log your like.':'İlk klipte “Beğen”e bas.|Press “Like” on the first clip.',hasLike,L?.likedNow?'Sonraki klip|Next clip':'=Beğen|=Like'),
         mk('save',L?.savedNow?'Kaydını onaylamak için “Sonraki klip”e bas.|Press “Next clip” to log your save.':'Bu klipte “Kaydet”e bas.|Press “Save” on this clip.',hasSave,L?.savedNow?'Sonraki klip|Next clip':'=Kaydet|=Save'),
-        mk('skip',!hasSkip?'Üçüncü klipte “Geç”e bas.|Press “Skip” on the third clip.':'3 farklı klibe ulaşmak için “Sonraki klip”e bas ('+uniq+'/3).|Press “Next clip” to reach 3 clips ('+uniq+'/3).',done,!hasSkip?'=Geç|=Skip':'Sonraki klip|Next clip')
+        mk('skip',!hasSkip?'Üçüncü klipte “Geç”e bas.|Press “Skip” on the third clip.':'3 farklı klibe ulaşmak için başka bir klipte “Geç”e bas ('+uniq+'/3).|Press “Skip” on another clip to reach 3 distinct clips ('+uniq+'/3).',done,'=Geç|=Skip')
       ];
       progress=Math.min(3,uniq)+'/3 '+G('klip|clips');
     }else if(n===1){
@@ -687,23 +687,33 @@ function k9ResolveGuide(slug,n,s,done,live){
     if(n===0){
       const sepOk=L?L.sepSafe:false, aliOk=L?L.aliOk:false, cohOk=L?L.cohOk:false, har=L?L.harmony:0;
       steps=[
-        mk('sep','Çarpışma uyarısı kalkana dek “1. Ayrılma”yı artır.|Increase “1. Separation” until collisions clear.',sepOk,'1. Ayrılma|1. Separation'),
-        mk('ali','Dronlar aynı yöne dönene dek “2. Hizalanma”yı ayarla.|Adjust “2. Alignment” until drones match heading.',sepOk&&aliOk,'2. Hizalanma|2. Alignment'),
-        mk('coh','Sürü uyumu %85+ olana dek “3. Birlik”i dengele (Uyum %'+har+').|Tune “3. Cohesion” to reach 85%+ harmony ('+har+'%).',done,'3. Birlik|3. Cohesion')
+        mk('sep','Çarpışma uyarısı kalkana dek “1. Mesafeni koru”yu artır.|Increase “1. Keep your distance” until collisions clear.',sepOk,'1. Mesafeni koru|1. Keep your distance'),
+        mk('ali','Dronlar aynı yöne dönene dek “2. Aynı yöne uç”u ayarla.|Adjust “2. Fly the same way” until drones match heading.',sepOk&&aliOk,'2. Aynı yöne uç|2. Fly the same way'),
+        mk('coh','Sürü uyumu %85+ olana dek “3. Takıma yakın kal”ı dengele (Uyum %'+har+').|Tune “3. Stay close to the team” to reach 85%+ harmony ('+har+'%).',done,'3. Takıma yakın kal|3. Stay close to the team')
       ];
       if(L)progress=G('Uyum |Harmony ')+'%'+har;
     }else if(n===1){
-      const sen=L?L.sensorOn:false, cols=L?L.collisions:null;
+      const sen=L?L.sensorOn:false, ran=L?L.ran:false, cols=L?L.collisions:null;
       steps=[
-        mk('sen','Fırtına engel sensörünü aç.|Enable the storm avoidance sensor.',sen,'@input[type=checkbox]'),
-        mk('rad',cols!=null?cols+' fırtına çarpışması var (hedef 0). Kaçınma yarıçapını artır.|'+cols+' storm hit(s) (goal 0). Increase avoidance radius.':'Kaçınma yarıçapını kademeli artır.|Gradually increase the avoidance radius.',done,'@input[type=range]')
+        mk('sen','Fırtına engel sensörünü aç ve kaçınma halkasını gör.|Enable the storm avoidance sensor and view the avoidance ring.',sen,'@input[type=checkbox]'),
+        mk('rad',ran&&cols>0?cols+' fırtına çarpışması oldu (hedef 0). Tehlikeden kaçınma mesafesini artır.|'+cols+' storm hit(s) (goal 0). Widen the turning distance.':'“Tehlikeden ne kadar uzakta dönsün?” mesafesini ayarla.|Set “How far from danger should it turn?”.',ran&&cols===0,'@input[type=range]'),
+        mk('fly','Sonucu görmek için “Uçuşu dene”ye bas.|Press “Test flight” to test your settings.',done,'Uçuşu dene|Test flight')
       ];
-      if(cols!=null)progress=cols+' '+G('çarpışma|hits');
+      if(ran&&cols!=null)progress=cols+' '+G('çarpışma|hits');
     }else if(n===2){
       const sen=L?L.sensorOn:false, ran=L?L.ran:false, launch=L?L.launching:false, cols=L?L.collisions:0, res=L?L.rescuedCount:0;
+      const simMsg=launch
+        ?'Kurtarma uçuşu simüle ediliyor. 4 hedefin her birini izle.|Simulating rescue flight. Watch all 4 targets.'
+        :ran&&cols>0&&res===4
+          ?'4/4 hedefe ulaşıldı ama '+cols+' çarpışma oldu! Kaçınma mesafesini artırıp tekrar simüle et.|4/4 reached, but '+cols+' collision(s) occurred! Widen the distance and retry.'
+          :ran&&cols>0
+            ?cols+' çarpışma oldu ve '+(4-res)+' hedef ziyaret edilmedi. Sensör ve mesafeyi düzeltip tekrar simüle et.|'+cols+' collision(s) and '+(4-res)+' unvisited target(s). Adjust sensor/distance and retry.'
+            :ran&&res<4
+              ?'0 çarpışma ama '+(4-res)+' hedef ziyaret edilmedi ('+res+'/4). Görev paylaşımını değiştirip tekrar simüle et.|0 collisions, but '+(4-res)+' target(s) not visited ('+res+'/4). Switch task sharing and retry.'
+              :'1) Sensör, 2) Mesafe, 3) Görev paylaşımı sırasını ayarlayıp “Kurtarma Uçuşunu Simüle Et”e bas.|Set 1) Sensor, 2) Distance, 3) Task sharing in order, then press “Simulate Rescue Flight”.';
       steps=[
-        mk('sen','Fırtına sensörünü aç.|Enable the storm sensor.',sen,'@input[type=checkbox]'),
-        mk('sim',launch?'Kurtarma uçuşu simüle ediliyor. Dronların rotasını izle.|Simulating rescue flight. Watch the drone routes.':ran&&cols>0?cols+' çarpışma oldu. Kaçınma yarıçapını artırıp tekrar simüle et.|'+cols+' collision(s). Widen avoidance radius and retry.':ran&&res<4?'Hedefler bitmedi ('+res+'/4). Görev paylaşımını değiştirip tekrar simüle et.|Targets unfinished ('+res+'/4). Switch task sharing and retry.':'Kaçınma yarıçapını ve görev paylaşımını ayarlayıp “Kurtarma Uçuşunu Simüle Et”e bas.|Set avoidance margin & task sharing, then press “Simulate Rescue Flight”.',done,launch?'':ran&&cols>0?'@input[type=range]':ran&&res<4?'@[data-k9-group="swarm-rescue-strategy"]':'Kurtarma Uçuşunu Simüle Et|Simulate Rescue Flight',{running:launch})
+        mk('sen','1. adımda fırtına sensörünü aç.|Enable the storm sensor in step 1.',sen,'@input[type=checkbox]'),
+        mk('sim',simMsg,done,launch?'':ran&&cols>0?'@input[type=range]':ran&&res<4?'@[data-k9-group="swarm-rescue-strategy"]':'Kurtarma Uçuşunu Simüle Et|Simulate Rescue Flight',{running:launch})
       ];
       if(ran)progress=res+'/4 · '+cols+' '+G('çarpışma|hits');
     }else if(n===3){
@@ -997,13 +1007,36 @@ function k9ExtractSnapshot(slug,n,s,L){
     return null;
   }
   if(slug==='social'){
-    if(n===0&&(s?.total||0)>0){
+    if(n===0){
       const trail=Array.isArray(s?.trail)?s.trail:[];
-      const pool=typeof eu==='function'?eu(trail):[];
-      const before=typeof El==='function'?El([],s.policy||0,s.own,8,pool):[];
-      const after=typeof El==='function'?El(trail,s.policy||0,s.own,8,pool):[];
-      const orderChanged=before.length!==after.length||before.some((r,i)=>r.id!==after[i]?.id);
-      return {total:s.total,orderChanged};
+      const total=Math.max(0,Number(s?.total)||0);
+      if(total<=0&&!trail.length)return null;
+      const uniq=new Set(trail.map(item=>item?.id).filter(id=>typeof id==='number')).size;
+      const policy=Number.isInteger(s?.policy)?s.policy:0;
+      const cmp=typeof socFeedComparison==='function'
+        ?socFeedComparison(trail,policy,s?.own,3)
+        :null;
+      if(!cmp||!cmp.valid){
+        return {total:total||trail.length,uniq,compared:false,policy};
+      }
+      return {
+        total:total||trail.length,
+        uniq,
+        compared:true,
+        limit:cmp.limit,
+        policy,
+        usesInterest:cmp.usesInterest,
+        orderChanged:cmp.orderChanged,
+        movedPositions:cmp.movedPositions,
+        topic:cmp.topic,
+        clipId:cmp.clipId,
+        scoreBefore:cmp.scoreBefore,
+        scoreAfter:cmp.scoreAfter,
+        scoreDelta:cmp.scoreDelta,
+        scoreChanged:cmp.scoreChanged,
+        beforeIds:cmp.beforeIds,
+        afterIds:cmp.afterIds
+      };
     }
     if(n===1&&s?.watchTrial?.results)return {times:s.watchTrial.times.slice(0,2),results:s.watchTrial.results.slice(0,2)};
     if(n===2&&s?.bubbleData)return {step:s.bubbleData.step,n:s.bubbleData.n.slice(0,2)};
@@ -1090,9 +1123,17 @@ function k9ExtractSnapshot(slug,n,s,L){
   }
   if(slug==='swarm'){
     if(n===0&&(L?.harmony||s?.harmony||0)>0)return {harmony:L?.harmony||s.harmony};
-    if(n===1)return {collisions:0,safetyPct:100};
+    if(n===1)return {collisions:0,safetyPct:L?.safetyPct||98};
     if(n===2&&L?.stepsUsed)return {rescuedCount:L.rescuedCount,stepsUsed:L.stepsUsed};
-    if(n===3&&s?.final13?.tests?.length>=2)return {rightA:s.final13.tests[0].right,rightB:s.final13.tests[1].right};
+    if(n===3&&typeof k13Reports==='function'){
+      const reps=k13Reports(s);
+      const active=reps.find(([t])=>t.id===s?.final13?.active)||reps[0];
+      if(active){
+        const [t,rep]=active;
+        const a=k13Trial(t,rep.first),b=k13Trial(t,rep.second);
+        if(a&&b)return {rightA:a.right,rightB:b.right};
+      }
+    }
     if(n===4&&L?.t2!=null)return {t2:L.t2,t8:L.t8,t14:L.t14};
     if(n===5)return {duel:true};
     return null;
@@ -1273,12 +1314,34 @@ function k9RenderSummary(slug,n,snap,card){
       why=G('Dil modeli yalnızca okuduğu örneklerden öğrenir; yeni cümleler yeni tahminler üretir.|A language model only learns from its texts, so new sentences create new predictions.');
     }
   }else if(slug==='social'){
-    if(n===0&&snap.total>0){
-      did=G('Kliplere beğen, kaydet ve geç tepkileriyle '+snap.total+' etkileşim verdin.|You gave '+snap.total+' reactions across like, save, and skip.');
-      changed=snap.orderChanged===false
-        ?G('Bu sıralama kuralı ilgi puanını kullanmadığı için öneri sırası değişmedi.|Upcoming clip order did not change under this ranking rule.')
-        :G('Sonraki önerilen kliplerin sırası verdiğin tepkilere göre güncellendi.|Upcoming clips reordered in response to your reactions.');
-      why=G('Akış algoritması yalnızca kurallarına dahil ettiği sinyallere göre sıralamayı değiştirir.|The feed only reorders clips using the signals included in its ranking rule.');
+    if(n===0&&(snap.total>0||snap.compared===false||typeof snap.orderChanged==='boolean')){
+      did=snap.total>0&&snap.uniq>0
+        ?G(snap.uniq+' farklı klipte beğen, kaydet ve geç dahil '+snap.total+' tepki verdin.|You gave '+snap.total+' reactions across '+snap.uniq+' distinct clips, including like, save, and skip.')
+        :snap.total>0
+          ?G('Kliplere beğen, kaydet ve geç tepkileriyle '+snap.total+' etkileşim verdin.|You gave '+snap.total+' reactions across like, save, and skip.')
+          :G('Akışta tepki verip ilk üç öneriyi inceledin.|You reacted to clips and inspected the top three recommendations.');
+      if(snap.compared===true){
+        changed=typeof socFeedVerdictText==='function'
+          ?socFeedVerdictText(snap,snap.policy??0,false)
+          :(snap.orderChanged
+            ?G('İlk üç önerinin sırası değişti.|The order of the top three recommendations changed.')
+            :G('İlk üç öneri aynı sırada kaldı.|The top three recommendations stayed in the same order.'));
+      }else if(snap.compared===false){
+        changed=G('Geçerli bir önce/sonra karşılaştırması oluşmadığı için ilk üç önerideki değişim ölçülemedi.|No valid before/after comparison was available, so changes in the top three recommendations could not be measured.');
+      }else if(snap.orderChanged===true){
+        changed=G('Önerilen kliplerin sırası güncellendi.|The order of recommended clips updated.');
+      }else if(snap.orderChanged===false){
+        changed=G('İlk önerilerin sırası aynı kaldı.|The top recommendations stayed in the same order.');
+      }else{
+        changed=G('Geçerli bir önce/sonra karşılaştırması kayıtlı olmadığı için sıra değişimi ölçülemedi.|No valid before/after comparison was saved, so ranking change could not be measured.');
+      }
+      why=snap.compared===true&&snap.usesInterest===false
+        ?(snap.orderChanged
+          ?G('Bu kural ilgi puanını kullanmasa da diğer etkin sinyaller ilk üç öneriyi değiştirebilir.|Even though this rule does not use interest scores, other active signals can change the top three recommendations.')
+          :G('Etkin sıralama kuralı ilgi puanını kullanmadığı için tepki puanları ilk üç öneriyi değiştirmedi.|Because the active ranking rule does not use interest scores, reaction scores did not change the top three recommendations.'))
+        :snap.compared===true&&snap.orderChanged===false
+          ?G('Tepkiler ilgi puanını değiştirebilir; ancak puan değişse bile fark küçükse veya diğer klipler öndeyse ilk üç öneri aynı kalabilir.|Reactions can change interest scores; even when a score changes, the top three can stay the same if the gap is small or other clips still rank higher.')
+          :G('Tepkiler ilgi puanını değiştirebilir; etkin kurala ve puan farkına göre ilk üç öneri değişebilir ya da aynı kalabilir.|Reactions can change interest scores; depending on the active rule and score gap, the top three recommendations can change or stay the same.');
     }else if(n===1&&Array.isArray(snap.results)){
       did=G('İki izleyici için farklı izleme süreleri ('+snap.times.join(' / ')+') denedin.|You compared two watch times ('+snap.times.join(' / ')+').');
       changed=G('İlgi puanları '+snap.results.join(' ve ')+' olarak hesaplandı.|Interest scores came out to '+snap.results.join(' vs ')+'.');
@@ -1500,25 +1563,29 @@ function k9RenderSummary(slug,n,snap,card){
     }
   }else if(slug==='swarm'){
     if(n===0&&snap.harmony>0){
-      did=G('Ayrılma, hizalanma ve birlik kaydırıcılarını birlikte dengeledin.|You balanced Separation, Alignment, and Cohesion together.');
+      did=G('Mesafeni koru, Aynı yöne uç ve Takıma yakın kal kurallarını birlikte dengeledin.|You balanced Keep your distance, Fly the same way, and Stay close to the team together.');
       changed=G('Çarpışma riski kalktı ve sürü uyumu %'+snap.harmony+' düzeyine çıktı.|Collision risk cleared and flock harmony reached '+snap.harmony+'%.');
       why=G('Üç basit yerel kural dengelendiğinde tüm sürü tek bir takım gibi uçabiliyor.|Balancing three simple local rules lets the whole flock fly together smoothly.');
     }else if(n===1){
-      did=G('Fırtına sensörünü açıp kaçınma yarıçapını güvenli mesafeye genişlettin.|You enabled the storm sensor and widened the avoidance distance.');
-      changed=G('Fırtına çarpışmaları 0’a indi ve filo güvenliği %100 oldu.|Storm collisions dropped to 0 with 100% fleet safety.');
+      did=G('Fırtına sensörünü açtın, kaçınma mesafesini ayarladın ve uçuşu denedin.|You enabled the storm sensor, set the turning distance, and tested the flight.');
+      changed=G('Uçuş testinde fırtına çarpışmaları 0’a indi.|In the test flight, storm collisions dropped to 0.');
       why=G('Engeli yeterince uzaktan algılamak dronlara zamanında yön değiştirme payı verdi.|Detecting hazards early enough gave drones time to steer clear.');
     }else if(n===2&&snap.stepsUsed){
       did=G('Sensör, güvenli mesafe ve paralel görev paylaşımıyla kurtarma uçuşunu çalıştırdın.|You simulated the rescue flight with sensing, safe margin, and parallel sharing.');
       changed=G(snap.rescuedCount+'/4 hedefe 0 çarpışmayla '+snap.stepsUsed+' adımda ulaşıldı.|Reached '+snap.rescuedCount+'/4 targets with 0 collisions in '+snap.stepsUsed+' steps.');
-      why=G('Güvenli kaçınma çarpışmaları önledi, işi paralel bölmek ise tüm hedefleri zamanında bitirdi.|Safe avoidance prevented hits while splitting work finished every target in time.');
+      why=G('Güvenli kaçınma çarpışmaları önledi, işi paralel bölmek ise ziyaret edilmeyen hedef bırakmadı.|Safe avoidance prevented hits while splitting work left zero unvisited targets.');
     }else if(n===3&&snap.rightA!=null&&snap.rightB!=null){
-      did=G('Aynı 8 örnekte A ve B kurallarını sınayıp etik önlemlerle raporladın.|You tested rules A and B on the same 8 cases and created your safeguarded report.');
+      did=G('Aynı 8 örnekte A ve B kurallarını sınayıp insan kontrolü gerekçenle portfolyo özetine kaydettin.|You tested rules A and B on the same 8 cases and saved your human oversight rationale to your portfolio.');
       changed=G('A kuralı '+snap.rightA+'/8, B kuralı '+snap.rightB+'/8 doğru sonuç verdi.|Rule A scored '+snap.rightA+'/8 and rule B scored '+snap.rightB+'/8.');
       why=G('İki kuralı aynı örneklerde karşılaştırmak hangi hatanın azalıp hangisinin arttığını net gösterir.|Comparing two rules on identical cases reveals which errors shrink or grow.');
     }else if(n===4&&snap.t2!=null){
-      did=G('2, 8 ve 14 dronluk filoları deneyip süre kazançlarını karşılaştırdın.|You tested 2, 8, and 14 drones and compared scan-time gains.');
+      did=G('2, 8 ve 14 dronluk filoları otomatik kaydedip iki geçişteki süre kazancını karşılaştırdın.|You auto-recorded 2, 8, and 14 drones and compared the time saved in both transitions.');
       changed=G('Tarama süresi '+snap.t2+' sn → '+snap.t8+' sn → '+snap.t14+' sn oldu.|Scan time changed from '+snap.t2+' s → '+snap.t8+' s → '+snap.t14+' s.');
       why=G('Daha fazla drone işi hızlandırır ama sayı arttıkça koordinasyon payı kazancı yavaşlatır.|More drones speed up scanning, though coordination slows additional gains.');
+    }else if(n===5&&snap.duel){
+      did=G('Aynı adada 1 drone ile 10 dronu karşılaştırdın.|You compared 1 drone against 10 drones on the same island.');
+      changed=G('Bu senaryoda 10 drone 4/4 hedefe ulaştı; 1 drone 2/4’te kaldı.|In this scenario, 10 drones reached 4/4 targets while 1 drone reached 2/4.');
+      why=G('Görev paylaşımı tek arızaya karşı dayanıklılık sağlar; ancak tek bir senaryo her koşulda hız garantisi vermez.|Task sharing adds resilience against a single failure, though one scenario never guarantees universal speed.');
     }
   }
 

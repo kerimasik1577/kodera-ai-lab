@@ -300,22 +300,29 @@ function K6Map(p){
     // Eco-island silhouette
     els.push(h('rect',{x:8,y:8,width:344,height:194,rx:12,fill:'#e0f2fe'}));
     els.push(h('ellipse',{cx:180,cy:105,rx:132,ry:76,fill:'#bbf7d0',stroke:'#4ade80',strokeWidth:2}));
-    for(const v of p.showStorms?window.__KODERA_SWARM__.STORMS:[]){
+    (p.showStorms?window.__KODERA_SWARM__.STORMS:[]).forEach((v,si)=>{
       const sx=180+v.x*33,sy=104+v.z*29;
-      if(p.avoidStorms&&p.avoidRadius)els.push(h('circle',{cx:sx,cy:sy,r:Math.min(72,p.avoidRadius*28),fill:'#2563eb',fillOpacity:.09,stroke:'#2563eb',strokeWidth:1.5,strokeDasharray:'4 3'}));
+      if(p.avoidStorms&&p.avoidRadius){
+        const avoidR=Math.min(72,(v.r+p.avoidRadius*0.45)*28);
+        const ringCol=p.avoidRadius>=1.25?'#0d9488':'#2563eb';
+        els.push(h('circle',{cx:sx,cy:sy,r:avoidR,fill:ringCol,fillOpacity:.11,stroke:ringCol,strokeWidth:1.8,strokeDasharray:'4 3'}));
+        if(si===0)txt(sx,Math.max(20,sy-avoidR-4),Number(p.avoidRadius).toFixed(2)+' m',ringCol,9.5);
+      }
       els.push(h('circle',{cx:sx,cy:sy,r:v.r*28,fill:'#fca5a5',fillOpacity:.65,stroke:'#dc2626',strokeWidth:1.8}));
-    }
+    });
     window.__KODERA_SWARM__.BEACONS.forEach((v,i)=>{
       const a=180+v.x*33,b=104+v.z*29,ok=!!p.rescuedMask[i];
       line(180,104,a,b,ok?'#059669':'#94a3b8',1.4,'3 3');
       if(ok)els.push(h('circle',{cx:a,cy:b,r:13,fill:'#059669',fillOpacity:.18}));
-      dot(a,b,ok?colors[3]:colors[1],8);txt(a,b-12,(i+1)+(ok?' ✓':''),'#0f172a',11);
+      else els.push(h('circle',{cx:a,cy:b,r:11,fill:'none',stroke:p.rescueRan?'#b91c1c':'#475569',strokeWidth:1.4,strokeDasharray:'3 2'}));
+      dot(a,b,ok?colors[3]:colors[1],7.5);
+      txt(a,b-13,(i+1)+(ok?' ✓':p.rescueRan?' ✕':' ○'),ok?'#047857':p.rescueRan?'#991b1b':'#0f172a',10.5);
     });
     for(let i=0;i<p.droneCount;i++){
       const ang=i*6.28/p.droneCount,rad=11+p.separation*.16;
       tri(180+Math.cos(ang)*rad,104+Math.sin(ang)*rad,colors[0],4.5);
     }
-    label=p.droneCount+g(' araç · Teslimat | drones · Delivered ')+p.rescuedMask.filter(Boolean).length+'/4';
+    label=p.droneCount+g(' araç · Hedef | drones · Targets ')+p.rescuedMask.filter(Boolean).length+'/4';
   }else{
     const obsLabel=typeof detSceneDescription==='function'?detSceneDescription(p):(p.scannerOn?g('Tarayıcı açık|Scanner on'):g('Tarayıcı kapalı|Scanner off'));
     label=obsLabel;

@@ -373,6 +373,7 @@ function p5CollectPortfolioData(user, who, mode, store, analytics, notebookEntri
   let capLab = analytics.labs[11];
   let capP4 = p5ReadPhase4(who, mode, "swarm");
   let capReflect = String(user.labs?.[11]?.reflect || "").trim();
+  let capReports = typeof k13Reports === "function" ? k13Reports(user.labs?.[11]) : [];
 
   return {
     learnedTerms,
@@ -382,7 +383,7 @@ function p5CollectPortfolioData(user, who, mode, store, analytics, notebookEntri
     topExperiments,
     selectedWorks,
     teacherFeedback,
-    capstone: { lab: capLab, p4: capP4, reflect: capReflect }
+    capstone: { lab: capLab, p4: capP4, reflect: capReflect, reports: capReports }
   };
 }
 
@@ -504,6 +505,17 @@ function p5BuildPortfolioPrintPages(user, who, mode, store, analytics, notebookE
                 W.jsx("b", { children: G("Kurtarma Uygulaması (Aşama 4)|Rescue Practical (P4)") + ": " }), pdData.capstone.p4.pass ? G("Başarılı ✓|Passed ✓") : G("Henüz tamamlanmadı|Not yet passed")
               ]
             }),
+            pdData.capstone.reports.length > 0 &&
+              pdData.capstone.reports.map(([t, d]) => {
+                let chosen = d.choice === 1 ? d.second : d.first;
+                return W.jsxs("p", {
+                  style: { marginTop: "4px" },
+                  children: [
+                    W.jsx("b", { children: G(t.title) + ": " }),
+                    "AB"[d.choice], " · ", k13Rule(t, chosen), " (", k13Score(t, chosen), ") · ", G(t.choices[d.guard])
+                  ]
+                }, t.id);
+              }),
             pdData.capstone.reflect && W.jsxs("p", { style: { marginTop: "4px" }, children: [W.jsx("b", { children: G("Proje Özeti|Project Reflection") + ": " }), pdData.capstone.reflect] })
           ]
         })
@@ -792,6 +804,17 @@ function P5PortfolioView({ user, who, mode, store, updateStore, analytics, noteb
                           G("Kurtarma Uygulaması|Rescue Practical"), ": ", pdData.capstone.p4.pass ? G("Başarılı ✓|Passed ✓") : G("Bekliyor|Pending")
                         ]
                       }),
+                      pdData.capstone.reports.length > 0 &&
+                        pdData.capstone.reports.map(([t, d]) => {
+                          let chosen = d.choice === 1 ? d.second : d.first;
+                          return W.jsxs("p", {
+                            style: { margin: "4px 0 0" },
+                            children: [
+                              W.jsx("b", { children: G(t.title) + ": " }),
+                              "AB"[d.choice], " · ", k13Rule(t, chosen), " (", k13Score(t, chosen), ") · ", G(t.choices[d.guard])
+                            ]
+                          }, t.id);
+                        }),
                       pdData.capstone.reflect && W.jsx("p", { style: { margin: "4px 0 0" }, children: pdData.capstone.reflect })
                     ]
                   })

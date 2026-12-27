@@ -716,6 +716,115 @@ try {
     await p.locator('.page-city .tripReport .logList button').nth(2).click();
     assert.equal((await p.locator('.k8head > small').innerText()).trim(), '0 XP', 'Archived ride event after re-drive must not falsely complete missions');
 
+    // 6b. Lab 09 (social) M0 ("Akışı değiştir") + neighbor M1 ("Sürenin etkisi") E2E checks
+    // Covers: opening question, Show me focus, preview vs saved, toggle-off, rapid double-click, undo,
+    // default 3/3 unity (queue + panel + Koda), reload, no duplicate XP, interest-same case, Popular rule, keyboard, offline fallback
+    await loadState(fresh, '/index.html#social/feed');
+    await p.locator('.page-social .reelsPanel').waitFor({timeout: 5000});
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `Social feed no overflow at ${width}x${height}`);
+    const socHook = await p.locator('.page-social .k10hook').innerText();
+    assert.equal(socHook.trim(), 'Bir klibi beğenince ilgi puanın ve sıradaki önerilerin nasıl etkilenir?');
+    assert.ok(await p.locator('.page-social details.k8queue').evaluate(el => el.open), 'Up next comparison panel visible by default');
+
+    // "Yerini göster" moves focus to Like without auto-liking or completing
+    await p.locator('.k9coach button', {hasText: 'Yerini göster'}).click();
+    const focusedLike = await p.evaluate(() => document.activeElement?.textContent?.trim() || '');
+    assert.ok(focusedLike.includes('Beğen'), `Show me focuses Beğen: ${focusedLike}`);
+    assert.equal(await p.locator('.reelsRail button', {hasText: 'Beğen'}).getAttribute('aria-pressed'), 'false');
+
+    // Keyboard activation of Like -> Preview mode, top-3 matches Up next IDs; toggling Like off clears preview
+    await p.keyboard.press('Enter');
+    await p.locator('.changeStrip[data-compare-mode="preview"]').waitFor({timeout: 5000});
+    const prevAfterIds = await p.locator('.changeStrip [data-side="after"] .socTop3Chip').evaluateAll(els => els.map(e => Number(e.dataset.clipId)));
+    const upNextIds3 = await p.locator('.queuePanel .socList .rankItem').evaluateAll(els => els.slice(0, 3).map(e => Number(e.dataset.clipId)));
+    assert.deepEqual(prevAfterIds, upNextIds3, 'Preview top-3 IDs match Up next list IDs');
+    assert.ok((await p.locator('.checkpoints .tag').innerText()).includes('0/3'), 'Preview does not increment counter');
+    await p.locator('.reelsRail button', {hasText: 'Beğen'}).click();
+    assert.equal(await p.locator('.changeStrip').count(), 0, 'Unliking clears preview');
+    assert.ok(await p.locator('.reelsNextBtn').isDisabled(), 'Next clip disabled after removing reaction');
+
+    // Rapid double-click on Next clip commits only once; Undo reverts cleanly to 0/3
+    await p.locator('.reelsRail button', {hasText: 'Beğen'}).click();
+    await p.locator('.reelsNextBtn').dblclick();
+    assert.ok((await p.locator('.checkpoints .tag').innerText()).includes('1/3'), 'Rapid double-click counts only once');
+    assert.equal(await p.locator('.changeStrip').getAttribute('data-compare-mode'), 'saved');
+    await p.locator('.profileColumn button', {hasText: 'Geri al'}).click();
+    assert.ok((await p.locator('.checkpoints .tag').innerText()).includes('0/3'), 'Undo reverts counter to 0/3');
+    assert.equal(await p.locator('.changeStrip').count(), 0, 'Undo clears comparison strip');
+
+    // Default 3/3 path (offline fallback active since external URLs are aborted): Beğen -> Next -> Kaydet -> Next -> Geç (via keyboard ArrowDown)
+    await p.locator('.reelsRail button', {hasText: 'Beğen'}).click();
+    await p.locator('.reelsNextBtn').click();
+    await p.locator('.reelsRail button', {hasText: 'Kaydet'}).click();
+    await p.locator('.reelsNextBtn').click();
+    await p.locator('.reelsRail button', {hasText: 'Geç'}).focus();
+    await p.keyboard.press('Enter');
+    await p.locator('.k9done .k9debrief').waitFor({timeout: 5000});
+    assert.ok((await p.locator('.checkpoints .tag').innerText()).includes('3/3'), 'Default 3/3 reaches 3/3');
+    assert.equal((await p.locator('.k8head > small').innerText()).trim(), '50 XP', 'Awards 50 XP on completion');
+    const savedVerdict = (await p.locator('.changeStrip .socOrderVerdict').innerText()).trim();
+    const kodaChanged = (await p.locator('.k9debrief dd').nth(1).innerText()).trim();
+    assert.equal(kodaChanged, savedVerdict, 'Panel verdict and Koda summary report identical observation');
+    assert.ok(kodaChanged.includes('İlk üç öneride 3 sıra değişti') && !kodaChanged.includes('ilgi puanını kullanmadığı'));
+    const savedAfterIds = await p.locator('.changeStrip [data-side="after"] .socTop3Chip').evaluateAll(els => els.map(e => Number(e.dataset.clipId)));
+    const upNextAfter2 = await p.locator('.queuePanel .socList .rankItem').evaluateAll(els => els.slice(0, 2).map(e => Number(e.dataset.clipId)));
+    assert.deepEqual(savedAfterIds.slice(1, 3), upNextAfter2, 'Committed picks #2 and #3 match Up next #1 and #2');
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `Social 3/3 no overflow at ${width}x${height}`);
+
+    // Reload preserves completion, summary, counter and does not award duplicate XP on further reactions
+    await p.reload();
+    await p.locator('.k9done .k9debrief').waitFor({timeout: 5000});
+    assert.equal((await p.locator('.k9debrief dd').nth(1).innerText()).trim(), savedVerdict, 'Reload preserves Koda summary');
+    assert.equal((await p.locator('.k8head > small').innerText()).trim(), '50 XP', 'Reload preserves 50 XP');
+    await p.locator('.reelsRail button', {hasText: 'Beğen'}).click();
+    await p.locator('.reelsNextBtn').click();
+    assert.equal((await p.locator('.k8head > small').innerText()).trim(), '50 XP', 'Extra reaction never gives duplicate XP');
+
+    // Interest-using policy (Sana özel) where score changes yet top 3 stay identical
+    await loadState(fresh, '/index.html#social/feed');
+    await p.locator('.reelsRail button', {hasText: 'Beğen'}).click();
+    await p.locator('.reelsNextBtn').click();
+    await p.locator('.reelsRail button', {hasText: 'Kaydet'}).click();
+    await p.locator('.reelsNextBtn').click();
+    await p.locator('.reelsTools button', {hasText: 'Keşfet'}).click();
+    await p.locator('dialog[open] .clipLibrary button').nth(4).click();
+    await p.locator('.reelsRail button', {hasText: 'Geç'}).click();
+    await p.locator('.k9done .k9debrief').waitFor({timeout: 5000});
+    assert.equal(await p.locator('.changeStrip').getAttribute('data-order-changed'), 'false');
+    assert.equal(await p.locator('.changeStrip').getAttribute('data-uses-interest'), 'true');
+    const sameKoda = (await p.locator('.k9debrief dd').nth(1).innerText()).trim();
+    const samePanel = (await p.locator('.changeStrip .socOrderVerdict').innerText()).trim();
+    assert.equal(sameKoda, samePanel);
+    assert.ok(sameKoda.includes('Puanın değişti') && sameKoda.includes('İlk üç öneri aynı sırada kaldı') && !sameKoda.includes('ilgi puanını kullanmadığı'));
+    const sameBefore = await p.locator('.changeStrip [data-side="before"] .socTop3Chip').evaluateAll(els => els.map(e => Number(e.dataset.clipId)));
+    const sameAfter = await p.locator('.changeStrip [data-side="after"] .socTop3Chip').evaluateAll(els => els.map(e => Number(e.dataset.clipId)));
+    assert.deepEqual(sameBefore, sameAfter, 'Unchanged top-3 IDs match exactly');
+
+    // Non-interest policy (Popüler) completes 3/3 and truthfully attributes unchanged order to the active rule
+    await loadState(fresh, '/index.html#social/feed');
+    await p.locator('.queuePanel select').selectOption('1');
+    await p.locator('.reelsRail button', {hasText: 'Beğen'}).click();
+    await p.locator('.reelsNextBtn').click();
+    await p.locator('.reelsRail button', {hasText: 'Kaydet'}).click();
+    await p.locator('.reelsNextBtn').click();
+    await p.locator('.reelsRail button', {hasText: 'Geç'}).click();
+    await p.locator('.k9done .k9debrief').waitFor({timeout: 5000});
+    assert.equal(await p.locator('.changeStrip').getAttribute('data-uses-interest'), 'false');
+    const popKoda = (await p.locator('.k9debrief dd').nth(1).innerText()).trim();
+    assert.ok(popKoda.includes('Popüler') && popKoda.includes('ilgi puanını kullanmadığı'));
+
+    // Neighbor mission check (Lab 09 M1 · Sürenin etkisi) — wrong then right prediction, zero overflow
+    await loadState(fresh, '/index.html#social/signals');
+    await p.locator('.page-social .k9coach').waitFor({timeout: 5000});
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `Social signals no overflow at ${width}x${height}`);
+    await p.locator('.page-social button', {hasText: /^A$/}).click();
+    await p.locator('.page-social button', {hasText: 'Deneyi çalıştır'}).click();
+    assert.equal((await p.locator('.k8head > small').innerText()).trim(), '0 XP', 'Wrong watch-time guess awards 0 XP');
+    await p.locator('.page-social button', {hasText: /^B$/}).click();
+    await p.locator('.page-social button', {hasText: 'Deneyi çalıştır'}).click();
+    await p.locator('.k9done .k9debrief').waitFor({timeout: 5000});
+    assert.equal((await p.locator('.k8head > small').innerText()).trim(), '50 XP', 'Correct watch-time guess awards 50 XP');
+
     // 7. Teacher report still preserves outcome codes (L0-O1)
     await loadState(fresh, '/index.html?view=teacher#teacher');
     await p.locator('.p5Shell').waitFor();

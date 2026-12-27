@@ -51,6 +51,7 @@ function K13Final({s,u,go}){
   const step=t?Math.min(d.step,incomplete<0?6:incomplete):0;
   const [practice,toggle]=x.useState(false);
   const [dialog,open]=x.useState('');
+  const [sampleKey,setSampleKey]=x.useState('');
   const head=x.useRef(null),jump=x.useRef(false);
   x.useLayoutEffect(()=>{
     if(!jump.current)return;
@@ -90,8 +91,21 @@ function K13Final({s,u,go}){
         onChange:e=>edit({[key]:e.target.value})}),
       h('small',null,enough?'✓ ':null,G('En az üç farklı sözcük yaz. Kişisel bilgi ekleme.|Use at least three distinct words. Leave out personal data.'),' ',d[key].length,'/200'));
   }
+  function sampleBox(stepIdx){
+    const text=t?.samples?.[stepIdx];
+    if(!text)return null;
+    const key=t.id+':'+stepIdx,shown=sampleKey===key;
+    return h('div',{className:'k13sample'},
+      h('button',{type:'button',className:'k13sampleBtn','aria-expanded':shown,
+        onClick:()=>setSampleKey(shown?'':key)},
+        G(shown?'Örneği gizle|Hide example':'Bir örnek göster|Show an example')),
+      shown&&h('div',{className:'k13sampleBox',role:'note'},
+        h('strong',null,G('Örnek · Otomatik cevap olarak kaydedilmez|Example · Not saved automatically as your answer')),
+        h('p',null,G(text))));
+  }
   const cfg={mask:d.mask,limit:d.limit},a=k13Trial(t,d.first),b=k13Trial(t,d.second);
   const base=d.first||d;
+  const sigCount=k13Count(base.mask),hasLimit=k13Valid(base);
   function plan(patch){
     // Changing A invalidates B. Revisiting a page by itself never deletes a trial.
     edit({...patch,first:null,second:null,reason:'',choice:-1,pitch:''});
@@ -115,24 +129,37 @@ function K13Final({s,u,go}){
         k13Report(v,book.reports?.[v.id])?G('✓ Rapor var|✓ Report available'):G('Taslak · |Draft · ')+(saved.step+1)+'/7')));
     })),
     t&&h('div',{className:'k13brief'},h('p',null,G(t.brief)),
+      sampleBox(0),
       field('problem','Kimin hangi sorununu çözmek istiyorsun?|Whose problem do you want to solve?',
         'Bu sistemle … için … yapacağım.|My system will help … by …')));
   if(step===1||step===2)part=h(x.Fragment,null,
     h('p',null,G('Sistemin vereceği karar|Decision to make'),' · ',h('b',null,G(t.action))),
     step===1?h('p',null,G('Hazır örneklerde her işaret ya var ya yok. Yalnızca seçtiklerin karara katılacak.|Each signal is either present or absent in the examples. Only selected signals count.')):
       h('p',null,G('Seçtiğin veriler|Your data'),' · ',k13Signals(t,base)),
+    step===1
+      ?h('p',{className:'k13req'+(sigCount>=2?' isOk':''),role:'status'},sigCount>=2?'✓ ':'○ ',
+        G('En az 2 veri seçimi gerekli · Seçilen: |At least 2 signals required · Selected: '),sigCount,'/3')
+      :h('p',{className:'k13req'+(hasLimit?' isOk':''),role:'status'},hasLimit?'✓ ':'○ ',
+        hasLimit?G('Karar eşiği seçildi: |Decision threshold set: ')+base.limit+'/'+sigCount:G('Bir karar eşiği seç.|Select a decision threshold.')),
+    sampleBox(step),
     a&&h('p',{className:'k13warn'},G('A ayarını değiştirirsen iki testi de yeniden yapman gerekir. Önceki raporun portfolyoda kalır.|Changing A requires two new tests. Your previous report stays in your portfolio.')),
     h(K13Model,{t,c:base,set:settings,signals:step===1,threshold:step===2}),
     step===2&&h('p',null,G('Bu bir eşik modeli. Eşik yükselirse sistemin işlem yapması zorlaşır. Sence hangi hatalar azalır?|This is a threshold model. A higher threshold makes action less likely. Which errors might decrease?')));
   if(step===3)part=h(x.Fragment,null,
     h('p',null,h('b',null,'A · '),k13Rule(t,base)),
     h('p',null,G('Sekiz kurgu örneği uzman etiketleriyle karşılaştır. Bunlar sınıf içi denemelerdir.|Compare eight fictional examples with reference labels. This is a classroom simulation.')),
+    h('p',{className:'k13req'+(a?' isOk':''),role:'status'},a?'✓ ':'○ ',
+      G(a?'1. model (A) sınandı. Sonraki adımda 2. modeli (B) kurup kıyaslayacaksın.|Model 1 (A) tested. Next you will build and compare Model 2 (B).':'İki modelin ilki: A modelini sına.|First of two models: test Model A.')),
+    sampleBox(3),
     a?h(K13Results,{t,c:d.first}):test(false));
   if(step===4&&a)part=h(x.Fragment,null,
     h('div',{className:'k13brief'},h('b',null,'A · ',k13Rule(t,d.first)),h('p',null,k13Score(t,d.first)),
       h('p',null,G(a.right===8?'A hepsini bildi. Bir ayarı değiştirip sonucun nasıl bozulabileceğini araştır.|A got all eight right. Change a setting and see what could go wrong.':
         a.miss>a.extra?'A bazı örnekleri kaçırdı. Eşiği düşürmek veya veriyi değiştirmek işe yarar mı?|A missed cases. Would a lower threshold or a change of data help?':
         'Gereksiz işlemleri incele. Eşiği veya kullandığın veriyi değiştir.|Inspect unnecessary actions. Change the threshold or input data.'))),
+    h('p',{className:'k13req'+(b?' isOk':''),role:'status'},b?'✓ ':'○ ',
+      G(b?'İki model (A ve B) sınandı. Şimdi en az 6/8 doğru veren sürümü seçip farkı açıkla.|Two models (A and B) tested. Pick a version with at least 6/8 correct and explain what changed.':'2. model (B): A’dan farklı en az bir veri veya eşik seçip B modelini sına.|Model 2 (B): change at least one signal or threshold from A and test Model B.')),
+    sampleBox(4),
     h('h3',null,G('B · Tek bir ayarı değiştirmeyi dene|B · Try changing one setting')),
     h(K13Model,{t,c:d,set:modelEdit}),
     !b&&k13Same(d.first,cfg)&&h('p',{className:'k13muted'},G('B şu an A ile aynı. Önce bir veriyi ya da eşiği değiştir.|B matches A. Change an input or the threshold first.')),
@@ -147,22 +174,30 @@ function K13Final({s,u,go}){
           '… seçtim çünkü … örneği …|I chose … because case …')));
   if(step===5)part=h(x.Fragment,null,
     h('p',null,G(t.impact)),h('h3',null,G(t.risk)),
+    sampleBox(5),
     h('div',{className:'k13guards'},...t.choices.map((v,i)=>btn(v,()=>{
       edit({guard:i});k9Check(s,3,i===t.safe,t.cue,'@.k13guards');
     },{key:i,'aria-pressed':d.guard===i}))),
-    d.guard>=0&&h('p',{role:'status'},G(d.guard===t.safe?'✓ Önlemini seçtin. Şimdi nedenini açıkla.|✓ Safeguard selected. Explain why.':t.cue)),
-    field('ethics','Bu önlem kimi, hangi zarardan korur?|Who benefits from this safeguard, and how?',
-      'Model yanılırsa …|If the model is wrong …'));
+    d.guard>=0&&h('p',{role:'status'},G(d.guard===t.safe?'✓ İnsan kontrolü önlemini seçtin. Şimdi gerekçeni yaz.|✓ Human oversight safeguard selected. Now write your rationale.':t.cue)),
+    field('ethics','Neden insan kontrolü gerekiyor ve bu önlem kimi korur?|Why is human oversight needed, and who does this safeguard protect?',
+      'Model yanılırsa insan kontrolü … korur.|If the model is wrong, human oversight protects …'));
   if(step===6&&a&&b)part=h(x.Fragment,null,
+    h('h3',null,G('Portfolyo özetin (gerçek seçimlerin)|Your portfolio summary (your real choices)')),
     h(K13Summary,{t,d}),
+    sampleBox(6),
     field('pitch','Sınıfa sun. Bir sonraki denemede neyi değiştirirdin?|Tell your class what you would change in the next test.',
       'Bir sonraki denememde …|In my next test …'),
-    h('p',{className:'k13muted'},G('Kararların ve iki testin rapora eklenir. Açıklamalarını öğretmenin değerlendirebilir.|Your decisions and both tests go into the report. Your teacher can review your explanations.')),
+    h('p',{className:'k13muted'},G('Gerçek seçimlerin, iki modelin ve gerekçelerin portfolyo özetine eklenir.|Your real choices, both models, and rationales are saved into your portfolio summary.')),
     finished?h('div',{className:'k13actions'},h('strong',{role:'status'},G('✓ Rapor portfolyonda|✓ Report in your portfolio')),
       btn('Raporu aç|Open report',()=>open('print')),
-      btn('Sınıfa sun|Present',()=>open('slides'),{className:'accent k13present'})):
-      btn(report?'Raporu güncelle|Update report':'Raporu oluştur|Create report',()=>save(t,{},true),
-        {disabled:!k13Ready(t,d),className:'accent k13create'}));
+      btn('Sınıfa sun|Present',()=>open('slides'),{className:'accent k13present'}),
+      h('a',{href:'#progress',className:'btn k13portfolio',onClick:()=>{window.__KODERA_PROGRESS_TAB__='portfolio'}},
+        G('Portfolyo özetine git →|Go to portfolio summary →'))):
+      h('div',{className:'k13actions'},
+        btn(report?'Raporu güncelle|Update report':'Raporu oluştur|Create report',()=>save(t,{},true),
+          {disabled:!k13Ready(t,d),className:'accent k13create'}),
+        report&&h('a',{href:'#progress',className:'btn k13portfolio',onClick:()=>{window.__KODERA_PROGRESS_TAB__='portfolio'}},
+          G('Portfolyo özetine git →|Go to portfolio summary →'))));
   return h('section',{className:'k13project','aria-label':G('Final projem|My final project')},
     h('div',{className:'k13intro'},h('strong',null,G('Final projem|My final project'),t?' · '+G(t.title):''),switcher),
     h('ol',{className:'k13path'},...k13Steps.map((v,i)=>h('li',{key:i,'aria-current':i===step?'step':undefined},

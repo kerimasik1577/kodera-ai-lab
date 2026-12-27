@@ -21,6 +21,8 @@ function swarm3DStage({
   avoidStorms = !0,
   avoidRadius = 1.35,
   rescuedMask = [0, 0, 0, 0],
+  showBeaconLabels = !1,
+  rescueRan = !1,
   compact = !1,
   expanded = !1,
   onToggleExpand = null,
@@ -31,6 +33,7 @@ function swarm3DStage({
   let camApiRef = x.useRef(null);
   let lblFleetRef = x.useRef(null);
   let lblIslandRef = x.useRef(null);
+  let lblBeaconRefs = x.useRef([]);
 
   let [camMode, setCamMode] = x.useState(0);
   let [showLabels, setShowLabels] = x.useState(!compact);
@@ -45,6 +48,7 @@ function swarm3DStage({
     avoidStorms: avoidStorms,
     avoidRadius: avoidRadius,
     rescuedMask: rescuedMask,
+    showBeaconLabels: showBeaconLabels,
     camMode: camMode,
     showLabels: showLabels
   });
@@ -57,6 +61,7 @@ function swarm3DStage({
     avoidStorms: avoidStorms,
     avoidRadius: avoidRadius,
     rescuedMask: rescuedMask,
+    showBeaconLabels: showBeaconLabels,
     camMode: camMode,
     showLabels: showLabels
   };
@@ -423,6 +428,8 @@ function swarm3DStage({
     scene.add(stormsRoot);
     let stormUniformsList = [];
     let stormRings = [];
+    let avoidRings = [];
+    let avoidTickGeo = new gb(0.11, 0.032, 0.044);
     for (let s = 0; s < SW.STORMS.length; s++) {
       let st = SW.STORMS[s];
       let su = { uTime: { value: 0 } };
@@ -446,6 +453,22 @@ function swarm3DStage({
       sRing2.rotation.x = Math.PI / 2;
       sRing2.position.set(st.x, st.y + st.r * 0.52, st.z);
 
+      // Dynamic avoidance distance halo ring (shown only when storm sensor is active)
+      let avoidGroup = new Ey();
+      avoidGroup.position.set(st.x, st.y + 0.08, st.z);
+      let avoidMat = new m3({ color: 0x0284c7, transparent: !0, opacity: 0.88 });
+      let avoidTorus = new E3(new wb(1.0, 0.026, 8, 56), avoidMat);
+      avoidTorus.rotation.x = Math.PI / 2;
+      avoidGroup.add(avoidTorus);
+      for (let tk = 0; tk < 16; tk++) {
+        let ang = (tk / 16) * Math.PI * 2;
+        let tick = new E3(avoidTickGeo, avoidMat);
+        tick.position.set(Math.cos(ang), 0.01, Math.sin(ang));
+        tick.rotation.y = -ang;
+        avoidGroup.add(tick);
+      }
+      avoidGroup.visible = !1;
+
       // Cute storm cloud cap atop the vortex
       let cloudMat = new c8({ color: 0x475569, emissive: 0x7f1d1d, emissiveIntensity: 0.24, shininess: 30 });
       let c1 = new E3(new Cb(st.r * 0.34, 12, 10), cloudMat);
@@ -453,8 +476,9 @@ function swarm3DStage({
       let c2 = new E3(new Cb(st.r * 0.28, 12, 10), cloudMat);
       c2.position.set(st.x + 0.18, st.y + st.r * 0.88, st.z + 0.08);
 
-      stormsRoot.add(dome, sRing1, sRing2, c1, c2);
+      stormsRoot.add(dome, sRing1, sRing2, avoidGroup, c1, c2);
       stormRings.push(sRing1, sRing2);
+      avoidRings.push({ group: avoidGroup, mat: avoidMat, baseR: st.r });
     }
 
     // Translucent Golden Flight Flow Halo hovering gracefully above the island (matching swarm-cover.webp)
@@ -611,6 +635,7 @@ function swarm3DStage({
 
     let ancFleet = new Z(0, 2.85, 0);
     let ancIsland = new Z(0, 0.35, 2.75);
+    let ancBeacons = SW.BEACONS.map(bc => new Z(bc.x, 1.38, bc.z));
     let tmpP = new Z();
     function placeLbl(el, vec, on, w, h) {
       if (!el) return;
@@ -665,6 +690,17 @@ function swarm3DStage({
       stormsRoot.visible = !!st.showStorms;
       for (let su = 0; su < stormUniformsList.length; su++) stormUniformsList[su].uTime.value = elapsed;
       for (let sr = 0; sr < stormRings.length; sr++) stormRings[sr].rotation.z = elapsed * (sr % 2 === 0 ? 1.8 : -2.4);
+      for (let ar = 0; ar < avoidRings.length; ar++) {
+        let ring = avoidRings[ar];
+        let showRing = !!(st.showStorms && st.avoidStorms);
+        ring.group.visible = showRing;
+        if (showRing) {
+          let safeR = ring.baseR + (st.avoidRadius || 0.75) * 0.45;
+          ring.group.scale.set(safeR, 1, safeR);
+          ring.group.rotation.y = elapsed * 0.32 * (ar % 2 === 0 ? 1 : -1);
+          ring.mat.color.setHex((st.avoidRadius || 0) >= 1.25 ? 0x0d9488 : 0x0284c7);
+        }
+      }
 
       // Update Coastal Lighthouse Beacons (Urgent Amber -> Radiant Emerald when rescued!)
       let mask = st.rescuedMask || [0, 0, 0, 0];
@@ -789,8 +825,11 @@ function swarm3DStage({
 
       if (!compact && w > 0 && h > 0) {
         let on = !!st.showLabels;
-        placeLbl(lblFleetRef.current, ancFleet, on, w, h);
-        placeLbl(lblIslandRef.current, ancIsland, on, w, h);
+        placeLbl(lblFleetRef.current, ancFleet, on && !st.showBeaconLabels, w, h);
+        placeLbl(lblIslandRef.current, ancIsland, on && !st.showBeaconLabels, w, h);
+        for (let bi = 0; bi < ancBeacons.length; bi++) {
+          placeLbl(lblBeaconRefs.current[bi], ancBeacons[bi], on && !!st.showBeaconLabels, w, h);
+        }
       }
     }
 
@@ -810,7 +849,9 @@ function swarm3DStage({
     };
   }, [compact, U.settings.dark, k6quality(), webglFailed]);
 
-  if (webglFailed || k6Flat()) return W.jsx(K6Map,{kind:"swarm",droneCount,showStorms,avoidStorms,rescuedMask,separation,alignment,cohesion,avoidRadius,badgeText,storyText});
+  if (webglFailed || k6Flat()) return W.jsx(K6Map,{kind:"swarm",droneCount,showStorms,avoidStorms,rescuedMask,rescueRan,separation,alignment,cohesion,avoidRadius,badgeText,storyText});
+
+  let SWb = window.__KODERA_SWARM__;
 
   return W.jsxs("div", {
     className: "nnStageWrap",
@@ -825,7 +866,16 @@ function swarm3DStage({
               "aria-hidden": "true",
               children: [
                 W.jsxs("span", { ref: lblFleetRef, className: "nn3DTag", children: [W.jsx("b", { children: G("Koda Sürüsü|Koda Swarm") }), " · ", droneCount, " drone"] }),
-                W.jsxs("span", { ref: lblIslandRef, className: "nn3DTag tagOut", children: [W.jsx("b", { children: G("3B Eko-Ada|3D Eco-Island") }), " · 4 ", G("hedef|beacons")] })
+                W.jsxs("span", { ref: lblIslandRef, className: "nn3DTag tagOut", children: [W.jsx("b", { children: G("3B Eko-Ada|3D Eco-Island") }), " · 4 ", G("hedef|beacons")] }),
+                showBeaconLabels && SWb && SWb.BEACONS.map((bc, bi) => {
+                  let ok = !!rescuedMask[bi];
+                  let sym = ok ? "✓" : rescueRan ? "✕" : "○";
+                  return W.jsxs("span", {
+                    ref: el => { lblBeaconRefs.current[bi] = el; },
+                    className: "nn3DTag swarmBeaconTag" + (ok ? " isReached" : rescueRan ? " isMissed" : ""),
+                    children: [W.jsx("b", { children: (bi + 1) + " · " + G(bc.name) }), " ", sym]
+                  }, bc.id);
+                })
               ]
             }),
           W.jsxs("div", {

@@ -39,7 +39,9 @@ function loadSocialEngine() {
     html.slice(begin + 8, end) +
       `\nwindow.__SOC__ = { fl, gl, yl, bl, Tl, El, eu, tu, nu, ru, au, ou, am, U,
         socFeedGuideStep, socLastDecisionImpact, socRankingDiff, socTopShareText,
-        socCompareVariety, socCreateCommitGuard, socMatchById };
+        socCompareVariety, socCreateCommitGuard, socMatchById,
+        socRuleUsesInterest, socFeedComparison, socFeedVerdictText,
+        k9ExtractSnapshot, k9RenderSummary, k9Cards, k10Missions, k12LabVisuals, koderaMissionCopy };
       })();`,
     env,
     { timeout: 15000 }
@@ -233,4 +235,130 @@ test('social · rendered views show required titles, natural counts, topic names
   const bubbleView = env.render('social/bubble');
   const legendText = bubbleView.find('socTopicLegend').flatMap(n => collectText(n)).join(' ');
   assert.ok(legendText.includes('Uzay'));
+});
+
+test('social · feed top-3 comparison, policy truthfulness, equal scores, missing state and unified copy', () => {
+  const S = loadSocialEngine();
+  S.U.settings.lang = 0;
+
+  // 1. Copy checks: question, hint, scene cue, and reflection never promise automatic order shifts
+  const qTr = S.k10Missions.social[0][4].split('|')[0];
+  assert.equal(qTr, 'Bir klibi beğenince ilgi puanın ve sıradaki önerilerin nasıl etkilenir?');
+  assert.ok(!S.k10Missions.social[0][4].includes('anında değişir'));
+  assert.ok(!S.k12LabVisuals.social.cue3D.includes('nasıl kaydırdığını'));
+  assert.ok(!S.k12LabVisuals.social.cue2D.includes('nasıl kaydırdığını'));
+  const socialSlot = S.koderaMissionCopy.findIndex(m => m[0][0].startsWith('Akışı değiştir|'));
+  assert.ok(socialSlot >= 0);
+  assert.equal(S.koderaMissionCopy[socialSlot][0][2].split('|')[0], qTr);
+  assert.ok(S.koderaMissionCopy[socialSlot][0][3].includes('değişebilir ya da aynı kalabilir'));
+
+  // 2. Default 3/3 flow (Beğen -> Next -> Kaydet -> Next -> Geç): panel comparison & Koda summary agree on exact top-3 IDs
+  const q0 = S.tu([], 0, S.yl);
+  const c0 = q0[0];
+  const t1 = [{ id: c0.id, watched: 0, like: true, save: false, skip: false, policy: 0 }];
+  const c1 = S.tu(t1, 0, S.yl)[0];
+  const t2 = [...t1, { id: c1.id, watched: 0, like: false, save: true, skip: false, policy: 0 }];
+  const c2 = S.tu(t2, 0, S.yl)[0];
+  const t3 = [...t2, { id: c2.id, watched: 0, like: false, save: false, skip: true, policy: 0 }];
+
+  const cmpDef = S.socFeedComparison(t3, 0, S.yl, 3);
+  assert.equal(cmpDef.valid, true);
+  assert.equal(cmpDef.limit, 3);
+  assert.equal(cmpDef.usesInterest, true);
+  assert.equal(cmpDef.scoreBefore, 66);
+  assert.equal(cmpDef.scoreAfter, 43);
+  assert.equal(cmpDef.scoreDelta, -23);
+  assert.equal(cmpDef.scoreChanged, true);
+  assert.equal(cmpDef.orderChanged, true);
+  assert.equal(cmpDef.movedPositions, 3);
+  assert.deepEqual(cmpDef.afterIds, S.tu(t3, 0, S.yl).slice(0, 3).map(r => r.id));
+
+  const snapDef = S.k9ExtractSnapshot('social', 0, { trail: t3, total: 3, policy: 0, own: S.yl }, null);
+  assert.equal(snapDef.compared, true);
+  assert.equal(snapDef.limit, 3);
+  assert.equal(snapDef.usesInterest, true);
+  assert.equal(snapDef.orderChanged, cmpDef.orderChanged);
+  assert.deepEqual(snapDef.beforeIds, cmpDef.beforeIds);
+  assert.deepEqual(snapDef.afterIds, cmpDef.afterIds);
+  const sumDef = S.k9RenderSummary('social', 0, snapDef, S.k9Cards.social[0]);
+  assert.equal(sumDef.changed, S.socFeedVerdictText(cmpDef, 0, false));
+  assert.ok(sumDef.changed.includes('İlk üç öneride 3 sıra değişti'));
+  assert.ok(!sumDef.changed.includes('ilgi puanını kullanmadığı'));
+
+  // 3. Interest-using policy where score changes yet top 3 stay identical (never blame policy!)
+  // Skipping clip #0 on first step drops Space 40->17 while shared pool eu([c0]) excludes played clip #0
+  const skipFirst = [{ id: 0, watched: 0, like: false, save: false, skip: true, policy: 0 }];
+  const cmpSame1 = S.socFeedComparison(skipFirst, 0, S.yl, 3);
+  assert.equal(cmpSame1.valid, true);
+  assert.equal(cmpSame1.usesInterest, true);
+  assert.equal(cmpSame1.scoreBefore, 40);
+  assert.equal(cmpSame1.scoreAfter, 17);
+  assert.equal(cmpSame1.scoreChanged, true);
+  assert.equal(cmpSame1.orderChanged, false);
+  assert.deepEqual(cmpSame1.beforeIds, cmpSame1.afterIds);
+  assert.ok(!cmpSame1.beforeIds.includes(0) && !cmpSame1.afterIds.includes(0));
+
+  // Complete 3/3 flow ending with unchanged top 3 in Sana özel (skip non-top-3 topic Robotics clip #4)
+  const tSame3 = [...t2, { id: 4, watched: 0, like: false, save: false, skip: true, policy: 0 }];
+  const snapSame = S.k9ExtractSnapshot('social', 0, { trail: tSame3, total: 3, policy: 0, own: S.yl }, null);
+  assert.equal(snapSame.compared, true);
+  assert.equal(snapSame.usesInterest, true);
+  assert.equal(snapSame.scoreChanged, true);
+  assert.equal(snapSame.orderChanged, false);
+  const sumSame = S.k9RenderSummary('social', 0, snapSame, S.k9Cards.social[0]);
+  assert.ok(sumSame.changed.includes('Puanın değişti'));
+  assert.ok(sumSame.changed.includes('İlk üç öneri aynı sırada kaldı'));
+  assert.ok(!sumSame.changed.includes('ilgi puanını kullanmadığı'));
+
+  // 4. Policy that explicitly ignores interest scores (Popular = 1, Latest = 2, custom weights[0] = 0)
+  const snapPop = S.k9ExtractSnapshot('social', 0, { trail: t3, total: 3, policy: 1, own: S.yl }, null);
+  assert.equal(snapPop.usesInterest, false);
+  assert.equal(snapPop.orderChanged, false);
+  const sumPop = S.k9RenderSummary('social', 0, snapPop, S.k9Cards.social[0]);
+  assert.ok(sumPop.changed.includes('Popüler') && sumPop.changed.includes('ilgi puanını kullanmadığı'));
+  assert.equal(S.socRuleUsesInterest(2, S.yl), false);
+  assert.equal(S.socRuleUsesInterest(4, { weights: [0, 50, 50, 0, 0], cap: 8 }), false);
+  assert.equal(S.socRuleUsesInterest(4, { weights: [40, 20, 20, 10, 10], cap: 4 }), true);
+
+  // 5. Equal scores: clamped 100->100 (delta 0) & neutral watch (~29%, delta 0) & equal-score tie-breaking
+  const clamped = [
+    ...Array.from({ length: 6 }, (_, k) => ({ id: k * 8, watched: 1, like: true, save: true })),
+    { id: 48, watched: 1, like: true, save: true }
+  ];
+  const cmpClamp = S.socFeedComparison(clamped, 0, S.yl, 3);
+  assert.equal(cmpClamp.scoreBefore, 100);
+  assert.equal(cmpClamp.scoreAfter, 100);
+  assert.equal(cmpClamp.scoreChanged, false);
+  const clampVerdict = S.socFeedVerdictText(cmpClamp, 0, false);
+  assert.ok(clampVerdict.includes('aynı kaldı (100 → 100)'));
+  assert.ok(!clampVerdict.includes('Puanın değişti'));
+
+  const pureInterest = { weights: [100, 0, 0, 0, 0], cap: 8 };
+  const cmpTie = S.socFeedComparison([{ id: 0, watched: 8 / 28, like: false, save: false, skip: false }], 4, pureInterest, 3);
+  assert.equal(cmpTie.scoreBefore, 40);
+  assert.equal(cmpTie.scoreAfter, 40);
+  assert.equal(cmpTie.scoreChanged, false);
+  assert.equal(cmpTie.orderChanged, false);
+  assert.deepEqual([...cmpTie.beforeIds], [1, 2, 3]);
+  assert.deepEqual([...cmpTie.afterIds], [1, 2, 3]);
+
+  // 6. Missing comparison & legacy saved snapshot never fabricate a change or blame the rule
+  const cmpEmpty = S.socFeedComparison([], 0, S.yl, 3);
+  assert.equal(cmpEmpty.valid, false);
+  assert.equal(cmpEmpty.orderChanged, null);
+  const snapMissing = S.k9ExtractSnapshot('social', 0, { trail: [], total: 3, policy: 0, own: S.yl }, null);
+  assert.equal(snapMissing.compared, false);
+  const sumMissing = S.k9RenderSummary('social', 0, snapMissing, S.k9Cards.social[0]);
+  assert.ok(sumMissing.changed.includes('ölçülemedi'));
+  const sumLegacy = S.k9RenderSummary('social', 0, { total: 3, orderChanged: false }, S.k9Cards.social[0]);
+  assert.ok(!sumLegacy.changed.includes('ilgi puanını kullanmadığı'));
+
+  // 7. Preview vs saved copy distinction + EN translation check
+  const prevTxt = S.socFeedVerdictText(cmpDef, 0, true);
+  const savedTxt = S.socFeedVerdictText(cmpDef, 0, false);
+  assert.ok(prevTxt.startsWith('Önizleme:') && !savedTxt.startsWith('Önizleme:'));
+  S.U.settings.lang = 1;
+  assert.ok(S.socFeedVerdictText(cmpSame1, 0, false).includes('top three recommendations stayed in the same order'));
+  assert.ok(S.socFeedVerdictText(cmpEmpty, 0, false).includes('No valid before/after comparison'));
+  S.U.settings.lang = 0;
 });

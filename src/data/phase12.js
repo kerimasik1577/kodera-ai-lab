@@ -38,8 +38,8 @@ const k12LabVisuals = {
   },
   social: {
     has3D: false,
-    cue3D: 'Klipleri beğen, kaydet veya geç; her tepkinin sıradaki önerileri nasıl kaydırdığını izle.|Like, save, or skip clips and watch each reaction reorder upcoming recommendations.',
-    cue2D: 'Klipleri beğen, kaydet veya geç; her tepkinin sıradaki önerileri nasıl kaydırdığını izle.|Like, save, or skip clips and watch each reaction reorder upcoming recommendations.',
+    cue3D: 'Klipleri beğen, kaydet veya geç; tepkinin ilgi puanını ve ilk üç öneriyi nasıl etkilediğine bak.|Like, save, or skip clips and check how each reaction affects your interest score and top three recommendations.',
+    cue2D: 'Klipleri beğen, kaydet veya geç; tepkinin ilgi puanını ve ilk üç öneriyi nasıl etkilediğine bak.|Like, save, or skip clips and check how each reaction affects your interest score and top three recommendations.',
     legend: [
       ['♥', '#e11d48', '#b34900', 'Beğeni sinyali|Like signal'],
       ['★', '#d97706', '#663c7a', 'Kaydetme|Save signal'],

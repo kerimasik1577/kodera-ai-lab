@@ -111,6 +111,7 @@ function k8Control(child){
 }
 function K8Split({className,children,...attrs}){
   const h=x.createElement;
+  const [queueOpen,setQueueOpen]=x.useState(true);
   if(k6Projection)return h('div',{className,...attrs},children);
   const duel=className==='socFlow';
   const [first,second,...extra]=children;
@@ -127,7 +128,7 @@ function K8Split({className,children,...attrs}){
       h(K8Goal,null),
       input.length>0&&h('section',{className:'panel k8inputs'},input),
       settings,
-      reels&&h('details',{className:'k8queue'},h('summary',null,G('Sıradaki klipler|Up next')),extra)),
+      reels&&h('details',{className:'k8queue',open:queueOpen,onToggle:e=>setQueueOpen(!!e.currentTarget.open)},h('summary',null,G('Sıradaki klipler|Up next')),extra)),
     !reels&&extra.length>0&&h('div',{className:'k8result'},extra));
 }
 // The topic selector and playback used to sit on opposite sides of the results.

@@ -3939,9 +3939,100 @@ body[data-reduce=true] *,body[data-reduce=true] *::before,body[data-reduce=true]
 }
 .social .socOrderVerdict {
   font-weight: 650;
+  line-height: 1.38;
 }
 .social .socOrderVerdict.isSame {
   color: var(--muted, inherit);
+}
+.social .socCompareMode {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--bord);
+  background: var(--paper);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.social .socCompareMode.isPreview {
+  background: var(--pale);
+  color: var(--ac);
+  border-color: color-mix(in srgb, var(--ac) 35%, var(--bord));
+}
+.social .socScoreDelta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+}
+.social .socScoreDelta b {
+  margin-left: auto;
+  color: var(--ink);
+}
+.social .socTop3Compare {
+  display: grid;
+  gap: 5px;
+}
+.social .socTop3Head {
+  font-weight: 700;
+  color: var(--muted);
+}
+.social .socTop3Row {
+  display: grid;
+  grid-template-columns: 3.6em minmax(0, 1fr);
+  align-items: start;
+  gap: 6px;
+}
+.social .socTop3Row > small {
+  font-weight: 700;
+  padding-top: 3px;
+}
+.social .socTop3Chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+.social .socTop3Chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--cat) 35%, var(--bord));
+  background: var(--paper);
+  font-size: 0.73rem;
+  line-height: 1.2;
+  max-width: 100%;
+}
+.social .socTop3Chip i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cat);
+  flex: none;
+}
+.social .socTop3Chip em {
+  font-style: normal;
+  color: var(--muted);
+  font-weight: 700;
+}
+.social .socTop3Chip b {
+  font-weight: 800;
+}
+.social .socTop3Chip u {
+  text-decoration: none;
+  font-weight: 800;
+  color: var(--ac);
+}
+.social .socTop3Chip.isMoved {
+  border-color: var(--ac);
+  background: var(--pale);
+}
+.social .socTop3Note {
+  color: var(--muted);
+  line-height: 1.3;
 }
 .social .socDiffBar {
   display: flex;
@@ -4819,7 +4910,52 @@ dialog.pop.k13slide{width:min(1000px,94vw)}
  .k13body{gap:11px}
  .k13table :is(td,th){font-size:.82rem;padding:7px}
 }
-@media(forced-colors:active){.k13project [aria-pressed=true],.k13path [aria-current]{outline:3px solid Highlight}}
+/* Lab 12 split entry bar, single-rule focus, ordered rescue steps, and Phase 13 examples */
+.swarmEntryBar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.swarmEntry{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:14px;border:1px solid var(--bord);background:var(--paper);color:var(--ink);text-decoration:none;min-width:0;transition:border-color .15s,background .15s}
+.swarmEntry svg{flex:none;color:var(--ac)}
+.swarmEntry span{display:grid;gap:2px;min-width:0}
+.swarmEntry strong{font-size:.95rem;line-height:1.25}
+.swarmEntry small{font-size:.78rem;color:var(--muted);line-height:1.25}
+.swarmEntry.isActive{background:var(--pale);border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac);color:var(--ac)}
+.swarmEntry.isActive small{color:var(--ac)}
+.swarmEntry:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.swarmRuleCard{display:grid;gap:6px;padding:10px 12px;border-radius:12px;border:1px solid var(--bord);background:var(--sub);transition:border-color .15s,background .15s}
+.swarmRuleCard.isFocus{background:var(--pale);border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
+.swarmRuleCard.isDone{border-color:color-mix(in srgb,var(--success,#059669) 45%,var(--bord))}
+.swarmRuleCard.isWait{opacity:.82}
+.swarmRuleHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.swarmRuleTag{font-size:.76rem;font-weight:750;color:var(--muted)}
+.swarmRuleCard.isFocus .swarmRuleTag{color:var(--ac)}
+.swarmRuleCard.isDone .swarmRuleTag{color:var(--success,#047857)}
+.swarmChecks span{gap:5px}
+.swarmStepCard{display:grid;gap:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--bord);background:var(--sub)}
+.swarmStepNum{font-size:.76rem;font-weight:800;letter-spacing:.01em;color:var(--ac);text-transform:uppercase}
+.swarmTargetList .nnDeltaRow.isOk{border-left:3px solid var(--success,#059669);padding-left:8px}
+.swarmTargetList .nnDeltaRow.isMiss{border-left:3px solid #b91c1c;padding-left:8px}
+.swarmIdx{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--pale);color:var(--ac);font-size:.78rem;margin-right:4px}
+.swarmFailSplit .rlStatCard.isAlert{border-color:#d97706;background:color-mix(in srgb,#fef3c7 55%,var(--paper))}
+.swarmFailSplit .rlStatCard.isClear{border-color:color-mix(in srgb,var(--success,#059669) 50%,var(--bord))}
+.swarmScaleTable .nnDeltaRow.isFocus{background:var(--pale);border-radius:8px;padding:6px 8px}
+.swarmSubNote{display:block;font-size:.82rem;color:var(--muted);margin-top:2px}
+.swarmBeaconTag.isReached{border-color:#059669}
+.swarmBeaconTag.isMissed{border-color:#b91c1c}
+.k13sample{display:grid;gap:8px;justify-items:start}
+.k13sampleBtn{font-size:.86rem;font-weight:700;background:var(--sub);border:1px solid var(--bord);color:var(--ac);padding:7px 12px;border-radius:10px}
+.k13sampleBox{width:100%;padding:11px 14px;border-radius:12px;border:1px dashed var(--ac);background:var(--pale);color:var(--ink);display:grid;gap:4px}
+.k13sampleBox strong{font-size:.82rem;color:var(--ac)}
+.k13sampleBox p{margin:0;font-size:.92rem}
+.k13req{font-size:.88rem;font-weight:700;color:var(--muted);margin:0}
+.k13req.isOk{color:var(--success,#047857)}
+.k13portfolio{display:inline-flex;align-items:center;gap:6px;text-decoration:none;padding:9px 14px;border-radius:11px;border:1px solid var(--ac);color:var(--ac);background:var(--pale);font-weight:700}
+.k13shelfCard{padding:10px 0;border-top:1px solid var(--bord);display:grid;gap:4px}
+.k13shelfCard p{margin:0;font-size:.9rem;line-height:1.45}
+.k13shelfCard .k13intro{padding:0;border-top:0}
+@media(max-width:560px){
+ .swarmEntryBar{grid-template-columns:1fr}
+ .swarmEntry{padding:9px 12px}
+}
+@media(forced-colors:active){.k13project [aria-pressed=true],.k13path [aria-current],.swarmEntry.isActive,.swarmRuleCard.isFocus{outline:3px solid Highlight}}
 
 /* One row for all five project topics on a full-size bench. Keep the
    legend and every control available on short classroom laptop screens. */
@@ -8689,15 +8825,15 @@ dialog.pop.k13slide{width:min(1000px,94vw)}
     if (!sepSafe) {
       failReason =
         s < 40
-          ? "Ayrılma (%" + s + ") çok düşük: drone'lar çarpışma riskinde! Güvenli mesafe için biraz artır.|Separation (" + s + "%) is too low: drones risk colliding! Increase it for safe spacing."
-          : "Ayrılma (%" + s + ") aşırı yüksek: drone'lar birbirinden çok uzaklaşıyor; biraz düşür.|Separation (" + s + "%) is too high: drones scatter apart; lower it slightly.";
+          ? "Mesafeni koru (%" + s + ") çok düşük: dronlar çarpışma riskinde! Güvenli mesafe için artır.|Keep your distance (" + s + "%) is too low: drones risk colliding! Increase it for safe spacing."
+          : "Mesafeni koru (%" + s + ") çok yüksek: dronlar birbirinden çok uzaklaşıyor; biraz düşür.|Keep your distance (" + s + "%) is too high: drones scatter apart; lower it slightly.";
     } else if (!aliOk) {
-      failReason = "Hizalanma (%" + a + ") düşük: drone'lar ortak yön tutturamıyor; biraz artır.|Alignment (" + a + "%) is too low: drones cannot hold a common heading; raise it.";
+      failReason = "Aynı yöne uç (%" + a + ") düşük: dronlar ortak yön tutturamıyor; biraz artır.|Fly the same way (" + a + "%) is too low: drones cannot hold a common heading; raise it.";
     } else if (!cohOk) {
       failReason =
         c < 40
-          ? "Birlik (%" + c + ") düşük: sürü bütünlüğü dağılıyor; biraz artır.|Cohesion (" + c + "%) is too low: the flock drifts apart; raise it."
-          : "Birlik (%" + c + ") aşırı yüksek: drone'lar merkeze sıkışıyor; biraz düşür.|Cohesion (" + c + "%) is too high: drones crowd the center; lower it slightly.";
+          ? "Takıma yakın kal (%" + c + ") düşük: sürü bütünlüğü dağılıyor; biraz artır.|Stay close to the team (" + c + "%) is too low: the flock drifts apart; raise it."
+          : "Takıma yakın kal (%" + c + ") çok yüksek: dronlar merkeze sıkışıyor; biraz düşür.|Stay close to the team (" + c + "%) is too high: drones crowd the center; lower it slightly.";
     }
     return {
       harmony: harmony,
@@ -8731,8 +8867,8 @@ dialog.pop.k13slide{width:min(1000px,94vw)}
       solved: collisions === 0,
       reason:
         collisions === 0
-          ? "Tüm drone'lar fırtına kürelerinden güvenli yay çizerek geçti (0 çarpışma)!|All drones curved safely around both storm domes (0 collisions)!"
-          : "Kaçınma yarıçapı (" + rad.toFixed(2) + " m) dar kaldığı için " + collisions + " fırtına çarpışması yaşandı — erken manevra için yarıçapı biraz genişlet!|Avoidance radius (" + rad.toFixed(2) + " m) is too tight (" + collisions + " collisions) — widen the radius for earlier avoidance!"
+          ? "Tüm dronlar fırtına alanından güvenli yay çizerek geçti (0 çarpışma)!|All drones curved safely around both storm domes (0 collisions)!"
+          : "Kaçınma mesafesi (" + rad.toFixed(2) + " m) dar kaldığı için " + collisions + " fırtına çarpışması yaşandı — daha uzaktan dönmeleri için mesafeyi artır!|Avoidance distance (" + rad.toFixed(2) + " m) is too tight (" + collisions + " collisions) — widen the distance so drones turn earlier!"
     };
   }
 
@@ -8751,17 +8887,18 @@ dialog.pop.k13slide{width:min(1000px,94vw)}
     var squads =
       strategy === "parallel"
         ? [
-            { x: 0.58, z: -0.62, targets: [0], tIdx: 0, alive: true },
-            { x: -0.68, z: -0.82, targets: [1], tIdx: 0, alive: true },
-            { x: -0.22, z: 0.28, targets: [2], tIdx: 0, alive: true },
-            { x: 1.28, z: 0.68, targets: [3], tIdx: 0, alive: true }
+            { x: 0.58, z: -0.62, targets: [0], tIdx: 0, alive: true, hitMask: 0 },
+            { x: -0.68, z: -0.82, targets: [1], tIdx: 0, alive: true, hitMask: 0 },
+            { x: -0.22, z: 0.28, targets: [2], tIdx: 0, alive: true, hitMask: 0 },
+            { x: 1.28, z: 0.68, targets: [3], tIdx: 0, alive: true, hitMask: 0 }
           ]
-        : [{ x: 0.58, z: -0.62, targets: [0, 1, 2, 3], tIdx: 0, alive: true }];
+        : [{ x: 0.58, z: -0.62, targets: [0, 1, 2, 3], tIdx: 0, alive: true, hitMask: 0 }];
 
     var rescuedMask = [0, 0, 0, 0];
     var timeline = [];
     var collisions = 0;
     var stepsUsed = 0;
+    var glancing = sensorOn && avoidRadius >= 1.05 && avoidRadius < 1.25;
 
     for (var step = 1; step <= maxSteps; step++) {
       stepsUsed = step;
@@ -8806,18 +8943,34 @@ dialog.pop.k13slide{width:min(1000px,94vw)}
         dr.z += (vz / vMag) * speed;
 
         // Real storm collision check
-        var hitStorm = false;
+        var hitStormIdx = -1;
         for (var si2 = 0; si2 < STORMS.length; si2++) {
           var stm2 = STORMS[si2];
           if (Math.hypot(dr.x - stm2.x, dr.z - stm2.z) < stm2.r * stormCoreScale) {
-            hitStorm = true;
+            hitStormIdx = si2;
             break;
           }
         }
-        if (hitStorm) {
-          collisions++;
-          dr.alive = false;
-          continue;
+        if (hitStormIdx >= 0) {
+          if (glancing) {
+            var bit = 1 << hitStormIdx;
+            if (!(dr.hitMask & bit)) {
+              dr.hitMask |= bit;
+              collisions++;
+            }
+            // Borderline margin: drone clips storm edge, logs collision, deflects outward and keeps flying
+            var stHit = STORMS[hitStormIdx];
+            var hx = dr.x - stHit.x;
+            var hz = dr.z - stHit.z;
+            var hd = Math.hypot(hx, hz) + 1e-6;
+            var pushR = stHit.r * stormCoreScale + 0.05;
+            dr.x = stHit.x + (hx / hd) * pushR - (hz / hd) * 0.06;
+            dr.z = stHit.z + (hz / hd) * pushR + (hx / hd) * 0.06;
+          } else {
+            collisions++;
+            dr.alive = false;
+            continue;
+          }
         }
 
         // Real beacon arrival check
@@ -8833,23 +8986,33 @@ dialog.pop.k13slide{width:min(1000px,94vw)}
     }
 
     var rescuedCount = rescuedMask[0] + rescuedMask[1] + rescuedMask[2] + rescuedMask[3];
+    var unvisitedBeacons = BEACONS.filter(function (_, idx) { return !rescuedMask[idx]; }).map(function (b) { return b.id; });
+    var unvisitedCount = unvisitedBeacons.length;
+    var collisionFailed = collisions > 0;
+    var unvisitedFailed = unvisitedCount > 0;
     var solved = rescuedCount === 4 && collisions === 0;
     var failReason = "";
     if (!solved) {
-      if (!sensorOn) {
-        failReason = "Fırtına sensörü kapalı olduğu için " + collisions + " drone fırtına bölgesine girdi ve yalnızca " + rescuedCount + "/4 hedefe ulaşılabildi.|Storm sensor was off: " + collisions + " drone(s) crashed into storms, reaching only " + rescuedCount + "/4 beacons.";
-      } else if (collisions > 0) {
-        failReason = "Kaçınma yarıçapı (" + avoidRadius.toFixed(2) + " m) dar kaldığı için " + collisions + " çarpışma oldu (" + rescuedCount + "/4 kurtarıldı). Yarıçapı ≥ 1.25 m yap!|Avoidance radius (" + avoidRadius.toFixed(2) + " m) was too small: " + collisions + " collision(s), " + rescuedCount + "/4 rescued. Raise radius to ≥ 1.25 m!";
+      if (collisionFailed && !unvisitedFailed) {
+        failReason = "4/4 hedefe ulaşıldı, ancak " + collisions + " fırtına çarpışması oldu — çarpışmalı uçuş başarılı sayılmaz! Kaçınma mesafesini artır.|All 4/4 targets were reached, but " + collisions + " storm collision(s) occurred — a flight with collisions does not pass! Widen the avoidance distance.";
+      } else if (!sensorOn) {
+        failReason = "Fırtına sensörü kapalı: " + collisions + " çarpışma oldu ve " + unvisitedCount + " hedef ziyaret edilmedi (" + rescuedCount + "/4).|Storm sensor was off: " + collisions + " collision(s) occurred and " + unvisitedCount + " target(s) were not visited (" + rescuedCount + "/4).";
+      } else if (collisionFailed && unvisitedFailed) {
+        failReason = "Kaçınma mesafesi (" + avoidRadius.toFixed(2) + " m) dar: " + collisions + " çarpışma oldu ve " + unvisitedCount + " hedef ziyaret edilmedi (" + rescuedCount + "/4). Mesafeyi artır!|Avoidance distance (" + avoidRadius.toFixed(2) + " m) was too tight: " + collisions + " collision(s) and " + unvisitedCount + " unvisited target(s) (" + rescuedCount + "/4). Widen the distance!";
       } else if (strategy === "single") {
-        failReason = "Tek sıralı uçuş pil/süre sınırında (" + maxSteps + " adım) yalnızca " + rescuedCount + "/4 hedefe yetişebildi! Filoyu paralel görev paylaşımına geçir.|A single sequential drone ran out of battery/time (" + maxSteps + " steps) at " + rescuedCount + "/4 beacons! Switch to parallel swarm assignment.";
+        failReason = "0 çarpışma, ancak " + unvisitedCount + " hedef ziyaret edilmedi (" + rescuedCount + "/4). Tek sıralı uçuş süre sınırında (" + maxSteps + " adım) yetişemedi; paralel sürü paylaşımını seç.|0 collisions, but " + unvisitedCount + " target(s) were not visited (" + rescuedCount + "/4). Sequential flight ran out of time (" + maxSteps + " steps); switch to parallel swarm split.";
       } else {
-        failReason = "Tüm hedeflere ulaşılamadı (" + rescuedCount + "/4). Sensör, yarıçap ve paralel görev ayarlarını kontrol et.|Not all beacons reached (" + rescuedCount + "/4). Check sensor, radius and parallel strategy.";
+        failReason = "0 çarpışma, ancak " + unvisitedCount + " hedef ziyaret edilmedi (" + rescuedCount + "/4). Ayarlarını kontrol et.|0 collisions, but " + unvisitedCount + " target(s) were not visited (" + rescuedCount + "/4). Check your settings.";
       }
     }
 
     return {
       rescuedMask: rescuedMask,
       rescuedCount: rescuedCount,
+      unvisitedCount: unvisitedCount,
+      unvisitedBeacons: unvisitedBeacons,
+      collisionFailed: collisionFailed,
+      unvisitedFailed: unvisitedFailed,
       collisions: collisions,
       stepsUsed: stepsUsed,
       timeline: timeline,
@@ -8916,39 +9079,39 @@ dialog.pop.k13slide{width:min(1000px,94vw)}
   var SWARM_MISSIONS = [
     [
       "Sürü kuralları|Swarm rules",
-      "Ayrılma, Hizalanma ve Birlik kurallarını dengeleyerek 10 3B drone'u çarpışmasız ve uyumlu (%85+) bir sürüye dönüştür!|Balance Separation, Alignment and Cohesion to guide 10 3D drones into a safe, harmonious flock (85%+)!",
-      "Ayrılma çok düşük kalırsa neden diğer ayarlar yüksek olsa bile sürü güvenli sayılmaz?|Why is a swarm unsafe when Separation is too low, even if Alignment and Cohesion are high?",
-      "Dronlar çarpışıyorsa Ayrılma’yı, yönleri dağınıksa Hizalanma’yı, sürü kopuyorsa Birlik’i ayarla; üç kural da onaylansın.|Adjust Separation for collisions, Alignment for scattered headings, and Cohesion for drifting drones until all three pass."
+      "Mesafeni koru, Aynı yöne uç ve Takıma yakın kal kurallarını sırayla dengeleyerek 10 dronu çarpışmasız ve uyumlu (%85+) bir sürüye dönüştür!|Balance Keep your distance, Fly the same way, and Stay close to the team to guide 10 drones into a safe, harmonious flock (85%+)!",
+      "Mesafeni koru çok düşük kalırsa diğer iki ayar yüksek olsa bile sürü neden güvenli sayılmaz?|Why is a swarm unsafe when Keep your distance is too low, even if the other two rules are high?",
+      "Önce vurgulu kuralı ayarla: çarpışma varsa Mesafeni koru’yu, yön dağınıksa Aynı yöne uç’u, sürü kopuyorsa Takıma yakın kal’ı düzenle.|Adjust the highlighted rule first: Keep your distance for collisions, Fly the same way for heading, and Stay close to the team for cohesion."
     ],
     [
       "Fırtınadan kaç|Dodge storms",
-      "Fırtına Sensörünü aç ve 3B Kaçınma Yarıçapını ayarlayarak tüm drone filosunun kırmızı fırtına kürelerinden 0 çarpışmayla geçmesini sağla!|Turn on the Storm Sensor and tune the 3D Avoidance Radius so the fleet flies with 0 collisions!",
-      "Sensör kapalıyken veya kaçınma yarıçapı çok küçükken sürüye ne oldu?|What happened to the swarm when the sensor was off or avoidance radius was too small?",
-      "Önce sensörü aç, sonra dronların fırtınadan erken dönebilmesi için kaçınma yarıçapını kademeli genişlet.|Enable the storm sensor first, then gradually widen the avoidance radius until collisions hit 0."
+      "Fırtına sensörünü aç, tehlikeden ne kadar uzakta döneceklerini ayarla ve uçuşu dene: 0 çarpışmaya ulaş!|Turn on the storm sensor, set how far from danger drones should turn, and test the flight to reach 0 collisions!",
+      "Sensör kapalıyken veya kaçınma mesafesi çok kısayken uçuşta ne oldu?|What happened during flight when the sensor was off or avoidance distance was too short?",
+      "Önce sensörü açıp kaçınma halkasını gör, mesafeyi genişlet ve her değişiklikten sonra “Uçuşu dene”ye bas.|Turn on the sensor to see the avoidance ring, widen the distance, and press “Test flight” after each change."
     ],
     [
       "Kurtarma görevi|Rescue mission",
-      "Sensör, kaçınma yarıçapı ve görev paylaşımı ayarlarını belirleyip uçuş simülasyonunu çalıştır: 0 çarpışma ile 4/4 hedefe ulaş!|Configure sensor, avoidance radius and task-sharing strategy, then simulate the rescue flight to reach 4/4 beacons with 0 collisions!",
-      "Ayarların eksik olduğunda (ör. sensör kapalı veya tek sıralı uçuş) görev neden başarısız oldu?|Why did the rescue fail when the sensor was off, radius was tight or drones flew sequentially?",
-      "Simülasyon başarısız olursa uyarıyı oku: çarpışma varsa güvenlik ayarlarını, hedefler bitmiyorsa görev paylaşımını değiştir.|If a run fails, check the diagnosis: adjust sensing/margin for collisions or task sharing if targets remain unreached."
+      "Sırayla sensör, mesafe, görev paylaşımı ve uçuş simülasyonunu ayarla: 0 çarpışmayla 4 hedefin hepsine ulaş!|Configure sensor, distance, task sharing, and simulation in order: reach all 4 targets with 0 collisions!",
+      "Başarısız bir uçuşta çarpışma hatasıyla ziyaret edilmeyen hedef hatası arasında nasıl bir fark gördün?|In a failed run, what difference did you notice between collision failures and unvisited targets?",
+      "Sonuçta çarpışma varsa sensör ve mesafeyi, ziyaret edilmeyen hedef varsa görev paylaşımını değiştirip tekrar simüle et.|If collisions occur adjust sensing and distance; if targets stay unvisited switch task sharing and retry."
     ],
     [
       "Kendi AI sistemim|My AI system",
-      "Beş problemden birini seç. İki modeli sına, hataları ve etik riskleri incele, proje raporunu sınıfa sun.|Choose a problem, test two models, examine errors and ethical risks and present your report.",
-      "Hangi hatayı azaltmayı seçtin? Bu karar kimi etkiliyor?|Which error did you choose to reduce? Who is affected?",
-      "Eşiği değiştir, fazladan verilen ve kaçırılan kararları karşılaştır.|Change the threshold and compare unnecessary actions and misses."
+      "Beş konudan birini seç. İki veri, eşik, iki model ve insan kontrolü gerekçeni tamamlayıp portfolyo özetini oluştur.|Choose one of five topics. Complete two signals, a threshold, two models, and your human oversight rationale to build your portfolio summary.",
+      "Hangi hatayı azaltmayı seçtin ve insan kontrolü kimi koruyor?|Which error did you choose to reduce, and who does human oversight protect?",
+      "Takılırsan her adımdaki “Bir örnek göster”i incele, ama kendi seçimini kendin yaz. A ve B modellerini aynı 8 örnekte karşılaştır.|If stuck, inspect “Show an example” on any step, then write your own answer. Compare models A and B on the same 8 cases."
     ],
     [
       "Sürü boyutu|Swarm size",
-      "Aynı adada 2, 8 ve 14 drone boyutlarını deneyerek iş birliği ölçeğinin tarama süresine etkisini keşfet ve gözlemini doğrula.|Test 2, 8 and 14 drones on the same island to explore how swarm size affects scan time and confirm your observation.",
-      "Drone sayısını artırmak tarama süresini neden doğrusal değil azalan hızla kısalttı?|Why does adding more drones shorten scan time with diminishing returns?",
-      "2, 8 ve 14 dronluk tarama sürelerini yan yana karşılaştır; eklenen her dronun aynı hız kazancını verip vermediğine bak.|Compare scan times for 2, 8 and 14 drones side by side and notice whether each added drone gives the same speedup."
+      "Aynı adada 2, 8 ve 14 dronluk tarama sürelerini otomatik kaydet; 2→8 ve 8→14 geçişlerinde kazanılan süreleri karşılaştır.|Auto-record scan times for 2, 8, and 14 drones on the same island; compare time saved across 2→8 and 8→14.",
+      "İkinci +6 drone neden ilk +6 drone kadar süre kazandırmadı?|Why did the second +6 drones save less time than the first +6 drones?",
+      "2, 8 ve 14 dronun kayıtlı sürelerine ve iki geçişin kazanç kartlarına bakıp gözlem sorusunu yanıtla.|Compare the recorded times for 2, 8, and 14 drones and both transition savings cards, then answer the check."
     ],
     [
       "Tek vs Sürü|Solo vs Swarm",
-      "Yan yana 3B Eko-Ada sahnesinde gerçek simülasyonla 'Tek Drone' ve '10'lu İş Birlikçi Sürü'yü yarıştır ve mezuniyet sorusunu çöz!|Race 'Solo Drone' vs '10-Drone Cooperative Swarm' using the live flight simulation and answer the finale question!",
-      "Bir drone arızalandığında tek robotlu sistem mi yoksa sürü zekâsı mı göreve devam edebilir?|If one drone fails, can a solo system or a swarm keep completing the rescue?",
-      "'Final Yarışını Başlat'a bas ve mezuniyet sorusunu yanıtla.|Press 'Start Finale Race' and answer the graduation reflection."
+      "Aynı adada 1 drone ile 10 dronu yarıştır; sonuçtan sonra dayanıklılığı ve bu senaryonun sınırlarını değerlendir!|Compare 1 drone against 10 drones on the same island; after seeing the result, evaluate resilience and the scenario’s limits!",
+      "Bir drone arızalandığında tek robotlu sistem mi yoksa sürü mü görevi sürdürebilir? Bu sonuç her durumda hız garantisi verir mi?|If one drone fails, can a solo system or a swarm keep working? Does this guarantee speed in every case?",
+      "“Final Yarışını Başlat”a bas, iki sonucu incele ve mezuniyet sorusunu yanıtla.|Press “Start Finale Race”, inspect both outcomes, and answer the graduation question."
     ]
   ];
 
@@ -11973,6 +12136,145 @@ function socCreateCommitGuard() {
   };
 }
 
+function socRuleUsesInterest(policy, own) {
+  let rule = bl[policy] || own || yl;
+  return !!(rule && Array.isArray(rule.weights) && rule.weights[0] > 0);
+}
+
+function socFeedComparison(log, policy = 0, own = yl, limit = 3) {
+  let list = Array.isArray(log) ? log : [];
+  let cap = Math.max(1, Number(limit) || 3);
+  let usesInterest = socRuleUsesInterest(policy, own);
+  let invalid = {
+    valid: false,
+    limit: cap,
+    usesInterest,
+    orderChanged: null,
+    movedPositions: 0,
+    diff: null,
+    before: [],
+    after: [],
+    beforeIds: [],
+    afterIds: [],
+    topic: -1,
+    clipId: null,
+    scoreBefore: null,
+    scoreAfter: null,
+    scoreDelta: 0,
+    scoreChanged: false
+  };
+  if (!list.length) return invalid;
+  let last = list[list.length - 1];
+  let clip = last && typeof last.id === "number" ? gl[last.id] : null;
+  if (!clip) return invalid;
+
+  let prevLog = list.slice(0, -1);
+  let pool = eu(list);
+  let before = El(prevLog, policy, own, cap, pool);
+  let after = El(list, policy, own, cap, pool);
+  if (!before.length || !after.length) {
+    return { ...invalid, topic: clip.topic, clipId: clip.id };
+  }
+
+  let diff = socRankingDiff(before, after);
+  let prevScores = Tl(prevLog).scores;
+  let nextScores = Tl(list).scores;
+  let scoreBefore = Math.round(prevScores[clip.topic]);
+  let scoreAfter = Math.round(nextScores[clip.topic]);
+  let scoreDelta = scoreAfter - scoreBefore;
+  return {
+    valid: true,
+    limit: cap,
+    usesInterest,
+    orderChanged: diff.orderChanged,
+    movedPositions: diff.movedPositions,
+    diff,
+    before,
+    after,
+    beforeIds: before.map(row => row.id),
+    afterIds: after.map(row => row.id),
+    topic: clip.topic,
+    clipId: clip.id,
+    scoreBefore,
+    scoreAfter,
+    scoreDelta,
+    scoreChanged: scoreDelta !== 0
+  };
+}
+
+function socFeedVerdictText(cmp, policy = 0, pending = false) {
+  let valid = !!(cmp && (cmp.valid === true || cmp.compared === true) && typeof cmp.orderChanged === "boolean");
+  if (!valid) {
+    return G(
+      "Geçerli bir önce/sonra karşılaştırması oluşmadığı için ilk üç önerideki değişim ölçülemedi.|No valid before/after comparison was available, so changes in the top three recommendations could not be measured."
+    );
+  }
+  let topicName = typeof cmp.topic === "number" && fl[cmp.topic] ? G(fl[cmp.topic]) : G("Konu|Topic");
+  let ruleName = G(_l[policy] || _l[0]);
+  let hasScores = typeof cmp.scoreBefore === "number" && typeof cmp.scoreAfter === "number";
+  let delta = typeof cmp.scoreDelta === "number" ? cmp.scoreDelta : (hasScores ? cmp.scoreAfter - cmp.scoreBefore : 0);
+  let scoreChanged = typeof cmp.scoreChanged === "boolean" ? cmp.scoreChanged : delta !== 0;
+  let scorePair = hasScores ? cmp.scoreBefore + " → " + cmp.scoreAfter : "";
+  let scoreWithDelta = hasScores ? scorePair + ", " + sp(delta) : "";
+  let moved = Math.max(1, Number(cmp.movedPositions) || 1);
+  let posEn = moved === 1 ? "1 position" : moved + " positions";
+
+  if (cmp.orderChanged) {
+    if (scoreChanged) {
+      return pending
+        ? G(
+            "Önizleme: " + topicName + " puanın değişir (" + scoreWithDelta + "). İlk üç öneride " + moved + " sıra değişir.|Preview: your " + topicName + " score would change (" + scoreWithDelta + "). " + posEn + " would change in the top three recommendations."
+          )
+        : G(
+            "Puanın değişti (" + topicName + ": " + scoreWithDelta + "). İlk üç öneride " + moved + " sıra değişti.|Your score changed (" + topicName + ": " + scoreWithDelta + "). " + posEn + " changed in the top three recommendations."
+          );
+    }
+    return pending
+      ? G(
+          "Önizleme: " + topicName + " puanı aynı kalır" + (scorePair ? " (" + scorePair + ")" : "") + ", ancak diğer sinyallerle ilk üç öneride " + moved + " sıra değişir.|Preview: " + topicName + " score stays the same" + (scorePair ? " (" + scorePair + ")" : "") + ", yet other signals would change " + posEn + " in the top three recommendations."
+        )
+      : G(
+          topicName + " puanı aynı kaldı" + (scorePair ? " (" + scorePair + ")" : "") + ", ancak diğer sinyallerle ilk üç öneride " + moved + " sıra değişti.|" + topicName + " score stayed the same" + (scorePair ? " (" + scorePair + ")" : "") + ", yet other signals changed " + posEn + " in the top three recommendations."
+        );
+  }
+
+  if (cmp.usesInterest === false) {
+    if (scoreChanged) {
+      return pending
+        ? G(
+            "Önizleme: " + topicName + " puanın değişir (" + scoreWithDelta + "), ancak etkin kural (“" + ruleName + "”) ilgi puanını kullanmadığı için ilk üç öneri aynı sırada kalır.|Preview: your " + topicName + " score would change (" + scoreWithDelta + "), yet the top three recommendations stay in the same order because the active rule (“" + ruleName + "”) does not use interest scores."
+          )
+        : G(
+            "Puanın değişti (" + topicName + ": " + scoreWithDelta + "), ancak etkin kural (“" + ruleName + "”) ilgi puanını kullanmadığı için ilk üç öneri aynı sırada kaldı.|Your score changed (" + topicName + ": " + scoreWithDelta + "), yet the top three recommendations stayed in the same order because the active rule (“" + ruleName + "”) does not use interest scores."
+          );
+    }
+    return pending
+      ? G(
+          "Önizleme: " + topicName + " puanı aynı kalır" + (scorePair ? " (" + scorePair + ")" : "") + ". Etkin kural (“" + ruleName + "”) ilgi puanını kullanmadığı için ilk üç öneri aynı sırada kalır.|Preview: " + topicName + " score stays the same" + (scorePair ? " (" + scorePair + ")" : "") + ". The top three recommendations stay in the same order because the active rule (“" + ruleName + "”) does not use interest scores."
+        )
+      : G(
+          topicName + " puanı aynı kaldı" + (scorePair ? " (" + scorePair + ")" : "") + ". Etkin kural (“" + ruleName + "”) ilgi puanını kullanmadığı için ilk üç öneri aynı sırada kaldı.|" + topicName + " score stayed the same" + (scorePair ? " (" + scorePair + ")" : "") + ". The top three recommendations stayed in the same order because the active rule (“" + ruleName + "”) does not use interest scores."
+        );
+  }
+
+  if (scoreChanged) {
+    return pending
+      ? G(
+          "Önizleme: Puanın değişir (" + topicName + ": " + scoreWithDelta + "). İlk üç öneri aynı sırada kalır.|Preview: your score would change (" + topicName + ": " + scoreWithDelta + "). The top three recommendations would stay in the same order."
+        )
+      : G(
+          "Puanın değişti (" + topicName + ": " + scoreWithDelta + "). İlk üç öneri aynı sırada kaldı.|Your score changed (" + topicName + ": " + scoreWithDelta + "). The top three recommendations stayed in the same order."
+        );
+  }
+  return pending
+    ? G(
+        "Önizleme: " + topicName + " puanı aynı kalır" + (scorePair ? " (" + scorePair + ")" : "") + ". İlk üç öneri aynı sırada kalır.|Preview: " + topicName + " score stays the same" + (scorePair ? " (" + scorePair + ")" : "") + ". The top three recommendations stay in the same order."
+      )
+    : G(
+        topicName + " puanı aynı kaldı" + (scorePair ? " (" + scorePair + ")" : "") + ". İlk üç öneri aynı sırada kaldı.|" + topicName + " score stayed the same" + (scorePair ? " (" + scorePair + ")" : "") + ". The top three recommendations stayed in the same order."
+      );
+}
+
 function socMatchById(listA, listB) {
   let indexA = new Map(listA.map((row, idx) => [row.id, idx + 1]));
   let indexB = new Map(listB.map((row, idx) => [row.id, idx + 1]));
@@ -12020,58 +12322,107 @@ function vp({ r: e, n: t, on: n, marked: r = !1, meta: i, big: a = !1, showId: o
   });
 }
 
-function yp({ rows: e, log: t, policy: n, own: r, pending: i }) {
-  let a = t.at(-1).id % 8;
-  let o = El(t.slice(0, -1), n, r, 8, eu(t));
-  let s = nu(o);
-  let c = nu(e);
-  let diff = socRankingDiff(o, e);
-  let policyNoInterest = (bl[n] || r).weights[0] === 0 && (bl[n] || r).weights[3] === 0;
+function yp({ rows: e, log: t, policy: n, own: r, pending: i, currentId = null }) {
+  let cmp = socFeedComparison(t, n, r, 3);
+  if (!cmp.valid) {
+    return W.jsxs("div", {
+      className: "changeStrip",
+      "data-order-changed": "missing",
+      "data-compare-mode": i ? "preview" : "saved",
+      "data-compare-limit": "3",
+      children: [
+        W.jsx("b", { children: G(i ? "Önizleme|Preview" : "Son kaydedilen karar|Last saved decision") }),
+        W.jsx("small", {
+          className: "socOrderVerdict isSame",
+          children: socFeedVerdictText(cmp, n, !!i)
+        })
+      ]
+    });
+  }
+
+  let verdict = socFeedVerdictText(cmp, n, !!i);
+  let showPlayingNote = !i && currentId != null && cmp.after[0]?.id === currentId;
 
   return W.jsxs("div", {
     className: "changeStrip",
-    "data-order-changed": diff.orderChanged ? "true" : "false",
+    "data-order-changed": cmp.orderChanged ? "true" : "false",
+    "data-compare-mode": i ? "preview" : "saved",
+    "data-compare-limit": String(cmp.limit),
+    "data-uses-interest": cmp.usesInterest ? "true" : "false",
     children: [
       W.jsxs("div", {
         className: "line spread",
         children: [
-          W.jsx("b", { children: G(i ? "Kararı onaylarsan|If applied" : "Son kararın sıralamaya etkisi|Ranking effect") }),
-          W.jsx(fp, { k: a })
+          W.jsx("b", {
+            children: G(i ? "Sonraki klip ile onaylarsan|If confirmed with Next clip" : "Son kaydedilen karar|Last saved decision")
+          }),
+          W.jsx("span", {
+            className: "socCompareMode" + (i ? " isPreview" : " isSaved"),
+            children: G(i ? "Önizleme|Preview" : "Kaydedildi|Saved")
+          })
         ]
       }),
-      W.jsx("div", {
-        className: "shapeCompare",
-        children: [o, e].map((list, idx) =>
-          W.jsxs(
-            "div",
-            {
-              children: [
-                W.jsx("small", { children: G(idx ? "Sonra|After" : "Önce|Before") }),
-                list.map((item, pos) =>
-                  W.jsx(
-                    "i",
-                    {
-                      title: ap(item.id) + " · " + G(fl[item.topic]),
-                      style: cp(item.topic),
-                      className: item.topic === a ? "match" : ""
-                    },
-                    pos
-                  )
-                ),
-                W.jsxs("b", { children: [idx ? c.mix[a] : s.mix[a], "/8"] })
-              ]
-            },
-            idx
-          )
-        )
+      W.jsxs("div", {
+        className: "socScoreDelta",
+        children: [
+          W.jsx(fp, { k: cmp.topic }),
+          W.jsx("span", { className: "socClipId", children: ap(cmp.clipId) }),
+          W.jsxs("b", {
+            children: [cmp.scoreBefore, " → ", cmp.scoreAfter, " (", sp(cmp.scoreDelta), ")"]
+          })
+        ]
       }),
+      W.jsxs("div", {
+        className: "socTop3Compare",
+        "aria-label": G("İlk üç öneri karşılaştırması|Top three recommendations comparison"),
+        children: [
+          W.jsx("small", { className: "socTop3Head", children: G("İlk üç öneri (aynı aday havuzu)|Top three recommendations (same pool)") }),
+          [cmp.before, cmp.after].map((list, sideIdx) =>
+            W.jsxs(
+              "div",
+              {
+                className: "socTop3Row",
+                "data-side": sideIdx ? "after" : "before",
+                children: [
+                  W.jsx("small", { children: G(sideIdx ? "Sonra|After" : "Önce|Before") }),
+                  W.jsx("div", {
+                    className: "socTop3Chips",
+                    children: list.map((item, pos) => {
+                      let posChanged = sideIdx === 1 && cmp.before[pos]?.id !== item.id;
+                      return W.jsxs(
+                        "span",
+                        {
+                          className: "socTop3Chip" + (posChanged ? " isMoved" : "") + (item.topic === cmp.topic ? " isTopic" : ""),
+                          style: cp(item.topic),
+                          "data-clip-id": item.id,
+                          title: "#" + (pos + 1) + " · " + ap(item.id) + " · " + G(item.title) + " (" + G(fl[item.topic]) + ")",
+                          children: [
+                            W.jsx("i", { "aria-hidden": "true" }),
+                            W.jsx("em", { children: pos + 1 + "." }),
+                            W.jsx("b", { children: ap(item.id) }),
+                            W.jsx("span", { children: G(fl[item.topic]) }),
+                            posChanged && W.jsx("u", { "aria-hidden": "true", children: "↕" })
+                          ]
+                        },
+                        sideIdx + "-" + pos + "-" + item.id
+                      );
+                    })
+                  })
+                ]
+              },
+              sideIdx
+            )
+          )
+        ]
+      }),
+      showPlayingNote &&
+        W.jsx("small", {
+          className: "socTop3Note",
+          children: G("1. öneri şu an ekranda, 2. ve 3. öneri Sıradaki listesinde.|Pick 1 is now playing; picks 2 and 3 are Up next.")
+        }),
       W.jsx("small", {
-        className: "socOrderVerdict" + (diff.orderChanged ? " isChanged" : " isSame"),
-        children: diff.orderChanged
-          ? G("İlk 8’de " + diff.movedPositions + " sıra değişti.|" + diff.movedPositions + " positions changed in the top 8.")
-          : policyNoInterest
-          ? G("Sıralama değişmedi. Bu kural ilgi puanını kullanmıyor.|Ranking did not change. This rule does not use interest scores.")
-          : G("Sıralama değişmedi (ilk 8 kart aynı sırada).|Ranking did not change (same top 8 order).")
+        className: "socOrderVerdict" + (cmp.orderChanged ? " isChanged" : " isSame"),
+        children: verdict
       })
     ]
   });
@@ -12571,7 +12922,7 @@ function bp({ s: e, u: t, go: n }) {
                   children: [W.jsx(bo, {}), G("Neden bu klip?|Why this clip?")]
                 }),
               !oe && W.jsx("small", { children: G("Ekrandaki klip senin seçimin. Alttaki kartlar yeni kurala göre sıralandı.|You picked the current clip. The cards below use the selected rule.") }),
-              (ae || I) && W.jsx(yp, { rows: I ? ee : jQueue, log: I ? P : E, policy: O, own: k, pending: I }),
+              (ae || I) && W.jsx(yp, { rows: I ? ee : jQueue, log: I ? P : E, policy: O, own: k, pending: I, currentId: M.id }),
               W.jsx("div", {
                 className: "socList",
                 children: ee.slice(0, 5).map((row, idx) => W.jsx(vp, { r: row, n: idx + 1, on: () => v(row) }, row.id))
@@ -31622,6 +31973,8 @@ function swarm3DStage({
   avoidStorms = !0,
   avoidRadius = 1.35,
   rescuedMask = [0, 0, 0, 0],
+  showBeaconLabels = !1,
+  rescueRan = !1,
   compact = !1,
   expanded = !1,
   onToggleExpand = null,
@@ -31632,6 +31985,7 @@ function swarm3DStage({
   let camApiRef = x.useRef(null);
   let lblFleetRef = x.useRef(null);
   let lblIslandRef = x.useRef(null);
+  let lblBeaconRefs = x.useRef([]);
 
   let [camMode, setCamMode] = x.useState(0);
   let [showLabels, setShowLabels] = x.useState(!compact);
@@ -31646,6 +32000,7 @@ function swarm3DStage({
     avoidStorms: avoidStorms,
     avoidRadius: avoidRadius,
     rescuedMask: rescuedMask,
+    showBeaconLabels: showBeaconLabels,
     camMode: camMode,
     showLabels: showLabels
   });
@@ -31658,6 +32013,7 @@ function swarm3DStage({
     avoidStorms: avoidStorms,
     avoidRadius: avoidRadius,
     rescuedMask: rescuedMask,
+    showBeaconLabels: showBeaconLabels,
     camMode: camMode,
     showLabels: showLabels
   };
@@ -32024,6 +32380,8 @@ function swarm3DStage({
     scene.add(stormsRoot);
     let stormUniformsList = [];
     let stormRings = [];
+    let avoidRings = [];
+    let avoidTickGeo = new gb(0.11, 0.032, 0.044);
     for (let s = 0; s < SW.STORMS.length; s++) {
       let st = SW.STORMS[s];
       let su = { uTime: { value: 0 } };
@@ -32047,6 +32405,22 @@ function swarm3DStage({
       sRing2.rotation.x = Math.PI / 2;
       sRing2.position.set(st.x, st.y + st.r * 0.52, st.z);
 
+      // Dynamic avoidance distance halo ring (shown only when storm sensor is active)
+      let avoidGroup = new Ey();
+      avoidGroup.position.set(st.x, st.y + 0.08, st.z);
+      let avoidMat = new m3({ color: 0x0284c7, transparent: !0, opacity: 0.88 });
+      let avoidTorus = new E3(new wb(1.0, 0.026, 8, 56), avoidMat);
+      avoidTorus.rotation.x = Math.PI / 2;
+      avoidGroup.add(avoidTorus);
+      for (let tk = 0; tk < 16; tk++) {
+        let ang = (tk / 16) * Math.PI * 2;
+        let tick = new E3(avoidTickGeo, avoidMat);
+        tick.position.set(Math.cos(ang), 0.01, Math.sin(ang));
+        tick.rotation.y = -ang;
+        avoidGroup.add(tick);
+      }
+      avoidGroup.visible = !1;
+
       // Cute storm cloud cap atop the vortex
       let cloudMat = new c8({ color: 0x475569, emissive: 0x7f1d1d, emissiveIntensity: 0.24, shininess: 30 });
       let c1 = new E3(new Cb(st.r * 0.34, 12, 10), cloudMat);
@@ -32054,8 +32428,9 @@ function swarm3DStage({
       let c2 = new E3(new Cb(st.r * 0.28, 12, 10), cloudMat);
       c2.position.set(st.x + 0.18, st.y + st.r * 0.88, st.z + 0.08);
 
-      stormsRoot.add(dome, sRing1, sRing2, c1, c2);
+      stormsRoot.add(dome, sRing1, sRing2, avoidGroup, c1, c2);
       stormRings.push(sRing1, sRing2);
+      avoidRings.push({ group: avoidGroup, mat: avoidMat, baseR: st.r });
     }
 
     // Translucent Golden Flight Flow Halo hovering gracefully above the island (matching swarm-cover.webp)
@@ -32212,6 +32587,7 @@ function swarm3DStage({
 
     let ancFleet = new Z(0, 2.85, 0);
     let ancIsland = new Z(0, 0.35, 2.75);
+    let ancBeacons = SW.BEACONS.map(bc => new Z(bc.x, 1.38, bc.z));
     let tmpP = new Z();
     function placeLbl(el, vec, on, w, h) {
       if (!el) return;
@@ -32266,6 +32642,17 @@ function swarm3DStage({
       stormsRoot.visible = !!st.showStorms;
       for (let su = 0; su < stormUniformsList.length; su++) stormUniformsList[su].uTime.value = elapsed;
       for (let sr = 0; sr < stormRings.length; sr++) stormRings[sr].rotation.z = elapsed * (sr % 2 === 0 ? 1.8 : -2.4);
+      for (let ar = 0; ar < avoidRings.length; ar++) {
+        let ring = avoidRings[ar];
+        let showRing = !!(st.showStorms && st.avoidStorms);
+        ring.group.visible = showRing;
+        if (showRing) {
+          let safeR = ring.baseR + (st.avoidRadius || 0.75) * 0.45;
+          ring.group.scale.set(safeR, 1, safeR);
+          ring.group.rotation.y = elapsed * 0.32 * (ar % 2 === 0 ? 1 : -1);
+          ring.mat.color.setHex((st.avoidRadius || 0) >= 1.25 ? 0x0d9488 : 0x0284c7);
+        }
+      }
 
       // Update Coastal Lighthouse Beacons (Urgent Amber -> Radiant Emerald when rescued!)
       let mask = st.rescuedMask || [0, 0, 0, 0];
@@ -32390,8 +32777,11 @@ function swarm3DStage({
 
       if (!compact && w > 0 && h > 0) {
         let on = !!st.showLabels;
-        placeLbl(lblFleetRef.current, ancFleet, on, w, h);
-        placeLbl(lblIslandRef.current, ancIsland, on, w, h);
+        placeLbl(lblFleetRef.current, ancFleet, on && !st.showBeaconLabels, w, h);
+        placeLbl(lblIslandRef.current, ancIsland, on && !st.showBeaconLabels, w, h);
+        for (let bi = 0; bi < ancBeacons.length; bi++) {
+          placeLbl(lblBeaconRefs.current[bi], ancBeacons[bi], on && !!st.showBeaconLabels, w, h);
+        }
       }
     }
 
@@ -32411,7 +32801,9 @@ function swarm3DStage({
     };
   }, [compact, U.settings.dark, k6quality(), webglFailed]);
 
-  if (webglFailed || k6Flat()) return W.jsx(K6Map,{kind:"swarm",droneCount,showStorms,avoidStorms,rescuedMask,separation,alignment,cohesion,avoidRadius,badgeText,storyText});
+  if (webglFailed || k6Flat()) return W.jsx(K6Map,{kind:"swarm",droneCount,showStorms,avoidStorms,rescuedMask,rescueRan,separation,alignment,cohesion,avoidRadius,badgeText,storyText});
+
+  let SWb = window.__KODERA_SWARM__;
 
   return W.jsxs("div", {
     className: "nnStageWrap",
@@ -32426,7 +32818,16 @@ function swarm3DStage({
               "aria-hidden": "true",
               children: [
                 W.jsxs("span", { ref: lblFleetRef, className: "nn3DTag", children: [W.jsx("b", { children: G("Koda Sürüsü|Koda Swarm") }), " · ", droneCount, " drone"] }),
-                W.jsxs("span", { ref: lblIslandRef, className: "nn3DTag tagOut", children: [W.jsx("b", { children: G("3B Eko-Ada|3D Eco-Island") }), " · 4 ", G("hedef|beacons")] })
+                W.jsxs("span", { ref: lblIslandRef, className: "nn3DTag tagOut", children: [W.jsx("b", { children: G("3B Eko-Ada|3D Eco-Island") }), " · 4 ", G("hedef|beacons")] }),
+                showBeaconLabels && SWb && SWb.BEACONS.map((bc, bi) => {
+                  let ok = !!rescuedMask[bi];
+                  let sym = ok ? "✓" : rescueRan ? "✕" : "○";
+                  return W.jsxs("span", {
+                    ref: el => { lblBeaconRefs.current[bi] = el; },
+                    className: "nn3DTag swarmBeaconTag" + (ok ? " isReached" : rescueRan ? " isMissed" : ""),
+                    children: [W.jsx("b", { children: (bi + 1) + " · " + G(bc.name) }), " ", sym]
+                  }, bc.id);
+                })
               ]
             }),
           W.jsxs("div", {
@@ -32499,6 +32900,31 @@ function swarmBoidsTab({ s, u, go }) {
     if (r.solved) u({ harmony: r.harmony }, "swarmBoids", 0, "%" + r.harmony);
   }
 
+  let focusIdx = !ev.sepSafe ? 0 : !ev.aliOk ? 1 : !ev.cohOk ? 2 : -1;
+  let rules = [
+    {
+      label: "1. Mesafeni koru|1. Keep your distance",
+      tip: "Ayrılma kuralı: dronların çarpışmasını önler.|Separation rule: prevents drones from colliding.",
+      value: sep,
+      ok: ev.sepSafe,
+      set: v => updateBoids(v, ali, coh)
+    },
+    {
+      label: "2. Aynı yöne uç|2. Fly the same way",
+      tip: "Hizalanma kuralı: dronları ortak yöne çevirir.|Alignment rule: steers drones toward a shared heading.",
+      value: ali,
+      ok: ev.aliOk,
+      set: v => updateBoids(sep, v, coh)
+    },
+    {
+      label: "3. Takıma yakın kal|3. Stay close to the team",
+      tip: "Birlik kuralı: sürünün dağılmasını önler.|Cohesion rule: keeps the team flying together.",
+      value: coh,
+      ok: ev.cohOk,
+      set: v => updateBoids(sep, ali, v)
+    }
+  ];
+
   return W.jsxs(K8Split, {
     className: "nnMainGrid" + (expanded ? " expanded" : ""),
     children: [
@@ -32512,9 +32938,9 @@ function swarmBoidsTab({ s, u, go }) {
             cohesion: coh,
             expanded: expanded,
             onToggleExpand: () => setExpanded(v => !v),
-            badgeText: k7LabText("Uyum|Harmony") + ": %" + ev.harmony + " · " + k7LabText(ev.sepSafe ? "Güvenli|Safe" : "Çarpışma riski|Collision risk"),
+            badgeText: k7LabText("Uyum|Harmony") + ": %" + ev.harmony + " · " + k7LabText(ev.sepSafe ? "Güvenli ✓|Safe ✓" : "Çarpışma riski !|Collision risk !"),
             storyText: ev.solved
-              ? "Harika! Hem sürü uyumu (%" + ev.harmony + ") hem çarpışma güvenliği (Ayrılma %" + sep + ") sağlandı!|Great! Both flock harmony (" + ev.harmony + "%) and collision safety (Separation " + sep + "%) are met!"
+              ? "Harika! Hem sürü uyumu (%" + ev.harmony + ") hem üç güvenlik kuralı sağlandı!|Great! Both flock harmony (" + ev.harmony + "%) and all three safety rules are met!"
               : ev.failReason
           })
         ]
@@ -32522,24 +32948,49 @@ function swarmBoidsTab({ s, u, go }) {
       W.jsxs("aside", {
         className: "panel socFlow",
         children: [
-          W.jsx("h3", { children: k7LabText("Doğadan İlham Alan 3 Boids Kuralı|3 Bio-Inspired Boids Rules") }),
-          W.jsx(bd, { label: "1. Ayrılma (Çarpışmayı önle)|1. Separation (Avoid collisions)", value: sep, min: 0, max: 100, step: 5, format: v => "%" + v, set: v => updateBoids(v, ali, coh) }),
-          W.jsx(bd, { label: "2. Hizalanma (Aynı yöne dön)|2. Alignment (Match heading)", value: ali, min: 0, max: 100, step: 5, format: v => "%" + v, set: v => updateBoids(sep, v, coh) }),
-          W.jsx(bd, { label: "3. Birlik (Gruba yakın kal)|3. Cohesion (Stay together)", value: coh, min: 0, max: 100, step: 5, format: v => "%" + v, set: v => updateBoids(sep, ali, v) }),
+          W.jsx("h3", { children: k7LabText("Dron Takımının 3 Kuralı|3 Rules for Your Drone Team") }),
+          rules.map((rule, idx) => {
+            let isFocus = focusIdx === idx;
+            return W.jsxs(
+              "div",
+              {
+                className: "swarmRuleCard" + (isFocus ? " isFocus" : rule.ok ? " isDone" : " isWait"),
+                "data-rule": idx,
+                "data-focus": isFocus ? "true" : "false",
+                children: [
+                  W.jsxs("div", {
+                    className: "swarmRuleHead",
+                    children: [
+                      W.jsx("span", {
+                        className: "swarmRuleTag",
+                        children: isFocus
+                          ? k7LabText("→ Şimdi bunu ayarla|→ Adjust this now")
+                          : rule.ok
+                            ? k7LabText("✓ Güvenli|✓ Safe")
+                            : k7LabText("○ Sırada|○ Up next")
+                      })
+                    ]
+                  }),
+                  W.jsx(bd, { label: rule.label, tip: rule.tip, value: rule.value, min: 0, max: 100, step: 5, format: v => "%" + v, set: rule.set })
+                ]
+              },
+              idx
+            );
+          }),
           W.jsxs("div", {
             className: "rlStatsRow",
             children: [
               W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: k7LabText("Sürü uyumu|Flock harmony") }), W.jsx("strong", { children: "%" + ev.harmony }), W.jsx("span", { children: ev.harmony >= 85 ? k7LabText("Hedef %85+ ✓|Goal 85%+ ✓") : k7LabText("Hedef: %85+|Goal: 85%+") })] }),
-              W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: k7LabText("Çarpışma güvenliği|Collision safety") }), W.jsx("strong", { children: ev.sepSafe ? k7LabText("Güvenli|Safe") : k7LabText("Riskli!|At risk!") }), W.jsx("span", { children: k7LabText("Ayrılma|Sep") + " %" + sep })] })
+              W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: k7LabText("Çarpışma güvenliği|Collision safety") }), W.jsx("strong", { children: ev.sepSafe ? k7LabText("Güvenli ✓|Safe ✓") : k7LabText("Riskli !|At risk !") }), W.jsx("span", { children: k7LabText("Mesafeni koru|Distance") + " %" + sep })] })
             ]
           }),
           W.jsx("div", {
-            className: "line checkpoints",
+            className: "line checkpoints swarmChecks",
             children: [
-              [k7LabText("Ayrılma güvenli|Safe separation"), ev.sepSafe],
-              [k7LabText("Hizalanma yeterli|Aligned heading"), ev.aliOk],
-              [k7LabText("Birlik dengeli|Balanced cohesion"), ev.cohOk]
-            ].map(([lbl, ok], idx) => W.jsxs("span", { className: ok ? "done" : "", children: [ok && W.jsx(H, {}), lbl] }, idx))
+              [k7LabText("Mesafeni koru|Keep your distance"), ev.sepSafe],
+              [k7LabText("Aynı yöne uç|Fly the same way"), ev.aliOk],
+              [k7LabText("Takıma yakın kal|Stay close to the team"), ev.cohOk]
+            ].map(([lbl, ok], idx) => W.jsxs("span", { className: ok ? "done" : "", children: [ok ? W.jsx(H, {}) : W.jsx("span", { "aria-hidden": !0, children: "○" }), lbl] }, idx))
           }),
           !ev.solved && ev.failReason && W.jsx(q, { type: "warn", children: k7LabText(ev.failReason) }),
           gf(s, 0) && W.jsxs("button", { type: "button", className: "wide accent", onClick: () => go(1), children: [k7LabText("Sonraki: Fırtınadan kaç|Next: Dodge storms"), W.jsx(F, {})] })
@@ -32553,20 +33004,30 @@ function swarmAvoidTab({ s, u, go }) {
   let SW = window.__KODERA_SWARM__;
   let [sensorOn, setSensorOn] = x.useState(!1);
   let [rad, setRad] = x.useState(0.75);
+  let [flight, setFlight] = x.useState(null);
   let [expanded, setExpanded] = x.useState(!1);
-  let ev = SW.evalStormSafety(rad, sensorOn);
   typeof k9UseLive === "function" && k9UseLive("swarm", 1, {
     sensorOn: sensorOn,
-    collisions: ev.collisions,
-    safetyPct: ev.safetyPct,
-    solved: ev.solved
+    rad: rad,
+    ran: !!flight,
+    collisions: flight ? flight.collisions : null,
+    safetyPct: flight ? flight.safetyPct : null,
+    solved: !!(flight && flight.solved)
   });
 
   function update(nextRad, nextSen) {
     setRad(nextRad);
     setSensorOn(nextSen);
-    let r = SW.evalStormSafety(nextRad, nextSen);
+    // Changing settings requires a new flight test — never count pre-flight zero collisions as success!
+    setFlight(null);
+  }
+
+  function runFlight() {
+    let r = SW.evalStormSafety(rad, sensorOn);
+    setFlight({ ...r, rad: rad, sensorOn: sensorOn });
+    k9Check(s, 1, r.solved, r.reason, !sensorOn ? "@input[type=checkbox]" : "@input[type=range]");
     if (r.solved) u({ stormSafe: !0 }, "swarmAvoid", 1, "0 collisions");
+    else u({ stormSafe: !!s.stormSafe }, "swarmAvoid", null, r.collisions + " collisions");
   }
 
   return W.jsxs(K8Split, {
@@ -32582,28 +33043,65 @@ function swarmAvoidTab({ s, u, go }) {
             avoidRadius: rad,
             expanded: expanded,
             onToggleExpand: () => setExpanded(v => !v),
-            badgeText: k7LabText("Çarpışma|Collisions") + ": " + ev.collisions,
-            storyText: ev.reason
+            badgeText: flight
+              ? k7LabText("Çarpışma|Collisions") + ": " + flight.collisions + (flight.solved ? " ✓" : " ✕")
+              : k7LabText(sensorOn ? "Kaçınma halkası|Avoidance ring" : "Sensör kapalı|Sensor off") + (sensorOn ? ": " + rad.toFixed(2) + " m · " + k7LabText("Uçuş bekleniyor|Ready to fly") : " · " + k7LabText("Uçuş bekleniyor|Ready to fly")),
+            storyText: flight
+              ? flight.reason
+              : sensorOn
+                ? "Kaçınma halkası sahnede görünüyor (" + rad.toFixed(2) + " m). Sonucu görmek için “Uçuşu dene”ye bas!|The avoidance ring is visible on stage (" + rad.toFixed(2) + " m). Press “Test flight” to see the result!"
+                : "Önce fırtına sensörünü aç, tehlikeden kaçınma mesafesini ayarla ve “Uçuşu dene”ye bas.|First enable the storm sensor, set how far from danger drones turn, and press “Test flight”."
           })
         ]
       }),
       W.jsxs("aside", {
         className: "panel socFlow",
         children: [
-          W.jsx("h3", { children: k7LabText("Fırtına Sensörü ve Güvenlik Kalkanı|Storm Sensor & Shield") }),
+          W.jsx("h3", { children: k7LabText("Fırtına Sensörü ve Kaçınma Halkası|Storm Sensor & Avoidance Ring") }),
           W.jsxs("label", {
             className: "rlToggle",
-            children: [W.jsx("input", { type: "checkbox", checked: sensorOn, onChange: ev2 => update(rad, ev2.target.checked) }), W.jsx("span", { children: k7LabText("3B Fırtına Engel Sensörünü Aç|Enable 3D Storm Avoidance Sensor") })]
+            children: [W.jsx("input", { type: "checkbox", checked: sensorOn, onChange: ev2 => update(rad, ev2.target.checked) }), W.jsx("span", { children: k7LabText("Fırtına Engel Sensörünü Aç|Enable Storm Avoidance Sensor") })]
           }),
-          W.jsx(bd, { label: "Kaçınma Yarıçapı|Avoidance Radius", value: +rad.toFixed(2), min: 0.6, max: 1.8, step: 0.05, format: v => Number(v).toFixed(2) + " m", set: v => update(v, sensorOn) }),
+          W.jsx(bd, {
+            label: "Tehlikeden ne kadar uzakta dönsün?|How far from danger should it turn?",
+            tip: "Sensör açıkken sahnedeki kaçınma halkasının mesafesini ayarlar.|Adjusts the avoidance ring radius shown when the sensor is on.",
+            value: +rad.toFixed(2),
+            min: 0.6,
+            max: 1.8,
+            step: 0.05,
+            format: v => Number(v).toFixed(2) + " m",
+            set: v => update(v, sensorOn)
+          }),
+          W.jsxs("button", {
+            type: "button",
+            className: "accent wide",
+            onClick: runFlight,
+            children: [W.jsx(ba, {}), k7LabText("Uçuşu dene|Test flight")]
+          }),
           W.jsxs("div", {
             className: "rlStatsRow",
             children: [
-              W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: k7LabText("Fırtına çarpışması|Storm hits") }), W.jsx("strong", { children: String(ev.collisions) }), W.jsx("span", { children: ev.collisions === 0 ? k7LabText("Güvenli|Safe") : k7LabText("Tehlikeli|Unsafe") })] }),
-              W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: k7LabText("Filo güvenliği|Fleet safety") }), W.jsx("strong", { children: "%" + ev.safetyPct }), W.jsx("span", { children: k7LabText("Hedef: 0 çarpışma|Goal: 0 hits") })] })
+              W.jsxs("div", {
+                className: "rlStatCard",
+                children: [
+                  W.jsx("small", { children: k7LabText("Fırtına çarpışması|Storm hits") }),
+                  W.jsx("strong", { children: flight ? String(flight.collisions) : "—" }),
+                  W.jsx("span", { children: !flight ? k7LabText("Uçuş yapılmadı|Not flown yet") : flight.collisions === 0 ? k7LabText("✓ Güvenli|✓ Safe") : k7LabText("✕ Tehlikeli|✕ Unsafe") })
+                ]
+              }),
+              W.jsxs("div", {
+                className: "rlStatCard",
+                children: [
+                  W.jsx("small", { children: k7LabText("Filo güvenliği|Fleet safety") }),
+                  W.jsx("strong", { children: flight ? "%" + flight.safetyPct : "—" }),
+                  W.jsx("span", { children: flight ? k7LabText("Hedef: 0 çarpışma|Goal: 0 hits") : k7LabText("Önce uçuşu dene|Test flight first") })
+                ]
+              })
             ]
           }),
-          W.jsx(q, { type: ev.solved ? "good" : "warn", children: k7LabText(ev.reason) }),
+          flight
+            ? W.jsx(q, { type: flight.solved ? "good" : "warn", children: k7LabText(flight.reason) })
+            : W.jsx(q, { children: k7LabText("Uçuş yapılmadan sıfır çarpışma başarı sayılmaz. Ayarını yapıp “Uçuşu dene”ye bas.|Zero collisions before flying does not count as success. Adjust settings and press “Test flight”.") }),
           gf(s, 1) && W.jsxs("button", { type: "button", className: "wide accent", onClick: () => go(2), children: [k7LabText("Sonraki: Kurtarma görevi|Next: Rescue mission"), W.jsx(F, {})] })
         ]
       })
@@ -32637,6 +33135,7 @@ function swarmRescueTab({ s, u, go }) {
     launching: launching,
     ran: !!lastRun,
     rescuedCount: lastRun ? lastRun.rescuedCount : 0,
+    unvisitedCount: lastRun ? lastRun.unvisitedCount : 4,
     collisions: lastRun ? lastRun.collisions : 0,
     stepsUsed: lastRun ? lastRun.stepsUsed : 0,
     solved: !!(lastRun && lastRun.solved)
@@ -32696,58 +33195,121 @@ function swarmRescueTab({ s, u, go }) {
             avoidStorms: sensorOn,
             avoidRadius: avoidRadius,
             rescuedMask: mask,
+            showBeaconLabels: !0,
+            rescueRan: !!lastRun,
             expanded: expanded,
             onToggleExpand: () => setExpanded(v => !v),
-            badgeText: k7LabText("Kurtarılan|Rescued") + ": " + doneCnt + "/4" + (lastRun ? " · " + k7LabText("Çarpışma|Hits") + ": " + lastRun.collisions : ""),
+            badgeText: k7LabText("Hedef|Targets") + ": " + doneCnt + "/4" + (lastRun ? " · " + k7LabText("Çarpışma|Hits") + ": " + lastRun.collisions : ""),
             storyText:
               lastRun
                 ? lastRun.solved
-                  ? "4/4 Başarılı! 0 çarpışmayla tüm acil işaretçilere " + lastRun.stepsUsed + " adımda ulaşıldı!|4/4 Mission Success! Reached all beacons with 0 collisions in " + lastRun.stepsUsed + " steps!"
+                  ? "4/4 Başarılı! 0 çarpışmayla tüm acil hedeflere " + lastRun.stepsUsed + " adımda ulaşıldı!|4/4 Mission Success! Reached all targets with 0 collisions in " + lastRun.stepsUsed + " steps!"
                   : lastRun.failReason
-                : "Önce sensör, kaçınma yarıçapı ve görev paylaşımını ayarla, sonra uçuş simülasyonunu başlat — sonuç doğrudan kararlarına bağlıdır!|Configure sensor, avoidance radius and task strategy, then simulate — the outcome depends directly on your choices!"
-          }),
-          W.jsxs("button", {
-            type: "button",
-            className: "accent",
-            disabled: launching,
-            onClick: launchRescue,
-            children: [W.jsx(ba, {}), k7LabText(launching ? "Uçuş simüle ediliyor...|Simulating flight..." : "Kurtarma Uçuşunu Simüle Et|Simulate Rescue Flight")]
+                : "Adımları sırayla tamamla: 1) Sensör, 2) Kaçınma mesafesi, 3) Görev paylaşımı, 4) Uçuş simülasyonu.|Complete steps in order: 1) Sensor, 2) Distance, 3) Task sharing, 4) Simulation."
           })
         ]
       }),
       W.jsxs("aside", {
         className: "panel socFlow",
         children: [
-          W.jsx("h3", { children: k7LabText("Kurtarma Görev Ayarları|Rescue Flight Settings") }),
-          W.jsxs("label", {
-            className: "rlToggle",
-            children: [W.jsx("input", { type: "checkbox", checked: sensorOn, onChange: ev => { setSensorOn(ev.target.checked); setLastRun(null); } }), W.jsx("span", { children: k7LabText("Fırtına Sensörünü Aç|Enable Storm Sensor") })]
-          }),
-          W.jsx(bd, { label: "Kaçınma Yarıçapı|Avoidance Radius", value: +avoidRadius.toFixed(2), min: 0.6, max: 1.8, step: 0.05, format: v => Number(v).toFixed(2) + " m", set: v => { setAvoidRadius(v); setLastRun(null); } }),
+          W.jsx("h3", { children: k7LabText("Kurtarma Görevi: 4 Adım|Rescue Mission: 4 Steps") }),
           W.jsxs("div", {
-            className: "line wrapLine",
-            "data-k9-group": "swarm-rescue-strategy",
+            className: "swarmStepCard",
             children: [
-              W.jsx("button", { type: "button", className: strategy === "single" ? "activeTab" : "", onClick: () => { setStrategy("single"); setLastRun(null); }, children: k7LabText("Tek Drone (Sıralı)|Solo Drone (Sequential)") }),
-              W.jsx("button", { type: "button", className: strategy === "parallel" ? "accent" : "", onClick: () => { setStrategy("parallel"); setLastRun(null); }, children: k7LabText("Paralel Sürü Paylaşımı|Parallel Swarm Split") })
+              W.jsx("small", { className: "swarmStepNum", children: k7LabText("1. Adım · Sensör|Step 1 · Sensor") }),
+              W.jsxs("label", {
+                className: "rlToggle",
+                children: [W.jsx("input", { type: "checkbox", checked: sensorOn, onChange: ev => { setSensorOn(ev.target.checked); setLastRun(null); setMask([0, 0, 0, 0]); } }), W.jsx("span", { children: k7LabText("Fırtına Sensörünü Aç|Enable Storm Sensor") })]
+              })
             ]
           }),
-          W.jsx("div", {
-            className: "nnDeltaList",
-            children: SW.BEACONS.map((b, i) =>
-              W.jsxs("div", { className: "nnDeltaRow", children: [W.jsx("span", { children: k7LabText(b.name) }), W.jsx("b", { className: mask[i] ? "pos" : "neg", children: mask[i] ? k7LabText("Ulaşıldı ✓|Reached ✓") : k7LabText("Bekliyor|Waiting") })] }, b.id)
-            )
+          W.jsxs("div", {
+            className: "swarmStepCard",
+            children: [
+              W.jsx("small", { className: "swarmStepNum", children: k7LabText("2. Adım · Mesafe|Step 2 · Distance") }),
+              W.jsx(bd, { label: "Tehlikeden ne kadar uzakta dönsün?|How far from danger should it turn?", value: +avoidRadius.toFixed(2), min: 0.6, max: 1.8, step: 0.05, format: v => Number(v).toFixed(2) + " m", set: v => { setAvoidRadius(v); setLastRun(null); setMask([0, 0, 0, 0]); } })
+            ]
+          }),
+          W.jsxs("div", {
+            className: "swarmStepCard",
+            children: [
+              W.jsx("small", { className: "swarmStepNum", children: k7LabText("3. Adım · Görev paylaşımı|Step 3 · Task sharing") }),
+              W.jsxs("div", {
+                className: "line wrapLine",
+                "data-k9-group": "swarm-rescue-strategy",
+                children: [
+                  W.jsx("button", { type: "button", className: strategy === "single" ? "activeTab" : "", "aria-pressed": strategy === "single", onClick: () => { setStrategy("single"); setLastRun(null); setMask([0, 0, 0, 0]); }, children: k7LabText("Tek Drone (Sıralı)|Solo Drone (Sequential)") }),
+                  W.jsx("button", { type: "button", className: strategy === "parallel" ? "accent" : "", "aria-pressed": strategy === "parallel", onClick: () => { setStrategy("parallel"); setLastRun(null); setMask([0, 0, 0, 0]); }, children: k7LabText("Paralel Sürü Paylaşımı|Parallel Swarm Split") })
+                ]
+              })
+            ]
+          }),
+          W.jsxs("div", {
+            className: "swarmStepCard",
+            children: [
+              W.jsx("small", { className: "swarmStepNum", children: k7LabText("4. Adım · Simülasyon|Step 4 · Simulation") }),
+              W.jsxs("button", {
+                type: "button",
+                className: "accent wide",
+                disabled: launching,
+                onClick: launchRescue,
+                children: [W.jsx(ba, {}), k7LabText(launching ? "Uçuş simüle ediliyor...|Simulating flight..." : "Kurtarma Uçuşunu Simüle Et|Simulate Rescue Flight")]
+              })
+            ]
+          }),
+          W.jsxs("div", {
+            className: "nnDeltaList swarmTargetList",
+            role: "list",
+            "aria-label": k7LabText("Dört kurtarma hedefi|Four rescue targets"),
+            children: SW.BEACONS.map((b, i) => {
+              let reached = !!mask[i];
+              let missed = !!(lastRun && !reached);
+              let hitEntry = lastRun && lastRun.timeline.find(ev => ev.beaconIdx === i);
+              return W.jsxs("div", {
+                className: "nnDeltaRow" + (reached ? " isOk" : missed ? " isMiss" : ""),
+                role: "listitem",
+                children: [
+                  W.jsxs("span", { children: [W.jsx("b", { className: "swarmIdx", children: String(i + 1) }), " ", k7LabText(b.name)] }),
+                  W.jsx("b", {
+                    className: reached ? "pos" : "neg",
+                    children: reached
+                      ? k7LabText("✓ Ulaşıldı|✓ Reached") + (hitEntry ? " (" + hitEntry.step + ")" : "")
+                      : missed
+                        ? k7LabText("✕ Ziyaret edilmedi|✕ Not visited")
+                        : launching
+                          ? k7LabText("… Taranıyor|… Scanning")
+                          : k7LabText("○ Bekliyor|○ Waiting")
+                  })
+                ]
+              }, b.id);
+            })
           }),
           lastRun &&
             W.jsxs("div", {
-              className: "rlStatsRow",
+              className: "rlStatsRow swarmFailSplit",
               children: [
-                W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: k7LabText("Kurtarılan|Rescued") }), W.jsx("strong", { children: lastRun.rescuedCount + "/4" }), W.jsx("span", { children: lastRun.stepsUsed + " " + k7LabText("adım|steps") })] }),
-                W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: k7LabText("Fırtına çarpışması|Collisions") }), W.jsx("strong", { children: String(lastRun.collisions) }), W.jsx("span", { children: lastRun.solved ? k7LabText("Başarılı ✓|Passed ✓") : k7LabText("Başarısız|Failed") })] })
+                W.jsxs("div", {
+                  className: "rlStatCard" + (lastRun.collisionFailed ? " isAlert" : " isClear"),
+                  "data-check": "collisions",
+                  children: [
+                    W.jsx("small", { children: k7LabText("Fırtına çarpışması|Storm collisions") }),
+                    W.jsx("strong", { children: (lastRun.collisionFailed ? "✕ " : "✓ ") + String(lastRun.collisions) }),
+                    W.jsx("span", { children: lastRun.collisionFailed ? k7LabText("Çarpışma hatası|Collision failure") : k7LabText("Çarpışma yok|No collisions") })
+                  ]
+                }),
+                W.jsxs("div", {
+                  className: "rlStatCard" + (lastRun.unvisitedFailed ? " isAlert" : " isClear"),
+                  "data-check": "unvisited",
+                  children: [
+                    W.jsx("small", { children: k7LabText("Ziyaret edilmeyen hedef|Unvisited targets") }),
+                    W.jsx("strong", { children: (lastRun.unvisitedFailed ? "✕ " : "✓ ") + lastRun.unvisitedCount + " / 4" }),
+                    W.jsx("span", { children: lastRun.unvisitedFailed ? k7LabText("Ulaşılan: |Reached: ") + lastRun.rescuedCount + "/4" : k7LabText("4/4 hedefe ulaşıldı|4/4 targets reached") })
+                  ]
+                })
               ]
             }),
-          lastRun && W.jsx(q, { type: lastRun.solved ? "good" : "warn", children: lastRun.solved ? k7LabText("Görev tamamlandı! Sensör, güvenli yarıçap ve paralel sürü dağılımıyla 4/4 hedefe çarpışmasız ulaştın.|Mission complete! Sensor, safe radius and parallel distribution achieved 4/4 with 0 collisions.") : k7LabText(lastRun.failReason) }),
-          gf(s, 2) && W.jsxs("button", { type: "button", className: "wide accent", onClick: () => go(3), children: [k7LabText("Büyük Final: Kendi AI Sistemim|Grand Finale: My AI System"), W.jsx(F, {})] })
+          lastRun && W.jsx(q, { type: lastRun.solved ? "good" : "warn", children: lastRun.solved ? k7LabText("Görev tamamlandı! Sensör, güvenli mesafe ve paralel sürü paylaşımıyla 4/4 hedefe 0 çarpışmayla ulaştın.|Mission complete! Sensor, safe distance, and parallel sharing reached 4/4 with 0 collisions.") : k7LabText(lastRun.failReason) }),
+          gf(s, 2) && W.jsxs("button", { type: "button", className: "wide accent", onClick: () => go(3), children: [k7LabText("Final projeme geç: Kendi AI sistemim|Go to final project: My AI system"), W.jsx(F, {})] })
         ]
       })
     ]
@@ -32855,18 +33417,29 @@ function swarmArchitectTab({ s, u, go }) {
 
 function swarmScaleTab({ s, u }) {
   let SW = window.__KODERA_SWARM__;
+  let t2 = SW.evalSwarmScale(2).scanSec;
+  let t8 = SW.evalSwarmScale(8).scanSec;
+  let t14 = SW.evalSwarmScale(14).scanSec;
   let [cnt, setCnt] = x.useState(2);
-  let [tried, setTried] = x.useState(() => new Set([2]));
+  let [recorded, setRecorded] = x.useState(() => {
+    let init = { 2: t2 };
+    let saved = s && s.scaleTimes;
+    if (saved && typeof saved === "object") {
+      for (let n of [2, 8, 14]) if (Number.isFinite(saved[n])) init[n] = saved[n];
+    }
+    return init;
+  });
   let [obsPick, setObsPick] = x.useState(null);
   let [expanded, setExpanded] = x.useState(!1);
 
   let scaleEval = SW.evalSwarmScale(cnt);
-  let t2 = SW.evalSwarmScale(2).scanSec;
-  let t8 = SW.evalSwarmScale(8).scanSec;
-  let t14 = SW.evalSwarmScale(14).scanSec;
-  let nextSize = [2, 8, 14].find(n => !tried.has(n));
+  let triedCount = [2, 8, 14].filter(n => recorded[n] != null).length;
+  let nextSize = [2, 8, 14].find(n => recorded[n] == null);
+  let saved1 = recorded[2] != null && recorded[8] != null ? recorded[2] - recorded[8] : null;
+  let saved2 = recorded[8] != null && recorded[14] != null ? recorded[8] - recorded[14] : null;
+  let unit = k7LabText("sn|s");
   typeof k9UseLive === "function" && k9UseLive("swarm", 4, {
-    triedCount: tried.size,
+    triedCount: triedCount,
     nextLabel: nextSize ? nextSize + " Drone" : "",
     t2: t2,
     t8: t8,
@@ -32875,17 +33448,18 @@ function swarmScaleTab({ s, u }) {
 
   function pickCount(n) {
     setCnt(n);
-    let next = new Set(tried);
-    next.add(n);
-    setTried(next);
-    u({ sizesTried: Math.max(s.sizesTried || 0, next.size) }, "swarmScale", null, n + " drones");
+    let sec = SW.evalSwarmScale(n).scanSec;
+    let next = { ...recorded, [n]: sec };
+    setRecorded(next);
+    let nextTried = [2, 8, 14].filter(k => next[k] != null).length;
+    u({ sizesTried: Math.max(s.sizesTried || 0, nextTried), scaleTimes: next }, "swarmScale", null, n + " drones");
   }
 
   function answerObs(idx) {
     setObsPick(idx);
     let ok = idx === 0;
     k9Check(s, 4, ok, ok ? "" : "2 → 8 geçişinde kazanılan saniyeyle (" + (t2 - t8) + " sn) 8 → 14 geçişini (" + (t8 - t14) + " sn) karşılaştır!|Compare seconds saved from 2 → 8 (" + (t2 - t8) + " s) against 8 → 14 (" + (t8 - t14) + " s)!");
-    if (ok) u({ sizesTried: Math.max(s.sizesTried || 0, tried.size), scaleChecked: !0 }, "swarmScaleCheck", 4, "diminishing-returns");
+    if (ok) u({ sizesTried: Math.max(s.sizesTried || 0, triedCount), scaleTimes: recorded, scaleChecked: !0 }, "swarmScaleCheck", 4, "diminishing-returns");
   }
 
   let obsChoices = [
@@ -32904,34 +33478,66 @@ function swarmScaleTab({ s, u }) {
             droneCount: cnt,
             expanded: expanded,
             onToggleExpand: () => setExpanded(v => !v),
-            badgeText: cnt + " drone · " + scaleEval.scanSec + " sn",
-            storyText: cnt + " drone ile adanın tamamını taramak yaklaşık " + scaleEval.scanSec + " saniye sürüyor! 2, 8 ve 14 drone farkını karşılaştır.|With " + cnt + " drones, scanning the island takes ~" + scaleEval.scanSec + " seconds! Compare 2, 8 and 14 drones."
+            badgeText: cnt + " drone · " + scaleEval.scanSec + " " + unit,
+            storyText: cnt + " drone ile adanın tamamını taramak yaklaşık " + scaleEval.scanSec + " saniye sürüyor! 2, 8 ve 14 dronun kaydedilen sürelerini karşılaştır.|With " + cnt + " drones, scanning the island takes ~" + scaleEval.scanSec + " seconds! Compare the recorded times for 2, 8 and 14 drones."
           })
         ]
       }),
       W.jsxs("aside", {
         className: "panel socFlow",
         children: [
-          W.jsx("h3", { children: k7LabText("Sürü Boyutunu Seç|Pick Swarm Size") }),
+          W.jsx("h3", { children: k7LabText("Sürü Boyutunu Seç (Otomatik Kayıt)|Pick Swarm Size (Auto-Recorded)") }),
           W.jsx("div", {
             className: "line wrapLine",
             children: [2, 8, 14].map(n =>
-              W.jsx("button", { type: "button", className: cnt === n ? "accent" : "", onClick: () => pickCount(n), children: n + " Drone" }, n)
+              W.jsx("button", { type: "button", className: cnt === n ? "accent" : "", "aria-pressed": cnt === n, onClick: () => pickCount(n), children: n + " Drone" }, n)
             )
           }),
+          W.jsx("div", {
+            className: "nnDeltaList swarmScaleTable",
+            "aria-label": k7LabText("Otomatik kaydedilen tarama süreleri|Auto-recorded scan times"),
+            children: [2, 8, 14].map(n => {
+              let val = recorded[n];
+              return W.jsxs("div", {
+                className: "nnDeltaRow" + (cnt === n ? " isFocus" : ""),
+                children: [
+                  W.jsx("span", { children: n + " Drone" }),
+                  W.jsx("b", {
+                    className: val != null ? "pos" : "",
+                    children: val != null ? "✓ " + val + " " + unit : k7LabText("○ Henüz denenmedi|○ Not tested yet")
+                  })
+                ]
+              }, n);
+            })
+          }),
           W.jsxs("div", {
-            className: "rlStatsRow",
+            className: "rlStatsRow swarmDeltaRow",
             children: [
-              W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: k7LabText("Ada tarama süresi|Island scan time") }), W.jsx("strong", { children: scaleEval.scanSec + " sn" }), W.jsx("span", { children: cnt >= 14 ? k7LabText("En hızlı tarama|Fastest scan") : k7LabText("Daha fazla iş birliği|More teamwork") })] }),
-              W.jsxs("div", { className: "rlStatCard", children: [W.jsx("small", { children: k7LabText("Denenen boyut|Sizes tested") }), W.jsx("strong", { children: tried.size + " / 3" }), W.jsx("span", { children: tried.size >= 3 ? k7LabText("Gözlemini doğrula|Verify observation") : k7LabText("3'ünü de dene|Try all 3") })] })
+              W.jsxs("div", {
+                className: "rlStatCard",
+                "data-transition": "2-8",
+                children: [
+                  W.jsx("small", { children: k7LabText("1. Geçiş · 2 → 8 (+6 drone)|Transition 1 · 2 → 8 (+6)") }),
+                  W.jsx("strong", { children: saved1 != null ? "−" + saved1 + " " + unit : "—" }),
+                  W.jsx("span", { children: saved1 != null ? k7LabText("Kazanılan süre|Time saved") + " (" + recorded[2] + " → " + recorded[8] + " " + unit + ")" : k7LabText("8 dronu dene|Test 8 drones") })
+                ]
+              }),
+              W.jsxs("div", {
+                className: "rlStatCard",
+                "data-transition": "8-14",
+                children: [
+                  W.jsx("small", { children: k7LabText("2. Geçiş · 8 → 14 (+6 drone)|Transition 2 · 8 → 14 (+6)") }),
+                  W.jsx("strong", { children: saved2 != null ? "−" + saved2 + " " + unit : "—" }),
+                  W.jsx("span", { children: saved2 != null ? k7LabText("Kazanılan süre|Time saved") + " (" + recorded[8] + " → " + recorded[14] + " " + unit + ")" : k7LabText("14 dronu dene|Test 14 drones") })
+                ]
+              })
             ]
           }),
-          (tried.size >= 3 || gf(s, 4)) &&
+          (triedCount >= 3 || gf(s, 4)) &&
             W.jsxs("div", {
               className: "socFlow",
               "data-k9-group": "swarm-scale-obs",
               children: [
-                W.jsx("small", { children: k7LabText("Ölçülen süreler|Measured times") + ": 2 Drone = " + t2 + " sn · 8 Drone = " + t8 + " sn · 14 Drone = " + t14 + " sn" }),
                 W.jsx("b", { children: k7LabText("Gözlem kontrolü: Drone sayısını 2 → 8 → 14 yaptığında süre nasıl değişti?|Observation check: How did scan time change from 2 → 8 → 14 drones?") }),
                 obsChoices.map((c, idx) =>
                   W.jsx(
@@ -32939,6 +33545,7 @@ function swarmScaleTab({ s, u }) {
                     {
                       type: "button",
                       className: obsPick === idx ? (idx === 0 ? "accent" : "activeTab") : "",
+                      "aria-pressed": obsPick === idx,
                       onClick: () => answerObs(idx),
                       children: k7LabText(c)
                     },
@@ -32951,7 +33558,7 @@ function swarmScaleTab({ s, u }) {
                     children: k7LabText(
                       obsPick === 0
                         ? "Doğru! 2→8 geçişi " + (t2 - t8) + " sn kazandırırken 8→14 geçişi " + (t8 - t14) + " sn kazandırdı; koordinasyon sınırı azalan getiri yaratır.|Correct! 2→8 saved " + (t2 - t8) + " s while 8→14 saved only " + (t8 - t14) + " s—coordination overhead creates diminishing returns."
-                        : "Üç ölçüme yan yana bak: ilk +6 drone ile ikinci +6 dronun kazandırdığı süre aynı mı?|Compare the three times side by side: did the first +6 drones save the same time as the next +6?"
+                        : "İki geçiş kartını yan yana karşılaştır: ilk +6 drone ile ikinci +6 dronun kazandırdığı süre aynı mı?|Compare both transition cards side by side: did the first +6 drones save the same time as the next +6?"
                     )
                   })
               ]
@@ -32969,11 +33576,18 @@ function swarmDuelTab({ s, u }) {
 
   let soloSim = SW.simulateRescueMission({ sensorOn: !0, avoidRadius: 1.4, strategy: "single" });
   let swarmSim = SW.simulateRescueMission({ sensorOn: !0, avoidRadius: 1.4, strategy: "parallel" });
+  let correctIdx = 1;
   typeof k9UseLive === "function" && k9UseLive("swarm", 5, {
     ran: ran,
     soloRescued: soloSim.rescuedCount,
     swarmRescued: swarmSim.rescuedCount
   });
+
+  let choices = [
+    "10 dron bu yarışı kazandığı için her görevde her zaman tek drondan hızlıdır|Because 10 drones won this race, a swarm is always faster in every task",
+    "Kalan 9 drone açık hedefleri paylaşabildiği için tek arızada görev durmaz; ama her koşulda hız garantisi vermez|The remaining 9 drones can share open targets so one failure does not halt the task, though it does not guarantee speed everywhere",
+    "Sürüdeki dronlar sensör veya pil harcamadan sabit bir çizgide sonsuza dek uçar|Swarm drones fly forever along a fixed line without sensors or battery"
+  ];
 
   return W.jsxs(K8Split, {
     className: "socFlow",
@@ -32981,7 +33595,12 @@ function swarmDuelTab({ s, u }) {
       W.jsxs("div", {
         className: "panel line spread wrapLine",
         children: [
-          W.jsx("b", { children: k7LabText("12. Hafta Final Yarışı: Tek Drone vs 10'lu İş Birlikçi Sürü|Week 12 Finale Race: Solo Drone vs 10-Drone Swarm") }),
+          W.jsxs("div", {
+            children: [
+              W.jsx("b", { children: k7LabText("Aynı Adada Karşılaştırma: 1 Drone vs 10 Drone|Same-Island Comparison: 1 Drone vs 10 Drones") }),
+              W.jsx("small", { className: "swarmSubNote", children: k7LabText("Aynı ada · Aynı 4 hedef · Aynı fırtına ayarları|Same island · Same 4 targets · Same storm settings") })
+            ]
+          }),
           W.jsxs("button", {
             type: "button",
             className: "accent",
@@ -32996,15 +33615,33 @@ function swarmDuelTab({ s, u }) {
           W.jsxs("section", {
             className: "panel socFlow",
             children: [
-              W.jsxs("div", { className: "line spread", children: [W.jsx("h3", { children: k7LabText("A · Tek Drone (Sıralı)|A · Solo (Sequential)") }), W.jsx("span", { className: "tag warn", children: ran ? soloSim.stepsUsed + " " + k7LabText("adım|steps") + " · " + soloSim.rescuedCount + "/4" : k7LabText("Hazır|Ready") })] }),
-              W.jsx(swarm3DStage, { droneCount: 1, showStorms: !0, avoidStorms: !0, avoidRadius: 1.4, rescuedMask: ran ? soloSim.rescuedMask : [0, 0, 0, 0], compact: !0, badgeText: k7LabText("Tek|Solo") })
+              W.jsxs("div", {
+                className: "line spread",
+                children: [
+                  W.jsx("h3", { children: k7LabText("A · Tek Drone (1 drone)|A · Solo (1 drone)") }),
+                  W.jsx("span", {
+                    className: ran ? (soloSim.solved ? "tag good" : "tag warn") : "tag",
+                    children: ran ? soloSim.stepsUsed + " " + k7LabText("adım|steps") + " · " + soloSim.rescuedCount + "/4" : k7LabText("Hazır|Ready")
+                  })
+                ]
+              }),
+              W.jsx(swarm3DStage, { droneCount: 1, showStorms: !0, avoidStorms: !0, avoidRadius: 1.4, rescuedMask: ran ? soloSim.rescuedMask : [0, 0, 0, 0], compact: !0, badgeText: k7LabText("1 Drone|1 Drone") })
             ]
           }),
           W.jsxs("section", {
             className: "panel socFlow",
             children: [
-              W.jsxs("div", { className: "line spread", children: [W.jsx("h3", { children: k7LabText("B · 10'lu Sürü (Paralel)|B · 10-Drone Swarm (Parallel)") }), W.jsx("span", { className: "tag good", children: ran ? swarmSim.stepsUsed + " " + k7LabText("adım|steps") + " · " + swarmSim.rescuedCount + "/4 ✓" : k7LabText("Hazır|Ready") })] }),
-              W.jsx(swarm3DStage, { droneCount: 10, showStorms: !0, avoidStorms: !0, avoidRadius: 1.4, rescuedMask: ran ? swarmSim.rescuedMask : [0, 0, 0, 0], compact: !0, badgeText: k7LabText("Sürü|Swarm") })
+              W.jsxs("div", {
+                className: "line spread",
+                children: [
+                  W.jsx("h3", { children: k7LabText("B · 10’lu Sürü (10 drone)|B · 10-Drone Swarm (10 drones)") }),
+                  W.jsx("span", {
+                    className: ran ? (swarmSim.solved ? "tag good" : "tag warn") : "tag",
+                    children: ran ? swarmSim.stepsUsed + " " + k7LabText("adım|steps") + " · " + swarmSim.rescuedCount + "/4 ✓" : k7LabText("Hazır|Ready")
+                  })
+                ]
+              }),
+              W.jsx(swarm3DStage, { droneCount: 10, showStorms: !0, avoidStorms: !0, avoidRadius: 1.4, rescuedMask: ran ? swarmSim.rescuedMask : [0, 0, 0, 0], compact: !0, badgeText: k7LabText("10 Drone|10 Drones") })
             ]
           })
         ]
@@ -33013,25 +33650,27 @@ function swarmDuelTab({ s, u }) {
         W.jsxs("section", {
           className: "panel socFlow",
           children: [
+            W.jsx(q, {
+              children: k7LabText(
+                "Bu ada senaryosunda 10 drone 4 hedefi paylaşarak " + swarmSim.stepsUsed + " adımda tamamladı; 1 drone " + soloSim.stepsUsed + " adımda " + soloSim.rescuedCount + "/4 hedefe ulaştı. Bu tek senaryo sürünün her görevde her zaman daha hızlı olacağını garantilemez; alan boyutu, koordinasyon yükü ve görev türü hızı değiştirebilir.|In this island scenario, 10 drones split the 4 targets and finished in " + swarmSim.stepsUsed + " steps, while 1 drone reached " + soloSim.rescuedCount + "/4 in " + soloSim.stepsUsed + " steps. One scenario does not guarantee a swarm is always faster in every task—space, coordination overhead, and task type can change speed."
+              )
+            }),
             W.jsx("h3", { children: k7LabText("Mezuniyet sorusu|Graduation question") }),
-            W.jsx("p", { children: k7LabText("Fırtınada bir drone arızalanırsa neden 10'lu sürü sistemi tek drone'a göre daha dayanıklıdır?|If one drone fails during a storm, why is a 10-drone swarm more resilient than a solo drone?") }),
+            W.jsx("p", { children: k7LabText("Bu karşılaştırmaya göre, fırtınada bir drone arızalanırsa neden 10’lu sürü tek drona göre daha dayanıklıdır ve bu senaryodan ne çıkarılabilir?|Based on this comparison, why is a 10-drone swarm more resilient than a solo drone if one fails, and what can we conclude from this scenario?") }),
             W.jsx("div", {
               className: "line wrapLine",
               "data-k9-group": "swarm-duel-quiz",
-              children: [
-                "Kalan 9 drone görevi paylaşarak sürdürdüğü için tek nokta arızası oluşmaz|The remaining 9 drones share the workload, avoiding a single point of failure",
-                "Sürüdeki drone'lar sensör kullanmadan yalnızca sabit bir rota izlediği için|Swarm drones need no sensors because they fly a fixed pre-coded line",
-                "10 drone her zaman hiç enerji harcamadan sonsuza dek uçabildiği için|Ten drones can always fly forever without consuming battery power"
-              ].map((lbl, idx) =>
+              children: choices.map((lbl, idx) =>
                 W.jsx(
                   "button",
                   {
                     type: "button",
-                    className: ans === idx ? (idx === 0 ? "accent" : "activeTab") : "",
+                    className: ans === idx ? (idx === correctIdx ? "accent" : "activeTab") : "",
+                    "aria-pressed": ans === idx,
                     onClick: () => {
                       setAns(idx);
-                      k9Check(s,5,idx===0);
-                      if (idx === 0) u({ duelDone: !0 }, "swarmDuel", 5, "correct");
+                      k9Check(s, 5, idx === correctIdx);
+                      if (idx === correctIdx) u({ duelDone: !0 }, "swarmDuel", 5, "correct");
                     },
                     children: k7LabText(lbl)
                   },
@@ -33039,7 +33678,16 @@ function swarmDuelTab({ s, u }) {
                 )
               )
             }),
-            ans >= 0 && W.jsx(q, { type: ans === 0 ? "good" : "warn", children: ans === 0 ? k7LabText("Doğru! Görev paylaşımı ve tek nokta arızasından kaçınmak dağıtık sürü sistemlerinin temel avantajıdır.|Correct! Workload sharing and avoiding a single point of failure make decentralised swarms resilient.") : ans === 1 ? k7LabText("Sürüdeki her drone yine yerel sensörlerle engelleri ve komşularını algılar.|Each swarm drone still relies on local sensors to detect obstacles and neighbours.") : k7LabText("Her drone sınırlı enerjiyle uçar; avantajı görevleri paralel paylaşması ve arıza toleransıdır.|Every drone has limited energy; the advantage is parallel task sharing and fault tolerance.") })
+            ans >= 0 &&
+              W.jsx(q, {
+                type: ans === correctIdx ? "good" : "warn",
+                children:
+                  ans === correctIdx
+                    ? k7LabText("Doğru! Görev paylaşımı tek nokta arızasını önler; yine de tek bir senaryodan her koşul için genel hız garantisi çıkarılmaz.|Correct! Task sharing avoids a single point of failure, yet one scenario never guarantees universal speed in all conditions.")
+                    : ans === 0
+                      ? k7LabText("Tek bir ada senaryosu genel hız garantisi vermez; koordinasyon yükü, dar alan veya görev türü sonucu değiştirebilir.|One island scenario does not guarantee universal speed; coordination overhead, tight space, or task type can change outcomes.")
+                      : k7LabText("Her drone sınırlı pil ve yerel sensörle uçar; sürüdeki fark görev paylaşımı ve arıza dayanıklılığıdır.|Every drone relies on limited battery and local sensors; the key difference is task sharing and fault tolerance.")
+              })
           ]
         })
     ]
@@ -33049,6 +33697,10 @@ function swarmDuelTab({ s, u }) {
 function swarmScene({ s: e, u: t, k: n, go: r, openJournal: i }) {
   let Tab = [swarmBoidsTab, swarmAvoidTab, swarmRescueTab, k6Projection ? swarmArchitectTab : K13Final, swarmScaleTab, swarmDuelTab][n] || swarmBoidsTab;
   let icons = [ca, ss, ir, gc, wc, vr];
+  let lastDroneRef = x.useRef(n === 3 ? 0 : n);
+  if (n !== 3) lastDroneRef.current = n;
+  let droneCoreDone = [0, 1, 2].filter(idx => gf(e, idx)).length;
+  let dronePath = "#swarm/" + (rf[11][lastDroneRef.current] || "boids");
   return W.jsxs("div", {
     className: "social socFlow rlLab nnLab swarmLab",
     children: [
@@ -33061,7 +33713,43 @@ function swarmScene({ s: e, u: t, k: n, go: r, openJournal: i }) {
           return W.jsxs("button", { type: "button", "aria-pressed": idx === n, onClick: () => r(idx), children: [W.jsx(Icon, {}), k7LabText(lbl), gf(e, idx) && W.jsx(H, { className: "markOk" })] }, idx);
         })
       }),
-      W.jsx(Tab, { s: e, u: t, go: r }, n===3?n+"-"+U.who:n),
+      W.jsxs("nav", {
+        className: "swarmEntryBar",
+        "aria-label": k7LabText("12. hafta bölümleri|Week 12 entries"),
+        children: [
+          W.jsxs("a", {
+            href: dronePath,
+            className: "swarmEntry" + (n !== 3 ? " isActive" : ""),
+            "aria-current": n !== 3 ? "page" : undefined,
+            onClick: ev => { ev.preventDefault(); if (n === 3) r(lastDroneRef.current); },
+            children: [
+              W.jsx(ca, { "aria-hidden": !0 }),
+              W.jsxs("span", {
+                children: [
+                  W.jsx("strong", { children: k7LabText("Dron takımım|My drone team") }),
+                  W.jsx("small", { children: k7LabText("Sürü · Fırtına · Kurtarma|Flock · Storms · Rescue") + " · " + droneCoreDone + "/3" })
+                ]
+              })
+            ]
+          }),
+          W.jsxs("a", {
+            href: "#swarm/architect",
+            className: "swarmEntry" + (n === 3 ? " isActive" : ""),
+            "aria-current": n === 3 ? "page" : undefined,
+            onClick: ev => { ev.preventDefault(); if (n !== 3) r(3); },
+            children: [
+              W.jsx(gc, { "aria-hidden": !0 }),
+              W.jsxs("span", {
+                children: [
+                  W.jsx("strong", { children: k7LabText("Final projem|My final project") }),
+                  W.jsx("small", { children: gf(e, 3) ? k7LabText("✓ Rapor hazır|✓ Report ready") : k7LabText("7 adım · Kendi AI sistemim|7 steps · My AI system") })
+                ]
+              })
+            ]
+          })
+        ]
+      }),
+      W.jsx(Tab, { s: e, u: t, go: r }, n + "-" + U.who),
       W.jsxs("div", {
         className: "line panel socialFooter",
         children: [
@@ -34206,34 +34894,34 @@ const koderaStartGuides = {
   ],
   swarm: [
     [
-      "Ayrılma kaydırıcısını oynatıp çarpışma uyarısının ne zaman kaybolduğunu gözlemle.|Adjust Separation and watch when the collision warning clears.",
-      "Hizalanma ve Birlik ayarlarını sürü tek takım gibi uçana dek dengele.|Tune Alignment and Cohesion until the flock flies smoothly together.",
-      "Üç kural da güvenli onay alsın ve sürü uyumu en az %85 olsun.|Satisfy all 3 safety rules and reach at least 85% harmony."
+      "Vurgulanan “1. Mesafeni koru” ayarını çarpışma uyarısı kalkana dek artır.|Adjust the highlighted “1. Keep your distance” slider until the collision warning clears.",
+      "Sırayla “2. Aynı yöne uç” ve “3. Takıma yakın kal” kurallarını dengele.|Next, balance “2. Fly the same way” and “3. Stay close to the team” one by one.",
+      "Üç güvenlik işareti de onaylansın ve sürü uyumu en az %85 olsun.|Satisfy all 3 safety checks and reach at least 85% harmony."
     ],
     [
-      "Fırtına sensörünü aç.|Turn on the storm sensor.",
-      "Kaçınma yarıçapını kademeli artır. Dronların rotasını ve çarpışma sayısını izle.|Gradually increase the avoidance radius. Watch flight paths and collisions.",
-      "Fırtına çarpışması sayısı 0 olsun.|Bring storm collisions down to 0."
+      "Fırtına sensörünü aç ve sahnedeki kaçınma halkasını incele.|Turn on the storm sensor and inspect the avoidance ring on stage.",
+      "“Tehlikeden ne kadar uzakta dönsün?” mesafesini ayarla ve “Uçuşu dene”ye bas.|Set “How far from danger should it turn?” and press “Test flight”.",
+      "Uçuş sonucunda fırtına çarpışması 0 olsun.|Reach 0 storm collisions in a tested flight."
     ],
     [
-      "Sensörü ve kaçınma mesafesini güvenli uçuşa göre ayarla.|Configure the sensor and avoidance margin for safe flight.",
-      "Görev paylaşımını seçip “Kurtarma Uçuşunu Simüle Et”e bas.|Choose a task-sharing mode and simulate the rescue flight.",
-      "Çarpışmadan 4 hedefe de ulaş. Sayaç 4/4 olsun.|Reach all 4 targets with no collisions for 4/4."
+      "Sırayla 1) Sensör, 2) Kaçınma mesafesi ve 3) Görev paylaşımını ayarla.|Configure in order: 1) Sensor, 2) Avoidance distance, and 3) Task sharing.",
+      "4. adımda “Kurtarma Uçuşunu Simüle Et”e bas ve 4 hedefin her birini izle.|In step 4, press “Simulate Rescue Flight” and watch all 4 targets.",
+      "Çarpışma 0 olsun ve 4 hedefin hepsine ulaşılsın (4/4).|Reach all 4 targets (4/4) with 0 collisions."
     ],
     [
-      "Beş konudan birini seç. Kimin hangi sorununu çözeceğini yaz.|Pick one of five topics. Explain whose problem you want to solve.",
-      "En az iki veri seç. Karar eşiğini belirle ve iki farklı modeli karşılaştır.|Select at least two signals, set a decision threshold and compare two models.",
-      "En az 6/8 doğru veren bir model seç. Riskleri açıkla ve proje raporunu oluştur.|Choose a model with at least 6/8 correct. Explain the risks and create your report."
+      "Beş konudan birini seç. Gerekirse her adımda “Bir örnek göster”i incele.|Pick one of five topics. Open “Show an example” on any step if needed.",
+      "İki veri, karar eşiği, iki model (A/B) ve insan kontrolü gerekçeni tamamla.|Complete two signals, a threshold, two models (A/B), and your human oversight rationale.",
+      "En az 6/8 doğru veren sürümü seçip gerçek seçimlerini portfolyo özetine kaydet.|Choose a version with at least 6/8 correct and save your real choices to your portfolio summary."
     ],
     [
-      "2, 8 ve 14 dronluk filoları tek tek dene. Tarama sürelerini not et.|Try 2, 8 and 14 drones one by one and note each scan time.",
-      "2→8 ile 8→14 geçişlerindeki süre kazancını karşılaştır.|Compare the time saved from 2→8 versus 8→14.",
-      "Üç boyutu da denedikten sonra gözlem sorusunu doğru yanıtla.|After testing all 3 sizes, answer the observation check correctly."
+      "2, 8 ve 14 dronluk filoları dene; tarama süreleri otomatik kaydedilir.|Try 2, 8, and 14 drones; scan times are recorded automatically.",
+      "2→8 ile 8→14 geçişlerinde kazanılan süre kartlarını karşılaştır.|Compare the separate time-saved cards for 2→8 and 8→14.",
+      "Üç boyutu da kaydettikten sonra gözlem sorusunu doğru yanıtla.|After recording all 3 sizes, answer the observation check correctly."
     ],
     [
-      "“Final Yarışını Başlat”a bas.|Start the final race.",
-      "Tek dron ile 10 dronun adayı nasıl taradığını karşılaştır.|Compare how one drone and a team of 10 scan the island.",
-      "Yarışın sonucuna göre mezuniyet sorusunu doğru yanıtla.|Use the race result to answer the graduation question correctly."
+      "“Final Yarışını Başlat”a bas.|Press “Start Finale Race”.",
+      "Aynı adada 1 drone ile 10 dronun sonucunu karşılaştır.|Compare how 1 drone and 10 drones perform on the same island.",
+      "Sonuca göre dayanıklılığı ve senaryonun sınırlarını doğru değerlendir.|Evaluate resilience and the scenario’s limits from the result."
     ]
   ],
   photo: [
@@ -34315,13 +35003,19 @@ const koderaStartGuides = {
   ]
 };
 
+const koderaMissionQuestions = {
+  'social-0': 'Bir klibi beğenince ilgi puanın ve sıradaki önerilerin nasıl etkilenir?|When you like a clip, how are your interest score and upcoming recommendations affected?'
+};
+
 // The mission picker and read-aloud control use the same instructions as the guide.
 const koderaMissionCopy = hf.map((missions, idx) => missions.map(([title, original, question, hint], m) => {
   const key = ff[idx];
+  const nextQuestion = koderaMissionQuestions[`${key}-${m}`] || question;
+  if (nextQuestion !== question && hf[idx]?.[m]) hf[idx][m][2] = nextQuestion;
   const steps = koderaStartGuides[key]?.[m];
-  if (!steps) return [title, original, question, hint];
+  if (!steps) return [title, original, nextQuestion, hint];
   const instructions = [0,1].map(lang => steps.map(step => step.split('|')[lang]).join(' ')).join('|');
-  return [title, instructions, question, koderaHint(key, m) || hint];
+  return [title, instructions, nextQuestion, koderaHint(key, m) || hint];
 }));
 
 function koderaHint(lab, m) {
@@ -34344,7 +35038,7 @@ function koderaHint(lab, m) {
     'llm-3':'Arama benzer sözcükleri bulur; seçtiğin belgedeki cümle soruyu gerçekten yanıtlıyor mu yoksa bilgi eksik mi kontrol et.|Search matches keywords; verify whether the document actually answers the question or leaves evidence insufficient.',
     'llm-4':'Kısa ve uzun bağlam pencerelerinde önceki kaç sözcüğün kullanıldığına ve aday yüzdelerinin değişip değişmediğine bak.|Check how many earlier words each context window sees and whether candidate percentages change between A and B.',
     'llm-5':'Eklediğin iki cümlenin ortak başlangıcından sonra hazır metinlerde olmayan yeni bir sözcük adayı görünüyor mu kontrol et.|Check whether a brand-new candidate word appears after the shared start of your two added sentences.',
-    'social-0':'“Geç” klibi hemen değiştirir; beğeni ve kaydı onaylamak için “Sonraki klip”e bas ve öneri sırasındaki değişimi izle.|Skip advances immediately; confirm likes and saves with “Next clip” and watch how upcoming suggestions shift.',
+    'social-0':'“Geç” klibi hemen değiştirir; beğeni ve kaydı onaylamak için “Sonraki klip”e bas. İlgi puanı ve ilk üç öneri değişebilir ya da aynı kalabilir.|Skip advances immediately; confirm likes and saves with “Next clip”. Your interest score and top three recommendations can change or stay the same.',
     'social-1':'A ve B aynı klibi görür; yalnızca izleme süreleri farklıyken ilgi puanlarının nasıl ayrıştığına bak.|A and B view the same clip; watch how interest scores diverge when only their watch times differ.',
     'social-2':'En az 6 tur sonunda iki akıştaki kart renklerini say: her farklı renk ayrı bir konuyu gösterir.|After at least 6 rounds, count the distinct card colours in each feed—each colour marks a different topic.',
     'social-3':'Kuralları sınadıktan sonra hangi hedefin eksik kaldığına bak: çeşitlilik eksikse konu sınırını daralt, ilgi düşükse ilgi ağırlığını artır.|After testing your rules, check which goal missed: tighten the topic cap for variety or raise interest weight for relevance.',
@@ -34392,12 +35086,12 @@ function koderaHint(lab, m) {
     'fair-3':'Kararını kartın amacına göre ver. Kişiyi tanımak gerekiyor mu?|Consider the purpose on each card. Must you identify the person?',
     'fair-4':'İnceleme azsa hatayı, fazlaysa iş yükünü kontrol et.|Check errors when review is low and workload when it is high.',
     'fair-5':'Aynı sayıda başvuru kabul edilse de yanlış kişi seçilmiş olabilir mi?|Could the wrong person be selected even if the total accepted stays the same?',
-    'swarm-0':'Dronlar çarpışıyorsa Ayrılma’yı, yönleri dağınıksa Hizalanma’yı, sürü kopuyorsa Birlik’i ayarla; üç kural da onaylandığında uyumu kontrol et.|Adjust Separation for collisions, Alignment for scattered headings, and Cohesion for drifting drones until all three rules pass.',
-    'swarm-1':'Sensör kapalıyken çarpışmaları gör; sensörü açtıktan sonra dronların fırtınadan erken dönebilmesi için kaçınma yarıçapını kademeli genişlet.|Observe hits with the sensor off; once enabled, widen the avoidance radius gradually until drones steer clear with 0 collisions.',
-    'swarm-2':'Simülasyon başarısız olursa uyarıyı oku: çarpışma varsa güvenlik ayarlarını, hedefler bitmiyorsa görev paylaşımını değiştirip tekrar dene.|If a run fails, read the diagnosis: adjust sensing/margin for collisions or task sharing if beacons remain unreached.',
-    'swarm-3':'A ve B modellerinde yalnızca bir ayarı değiştirip fazladan işlem ile kaçan kararların nasıl değiştiğini tabloda karşılaştır.|Change one setting between models A and B and compare how extra actions vs. missed cases shift in the table.',
-    'swarm-4':'2, 8 ve 14 dronluk tarama sürelerini yan yana karşılaştır; eklenen her yeni dronun aynı hız kazancını verip vermediğine bak.|Compare scan times for 2, 8, and 14 drones side by side and notice whether each added drone yields the same speedup.',
-    'swarm-5':'Fırtınada bir drone durduğunda tek araç ile 10’lu sürü arasında görevlerin nasıl etkilendiğini karşılaştır.|Compare what happens to unfinished rescue zones if one drone stops in a solo mission vs. a 10-drone swarm.'
+    'swarm-0':'Önce vurgulu ayarı düzenle: çarpışma için Mesafeni koru, yön için Aynı yöne uç, kopma için Takıma yakın kal; üç işaret onaylanınca %85+ uyumu kontrol et.|Adjust the highlighted rule first: Keep your distance for collisions, Fly the same way for headings, Stay close to the team for grouping; then check 85%+ harmony.',
+    'swarm-1':'Sensörü açıp kaçınma halkasını gör, mesafeyi kademeli artır ve her ayardan sonra “Uçuşu dene”ye bas.|Turn on the sensor to view the avoidance ring, widen the distance gradually, and press “Test flight” after each change.',
+    'swarm-2':'Başarısızlık kartlarında çarpışma ile ziyaret edilmeyen hedefi ayrı incele: çarpışma varsa sensör/mesafeyi, eksik hedef varsa görev paylaşımını değiştir.|Inspect collisions separately from unvisited targets: fix sensing/distance for collisions and task sharing for unvisited targets.',
+    'swarm-3':'Gerekirse “Bir örnek göster”i oku ama kendi cümleni yaz. A ve B’de tek ayarı değiştirip insan kontrolü gerekçeni açıkla.|Read “Show an example” if helpful, then write your own answer. Change one setting between A and B and explain why human oversight is needed.',
+    'swarm-4':'Otomatik kaydedilen 2, 8, 14 drone süreleri ile 2→8 ve 8→14 kazanç kartlarını yan yana karşılaştır.|Compare the auto-recorded times for 2, 8, and 14 drones alongside both transition savings cards (2→8 and 8→14).',
+    'swarm-5':'Aynı adada 1 ve 10 dronun sonucunu incele; bir drone durursa görev paylaşımının etkisini düşün ve tek deneyden genel hız garantisi çıkarma.|Compare 1 vs 10 drones on the same island; think about task sharing if one fails without claiming a universal speed guarantee.'
   };
   return hints[lab+'-'+m];
 }
@@ -34594,7 +35288,7 @@ const k9Cards={
     ['@.corpusEditor textarea','“Minik robot zıplar” ve “Minik robot döner” cümlelerini ekle. “Minik robot” sonrasında iki yeni fiil aranabilir.|Add “Tiny robot jumps” and “Tiny robot spins”. Search after “Tiny robot” for the two new verbs.','Derleme eklenen cümleler yeni sözcüklerin aday olmasını sağlayabilir.|Adding sentences to a corpus can introduce new candidate words.','İki örneğin ortak başlangıcını kontrol et. Ardından gelen en az bir sözcük hazır derlemde bu yerde geçmemeli.|Check the shared prefix of both examples. At least one next word must be new in that context.']
   ],
   social:[
-    ['=Beğen|=Like','İlk klibi beğenip ilerle. İkincisini kaydet ve ilerle. Üçüncüyü geçince üç farklı tepki oluşur.|Like one clip and advance, save the next and advance, then skip the third. That gives three different signals.','Bir akıştaki tepkiler, sonraki önerilerin sırasını etkileyebilir.|Reactions in a feed can influence the order of later recommendations.'],
+    ['=Beğen|=Like','İlk klibi beğenip ilerle. İkincisini kaydet ve ilerle. Üçüncüyü geçince üç farklı tepki oluşur.|Like one clip and advance, save the next and advance, then skip the third. That gives three different signals.','Bir klibe verdiğin tepki ilgi puanını değiştirebilir; etkin kurala ve puan farkına göre ilk üç öneri değişebilir ya da aynı kalabilir.|A reaction can change your interest score; depending on the active rule and score gap, the top three recommendations can change or stay the same.'],
     ['A · İzlenen oran|A · Watched','İki kişi aynı klibin %20 ve %80’ini izledi. Diğer tepkiler eşitse bu model ikinci izleyiciye daha yüksek ilgi puanı verir.|Two viewers watch 20% and 80%. With matching reactions, this model scores the second viewer higher.','İzlenen oran, ilgi puanını etkileyen sinyallerden biridir.|The fraction watched is one signal in an interest score.','Tahminin hesaplanan puanla uyuşmadı. A ve B’nin yüzdelerini ve puanlarını yan yana oku.|Your prediction differed from the scores. Compare the two watched percentages and scores.'],
     ['Turları oynat|Play rounds','Mavi, mavi, sarı dizisinde 3 kart ama 2 konu vardır. İki akışta da tekrar eden rengi bir kez say.|Blue, blue, yellow gives 3 cards and 2 topics. Count repeated colours once per feed.','Benzer içerikler tekrarlandıkça akıştaki konu çeşitliliği düşebilir.|Repeated recommendations can reduce the variety of topics.','Seçimin farklı konu sayılarıyla uyuşmadı. Son turda her rengi yalnızca bir kez say.|The topic counts disagree with your choice. Count each colour once in the latest round.'],
     ['Konu başına kart sınırı|Cards per topic','8 kartlık bir listede konu sınırı 2 ise tüm listeyi doldurmak için en az 4 konu gerekir. İki profili de sına.|With 8 slots and a limit of 2 per topic, a full list needs at least 4 topics. Test both profiles.','Bir sıralama kuralı, ilgi ve çeşitlilik arasında denge kurabilir.|Ranking rules can balance interest with variety.','İki profildeki dört koşuldan en az biri eksik. İşaretsiz satır çeşitlilikse konu sınırını düşür, ilgiyse ilgi ağırlığını artır.|At least one of four checks is missing. Lower the topic limit for variety or raise interest weight for relevance.'],
@@ -34658,12 +35352,12 @@ const k9Cards={
     ['@[data-fair="compare"]','Bir politikada oranlar %80 ve %60, diğerinde %76 ve %73 ise fark 20’den 3 puana düşer. Başka ölçütleri de kontrol et.|Rates of 80% and 60% versus 76% and 73% shrink the gap from 20 to 3 points. Check other measures too.','Grup sonuçlarını ayrı incelemek genel başarıda gizlenen farkları gösterebilir.|Comparing outcomes by group can reveal gaps hidden in overall performance.','Bir öğrenci yanlışlıkla reddedilirse bunu yalnızca oranlardan anlayabilir misin?|Would rates alone reveal one student being rejected by mistake?']
   ],
   swarm:[
-    ['@input[type=range]','Dronlar birbirine çok yaklaşırsa ayrılmayı artır. Yönleri dağılırsa hizalanmayı güçlendir. Her değişiklikten sonra uyuma bak.|Increase separation if drones get too close. Strengthen alignment if headings scatter. Check harmony after each change.','Ayrılma, hizalanma ve birlik kuralları birlikte sürünün hareketini belirler.|Separation, alignment and cohesion jointly shape flock motion.'],
-    ['@input[type=checkbox]','Sensör açıkken 0,9 metreyi dene. Sonra 1,3 metreyle çarpışma sayısını tekrar oku. Daha geniş alan erken uyarı verir.|With the sensor on, compare 0.9 m and 1.3 m. A wider radius allows earlier warning.','Bir tehlikeyi algılamak kadar zamanında yön değiştirmek de önemlidir.|Detection must leave enough time to change course.'],
-    ['@input[type=checkbox]','Dört hedefi iki ekibe bölersen ekip başına iki hedef düşer. Sensörü açıp mesafeyi artır ve çarpışma sayısını kontrol et.|Split four targets between two teams to give each two. Enable sensing, widen the radius and check collisions.','İş bölümü ve engelden kaçınma, kurtarmanın farklı gereksinimleridir.|Sharing work and avoiding obstacles meet different rescue needs.','4 hedefin hepsine çarpışmadan ulaşılmalı. Sensör, mesafe ve görev paylaşımını kontrol et.|Reach all 4 targets without collisions. Check sensing, distance and task sharing.'],
-    ['@.k13body button:not(:disabled),.k13body textarea,.k13body input,.k8part select','Örneğin servis modelinde eşik yükselince gereksiz uyarılar azaldı. Peki bir kapı uyarısı kaçtı mı? A ve B satırlarına bak.|For example, a higher bus threshold reduced false alerts. Did it miss an open door? Check rows A and B.','Karar kuralını değiştirince bir hatayı azaltırken başka bir hatayı artırabilirsin. Seçimini iki deneye dayandır.|Changing a rule can reduce one type of error while increasing another. Base your decision on both trials.','Aynı sekiz örnekte iki farklı ayarı sına. Gereksiz ve kaçan kararları ayrı say.|Test two settings on the same eight examples. Count false positives separately from misses.'],
-    ['2 Drone','12 bölgeyi eşit bölersen 2 drona altışar, 4 drona üçer bölge düşer. Gerçek süreyi karşılaştırırken koordinasyonu da hesaba kat.|12 areas give 6 each for 2 drones or 3 each for 4. Allow for coordination when comparing actual times.','Daha çok dron işi paylaşabilir. Koordinasyon süresi toplam kazancı sınırlayabilir.|More drones can share the work. Coordination can limit the time saved.'],
-    ['Final Yarışını|Start Finale','Üç drondan biri durursa kalan ikisi açık bölgeleri paylaşabilir. Tek dron durduğunda devralacak araç kalmaz.|If one of three drones stops, two can share unfinished zones. A lone drone has no backup.','Görevlerin yeniden paylaşılması sürünün bir arızaya rağmen çalışmasını sağlayabilir.|Reassigning tasks can keep a swarm working after a failure.','Yarışta bir dron devre dışı kalırsa açıkta kalan bölgeyi kimin tarayabileceğini düşün.|If a drone fails, consider who could scan the unfinished area.']
+    ['@input[type=range]','Önce vurgulanan kuralı ayarla: dronlar yaklaşırsa “Mesafeni koru”, yönleri dağılırsa “Aynı yöne uç”, sürü koparsa “Takıma yakın kal”.|Adjust the highlighted rule first: “Keep your distance” for crowding, “Fly the same way” for headings, “Stay close to the team” for grouping.','Mesafeni koru, Aynı yöne uç ve Takıma yakın kal kuralları birlikte sürünün hareketini belirler.|Keep your distance, Fly the same way, and Stay close to the team jointly shape flock motion.'],
+    ['@input[type=checkbox]','Sensörü açınca kaçınma halkasını gör. Mesafeyi değiştirip her seferinde “Uçuşu dene”ye bas.|See the avoidance ring when the sensor is on. Adjust the distance and press “Test flight” each time.','Bir tehlikeyi algılamak kadar zamanında yön değiştirmek de önemlidir.|Detection must leave enough time to change course.'],
+    ['@input[type=checkbox]','1) Sensör, 2) Mesafe, 3) Görev paylaşımı, 4) Simülasyon sırasını izle. Başarısızlıkta çarpışma ile ziyaret edilmeyen hedefi ayrı incele.|Follow 1) Sensor, 2) Distance, 3) Task sharing, 4) Simulation. Separate collisions from unvisited targets on failure.','İş bölümü ve engelden kaçınma, kurtarmanın farklı gereksinimleridir.|Sharing work and avoiding obstacles meet different rescue needs.','4 hedefin hepsine çarpışmadan ulaşılmalı; 4/4 hedefe çarpışmayla ulaşmak başarı sayılmaz.|Reach all 4 targets with 0 collisions; reaching 4/4 with collisions does not pass.'],
+    ['@.k13body button:not(:disabled),.k13body textarea,.k13body input,.k8part select','Takılırsan her adımdaki “Bir örnek göster”i incele, ardından kendi seçimini yaz. A ve B satırlarını karşılaştır.|Open “Show an example” on any step if stuck, then write your own choice. Compare rows A and B.','Karar kuralını değiştirince bir hatayı azaltırken başka bir hatayı artırabilirsin. İnsan kontrolü gerekçeni de açıkla.|Changing a rule can reduce one error while raising another. Explain your human oversight rationale too.','İki veri, eşik, iki model ve insan kontrolü gerekçesini tamamlayıp portfolyo özetini oluştur.|Complete two signals, a threshold, two models, and your human oversight rationale for your portfolio summary.'],
+    ['2 Drone','2, 8 ve 14 dronun otomatik kaydedilen sürelerine bak; 2→8 ve 8→14 geçişlerinde kazanılan saniyeleri ayrı karşılaştır.|Check the auto-recorded times for 2, 8, and 14 drones; compare seconds saved in 2→8 vs 8→14 separately.','Daha çok dron işi paylaşabilir. Koordinasyon süresi toplam kazancı sınırlayabilir.|More drones can share the work. Coordination can limit the time saved.'],
+    ['Final Yarışını|Start Finale','Aynı adada 1 ve 10 dronu kıyasla. Bir drone durursa kalanlar açık bölgeyi paylaşabilir; ama tek deney genel hız garantisi vermez.|Compare 1 vs 10 drones on the same island. Remaining drones can share work if one stops, though one test never guarantees universal speed.','Görev paylaşımı tek arızaya karşı dayanıklılık sağlar; ancak her koşulda daha hızlı olmayı garantilemez.|Task sharing supports fault resilience, though it does not guarantee being faster in every condition.','Sonuçtan sonra hem dayanıklılığı hem bu senaryonun sınırlarını düşün.|After seeing the result, consider both resilience and the limits of this scenario.']
   ]
 };
 
@@ -34988,7 +35682,7 @@ function k9ResolveGuide(slug,n,s,done,live){
       steps=[
         mk('like',L?.likedNow?'Beğenini kaydetmek için “Sonraki klip”e bas.|Press “Next clip” to log your like.':'İlk klipte “Beğen”e bas.|Press “Like” on the first clip.',hasLike,L?.likedNow?'Sonraki klip|Next clip':'=Beğen|=Like'),
         mk('save',L?.savedNow?'Kaydını onaylamak için “Sonraki klip”e bas.|Press “Next clip” to log your save.':'Bu klipte “Kaydet”e bas.|Press “Save” on this clip.',hasSave,L?.savedNow?'Sonraki klip|Next clip':'=Kaydet|=Save'),
-        mk('skip',!hasSkip?'Üçüncü klipte “Geç”e bas.|Press “Skip” on the third clip.':'3 farklı klibe ulaşmak için “Sonraki klip”e bas ('+uniq+'/3).|Press “Next clip” to reach 3 clips ('+uniq+'/3).',done,!hasSkip?'=Geç|=Skip':'Sonraki klip|Next clip')
+        mk('skip',!hasSkip?'Üçüncü klipte “Geç”e bas.|Press “Skip” on the third clip.':'3 farklı klibe ulaşmak için başka bir klipte “Geç”e bas ('+uniq+'/3).|Press “Skip” on another clip to reach 3 distinct clips ('+uniq+'/3).',done,'=Geç|=Skip')
       ];
       progress=Math.min(3,uniq)+'/3 '+G('klip|clips');
     }else if(n===1){
@@ -35356,23 +36050,33 @@ function k9ResolveGuide(slug,n,s,done,live){
     if(n===0){
       const sepOk=L?L.sepSafe:false, aliOk=L?L.aliOk:false, cohOk=L?L.cohOk:false, har=L?L.harmony:0;
       steps=[
-        mk('sep','Çarpışma uyarısı kalkana dek “1. Ayrılma”yı artır.|Increase “1. Separation” until collisions clear.',sepOk,'1. Ayrılma|1. Separation'),
-        mk('ali','Dronlar aynı yöne dönene dek “2. Hizalanma”yı ayarla.|Adjust “2. Alignment” until drones match heading.',sepOk&&aliOk,'2. Hizalanma|2. Alignment'),
-        mk('coh','Sürü uyumu %85+ olana dek “3. Birlik”i dengele (Uyum %'+har+').|Tune “3. Cohesion” to reach 85%+ harmony ('+har+'%).',done,'3. Birlik|3. Cohesion')
+        mk('sep','Çarpışma uyarısı kalkana dek “1. Mesafeni koru”yu artır.|Increase “1. Keep your distance” until collisions clear.',sepOk,'1. Mesafeni koru|1. Keep your distance'),
+        mk('ali','Dronlar aynı yöne dönene dek “2. Aynı yöne uç”u ayarla.|Adjust “2. Fly the same way” until drones match heading.',sepOk&&aliOk,'2. Aynı yöne uç|2. Fly the same way'),
+        mk('coh','Sürü uyumu %85+ olana dek “3. Takıma yakın kal”ı dengele (Uyum %'+har+').|Tune “3. Stay close to the team” to reach 85%+ harmony ('+har+'%).',done,'3. Takıma yakın kal|3. Stay close to the team')
       ];
       if(L)progress=G('Uyum |Harmony ')+'%'+har;
     }else if(n===1){
-      const sen=L?L.sensorOn:false, cols=L?L.collisions:null;
+      const sen=L?L.sensorOn:false, ran=L?L.ran:false, cols=L?L.collisions:null;
       steps=[
-        mk('sen','Fırtına engel sensörünü aç.|Enable the storm avoidance sensor.',sen,'@input[type=checkbox]'),
-        mk('rad',cols!=null?cols+' fırtına çarpışması var (hedef 0). Kaçınma yarıçapını artır.|'+cols+' storm hit(s) (goal 0). Increase avoidance radius.':'Kaçınma yarıçapını kademeli artır.|Gradually increase the avoidance radius.',done,'@input[type=range]')
+        mk('sen','Fırtına engel sensörünü aç ve kaçınma halkasını gör.|Enable the storm avoidance sensor and view the avoidance ring.',sen,'@input[type=checkbox]'),
+        mk('rad',ran&&cols>0?cols+' fırtına çarpışması oldu (hedef 0). Tehlikeden kaçınma mesafesini artır.|'+cols+' storm hit(s) (goal 0). Widen the turning distance.':'“Tehlikeden ne kadar uzakta dönsün?” mesafesini ayarla.|Set “How far from danger should it turn?”.',ran&&cols===0,'@input[type=range]'),
+        mk('fly','Sonucu görmek için “Uçuşu dene”ye bas.|Press “Test flight” to test your settings.',done,'Uçuşu dene|Test flight')
       ];
-      if(cols!=null)progress=cols+' '+G('çarpışma|hits');
+      if(ran&&cols!=null)progress=cols+' '+G('çarpışma|hits');
     }else if(n===2){
       const sen=L?L.sensorOn:false, ran=L?L.ran:false, launch=L?L.launching:false, cols=L?L.collisions:0, res=L?L.rescuedCount:0;
+      const simMsg=launch
+        ?'Kurtarma uçuşu simüle ediliyor. 4 hedefin her birini izle.|Simulating rescue flight. Watch all 4 targets.'
+        :ran&&cols>0&&res===4
+          ?'4/4 hedefe ulaşıldı ama '+cols+' çarpışma oldu! Kaçınma mesafesini artırıp tekrar simüle et.|4/4 reached, but '+cols+' collision(s) occurred! Widen the distance and retry.'
+          :ran&&cols>0
+            ?cols+' çarpışma oldu ve '+(4-res)+' hedef ziyaret edilmedi. Sensör ve mesafeyi düzeltip tekrar simüle et.|'+cols+' collision(s) and '+(4-res)+' unvisited target(s). Adjust sensor/distance and retry.'
+            :ran&&res<4
+              ?'0 çarpışma ama '+(4-res)+' hedef ziyaret edilmedi ('+res+'/4). Görev paylaşımını değiştirip tekrar simüle et.|0 collisions, but '+(4-res)+' target(s) not visited ('+res+'/4). Switch task sharing and retry.'
+              :'1) Sensör, 2) Mesafe, 3) Görev paylaşımı sırasını ayarlayıp “Kurtarma Uçuşunu Simüle Et”e bas.|Set 1) Sensor, 2) Distance, 3) Task sharing in order, then press “Simulate Rescue Flight”.';
       steps=[
-        mk('sen','Fırtına sensörünü aç.|Enable the storm sensor.',sen,'@input[type=checkbox]'),
-        mk('sim',launch?'Kurtarma uçuşu simüle ediliyor. Dronların rotasını izle.|Simulating rescue flight. Watch the drone routes.':ran&&cols>0?cols+' çarpışma oldu. Kaçınma yarıçapını artırıp tekrar simüle et.|'+cols+' collision(s). Widen avoidance radius and retry.':ran&&res<4?'Hedefler bitmedi ('+res+'/4). Görev paylaşımını değiştirip tekrar simüle et.|Targets unfinished ('+res+'/4). Switch task sharing and retry.':'Kaçınma yarıçapını ve görev paylaşımını ayarlayıp “Kurtarma Uçuşunu Simüle Et”e bas.|Set avoidance margin & task sharing, then press “Simulate Rescue Flight”.',done,launch?'':ran&&cols>0?'@input[type=range]':ran&&res<4?'@[data-k9-group="swarm-rescue-strategy"]':'Kurtarma Uçuşunu Simüle Et|Simulate Rescue Flight',{running:launch})
+        mk('sen','1. adımda fırtına sensörünü aç.|Enable the storm sensor in step 1.',sen,'@input[type=checkbox]'),
+        mk('sim',simMsg,done,launch?'':ran&&cols>0?'@input[type=range]':ran&&res<4?'@[data-k9-group="swarm-rescue-strategy"]':'Kurtarma Uçuşunu Simüle Et|Simulate Rescue Flight',{running:launch})
       ];
       if(ran)progress=res+'/4 · '+cols+' '+G('çarpışma|hits');
     }else if(n===3){
@@ -35666,13 +36370,36 @@ function k9ExtractSnapshot(slug,n,s,L){
     return null;
   }
   if(slug==='social'){
-    if(n===0&&(s?.total||0)>0){
+    if(n===0){
       const trail=Array.isArray(s?.trail)?s.trail:[];
-      const pool=typeof eu==='function'?eu(trail):[];
-      const before=typeof El==='function'?El([],s.policy||0,s.own,8,pool):[];
-      const after=typeof El==='function'?El(trail,s.policy||0,s.own,8,pool):[];
-      const orderChanged=before.length!==after.length||before.some((r,i)=>r.id!==after[i]?.id);
-      return {total:s.total,orderChanged};
+      const total=Math.max(0,Number(s?.total)||0);
+      if(total<=0&&!trail.length)return null;
+      const uniq=new Set(trail.map(item=>item?.id).filter(id=>typeof id==='number')).size;
+      const policy=Number.isInteger(s?.policy)?s.policy:0;
+      const cmp=typeof socFeedComparison==='function'
+        ?socFeedComparison(trail,policy,s?.own,3)
+        :null;
+      if(!cmp||!cmp.valid){
+        return {total:total||trail.length,uniq,compared:false,policy};
+      }
+      return {
+        total:total||trail.length,
+        uniq,
+        compared:true,
+        limit:cmp.limit,
+        policy,
+        usesInterest:cmp.usesInterest,
+        orderChanged:cmp.orderChanged,
+        movedPositions:cmp.movedPositions,
+        topic:cmp.topic,
+        clipId:cmp.clipId,
+        scoreBefore:cmp.scoreBefore,
+        scoreAfter:cmp.scoreAfter,
+        scoreDelta:cmp.scoreDelta,
+        scoreChanged:cmp.scoreChanged,
+        beforeIds:cmp.beforeIds,
+        afterIds:cmp.afterIds
+      };
     }
     if(n===1&&s?.watchTrial?.results)return {times:s.watchTrial.times.slice(0,2),results:s.watchTrial.results.slice(0,2)};
     if(n===2&&s?.bubbleData)return {step:s.bubbleData.step,n:s.bubbleData.n.slice(0,2)};
@@ -35759,9 +36486,17 @@ function k9ExtractSnapshot(slug,n,s,L){
   }
   if(slug==='swarm'){
     if(n===0&&(L?.harmony||s?.harmony||0)>0)return {harmony:L?.harmony||s.harmony};
-    if(n===1)return {collisions:0,safetyPct:100};
+    if(n===1)return {collisions:0,safetyPct:L?.safetyPct||98};
     if(n===2&&L?.stepsUsed)return {rescuedCount:L.rescuedCount,stepsUsed:L.stepsUsed};
-    if(n===3&&s?.final13?.tests?.length>=2)return {rightA:s.final13.tests[0].right,rightB:s.final13.tests[1].right};
+    if(n===3&&typeof k13Reports==='function'){
+      const reps=k13Reports(s);
+      const active=reps.find(([t])=>t.id===s?.final13?.active)||reps[0];
+      if(active){
+        const [t,rep]=active;
+        const a=k13Trial(t,rep.first),b=k13Trial(t,rep.second);
+        if(a&&b)return {rightA:a.right,rightB:b.right};
+      }
+    }
     if(n===4&&L?.t2!=null)return {t2:L.t2,t8:L.t8,t14:L.t14};
     if(n===5)return {duel:true};
     return null;
@@ -35942,12 +36677,34 @@ function k9RenderSummary(slug,n,snap,card){
       why=G('Dil modeli yalnızca okuduğu örneklerden öğrenir; yeni cümleler yeni tahminler üretir.|A language model only learns from its texts, so new sentences create new predictions.');
     }
   }else if(slug==='social'){
-    if(n===0&&snap.total>0){
-      did=G('Kliplere beğen, kaydet ve geç tepkileriyle '+snap.total+' etkileşim verdin.|You gave '+snap.total+' reactions across like, save, and skip.');
-      changed=snap.orderChanged===false
-        ?G('Bu sıralama kuralı ilgi puanını kullanmadığı için öneri sırası değişmedi.|Upcoming clip order did not change under this ranking rule.')
-        :G('Sonraki önerilen kliplerin sırası verdiğin tepkilere göre güncellendi.|Upcoming clips reordered in response to your reactions.');
-      why=G('Akış algoritması yalnızca kurallarına dahil ettiği sinyallere göre sıralamayı değiştirir.|The feed only reorders clips using the signals included in its ranking rule.');
+    if(n===0&&(snap.total>0||snap.compared===false||typeof snap.orderChanged==='boolean')){
+      did=snap.total>0&&snap.uniq>0
+        ?G(snap.uniq+' farklı klipte beğen, kaydet ve geç dahil '+snap.total+' tepki verdin.|You gave '+snap.total+' reactions across '+snap.uniq+' distinct clips, including like, save, and skip.')
+        :snap.total>0
+          ?G('Kliplere beğen, kaydet ve geç tepkileriyle '+snap.total+' etkileşim verdin.|You gave '+snap.total+' reactions across like, save, and skip.')
+          :G('Akışta tepki verip ilk üç öneriyi inceledin.|You reacted to clips and inspected the top three recommendations.');
+      if(snap.compared===true){
+        changed=typeof socFeedVerdictText==='function'
+          ?socFeedVerdictText(snap,snap.policy??0,false)
+          :(snap.orderChanged
+            ?G('İlk üç önerinin sırası değişti.|The order of the top three recommendations changed.')
+            :G('İlk üç öneri aynı sırada kaldı.|The top three recommendations stayed in the same order.'));
+      }else if(snap.compared===false){
+        changed=G('Geçerli bir önce/sonra karşılaştırması oluşmadığı için ilk üç önerideki değişim ölçülemedi.|No valid before/after comparison was available, so changes in the top three recommendations could not be measured.');
+      }else if(snap.orderChanged===true){
+        changed=G('Önerilen kliplerin sırası güncellendi.|The order of recommended clips updated.');
+      }else if(snap.orderChanged===false){
+        changed=G('İlk önerilerin sırası aynı kaldı.|The top recommendations stayed in the same order.');
+      }else{
+        changed=G('Geçerli bir önce/sonra karşılaştırması kayıtlı olmadığı için sıra değişimi ölçülemedi.|No valid before/after comparison was saved, so ranking change could not be measured.');
+      }
+      why=snap.compared===true&&snap.usesInterest===false
+        ?(snap.orderChanged
+          ?G('Bu kural ilgi puanını kullanmasa da diğer etkin sinyaller ilk üç öneriyi değiştirebilir.|Even though this rule does not use interest scores, other active signals can change the top three recommendations.')
+          :G('Etkin sıralama kuralı ilgi puanını kullanmadığı için tepki puanları ilk üç öneriyi değiştirmedi.|Because the active ranking rule does not use interest scores, reaction scores did not change the top three recommendations.'))
+        :snap.compared===true&&snap.orderChanged===false
+          ?G('Tepkiler ilgi puanını değiştirebilir; ancak puan değişse bile fark küçükse veya diğer klipler öndeyse ilk üç öneri aynı kalabilir.|Reactions can change interest scores; even when a score changes, the top three can stay the same if the gap is small or other clips still rank higher.')
+          :G('Tepkiler ilgi puanını değiştirebilir; etkin kurala ve puan farkına göre ilk üç öneri değişebilir ya da aynı kalabilir.|Reactions can change interest scores; depending on the active rule and score gap, the top three recommendations can change or stay the same.');
     }else if(n===1&&Array.isArray(snap.results)){
       did=G('İki izleyici için farklı izleme süreleri ('+snap.times.join(' / ')+') denedin.|You compared two watch times ('+snap.times.join(' / ')+').');
       changed=G('İlgi puanları '+snap.results.join(' ve ')+' olarak hesaplandı.|Interest scores came out to '+snap.results.join(' vs ')+'.');
@@ -36169,25 +36926,29 @@ function k9RenderSummary(slug,n,snap,card){
     }
   }else if(slug==='swarm'){
     if(n===0&&snap.harmony>0){
-      did=G('Ayrılma, hizalanma ve birlik kaydırıcılarını birlikte dengeledin.|You balanced Separation, Alignment, and Cohesion together.');
+      did=G('Mesafeni koru, Aynı yöne uç ve Takıma yakın kal kurallarını birlikte dengeledin.|You balanced Keep your distance, Fly the same way, and Stay close to the team together.');
       changed=G('Çarpışma riski kalktı ve sürü uyumu %'+snap.harmony+' düzeyine çıktı.|Collision risk cleared and flock harmony reached '+snap.harmony+'%.');
       why=G('Üç basit yerel kural dengelendiğinde tüm sürü tek bir takım gibi uçabiliyor.|Balancing three simple local rules lets the whole flock fly together smoothly.');
     }else if(n===1){
-      did=G('Fırtına sensörünü açıp kaçınma yarıçapını güvenli mesafeye genişlettin.|You enabled the storm sensor and widened the avoidance distance.');
-      changed=G('Fırtına çarpışmaları 0’a indi ve filo güvenliği %100 oldu.|Storm collisions dropped to 0 with 100% fleet safety.');
+      did=G('Fırtına sensörünü açtın, kaçınma mesafesini ayarladın ve uçuşu denedin.|You enabled the storm sensor, set the turning distance, and tested the flight.');
+      changed=G('Uçuş testinde fırtına çarpışmaları 0’a indi.|In the test flight, storm collisions dropped to 0.');
       why=G('Engeli yeterince uzaktan algılamak dronlara zamanında yön değiştirme payı verdi.|Detecting hazards early enough gave drones time to steer clear.');
     }else if(n===2&&snap.stepsUsed){
       did=G('Sensör, güvenli mesafe ve paralel görev paylaşımıyla kurtarma uçuşunu çalıştırdın.|You simulated the rescue flight with sensing, safe margin, and parallel sharing.');
       changed=G(snap.rescuedCount+'/4 hedefe 0 çarpışmayla '+snap.stepsUsed+' adımda ulaşıldı.|Reached '+snap.rescuedCount+'/4 targets with 0 collisions in '+snap.stepsUsed+' steps.');
-      why=G('Güvenli kaçınma çarpışmaları önledi, işi paralel bölmek ise tüm hedefleri zamanında bitirdi.|Safe avoidance prevented hits while splitting work finished every target in time.');
+      why=G('Güvenli kaçınma çarpışmaları önledi, işi paralel bölmek ise ziyaret edilmeyen hedef bırakmadı.|Safe avoidance prevented hits while splitting work left zero unvisited targets.');
     }else if(n===3&&snap.rightA!=null&&snap.rightB!=null){
-      did=G('Aynı 8 örnekte A ve B kurallarını sınayıp etik önlemlerle raporladın.|You tested rules A and B on the same 8 cases and created your safeguarded report.');
+      did=G('Aynı 8 örnekte A ve B kurallarını sınayıp insan kontrolü gerekçenle portfolyo özetine kaydettin.|You tested rules A and B on the same 8 cases and saved your human oversight rationale to your portfolio.');
       changed=G('A kuralı '+snap.rightA+'/8, B kuralı '+snap.rightB+'/8 doğru sonuç verdi.|Rule A scored '+snap.rightA+'/8 and rule B scored '+snap.rightB+'/8.');
       why=G('İki kuralı aynı örneklerde karşılaştırmak hangi hatanın azalıp hangisinin arttığını net gösterir.|Comparing two rules on identical cases reveals which errors shrink or grow.');
     }else if(n===4&&snap.t2!=null){
-      did=G('2, 8 ve 14 dronluk filoları deneyip süre kazançlarını karşılaştırdın.|You tested 2, 8, and 14 drones and compared scan-time gains.');
+      did=G('2, 8 ve 14 dronluk filoları otomatik kaydedip iki geçişteki süre kazancını karşılaştırdın.|You auto-recorded 2, 8, and 14 drones and compared the time saved in both transitions.');
       changed=G('Tarama süresi '+snap.t2+' sn → '+snap.t8+' sn → '+snap.t14+' sn oldu.|Scan time changed from '+snap.t2+' s → '+snap.t8+' s → '+snap.t14+' s.');
       why=G('Daha fazla drone işi hızlandırır ama sayı arttıkça koordinasyon payı kazancı yavaşlatır.|More drones speed up scanning, though coordination slows additional gains.');
+    }else if(n===5&&snap.duel){
+      did=G('Aynı adada 1 drone ile 10 dronu karşılaştırdın.|You compared 1 drone against 10 drones on the same island.');
+      changed=G('Bu senaryoda 10 drone 4/4 hedefe ulaştı; 1 drone 2/4’te kaldı.|In this scenario, 10 drones reached 4/4 targets while 1 drone reached 2/4.');
+      why=G('Görev paylaşımı tek arızaya karşı dayanıklılık sağlar; ancak tek bir senaryo her koşulda hız garantisi vermez.|Task sharing adds resilience against a single failure, though one scenario never guarantees universal speed.');
     }
   }
 
@@ -36782,15 +37543,15 @@ const k10Missions = {
     [
       'explore', 'anla', 'L3-O1',
       'Etkileşim sinyalleri|Interaction signals',
-      'Bir videoyu beğenip diğerini hemen geçtiğinde akışın sıradaki önerileri neden anında değişir?|Why does your feed shift right after you like one clip and skip another?',
-      'Üç klipte farklı tepkiler (Beğen, Kaydet, Geç) verdiğinde öneri puanları nasıl etkilenir?|How do three distinct actions (Like, Save, Skip) affect the next clip scores?',
+      'Bir klibi beğenince ilgi puanın ve sıradaki önerilerin nasıl etkilenir?|When you like a clip, how are your interest score and upcoming recommendations affected?',
+      'Üç klipte farklı tepkiler (Beğen, Kaydet, Geç) verdiğinde ilgi puanın ve ilk önerilerin nasıl etkilenir?|How do three distinct actions (Like, Save, Skip) affect your interest score and top recommendations?',
       [
-        'Beğenilen ve kaydedilen konular öne çıkar, geçilenler geriler|Liked and saved topics rise while skipped ones drop',
+        'Beğeni ve kayıt puanı artırabilir, geçme düşürebilir; öneri sırası değişebilir ya da aynı kalabilir|Likes and saves can raise scores while skips can lower them; top recommendations may change or stay the same',
         'Yalnızca videoların uzunluğu sırayı değiştirir|Only video duration affects the order',
-        'Tepkilerin ertesi güne kadar akışı hiç etkilemez|Reactions have no effect on the upcoming feed'
+        'Tepkilerin ilgi puanını ve akışı hiç etkilemez|Reactions never affect interest scores or the feed'
       ],
-      'Deneyelim! İlk 3 klipte Beğen, Kaydet ve Geç tepkilerini verip akışın nasıl değiştiğini izle.|Let’s test! Try Like, Save, and Skip across three clips and watch the queue respond.',
-      'Öneri sistemleri her tıklamayı, beğeniyi ve geçme davranışını bir puan sinyaline çevirerek sırayı günceller.|Recommender systems convert likes, saves, and skips into numeric signals that reorder your feed.'
+      'Deneyelim! Üç klipte Beğen, Kaydet ve Geç tepkilerini ver; ilgi puanının ve ilk üç önerinin değişip değişmediğine bak.|Let’s test! Try Like, Save, and Skip on three clips and check whether your interest score and top three recommendations change.',
+      'Öneri sistemleri beğeni, kaydetme ve geçme tepkilerini ilgi puanına çevirebilir. Puan değiştiğinde sıradaki öneriler değişebilir; fark yetmezse ya da kural puanı kullanmıyorsa aynı da kalabilir.|Recommender systems can turn likes, saves, and skips into interest scores. Upcoming recommendations may change when scores shift, or stay the same if the gap is small or the rule ignores scores.'
     ],
     [
       'cause', 'analiz', 'L3-O1',
@@ -37439,14 +38200,14 @@ const k10Missions = {
       'explore', 'uygula', 'L11-O1',
       'Sürü kuralları (Boids)|Swarm Boids rules',
       'Lideri olmayan bir kuş veya drone sürüsü çarpışmadan tek bir takım gibi nasıl uçabilir?|How can a flock of birds or drones fly like one team without a single leader?',
-      'Ayrılma çok düşük kalırsa Hizalanma ve Birlik yüksek olsa bile sürü güvenli uçar mı?|If Separation is too low, can the swarm still fly safely when Alignment and Cohesion are high?',
+      'Mesafeni koru çok düşük kalırsa Aynı yöne uç ve Takıma yakın kal yüksek olsa bile sürü güvenli uçar mı?|If Keep your distance is too low, can the swarm still fly safely when Fly the same way and Stay close to the team are high?',
       [
         'Hayır; dronlar birbirine çok yaklaşıp çarpışma riski oluşturur|No; drones crowd too closely and risk colliding',
-        'Evet; Hizalanma yüksekse çarpışma hiç olmaz|Yes; high Alignment prevents all collisions',
-        'Birlik %0 olursa sürü hep en uyumlu hâline geçer|0% Cohesion always maximizes flock harmony'
+        'Evet; Aynı yöne uç yüksekse çarpışma hiç olmaz|Yes; high Fly the same way prevents all collisions',
+        'Takıma yakın kal %0 olursa sürü hep en uyumlu hâline geçer|0% Stay close to the team always maximizes flock harmony'
       ],
-      'Keşfedelim! Üç kuralı adım adım ayarla: çarpışma uyarısını gider ve yüksek sürü uyumuna ulaş.|Let’s explore! Tune all three rules step by step to clear collision risks and achieve high harmony.',
-      'Sürü zekâsında karmaşık takım hareketi üç basit yerel kuralın (Ayrılma, Hizalanma, Birlik) dengesinden doğar.|In swarm intelligence, coordinated motion emerges from balancing three local rules: Separation, Alignment, Cohesion.'
+      'Keşfedelim! Vurgulanan kuraldan başlayıp üç kuralı sırayla ayarla: çarpışma uyarısını gider ve %85+ uyuma ulaş.|Let’s explore! Start with the highlighted rule and tune all three in turn to clear collision risks and reach 85%+ harmony.',
+      'Sürü zekâsında takım hareketi üç yerel kuralın (Mesafeni koru, Aynı yöne uç, Takıma yakın kal) dengesinden doğar.|In swarm intelligence, coordinated motion emerges from balancing three local rules: Keep your distance, Fly the same way, and Stay close to the team.'
     ],
     [
       'cause', 'analiz', 'L11-O1',
@@ -37511,7 +38272,7 @@ const k10Missions = {
         'Bir drone arızalanınca tüm sürü anında kapanır|One failure always shuts down the entire swarm'
       ],
       'Final yarışı başlasın! Sonuçları karşılaştır ve 12 haftalık mezuniyet sorusunu yanıtla.|Start the finale! Compare both runs and answer the graduation question from your evidence.',
-      'Dağıtık sürü mimarisi tek nokta arızasına karşı dayanıklılık sağlar; sorumluluk paylaşımı sistemi ayakta tutar.|Distributed swarm design avoids single points of failure by reassigning tasks when one unit drops out.'
+      'Dağıtık sürü mimarisi tek nokta arızasına karşı dayanıklılık sağlar; ancak tek bir ada senaryosu sürünün her görevde her zaman daha hızlı olacağını garantilemez.|Distributed swarm design avoids single points of failure, though one island scenario does not guarantee a swarm is always faster in every task.'
     ]
   ]
 };
@@ -38664,8 +39425,8 @@ const k12LabVisuals = {
   },
   social: {
     has3D: false,
-    cue3D: 'Klipleri beğen, kaydet veya geç; her tepkinin sıradaki önerileri nasıl kaydırdığını izle.|Like, save, or skip clips and watch each reaction reorder upcoming recommendations.',
-    cue2D: 'Klipleri beğen, kaydet veya geç; her tepkinin sıradaki önerileri nasıl kaydırdığını izle.|Like, save, or skip clips and watch each reaction reorder upcoming recommendations.',
+    cue3D: 'Klipleri beğen, kaydet veya geç; tepkinin ilgi puanını ve ilk üç öneriyi nasıl etkilediğine bak.|Like, save, or skip clips and check how each reaction affects your interest score and top three recommendations.',
+    cue2D: 'Klipleri beğen, kaydet veya geç; tepkinin ilgi puanını ve ilk üç öneriyi nasıl etkilediğine bak.|Like, save, or skip clips and check how each reaction affects your interest score and top three recommendations.',
     legend: [
       ['♥', '#e11d48', '#b34900', 'Beğeni sinyali|Like signal'],
       ['★', '#d97706', '#663c7a', 'Kaydetme|Save signal'],
@@ -38884,7 +39645,16 @@ const k13Topics=[
     truth:'00010111', risk:'Kamera ambalajla birlikte öğrencileri de görüyor. Ne yaparsın?|The camera also sees students. What should you do?',
     choices:['Her görüntüyü saklarım.|Keep every image.','Yalnız nesneyi tarar, belirsiz parçaları görevliye ayırırım.|Scan only the item and set uncertain ones aside for a staff check.','Atıkları öğrenci adına göre ayırırım.|Sort by student name.'],safe:1,
     cue:'Bir yüzün görünmesi ambalajı tanımaya yardım eder mi?|Does a face help identify a package?',
-    impact:'Kirli bir ambalajın temiz malzemelerle karışmasını düşün.|Think about a dirty package getting mixed with clean materials.'
+    impact:'Kirli bir ambalajın temiz malzemelerle karışmasını düşün.|Think about a dirty package getting mixed with clean materials.',
+    samples:[
+      'Öğrenciler şişeleri yanlış kutuya atıyor; temiz ambalajları doğru kutuya ayırmak istiyoruz.|Students throw bottles into the wrong bin; we want to sort clean packages correctly.',
+      'Örneğin "Geri dönüşüm işareti var" ve "Yüzey temiz" verilerini seçersen temiz olmayan ambalajları ayırabilirsin.|For example, selecting "Recycling symbol" and "Clean surface" helps filter out dirty packages.',
+      'Örneğin 3 veri seçtiysen eşiği 2/3 yapmak en az iki işaret görünce geri dönüşüme ayırır.|For example, with 3 signals, a 2/3 threshold recycles an item only when at least two signals appear.',
+      'Test tablosunda 1/3 eşiği bazı kirli ambalajları "Fazladan" olarak ayırabilir; parantez içindeki sayıya bak.|In the test table, a 1/3 threshold may mark some dirty items as "Extra"; check the count in parentheses.',
+      'Örneğin B modelinde eşiği 2/3 yapınca fazladan ayrılan kirli ambalajlar azaldı, bu yüzden B sürümünü seçtim.|For example, raising the threshold to 2/3 in model B reduced extra dirty items, so I chose version B.',
+      'Kamera yalnızca ambalajı tarayıp belirsiz parçaları görevliye bırakırsa öğrenci yüzleri kaydedilmez ve hatalar kontrol edilir.|Scanning only items and letting staff check uncertain pieces avoids recording student faces and catches mistakes.',
+      'Bir sonraki denememde ıslak kağıt bardak ve farklı şişe kapaklarıyla modeli yeniden test edeceğim.|In my next test, I will try wet paper cups and different bottle caps on the model.'
+    ]
   },
   {
     id:'forest',title:'Orman yangını erken uyarısı|Forest fire early warning',icon:'M12 2C14 8 5 8 5 14a7 7 0 0 0 14 0c0-4-2-6-3-7 0 2-1 3-2 3 1-3 0-6-2-8ZM9 20c-2-3 2-5 3-7 0 3 5 4 3 7',
@@ -38894,7 +39664,16 @@ const k13Topics=[
     truth:'01010101',risk:'Yanlış uyarı da kaçan bir yangın da önemli. Son kararı kim vermeli?|False alarms and missed fires both matter. Who should make the final decision?',
     choices:['Yanlış alarm olmasın diye bütün uyarıları kapatırım.|Turn off all alerts to avoid false alarms.','İlk tahmini doğrulamadan herkese yayarım.|Publish the first prediction without checking.','Bulguları ve belirsizliği görevliye iletir, doğrulama isterim.|Send evidence and uncertainty to staff for verification.'],safe:2,
     cue:'Hem gecikmeyi hem yanlış alarmı kim denetleyebilir?|Who can check for delays as well as false alarms?',
-    impact:'Bir yangın belirtisini kaçırmanın gözetleme ekibini nasıl etkileyeceğini düşün.|Consider how missing a sign of fire would affect the monitoring team.'
+    impact:'Bir yangın belirtisini kaçırmanın gözetleme ekibini nasıl etkileyeceğini düşün.|Consider how missing a sign of fire would affect the monitoring team.',
+    samples:[
+      'Gözlem ekibi sabah sisini duman sanıyor; gerçek yangın belirtilerini erken ayırmak istiyoruz.|The watch team mistakes morning fog for smoke; we want to spot real fire signs early.',
+      'Örneğin "Duman izi" ile "Ani ısı artışı"nı birlikte seçersen yalnızca sis olan durumları ayırt edebilirsin.|For example, picking "Smoke detected" and "Sudden heat rise" helps tell fog apart from fire.',
+      'Örneğin 2 veri seçip eşiği 1/2 yaparsan tek uyarıda inceleme ister; 2/2 yaparsan iki işaret birden arar.|For example, with 2 signals, 1/2 triggers a check on one sign while 2/2 requires both together.',
+      'Tabloda "Kaçtı" satırı varsa model gerçek bir yangın belirtisini kaçırmış demektir; hangi işareti görmediğine bak.|If a row says "Missed", the model missed a real fire sign; check which signals were present.',
+      'Örneğin B modelinde ısı ve ikinci sensörü birlikte kullanınca hem yanlış alarm hem kaçan olay azaldı.|For example, combining heat and the second sensor in model B lowered both false alerts and misses.',
+      'Model sis ile dumanı karıştırabileceği için son kararı insan görevlinin doğrulaması gecikmeyi ve panik riskini azaltır.|Because the model can confuse fog with smoke, staff verification reduces both delays and false panic.',
+      'Bir sonraki denememde rüzgarlı ve sisli akşam saatlerinden yeni sensör örnekleri ekleyeceğim.|In my next test, I will add new sensor examples from windy, foggy evenings.'
+    ]
   },
   {
     id:'bus',title:'Okul servisi güvenliği|School bus safety',icon:'M6 19v2m12-2v2M4 17V6q0-3 8-3t8 3v11q0 2-2 2H6q-2 0-2-2ZM4 7h16M4 13h16M8 16h1m6 0h1',
@@ -38904,7 +39683,16 @@ const k13Topics=[
     truth:'01110111',risk:'Sensör bir çantayı öğrenci sanabilir. Hangi çözüm daha uygun?|A sensor may mistake a bag for a passenger. What would help?',
     choices:['Koltuk uyarısını sürücü kontrol eder. İsim kaydetmem.|The driver checks the seat alert. I store no names.','Her öğrencinin görüntüsünü saklarım.|Keep a picture of each child.','Tek uyarıyla öğrenciye ceza veririm.|Penalise the student after one alert.'],safe:0,
     cue:'Bir koltuğu kontrol etmek için isim bilmek gerekir mi?|Do you need a name to check a seat?',
-    impact:'Gereksiz uyarıların sürücünün dikkatini nasıl etkileyeceğini düşün.|Think about repeated false alerts distracting the driver.'
+    impact:'Gereksiz uyarıların sürücünün dikkatini nasıl etkileyeceğini düşün.|Think about repeated false alerts distracting the driver.',
+    samples:[
+      'Servis hareket ederken açık kapı veya takılmamış kemer gözden kaçabiliyor; sürücüyü zamanında uyarmak istiyoruz.|An open door or unfastened belt can be missed at departure; we want to warn the driver in time.',
+      'Örneğin "Kapı açık" ve "Kemer uyarısı" verilerini seçmek kalkış güvenliğini doğrudan kontrol eder.|For example, selecting "Door open" and "Seat belt alert" directly checks departure safety.',
+      'Örneğin 1/2 eşiği tek bir güvenlik riski göründüğünde bile sürücüyü hemen uyarır.|For example, a 1/2 threshold warns the driver immediately when even one safety risk appears.',
+      'Test tablosunda kapı açıkken "Kaçtı" yazıyorsa eşik çok yüksek olabilir; her satırdaki kararı karşılaştır.|If an open-door row says "Missed", the threshold may be too high; compare every row.',
+      'Örneğin B modelinde eşiği 1/2 yapınca kaçırılan kapı ve kemer uyarıları sıfırlandı, bu yüzden B sürümünü seçtim.|For example, setting threshold to 1/2 in model B eliminated missed door and belt alerts, so I picked B.',
+      'Sensör bir çantayı öğrenci sanabileceğinden koltuğu sürücünün kontrol etmesi haksız cezayı ve gereksiz veri kaydını önler.|Since a sensor can mistake a bag for a student, having the driver check prevents unfair penalties and extra data collection.',
+      'Bir sonraki denememde arka koltukta ağır çanta varken sensörün nasıl davrandığını sınayacağım.|In my next test, I will check how the sensor behaves when a heavy backpack sits on the back seat.'
+    ]
   },
   {
     id:'rescue',title:'Afet kurtarma|Disaster rescue',icon:'M3 4h5v5H3zM16 4h5v5h-5zM3 15h5v5H3zM16 15h5v5h-5zM8 9l8 6M16 9l-8 6M12 9v6M9 12h6',
@@ -38914,7 +39702,16 @@ const k13Topics=[
     truth:'00110111',risk:'Bir bölgede bağlantı kesildi. Kimsenin gözden kaçmaması için ne yaparsın?|One area lost its connection. How can you avoid overlooking people?',
     choices:['Sessiz bölgeleri listeden silerim.|Remove silent areas.','Eksik veriyi işaretler, ekibin yeniden kontrol etmesini isterim.|Mark missing data and request another team check.','Kişilerin konumlarını herkese açarım.|Share everyone’s locations publicly.'],safe:1,
     cue:'Veri gelmemesi, bölgede kimse olmadığı anlamına gelir mi?|Does missing data mean nobody is there?',
-    impact:'Sessiz bir bölgenin hiç kontrol edilmemesi kimin için risk yaratır?|Who is at risk if a quiet location is never checked?'
+    impact:'Sessiz bir bölgenin hiç kontrol edilmemesi kimin için risk yaratır?|Who is at risk if a quiet location is never checked?',
+    samples:[
+      'Tatbikatta kurtarma ekibi hangi bölgede yardım bekleyen olduğunu hızlı ve eksiksiz görmek istiyor.|During a drill, the rescue team wants to spot every area with people needing help without missing anyone.',
+      'Örneğin "Yardım sesi" ve "Hareket izi" verilerini seçerek canlı işaretleri birlikte değerlendirebilirsin.|For example, picking "Call for help" and "Movement" lets you combine live signs of people.',
+      'Örneğin 3 veride 2/3 eşiği tek bir gürültüyle yanlış alarmı azaltır; 1/3 eşiği ise kaçırma riskini düşürür.|For example, 2/3 reduces single-noise false alarms, while 1/3 lowers the risk of missing someone.',
+      'Tabloda "Kaçtı" satırlarına dikkat et: yardım bekleyen bir bölge işaretlenmezse ekip oraya geç gidebilir.|Watch for "Missed" rows in the table: if an area is missed, the team could arrive late.',
+      'Örneğin B modelinde 3 veride eşiği 2/3 seçince gereksiz işaretlemeler azaldı ve doğruluk yükseldi.|For example, using 3 signals with a 2/3 threshold in model B cut extra flags and raised accuracy.',
+      'Bağlantı kesilen sessiz bir bölgede hâlâ insan olabileceğinden eksik veriyi kurtarma ekibinin kontrol etmesi hayat kurtarır.|Because people may still be in a silent zone with lost signal, having the rescue team recheck missing data protects lives.',
+      'Bir sonraki denememde yağmurlu ve gürültülü alanlarda yardım sesi sensörünü yeniden sınayacağım.|In my next test, I will retest the audio sensor in noisy, rainy conditions.'
+    ]
   },
   {
     id:'news',title:'Güvenilir haber doğrulama|News verification',icon:'M4 4h13v14q0 3 3 3H6q-2 0-2-2ZM17 9h4v10q0 2-2 2M8 8h5M8 12h5M8 16h3',
@@ -38924,7 +39721,16 @@ const k13Topics=[
     truth:'00110101',risk:'Model doğru bir haberi de işaretleyebilir. Yayın ekibi ne yapmalı?|The model might flag a true story. What should editors do?',
     choices:['İşaretlenen her haberi silmeli.|Delete every flagged story.','Yalnız beğeni sayısına bakmalı.|Use likes alone.','Kaynakları karşılaştırıp düzeltme hakkı tanımalı.|Compare sources and allow corrections.'],safe:2,
     cue:'İnceleme uyarısı haberin yanlış olduğunu kanıtlar mı?|Does a review flag prove a story is false?',
-    impact:'Doğru bir haberin gereksiz yere bekletilmesinin sonucunu düşün.|Consider the cost of unnecessarily holding a true story.'
+    impact:'Doğru bir haberin gereksiz yere bekletilmesinin sonucunu düşün.|Consider the cost of unnecessarily holding a true story.',
+    samples:[
+      'Okul gazetesinde eski bir fotoğraf yeni etkinlik gibi paylaşılabiliyor; yayın ekibi şüpheli haberleri kontrol etmek istiyor.|Old photos can be shared as new events in the school paper; editors want to double-check suspect stories.',
+      'Örneğin "Tarih uyuşmuyor" ve "İkinci kaynakla çelişki" verilerini seçerek çelişkili haberleri yakalayabilirsin.|For example, picking "Dates conflict" and "Conflicting second source" catches inconsistent stories.',
+      'Örneğin 2 veride 1/2 eşiği tek uyuşmazlıkta inceleme isterken 2/2 eşiği her iki çelişkiyi birden arar.|For example, with 2 signals, 1/2 flags a single mismatch whereas 2/2 requires both conflicts.',
+      'Test tablosunda "Fazladan" satırı doğru bir haberin gereksiz bekletildiğini gösterir; sayıları karşılaştır.|In the table, an "Extra" row means a true story was unnecessarily held; compare the counts.',
+      'Örneğin B modelinde tarih ve ikinci kaynak çelişkisini eşik 1/2 ile sınayınca yanlış işaretlemeler azaldı.|For example, testing date and second-source conflicts at threshold 1/2 in model B reduced false flags.',
+      'Model doğru bir haberi de işaretleyebileceğinden editörlerin kaynakları inceleyip düzeltme hakkı vermesi yazarları korur.|Because the model can flag a true story, having editors verify sources and allow corrections protects student writers.',
+      'Bir sonraki denememde görsel metadata tarihi eksik olan fotoğraf haberleriyle modeli yeniden test edeceğim.|In my next test, I will test the model on photo stories that have missing date metadata.'
+    ]
   }
 ];
 const k13Steps=['Problem|Problem','Veri|Data','Model|Model','Test|Test','Düzeltme|Revision','Etik|Ethics','Sunum|Present'];
@@ -39006,8 +39812,9 @@ function k13Sections(t,d){
   ];
 }
 function K13Summary({t,d}){
-  const h=x.createElement;
-  return h('div',{className:'k13summary'},...k13Sections(t,d).slice(0,4).map(([title,...lines],i)=>
+  const h=x.createElement,items=k13Sections(t,d);
+  const shown=d.pitch&&d.pitch.trim()?items:items.slice(0,4);
+  return h('div',{className:'k13summary'},...shown.map(([title,...lines],i)=>
     h('section',{key:i},h('h3',null,G(title)),lines.map((line,k)=>h('p',{key:k},line)))));
 }
 function k13Page(t,d,num=1,total=1){
@@ -39046,9 +39853,21 @@ function K13Slides({t,d,close}){
 function K13Shelf({user,openP5Print}){
   const h=x.createElement,reports=k13Reports(user.labs[11]);
   return h('section',{className:'p5Card k13shelf'},
-    h('h3',null,G('Final projelerim|My final projects')),
-    ...reports.map(([t,d])=>h('div',{key:t.id,className:'k13intro'},
-      h('b',null,G(t.title)),h('button',{type:'button',onClick:()=>openP5Print(k13Paper(t,d))},G('Raporu aç|Open report')))),
+    h('h3',null,G('Final projelerim · Portfolyo özeti|My final projects · Portfolio summary')),
+    reports.length?reports.map(([t,d])=>{
+      const chosen=d.choice===1?d.second:d.first;
+      const a=k13Trial(t,d.first),b=k13Trial(t,d.second);
+      return h('div',{key:t.id,className:'k13shelfCard'},
+        h('div',{className:'k13intro'},
+          h('b',null,G(t.title)),
+          h('button',{type:'button',onClick:()=>openP5Print(k13Paper(t,d))},G('Raporu aç|Open report'))),
+        h('p',null,h('b',null,G('Problem|Problem'),': '),d.problem),
+        h('p',null,h('b',null,G('Seçilen model|Chosen model'),': '),
+          ('AB'[d.choice]),' · ',k13Rule(t,chosen),' (',k13Score(t,chosen),') · ',
+          'A: ',a.right,'/8 · B: ',b.right,'/8'),
+        h('p',null,h('b',null,G('İnsan kontrolü|Human oversight'),': '),G(t.choices[d.guard]),' — ',d.ethics),
+        h('p',null,h('b',null,G('Sonraki deneme|Next test'),': '),d.pitch));
+    }):h('p',{className:'smallTxt'},G('Henüz tamamlanmış final projesi yok. 12. haftadan projeni oluşturduğunda gerçek seçimlerin burada görünür.|No completed final project yet. Once you create your Week 12 report, your real choices appear here.')),
     h('a',{href:'#swarm/architect'},G('Final projesine git →|Go to final project →')));
 }
 
@@ -39105,6 +39924,7 @@ function K13Final({s,u,go}){
   const step=t?Math.min(d.step,incomplete<0?6:incomplete):0;
   const [practice,toggle]=x.useState(false);
   const [dialog,open]=x.useState('');
+  const [sampleKey,setSampleKey]=x.useState('');
   const head=x.useRef(null),jump=x.useRef(false);
   x.useLayoutEffect(()=>{
     if(!jump.current)return;
@@ -39144,8 +39964,21 @@ function K13Final({s,u,go}){
         onChange:e=>edit({[key]:e.target.value})}),
       h('small',null,enough?'✓ ':null,G('En az üç farklı sözcük yaz. Kişisel bilgi ekleme.|Use at least three distinct words. Leave out personal data.'),' ',d[key].length,'/200'));
   }
+  function sampleBox(stepIdx){
+    const text=t?.samples?.[stepIdx];
+    if(!text)return null;
+    const key=t.id+':'+stepIdx,shown=sampleKey===key;
+    return h('div',{className:'k13sample'},
+      h('button',{type:'button',className:'k13sampleBtn','aria-expanded':shown,
+        onClick:()=>setSampleKey(shown?'':key)},
+        G(shown?'Örneği gizle|Hide example':'Bir örnek göster|Show an example')),
+      shown&&h('div',{className:'k13sampleBox',role:'note'},
+        h('strong',null,G('Örnek · Otomatik cevap olarak kaydedilmez|Example · Not saved automatically as your answer')),
+        h('p',null,G(text))));
+  }
   const cfg={mask:d.mask,limit:d.limit},a=k13Trial(t,d.first),b=k13Trial(t,d.second);
   const base=d.first||d;
+  const sigCount=k13Count(base.mask),hasLimit=k13Valid(base);
   function plan(patch){
     // Changing A invalidates B. Revisiting a page by itself never deletes a trial.
     edit({...patch,first:null,second:null,reason:'',choice:-1,pitch:''});
@@ -39169,24 +40002,37 @@ function K13Final({s,u,go}){
         k13Report(v,book.reports?.[v.id])?G('✓ Rapor var|✓ Report available'):G('Taslak · |Draft · ')+(saved.step+1)+'/7')));
     })),
     t&&h('div',{className:'k13brief'},h('p',null,G(t.brief)),
+      sampleBox(0),
       field('problem','Kimin hangi sorununu çözmek istiyorsun?|Whose problem do you want to solve?',
         'Bu sistemle … için … yapacağım.|My system will help … by …')));
   if(step===1||step===2)part=h(x.Fragment,null,
     h('p',null,G('Sistemin vereceği karar|Decision to make'),' · ',h('b',null,G(t.action))),
     step===1?h('p',null,G('Hazır örneklerde her işaret ya var ya yok. Yalnızca seçtiklerin karara katılacak.|Each signal is either present or absent in the examples. Only selected signals count.')):
       h('p',null,G('Seçtiğin veriler|Your data'),' · ',k13Signals(t,base)),
+    step===1
+      ?h('p',{className:'k13req'+(sigCount>=2?' isOk':''),role:'status'},sigCount>=2?'✓ ':'○ ',
+        G('En az 2 veri seçimi gerekli · Seçilen: |At least 2 signals required · Selected: '),sigCount,'/3')
+      :h('p',{className:'k13req'+(hasLimit?' isOk':''),role:'status'},hasLimit?'✓ ':'○ ',
+        hasLimit?G('Karar eşiği seçildi: |Decision threshold set: ')+base.limit+'/'+sigCount:G('Bir karar eşiği seç.|Select a decision threshold.')),
+    sampleBox(step),
     a&&h('p',{className:'k13warn'},G('A ayarını değiştirirsen iki testi de yeniden yapman gerekir. Önceki raporun portfolyoda kalır.|Changing A requires two new tests. Your previous report stays in your portfolio.')),
     h(K13Model,{t,c:base,set:settings,signals:step===1,threshold:step===2}),
     step===2&&h('p',null,G('Bu bir eşik modeli. Eşik yükselirse sistemin işlem yapması zorlaşır. Sence hangi hatalar azalır?|This is a threshold model. A higher threshold makes action less likely. Which errors might decrease?')));
   if(step===3)part=h(x.Fragment,null,
     h('p',null,h('b',null,'A · '),k13Rule(t,base)),
     h('p',null,G('Sekiz kurgu örneği uzman etiketleriyle karşılaştır. Bunlar sınıf içi denemelerdir.|Compare eight fictional examples with reference labels. This is a classroom simulation.')),
+    h('p',{className:'k13req'+(a?' isOk':''),role:'status'},a?'✓ ':'○ ',
+      G(a?'1. model (A) sınandı. Sonraki adımda 2. modeli (B) kurup kıyaslayacaksın.|Model 1 (A) tested. Next you will build and compare Model 2 (B).':'İki modelin ilki: A modelini sına.|First of two models: test Model A.')),
+    sampleBox(3),
     a?h(K13Results,{t,c:d.first}):test(false));
   if(step===4&&a)part=h(x.Fragment,null,
     h('div',{className:'k13brief'},h('b',null,'A · ',k13Rule(t,d.first)),h('p',null,k13Score(t,d.first)),
       h('p',null,G(a.right===8?'A hepsini bildi. Bir ayarı değiştirip sonucun nasıl bozulabileceğini araştır.|A got all eight right. Change a setting and see what could go wrong.':
         a.miss>a.extra?'A bazı örnekleri kaçırdı. Eşiği düşürmek veya veriyi değiştirmek işe yarar mı?|A missed cases. Would a lower threshold or a change of data help?':
         'Gereksiz işlemleri incele. Eşiği veya kullandığın veriyi değiştir.|Inspect unnecessary actions. Change the threshold or input data.'))),
+    h('p',{className:'k13req'+(b?' isOk':''),role:'status'},b?'✓ ':'○ ',
+      G(b?'İki model (A ve B) sınandı. Şimdi en az 6/8 doğru veren sürümü seçip farkı açıkla.|Two models (A and B) tested. Pick a version with at least 6/8 correct and explain what changed.':'2. model (B): A’dan farklı en az bir veri veya eşik seçip B modelini sına.|Model 2 (B): change at least one signal or threshold from A and test Model B.')),
+    sampleBox(4),
     h('h3',null,G('B · Tek bir ayarı değiştirmeyi dene|B · Try changing one setting')),
     h(K13Model,{t,c:d,set:modelEdit}),
     !b&&k13Same(d.first,cfg)&&h('p',{className:'k13muted'},G('B şu an A ile aynı. Önce bir veriyi ya da eşiği değiştir.|B matches A. Change an input or the threshold first.')),
@@ -39201,22 +40047,30 @@ function K13Final({s,u,go}){
           '… seçtim çünkü … örneği …|I chose … because case …')));
   if(step===5)part=h(x.Fragment,null,
     h('p',null,G(t.impact)),h('h3',null,G(t.risk)),
+    sampleBox(5),
     h('div',{className:'k13guards'},...t.choices.map((v,i)=>btn(v,()=>{
       edit({guard:i});k9Check(s,3,i===t.safe,t.cue,'@.k13guards');
     },{key:i,'aria-pressed':d.guard===i}))),
-    d.guard>=0&&h('p',{role:'status'},G(d.guard===t.safe?'✓ Önlemini seçtin. Şimdi nedenini açıkla.|✓ Safeguard selected. Explain why.':t.cue)),
-    field('ethics','Bu önlem kimi, hangi zarardan korur?|Who benefits from this safeguard, and how?',
-      'Model yanılırsa …|If the model is wrong …'));
+    d.guard>=0&&h('p',{role:'status'},G(d.guard===t.safe?'✓ İnsan kontrolü önlemini seçtin. Şimdi gerekçeni yaz.|✓ Human oversight safeguard selected. Now write your rationale.':t.cue)),
+    field('ethics','Neden insan kontrolü gerekiyor ve bu önlem kimi korur?|Why is human oversight needed, and who does this safeguard protect?',
+      'Model yanılırsa insan kontrolü … korur.|If the model is wrong, human oversight protects …'));
   if(step===6&&a&&b)part=h(x.Fragment,null,
+    h('h3',null,G('Portfolyo özetin (gerçek seçimlerin)|Your portfolio summary (your real choices)')),
     h(K13Summary,{t,d}),
+    sampleBox(6),
     field('pitch','Sınıfa sun. Bir sonraki denemede neyi değiştirirdin?|Tell your class what you would change in the next test.',
       'Bir sonraki denememde …|In my next test …'),
-    h('p',{className:'k13muted'},G('Kararların ve iki testin rapora eklenir. Açıklamalarını öğretmenin değerlendirebilir.|Your decisions and both tests go into the report. Your teacher can review your explanations.')),
+    h('p',{className:'k13muted'},G('Gerçek seçimlerin, iki modelin ve gerekçelerin portfolyo özetine eklenir.|Your real choices, both models, and rationales are saved into your portfolio summary.')),
     finished?h('div',{className:'k13actions'},h('strong',{role:'status'},G('✓ Rapor portfolyonda|✓ Report in your portfolio')),
       btn('Raporu aç|Open report',()=>open('print')),
-      btn('Sınıfa sun|Present',()=>open('slides'),{className:'accent k13present'})):
-      btn(report?'Raporu güncelle|Update report':'Raporu oluştur|Create report',()=>save(t,{},true),
-        {disabled:!k13Ready(t,d),className:'accent k13create'}));
+      btn('Sınıfa sun|Present',()=>open('slides'),{className:'accent k13present'}),
+      h('a',{href:'#progress',className:'btn k13portfolio',onClick:()=>{window.__KODERA_PROGRESS_TAB__='portfolio'}},
+        G('Portfolyo özetine git →|Go to portfolio summary →'))):
+      h('div',{className:'k13actions'},
+        btn(report?'Raporu güncelle|Update report':'Raporu oluştur|Create report',()=>save(t,{},true),
+          {disabled:!k13Ready(t,d),className:'accent k13create'}),
+        report&&h('a',{href:'#progress',className:'btn k13portfolio',onClick:()=>{window.__KODERA_PROGRESS_TAB__='portfolio'}},
+          G('Portfolyo özetine git →|Go to portfolio summary →'))));
   return h('section',{className:'k13project','aria-label':G('Final projem|My final project')},
     h('div',{className:'k13intro'},h('strong',null,G('Final projem|My final project'),t?' · '+G(t.title):''),switcher),
     h('ol',{className:'k13path'},...k13Steps.map((v,i)=>h('li',{key:i,'aria-current':i===step?'step':undefined},
@@ -39327,6 +40181,7 @@ function k8Control(child){
 }
 function K8Split({className,children,...attrs}){
   const h=x.createElement;
+  const [queueOpen,setQueueOpen]=x.useState(true);
   if(k6Projection)return h('div',{className,...attrs},children);
   const duel=className==='socFlow';
   const [first,second,...extra]=children;
@@ -39343,7 +40198,7 @@ function K8Split({className,children,...attrs}){
       h(K8Goal,null),
       input.length>0&&h('section',{className:'panel k8inputs'},input),
       settings,
-      reels&&h('details',{className:'k8queue'},h('summary',null,G('Sıradaki klipler|Up next')),extra)),
+      reels&&h('details',{className:'k8queue',open:queueOpen,onToggle:e=>setQueueOpen(!!e.currentTarget.open)},h('summary',null,G('Sıradaki klipler|Up next')),extra)),
     !reels&&extra.length>0&&h('div',{className:'k8result'},extra));
 }
 // The topic selector and playback used to sit on opposite sides of the results.
@@ -45945,6 +46800,7 @@ function p5CollectPortfolioData(user, who, mode, store, analytics, notebookEntri
   let capLab = analytics.labs[11];
   let capP4 = p5ReadPhase4(who, mode, "swarm");
   let capReflect = String(user.labs?.[11]?.reflect || "").trim();
+  let capReports = typeof k13Reports === "function" ? k13Reports(user.labs?.[11]) : [];
 
   return {
     learnedTerms,
@@ -45954,7 +46810,7 @@ function p5CollectPortfolioData(user, who, mode, store, analytics, notebookEntri
     topExperiments,
     selectedWorks,
     teacherFeedback,
-    capstone: { lab: capLab, p4: capP4, reflect: capReflect }
+    capstone: { lab: capLab, p4: capP4, reflect: capReflect, reports: capReports }
   };
 }
 
@@ -46076,6 +46932,17 @@ function p5BuildPortfolioPrintPages(user, who, mode, store, analytics, notebookE
                 W.jsx("b", { children: G("Kurtarma Uygulaması (Aşama 4)|Rescue Practical (P4)") + ": " }), pdData.capstone.p4.pass ? G("Başarılı ✓|Passed ✓") : G("Henüz tamamlanmadı|Not yet passed")
               ]
             }),
+            pdData.capstone.reports.length > 0 &&
+              pdData.capstone.reports.map(([t, d]) => {
+                let chosen = d.choice === 1 ? d.second : d.first;
+                return W.jsxs("p", {
+                  style: { marginTop: "4px" },
+                  children: [
+                    W.jsx("b", { children: G(t.title) + ": " }),
+                    "AB"[d.choice], " · ", k13Rule(t, chosen), " (", k13Score(t, chosen), ") · ", G(t.choices[d.guard])
+                  ]
+                }, t.id);
+              }),
             pdData.capstone.reflect && W.jsxs("p", { style: { marginTop: "4px" }, children: [W.jsx("b", { children: G("Proje Özeti|Project Reflection") + ": " }), pdData.capstone.reflect] })
           ]
         })
@@ -46364,6 +47231,17 @@ function P5PortfolioView({ user, who, mode, store, updateStore, analytics, noteb
                           G("Kurtarma Uygulaması|Rescue Practical"), ": ", pdData.capstone.p4.pass ? G("Başarılı ✓|Passed ✓") : G("Bekliyor|Pending")
                         ]
                       }),
+                      pdData.capstone.reports.length > 0 &&
+                        pdData.capstone.reports.map(([t, d]) => {
+                          let chosen = d.choice === 1 ? d.second : d.first;
+                          return W.jsxs("p", {
+                            style: { margin: "4px 0 0" },
+                            children: [
+                              W.jsx("b", { children: G(t.title) + ": " }),
+                              "AB"[d.choice], " · ", k13Rule(t, chosen), " (", k13Score(t, chosen), ") · ", G(t.choices[d.guard])
+                            ]
+                          }, t.id);
+                        }),
                       pdData.capstone.reflect && W.jsx("p", { style: { margin: "4px 0 0" }, children: pdData.capstone.reflect })
                     ]
                   })
@@ -47534,20 +48412,34 @@ function P5RecommendationsView({ recs, move, onSwitchSection }) {
 function P5StudentDashboard() {
   let { user, group, redraw, notify, move, openLearners } = pd();
   let mode = p5ModeTag(xu);
-  let [section, selectView] = x.useState("overview");
+  let [section, selectView] = x.useState(() => {
+    let initial = window.__KODERA_PROGRESS_TAB__ || "overview";
+    window.__KODERA_PROGRESS_TAB__ = "";
+    return initial;
+  });
   const [target, setTarget] = x.useState(null);
   function setSection(name,item=null){setTarget(item);selectView(name)}
-  let [store, setStore] = x.useState(() => p5ReadStudentStore(U.who, mode));
+  let storeKey = U.who + ":" + mode;
+  let [storeBox, setStoreBox] = x.useState(() => ({ key: storeKey, data: p5ReadStudentStore(U.who, mode) }));
+  let store = storeBox.key === storeKey ? storeBox.data : p5ReadStudentStore(U.who, mode);
   let [classicPrint, setClassicPrint] = x.useState(null);
   let [classicBadge, setClassicBadge] = x.useState(null);
   let [p5Print, setP5Print] = x.useState(null);
 
   x.useEffect(() => {
-    setStore(p5ReadStudentStore(U.who, mode));
-  }, [U.who, mode]);
+    setStoreBox({ key: storeKey, data: p5ReadStudentStore(U.who, mode) });
+  }, [storeKey]);
+
+  x.useEffect(() => {
+    if (window.__KODERA_PROGRESS_TAB__) {
+      let nextTab = window.__KODERA_PROGRESS_TAB__;
+      window.__KODERA_PROGRESS_TAB__ = "";
+      selectView(nextTab);
+    }
+  });
 
   function updateStore(next) {
-    setStore(next);
+    setStoreBox({ key: storeKey, data: next });
     let res = p5WriteStudentStore(U.who, mode, next);
     if (!res.ok) {
       notify(G("Kaydedilemedi: tarayıcı depolaması kullanılamıyor.|Could not save: browser storage unavailable."));
@@ -47827,7 +48719,7 @@ function P5StudentDashboard() {
       section === "recommendations" && W.jsx(P5RecommendationsView, { recs, move, onSwitchSection: setSection }),
       section === "trends" && hasTrends && W.jsx(P5TrendsView, { user }),
       section === "badges" && hasBadges5D && W.jsx(P5MasteryBadgesView, { user, who: U.who, mode, store, onOpenClassic: setClassicBadge }),
-      section === "portfolio" && hasPortfolio && W.jsx(P5PortfolioView, { user, who: U.who, mode, store, updateStore, analytics, notebookEntries, openP5Print: setP5Print, notify }),
+      section === "portfolio" && hasPortfolio && W.jsx(P5PortfolioView, { user, who: U.who, mode, store, updateStore, analytics, notebookEntries, openP5Print: setP5Print, notify }, storeKey),
 
       classicBadge !== null &&
         W.jsxs(Sd, {
@@ -48163,22 +49055,29 @@ function K6Map(p){
     // Eco-island silhouette
     els.push(h('rect',{x:8,y:8,width:344,height:194,rx:12,fill:'#e0f2fe'}));
     els.push(h('ellipse',{cx:180,cy:105,rx:132,ry:76,fill:'#bbf7d0',stroke:'#4ade80',strokeWidth:2}));
-    for(const v of p.showStorms?window.__KODERA_SWARM__.STORMS:[]){
+    (p.showStorms?window.__KODERA_SWARM__.STORMS:[]).forEach((v,si)=>{
       const sx=180+v.x*33,sy=104+v.z*29;
-      if(p.avoidStorms&&p.avoidRadius)els.push(h('circle',{cx:sx,cy:sy,r:Math.min(72,p.avoidRadius*28),fill:'#2563eb',fillOpacity:.09,stroke:'#2563eb',strokeWidth:1.5,strokeDasharray:'4 3'}));
+      if(p.avoidStorms&&p.avoidRadius){
+        const avoidR=Math.min(72,(v.r+p.avoidRadius*0.45)*28);
+        const ringCol=p.avoidRadius>=1.25?'#0d9488':'#2563eb';
+        els.push(h('circle',{cx:sx,cy:sy,r:avoidR,fill:ringCol,fillOpacity:.11,stroke:ringCol,strokeWidth:1.8,strokeDasharray:'4 3'}));
+        if(si===0)txt(sx,Math.max(20,sy-avoidR-4),Number(p.avoidRadius).toFixed(2)+' m',ringCol,9.5);
+      }
       els.push(h('circle',{cx:sx,cy:sy,r:v.r*28,fill:'#fca5a5',fillOpacity:.65,stroke:'#dc2626',strokeWidth:1.8}));
-    }
+    });
     window.__KODERA_SWARM__.BEACONS.forEach((v,i)=>{
       const a=180+v.x*33,b=104+v.z*29,ok=!!p.rescuedMask[i];
       line(180,104,a,b,ok?'#059669':'#94a3b8',1.4,'3 3');
       if(ok)els.push(h('circle',{cx:a,cy:b,r:13,fill:'#059669',fillOpacity:.18}));
-      dot(a,b,ok?colors[3]:colors[1],8);txt(a,b-12,(i+1)+(ok?' ✓':''),'#0f172a',11);
+      else els.push(h('circle',{cx:a,cy:b,r:11,fill:'none',stroke:p.rescueRan?'#b91c1c':'#475569',strokeWidth:1.4,strokeDasharray:'3 2'}));
+      dot(a,b,ok?colors[3]:colors[1],7.5);
+      txt(a,b-13,(i+1)+(ok?' ✓':p.rescueRan?' ✕':' ○'),ok?'#047857':p.rescueRan?'#991b1b':'#0f172a',10.5);
     });
     for(let i=0;i<p.droneCount;i++){
       const ang=i*6.28/p.droneCount,rad=11+p.separation*.16;
       tri(180+Math.cos(ang)*rad,104+Math.sin(ang)*rad,colors[0],4.5);
     }
-    label=p.droneCount+g(' araç · Teslimat | drones · Delivered ')+p.rescuedMask.filter(Boolean).length+'/4';
+    label=p.droneCount+g(' araç · Hedef | drones · Targets ')+p.rescuedMask.filter(Boolean).length+'/4';
   }else{
     const obsLabel=typeof detSceneDescription==='function'?detSceneDescription(p):(p.scannerOn?g('Tarayıcı açık|Scanner on'):g('Tarayıcı kapalı|Scanner off'));
     label=obsLabel;
