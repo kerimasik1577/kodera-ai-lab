@@ -151,19 +151,32 @@ try {
 
     await p.goto(url+'studio');
     assert.equal(await p.locator('[data-diff=palette]').count(),0);
+    assert.equal(await p.locator('[data-diff=generate]').count(),0);
     await p.click('[data-diff=shape] button');
+    assert.match(await visibleStep(p),/palet/);
+    assert.equal(await p.locator('[data-diff=generate]').count(),0);
     await p.click('[data-diff=palette] button');
     const generate=p.locator('[data-diff=generate]');
-    assert.ok(await generate.isDisabled());
+    assert.ok(await generate.isEnabled(),'Generate opens as soon as shape and palette are chosen');
+    assert.equal(await slider(p).inputValue(),'8');
+    assert.equal(await p.locator('[data-cfg="8"]').getAttribute('aria-pressed'),'true');
+    assert.match(await p.locator('[data-cfg="3"]').innerText(),/Düşük · 3/);
+    assert.match(await p.locator('[data-cfg="8"]').innerText(),/Dengeli · 8/);
+    assert.match(await p.locator('[data-cfg="16"]').innerText(),/Yüksek · 16/);
+    assert.match(await visibleStep(p),/Bağlılık 8\. İstersen değiştir veya Görselimi üret’e bas\./);
     await p.click('[data-cfg="16"]');
+    assert.ok(await generate.isEnabled(),'Low-scoring CFG still allows generating to observe feedback');
     await generate.click();
     await pending(p);
+    assert.equal(await p.locator('[data-diff=output] svg').count(),1);
+    assert.match(await visibleStep(p),/6–10/);
     await p.click('[data-cfg="8"]');
+    assert.equal(await p.locator('[data-diff=output]').count(),0,'Changing setting clears stale output');
     await generate.dblclick();
     await success(p);
     assert.equal(await p.locator('[data-diff=output] svg').count(),1);
     await checkWidth(p);
-    console.log('OK · studio order, retry, image and single credit');
+    console.log('OK · studio order, default 8, retry, stale output clear, image and single credit');
 
     await p.goto(url+'duel');
     let rockets=await images(p,'duel-pair');
@@ -185,6 +198,93 @@ try {
     console.log('OK · identical start, different results, 6/6 missions and 250 XP after reload');
     await p.close();
   }
+  // Studio focused acceptance suite: 1366x768 (animated) & 390x844 (reduced), default 8 path without touching guidance,
+  // 3/8/16/intermediate values, Show me focus, keyboard slider, restart-while-busy, reload & tab-return XP deduplication.
+  for(const [width,reduced] of [[1366,false],[390,true]]){
+    const sp=await open(reduced,width,'flat',0);
+    await sp.locator('button.k8picker').click();
+    await sp.locator('button.listMission[data-mission="4"]').click();
+    await sp.waitForSelector('[data-diff=shape]');
+    const xp=sp.locator('.k8head > small');
+    const gen=sp.locator('[data-diff=generate]');
+    assert.equal(await xp.innerText(),'0 XP');
+    // Shape only -> palette missing is clear, generate not open, 0 XP
+    await sp.locator('[data-diff=shape] button',{hasText:'Roket'}).click();
+    assert.match(await visibleStep(sp),/palet/);
+    assert.equal(await gen.count(),0);
+    assert.equal(await xp.innerText(),'0 XP');
+    // Palette -> Roket + Siber Neon -> ready immediately with default 8 (%94), without touching guidance
+    await sp.locator('[data-diff=palette] button',{hasText:'Siber Neon'}).click();
+    assert.equal(await slider(sp).inputValue(),'8');
+    assert.equal(await sp.locator('[data-cfg="8"]').getAttribute('aria-pressed'),'true');
+    assert.ok(await gen.isEnabled());
+    assert.equal(await xp.innerText(),'0 XP');
+    assert.match(await sp.locator('.diffLab aside').innerText(),/%94/);
+    assert.match(await visibleStep(sp),/Bağlılık 8\. İstersen değiştir veya Görselimi üret’e bas\./);
+    // CFG term preserved inside details
+    await sp.locator('.diffLab details.diffOptions summary').click();
+    assert.match(await sp.locator('.diffLab details.diffOptions').innerText(),/CFG 8/);
+    await sp.locator('.diffLab details.diffOptions summary').click();
+    // Show me focuses generate button directly
+    await sp.locator('.k9coach button',{hasText:'Yerini göster'}).first().click();
+    await sp.waitForFunction(()=>document.activeElement?.getAttribute('data-diff')==='generate');
+    // In animated mode, restarting mid-generation resets cleanly without awarding XP
+    if(!reduced){
+      await gen.click();
+      assert.ok(await gen.isDisabled());
+      const controls=sp.locator('.k6ctrl summary');
+      await controls.click();
+      await sp.getByRole('button',{name:'Animasyonu başa al',exact:true}).click();
+      await controls.click();
+      assert.ok(await gen.isEnabled());
+      assert.equal(await xp.innerText(),'0 XP');
+      assert.equal(await sp.locator('[data-diff=output]').count(),0);
+    }
+    // Generate directly with default 8 (never touched guidance controls)
+    await gen.dblclick();
+    await success(sp);
+    assert.equal(await xp.innerText(),'25 XP');
+    const outCap=await sp.locator('[data-diff=output] figcaption').innerText();
+    assert.ok(outCap.includes('Roket')&&outCap.includes('Siber Neon')&&outCap.includes('Bağlılık 8')&&outCap.includes('%94'),outCap);
+    const debriefTxt=await sp.locator('.k9debrief').innerText();
+    assert.ok(debriefTxt.includes('bağlılık 8')&&debriefTxt.includes('%94'),debriefTxt);
+    // Try 3, 16, and intermediate slider value via keyboard (e.g. 5 & 7) -> stale output cleared, never auto-resets to 8, XP stays 25
+    await sp.click('[data-cfg="3"]');
+    assert.equal(await sp.locator('[data-diff=output]').count(),0);
+    assert.equal(await slider(sp).inputValue(),'3');
+    assert.ok(await gen.isEnabled());
+    await slider(sp).focus();
+    await sp.keyboard.press('ArrowRight');
+    await sp.keyboard.press('ArrowRight');
+    assert.equal(await slider(sp).inputValue(),'5');
+    await gen.click();
+    await sp.locator('[data-diff=output]').waitFor();
+    assert.match(await sp.locator('.diffLab aside').innerText(),/6–10/);
+    assert.equal(await xp.innerText(),'25 XP');
+    // Move to balanced intermediate value 7 and re-generate -> XP stays 25
+    await slider(sp).focus();
+    await sp.keyboard.press('ArrowRight');
+    await sp.keyboard.press('ArrowRight');
+    assert.equal(await slider(sp).inputValue(),'7');
+    assert.equal(await sp.locator('[data-diff=output]').count(),0);
+    await gen.click();
+    await sp.locator('[data-diff=output]').waitFor();
+    assert.equal(await xp.innerText(),'25 XP');
+    // Return from neighbor tab & reload -> XP remains 25 XP, saved debrief persists
+    await sp.goto(url+'duel');
+    await sp.waitForSelector('[data-diff=duel]');
+    await sp.goto(url+'studio');
+    await sp.waitForSelector('[data-diff=shape]');
+    assert.equal(await xp.innerText(),'25 XP');
+    await sp.reload();
+    await sp.waitForSelector('[data-diff=shape]');
+    assert.equal(await xp.innerText(),'25 XP');
+    assert.ok((await sp.locator('.k9debrief').innerText()).includes('%94'));
+    await checkWidth(sp);
+    await sp.close();
+    console.log('OK · studio acceptance path, default 8, restart/keyboard/intermediate/reload & single XP · width='+width);
+  }
+
   const en=await open(true,390,'flat',1);
   for(const tab of ['denoise','latent','cfg','seed','studio','duel']){
     await en.goto(url+tab);
@@ -192,6 +292,15 @@ try {
     await checkWidth(en);
     assert.doesNotMatch(await en.locator('.k8work').innerText(),/Gürültüyü|bağlılık|Görselimi|Başlangıç|\|/);
   }
+  // Verify EN student-friendly labels in studio
+  await en.goto(url+'studio');
+  await en.locator('[data-diff=shape] button').first().click();
+  await en.locator('[data-diff=palette] button').first().click();
+  assert.match(await en.locator('[data-cfg="3"]').innerText(),/Low · 3/);
+  assert.match(await en.locator('[data-cfg="8"]').innerText(),/Balanced · 8/);
+  assert.match(await en.locator('[data-cfg="16"]').innerText(),/High · 16/);
+  assert.doesNotMatch(await en.locator('.k8work').innerText(),/Gürültüyü|bağlılık|Bağlılık|Görselimi|Başlangıç|Düşük|Dengeli|Yüksek|\|/);
+  await checkWidth(en);
   await en.close();
   assert.deepEqual(errors,[]);
 } finally {await browser.close()}

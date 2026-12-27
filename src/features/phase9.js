@@ -704,11 +704,22 @@ function k9ResolveGuide(slug,n,s,done,live){
       progress=Math.min(3,count)+'/3 '+G('numara|numbers');
     }else if(n===4){
       const anim=!!L?.animating;
+      const hasShape=!!L?.shape, hasPalette=!!L?.palette;
+      const cfgVal=L?.cfg??8;
+      const score=L?.score??(typeof window!=='undefined'&&window.__KODERA_DIFF__?.evaluateCfgQuality?window.__KODERA_DIFF__.evaluateCfgQuality(cfgVal).score:94);
+      const solvedCfg=L?.cfgSolved!=null?!!L.cfgSolved:(L?.solved!=null&&hasShape&&hasPalette?!!L.solved:score>=90);
+      const lowTried=L?.lastScore!=null&&L.lastScore<90;
+      const readyStep=anim
+        ?mk('gen','Görselin oluşuyor. Noktaları izle.|Your image is forming. Watch the dots.',false,'',{running:true})
+        :lowTried
+          ?mk('cfg-fix','Denge puanı %'+L.lastScore+' (%90’ın altında). Bağlılığı 6–10 arasına getir.|Balance score is '+L.lastScore+'% (below 90%). Move guidance into 6–10.',false,'@input[type=range]',{hint1:'Bu simülasyonda en az %90 için 6–10 aralığını (ör. Dengeli · 8) dene.|Try 6–10 (e.g. Balanced · 8) for at least 90% in this simulation.'})
+          :!solvedCfg
+            ?mk('cfg-low','Bağlılık '+cfgVal+' (Denge puanı %'+score+'). Sonucu görmek için üretebilir ya da en az %90 için 6–10 arasına getirebilirsin.|Guidance is '+cfgVal+' (Balance score '+score+'%). Generate to see the result, or move it into 6–10 for at least 90%.',false,'@input[type=range]',{hint1:'Bu ayarla sonucu deneyebilirsin; görev hedefi (%90+) için bağlılığı 6–10 arasına getir.|You can generate to test this setting; move guidance into 6–10 for the 90%+ goal.'})
+            :mk('gen','Bağlılık '+cfgVal+'. İstersen değiştir veya Görselimi üret’e bas.|Guidance is '+cfgVal+'. Change it if you like, or press Generate my image.',done,'@[data-diff="generate"]',{hint1:'Şekil ve palet hazır (Denge puanı %'+score+'). İstersen bağlılığı değiştir veya “Görselimi üret”e bas.|Shape and palette are ready (Balance score '+score+'%). Adjust guidance if you like, or press “Generate my image”.'});
       steps=[
-        mk('shape','Önce bir şekil seç.|First pick a shape.',L?.shape,'@[data-diff="shape"]'),
-        mk('palette','Şimdi renk paletini seç.|Choose a color palette.',L?.palette,'@[data-diff="palette"]'),
-        mk('cfg',L?.cfg!=null&&!L.solved?'Bağlılık ayarını 6–10 arasına getir.|Set guidance between 6 and 10.':'Tarife bağlılığı seç. 8’i deneyebilirsin.|Choose prompt guidance. Try 8.',L?.cfg!=null&&L.solved,'@[data-cfg="8"]'),
-        mk('gen',anim?'Görselin oluşuyor. Noktaları izle.|Your image is forming. Watch the dots.':'“Görselimi üret” düğmesine bas.|Press “Generate my image”.',done,anim?'':'@[data-diff="generate"]',{running:anim})
+        mk('shape','Önce bir şekil seç.|First pick a shape.',hasShape,'@[data-diff="shape"]'),
+        mk('palette','Şimdi renk paletini seç.|Choose a color palette.',hasShape&&hasPalette,'@[data-diff="palette"]',{hint1:'Üretimi açmak için önce bir renk paleti seç.|Choose a color palette first to enable generation.'}),
+        readyStep
       ];
     }else if(n===5){
       steps=[
@@ -1270,7 +1281,10 @@ function k9ExtractSnapshot(slug,n,s,L,patch){
     if(n===1)return {zones:3};
     if(n===2&&L&&k9Num(L.cfg)!=null&&k9Num(L.score)!=null)return {cfg:L.cfg,score:L.score};
     if(n===3)return {triedCount:k9Num(L?.triedCount)||3,firstId:L?.firstId||null};
-    if(n===4&&L&&(k9Num(L.lastScore)??k9Num(L.score))!=null)return {score:k9Num(L.lastScore)??L.score};
+    if(n===4&&L&&(k9Num(L.lastScore)??k9Num(L.score))!=null){
+      const cfgSaved=k9Num(L.lastCfg)??k9Num(L.cfg);
+      return {score:k9Num(L.lastScore)??L.score,...(cfgSaved!=null?{cfg:cfgSaved}:{})};
+    }
     if(n===5)return {duel:true};
     return null;
   }
@@ -1389,7 +1403,7 @@ function k9DescribeNewTrial(slug,n,L){
     if(n===1&&L.tested&&L.correct!=null)return G(L.correct+'/'+L.total+' (%'+L.testAcc+')|'+L.correct+'/'+L.total+' ('+L.testAcc+'%)');
     if(n===3&&L.composed)return G(L.noteCount+' notayla yeni melodi üretildi|New melody composed from '+L.noteCount+' notes');
   }else if(slug==='diff'){
-    if(n===4&&L.lastScore!=null)return G('Kalite %'+L.lastScore+'|Quality '+L.lastScore+'%');
+    if(n===4&&L.lastScore!=null)return G((L.lastCfg!=null?'Bağlılık '+L.lastCfg+' · ':'')+'Denge puanı %'+L.lastScore+'|'+(L.lastCfg!=null?'Guidance '+L.lastCfg+' · ':'')+'Balance score '+L.lastScore+'%');
   }else if(slug==='swarm'){
     if(n===2&&L.ran)return G(L.rescuedCount+'/4 hedef · '+L.collisions+' çarpışma|'+L.rescuedCount+'/4 targets · '+L.collisions+' hits');
     if(n===4&&L.t2!=null&&L.t8!=null&&L.t14!=null)return G(L.t2+' sn → '+L.t8+' sn → '+L.t14+' sn|'+L.t2+' s → '+L.t8+' s → '+L.t14+' s');
@@ -1684,7 +1698,9 @@ function k9RenderSummary(slug,n,snap,card){
       changed=G('Bu simülasyonda aynı numara ve aynı ayarlar aynı görüntüyü verir.|In this simulation the same number and settings reproduce the same view.');
       why=G('Başlangıç numarası noktaların ilk dağılımını belirler.|The starting number sets the initial arrangement of the dots.');
     }else if(n===4&&snap.score!=null){
-      did=G('Kendi şeklini, renk paletini ve dengeli ayarını seçip üretim yaptın.|You picked your own shape, palette, and balanced setting to generate artwork.');
+      did=snap.cfg!=null
+        ?G('Kendi şeklini, renk paletini ve bağlılık '+snap.cfg+' ayarını kullanarak üretim yaptın.|You generated an image using your chosen shape, palette, and guidance '+snap.cfg+'.')
+        :G('Kendi şeklini, renk paletini ve dengeli ayarını seçip üretim yaptın.|You picked your own shape, palette, and balanced setting to generate artwork.');
       changed=G('Bu simülasyondaki denge puanın %'+snap.score+' oldu.|Your balance score in this simulation was '+snap.score+'%.');
       why=G('Şekil, renk stili ve uyum dengesi birlikte net ve tutarlı bir sonuç oluşturdu.|Combining shape, palette, and balanced guidance produced a crisp result.');
     }else if(n===5){

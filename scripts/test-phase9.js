@@ -595,7 +595,7 @@
       'diff:1':[{hasLeft:true,hasMid:true,hasRight:false}],
       'diff:2':[{testedBad:true,solved:false,score:72}],
       'diff:3':[{triedCount:2,reverified:false,nextLabel:'Tohum #303|Seed #303',revisitLabel:'Tohum #101|Seed #101'},{triedCount:3,reverified:false,nextLabel:'',revisitLabel:'Tohum #101|Seed #101'}],
-      'diff:4':[{animating:false,score:65,solved:false},{animating:false,score:96,solved:true}],
+      'diff:4':[{animating:false,score:65,solved:false},{animating:false,score:96,solved:true},{shape:'rocket',palette:null,cfg:8,score:94,cfgSolved:true,solved:false,animating:false},{shape:'rocket',palette:'neon',cfg:8,score:94,cfgSolved:true,solved:true,animating:false},{shape:'rocket',palette:'neon',cfg:3,score:75,cfgSolved:false,solved:false,animating:false},{shape:'rocket',palette:'neon',cfg:16,score:55,cfgSolved:false,solved:false,animating:false,lastScore:55,lastCfg:16}],
       'diff:5':[{ran:true}],
       'detective:0':[{scan:true,curOk:false,okCount:0,nextLabel:'Vaka A|Case A'},{scan:true,curOk:true,okCount:1,nextLabel:'Vaka B|Case B'}],
       'detective:1':[{scan:true,curOk:false,okCount:0,nextLabel:'Vaka A|Case A'},{scan:true,curOk:true,okCount:1,nextLabel:'Vaka B|Case B'}],
@@ -917,6 +917,58 @@
     }
     // Completed mission has no active step
     assert.equal(check(7,11,true).r.current,null);
+  }
+
+  // 7g. Diff M4 (Kendi görselimi oluşturuyorum): real default cfg=8, shape/palette gate, low-score guidance & summary parity
+  {
+    const DF=window.__KODERA_DIFF__;
+    const ds=vu('7A').labs[8];
+    const ev8=DF.evaluateCfgQuality(8), ev3=DF.evaluateCfgQuality(3), ev7=DF.evaluateCfgQuality(7), ev16=DF.evaluateCfgQuality(16);
+    assert.equal(ev8.score,94);
+    // 1) Initial (no shape) -> pick shape, upcoming gen step reflects cfg=8
+    let r=k9ResolveGuide('diff',4,ds,false,{shape:null,palette:null,cfg:8,animating:false,score:ev8.score,cfgSolved:ev8.solved,solved:false,lastScore:null});
+    assert.equal(r.current.id,'shape');
+    assert.equal(r.current.query,'@[data-diff="shape"]');
+    assert.equal(G(r.steps[2].text,0),'Bağlılık 8. İstersen değiştir veya Görselimi üret’e bas.');
+    // 2) Only shape chosen -> palette missing
+    r=k9ResolveGuide('diff',4,ds,false,{shape:'rocket',palette:null,cfg:8,animating:false,score:ev8.score,cfgSolved:ev8.solved,solved:false,lastScore:null});
+    assert.equal(r.steps[0].done,true);
+    assert.equal(r.current.id,'palette');
+    assert.equal(r.current.query,'@[data-diff="palette"]');
+    // 3) Shape + palette ready with default cfg=8 -> exact copy & Show me targets generate button
+    r=k9ResolveGuide('diff',4,ds,false,{shape:'rocket',palette:'neon',cfg:8,animating:false,score:ev8.score,cfgSolved:ev8.solved,solved:true,lastScore:null});
+    assert.equal(r.steps[0].done,true);
+    assert.equal(r.steps[1].done,true);
+    assert.equal(r.current.id,'gen');
+    assert.equal(r.current.query,'@[data-diff="generate"]');
+    assert.equal(G(r.current.text,0),'Bağlılık 8. İstersen değiştir veya Görselimi üret’e bas.');
+    assert.equal(G(r.current.text,1),'Guidance is 8. Change it if you like, or press Generate my image.');
+    // Preview alone never counts as passing k9LivePasses
+    assert.equal(k9LivePasses('diff',4,{shape:'rocket',palette:'neon',cfg:8,animating:false,score:ev8.score,cfgSolved:true,solved:true,lastScore:null}),false);
+    assert.equal(k9LivePasses('diff',4,{shape:'rocket',palette:'neon',cfg:8,animating:false,score:ev8.score,cfgSolved:true,solved:true,lastScore:ev8.score}),true);
+    // 4) Intermediate balanced value (7) kept without forcing back to 8
+    r=k9ResolveGuide('diff',4,ds,false,{shape:'rocket',palette:'neon',cfg:7,animating:false,score:ev7.score,cfgSolved:ev7.solved,solved:true,lastScore:null});
+    assert.equal(G(r.current.text,0),'Bağlılık 7. İstersen değiştir veya Görselimi üret’e bas.');
+    assert.equal(r.current.query,'@[data-diff="generate"]');
+    // 5) Low-scoring value before generate (3) -> correction guidance pointing to slider
+    r=k9ResolveGuide('diff',4,ds,false,{shape:'rocket',palette:'neon',cfg:3,animating:false,score:ev3.score,cfgSolved:false,solved:false,lastScore:null});
+    assert.equal(r.current.id,'cfg-low');
+    assert.equal(r.current.query,'@input[type=range]');
+    assert.ok(G(r.current.text,0).includes('6–10')&&G(r.current.text,0).includes('%'+ev3.score));
+    // 6) Low-scoring value after generate (16) -> correction prompt targeting slider
+    r=k9ResolveGuide('diff',4,ds,false,{shape:'rocket',palette:'neon',cfg:16,animating:false,score:ev16.score,cfgSolved:false,solved:false,lastScore:ev16.score,lastCfg:16});
+    assert.equal(r.current.id,'cfg-fix');
+    assert.equal(r.current.query,'@input[type=range]');
+    assert.ok(G(r.current.text,0).includes('6–10')&&G(r.current.text,0).includes('%'+ev16.score));
+    // 7) Animating -> running state with empty query
+    r=k9ResolveGuide('diff',4,ds,false,{shape:'rocket',palette:'neon',cfg:8,animating:true,score:ev8.score,cfgSolved:true,solved:true,lastScore:null});
+    assert.equal(r.current.running,true);
+    assert.equal(r.current.query,'');
+    // 8) Snapshot & debrief reflect actual cfg and score (8 / 94%)
+    const snap=k9ExtractSnapshot('diff',4,ds,{lastScore:ev8.score,lastCfg:8,cfg:8,score:ev8.score});
+    assert.deepEqual(snap,{score:94,cfg:8});
+    const sum=k9RenderSummary('diff',4,snap,k9Cards.diff[4]);
+    assert.ok(sum.did.includes('bağlılık 8')&&sum.changed.includes('%94'));
   }
 
   // Explicit missing target returns null instead of falling back to an unrelated control

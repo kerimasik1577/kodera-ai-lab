@@ -333,30 +333,38 @@ function diffSeedTab({ s, u }) {
 function diffStudioTab({ s, u }) {
   const h=x.createElement, DF=window.__KODERA_DIFF__;
   const [shape,setShape]=x.useState(null), [palette,setPalette]=x.useState(null);
-  const [cfg,setCfg]=x.useState(null), [step,setStep]=x.useState(0);
+  const [cfg,setCfg]=x.useState(8), [step,setStep]=x.useState(0);
   const [result,setResult]=x.useState(null), [expanded,setExpanded]=x.useState(false);
   const [busy,start]=useDiffRun(()=>{setStep(0);setResult(null)});
-  const ev=DF.evaluateCfgQuality(cfg??8);
-  const orbs=diffCloud(shape||"heart",step,cfg??8,707,palette||"original");
-  const ready=!!shape && !!palette && cfg!==null;
+  const ev=DF.evaluateCfgQuality(cfg);
+  const orbs=diffCloud(shape||"heart",step,cfg,707,palette||"original");
+  const ready=!!shape && !!palette;
   const title=G(DF.SHAPES[shape||"heart"].name)+" · "+G(DF.PALETTES[palette||"original"].name);
-  k9UseLive("diff",4,{shape,palette,cfg,animating:busy,score:ev.score,solved:ready&&ev.solved,lastScore:result?.score??null});
+  const presets=[[3,"Düşük · 3|Low · 3"],[8,"Dengeli · 8|Balanced · 8"],[16,"Yüksek · 16|High · 16"]];
+  k9UseLive("diff",4,{shape,palette,cfg,animating:busy,score:ev.score,cfgSolved:ev.solved,solved:ready&&ev.solved,
+    lastScore:result?.score??null,lastCfg:result?.cfg??null});
   function generate(event) {
     if(!ready||busy||event?.detail>1||result)return;
+    const snap={...ev,shape,palette,cfg};
     function finish(){
-      setResult(ev);
-      k9Check(s,4,ev.solved,ev.solved?"":"Bu simülasyonda en az %90 için 6–10 aralığını dene.|Try 6–10 for at least 90% in this simulation.","@input[type=range]");
-      u({artCreated:ev.solved||!!s.artCreated},"diffArt",ev.solved&&!gf(s,4)?4:null,shape+"-"+palette+"-CFG"+cfg);
+      setResult(snap);
+      k9Check(s,4,snap.solved,snap.solved?"":"Bu simülasyonda en az %90 için 6–10 aralığını dene.|Try 6–10 for at least 90% in this simulation.","@input[type=range]");
+      u({artCreated:snap.solved||!!s.artCreated},"diffArt",snap.solved&&!gf(s,4)?4:null,snap.shape+"-"+snap.palette+"-CFG"+snap.cfg);
     }
     if(k9Reduced()) finish();
     else start(20,setStep,finish);
   }
   function choices(list,selected,choose,group) {
     return h("div",{className:"galChipList","data-diff":group},...Object.keys(list).map(k=>
-      diffButton(G(list[k].name),()=>{if(selected!==k){choose(k);setResult(null)}},
+      diffButton(G(list[k].name),()=>{if(!busy&&selected!==k){choose(k);setStep(0);setResult(null)}},
         {disabled:busy,"aria-pressed":k===selected,className:k===selected?"activeTab":""})));
   }
-  function tune(v){setCfg(v);setResult(null)}
+  function tune(v){
+    if(busy||v===cfg)return;
+    setCfg(v);
+    setStep(0);
+    setResult(null);
+  }
   const story=busy?(k6Time.paused?"Duraklatıldı. Devam veya Tek adım ile ilerle.|Paused. Choose Resume or Single step.":"Görselin oluşuyor…|Creating your image…"):
     result?"Görselin hazır. Bir ayarı değiştirip yeniden üretebilirsin.|Your image is ready. Change a setting to try again.":
     "Bu bir önizleme. Şekil konuyu, palet renkleri, bağlılık ise tarife uyumu değiştirir.|Preview. Shape sets the subject, palette sets the colors and guidance affects prompt fit.";
@@ -365,26 +373,32 @@ function diffStudioTab({ s, u }) {
     children: [
       h("section",{className:"panel socFlow"},
         result && h("figure",{className:"diffOutput","data-diff":"output"},
-          h("figcaption",null,G("Görselim|My image")+" · "+title+" · CFG "+cfg),
+          h("figcaption",null,G("Görselim|My image")+" · "+title+" · "+G("Bağlılık |Guidance ")+result.cfg+" · %"+result.score),
           h(diffProjection,{orbs,label:title,wide:true,scale:21})),
-        !(result && k6Flat()) && h(diff3DStage,{orbs,noiseStep:step,conceptLabel:title,cfgVal:cfg??8,expanded,onToggleExpand:()=>setExpanded(v=>!v),
+        !(result && k6Flat()) && h(diff3DStage,{orbs,noiseStep:step,conceptLabel:title,cfgVal:cfg,expanded,onToggleExpand:()=>setExpanded(v=>!v),
           badgeText:busy?G("Adım |Step ")+step:G("Önizleme|Preview"),storyText:story})),
       h("aside",{className:"panel socFlow"},
         h("h3",null,G("1. Şekil seç|1. Choose a shape")),
         choices(DF.SHAPES,shape,setShape,"shape"),
         shape && h("h3",null,G("2. Palet seç|2. Choose a palette")),
         shape && choices(DF.PALETTES,palette,setPalette,"palette"),
-        palette && h("div",{className:"socFlow"},
+        shape && !palette && h("small",null,G("Görsel üretmek için önce bir renk paleti seç.|Choose a color palette first to enable generation.")),
+        ready && h("div",{className:"socFlow"},
           h("h3",null,G("3. Tarife bağlılık|3. Prompt guidance")),
-          h("div",{className:"diffChoices"},...[3,8,16].map(v=>diffButton("CFG "+v,()=>tune(v),
+          h("div",{className:"diffChoices"},...presets.map(([v,lbl])=>diffButton(G(lbl),()=>tune(v),
             {disabled:busy,"data-cfg":v,"aria-pressed":cfg===v,className:cfg===v?"activeTab":""}))),
-          h(bd,{label:"Tarife bağlılık|Prompt guidance",value:cfg??8,min:3,max:16,set:tune,disabled:busy}),
-          h("small",null,G("Bu simülasyonda hedef en az %90. Düğmeyle veya kaydırıcıyla bir değer seç.|Aim for at least 90% in this simulation. Choose a preset or move the slider.")),
-          ready && h("b",null,G("Denge puanı|Balance score")+" %"+ev.score),
+          h(bd,{label:"Tarife bağlılık|Prompt guidance",value:cfg,min:3,max:16,set:tune,disabled:busy}),
+          h("small",null,ev.solved
+            ?G("Bağlılık "+cfg+". İstersen değiştir veya Görselimi üret’e bas.|Guidance is "+cfg+". Change it if you like, or press Generate my image.")
+            :G("Bağlılık "+cfg+" (%"+ev.score+"). Bu ayarla sonucu görebilir ya da en az %90 için 6–10 arasını seçebilirsin.|Guidance is "+cfg+" ("+ev.score+"%). You can generate to preview it, or pick 6–10 for at least 90%.")),
+          h("b",null,G("Denge puanı|Balance score")+" %"+ev.score),
           diffButton(G(busy?"Görselin oluşuyor…|Creating your image…":"Görselimi üret|Generate my image"),generate,
             {className:"accent wide",disabled:!ready||busy||!!result,"data-diff":"generate"}),
           result && h(q,{type:result.solved?"good":"warn"},G(result.solved?"Görselin hazır. Şekli koruyup başka bir palet deneyebilirsin.|Your image is ready. Keep the shape and try another palette.":
-            "Denge puanın %90’ın altında. Bağlılığı 6–10 arasına getirip tekrar üret.|Your balance score is below 90%. Set guidance to 6–10 and try again."))))
+            "Denge puanın %"+result.score+" (%90’ın altında). Bağlılığı 6–10 arasına getirip tekrar üret.|Your balance score is "+result.score+"% (below 90%). Set guidance to 6–10 and try again.")),
+          h("details",{className:"diffOptions"},
+            h("summary",null,G("Ayrıntılar (CFG)|Details (CFG)")),
+            h("small",null,G("Tarife bağlılık ayarı yapay zekâda CFG (Classifier-Free Guidance) olarak adlandırılır. Şu anki değer: CFG "+cfg+" · Uyum %"+ev.adherence+" · Doğallık %"+ev.naturalness+".|Prompt guidance is called CFG (Classifier-Free Guidance) in AI tools. Current value: CFG "+cfg+" · Fit "+ev.adherence+"% · Naturalness "+ev.naturalness+"%.")))))
     ]
   });
 }
