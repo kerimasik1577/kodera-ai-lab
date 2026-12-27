@@ -7271,6 +7271,51 @@ dialog.pop.k13slide{width:min(1000px,94vw)}
     return { sigPct: sigPct, cleanPct: cleanPct, clarity: clarity, solved: clarity >= 90 };
   }
 
+  function formatBandRanges(bands, lang) {
+    if (!bands || !bands.length) return "";
+    var runs = [];
+    var start = bands[0];
+    var prev = bands[0];
+    for (var i = 1; i < bands.length; i++) {
+      if (bands[i] === prev + 1) {
+        prev = bands[i];
+      } else {
+        runs.push(start === prev ? String(start) : start + "–" + prev);
+        start = bands[i];
+        prev = bands[i];
+      }
+    }
+    runs.push(start === prev ? String(start) : start + "–" + prev);
+    var joined = runs.join(lang ? " and " : " ve ");
+    if (lang) return (bands.length === 1 ? "band " : "bands ") + joined;
+    return joined + (bands.length === 1 ? ". bant" : ". bantlar");
+  }
+
+  function getDenoiseStatus(lowCut, highCut) {
+    var lo = Math.max(0, Math.min(11, lowCut !== undefined ? lowCut : 0));
+    var hi = Math.max(lo, Math.min(11, highCut !== undefined ? highCut : 11));
+    var ev = evaluateDenoise(lo, hi);
+    var lostMelodyBands = [];
+    for (var b = 3; b <= 8; b++) {
+      if (b < lo || b > hi) lostMelodyBands.push(b + 1);
+    }
+    return {
+      lowCut: lo,
+      highCut: hi,
+      sigPct: ev.sigPct,
+      cleanPct: ev.cleanPct,
+      clarity: ev.clarity,
+      solved: ev.solved,
+      cutLow: lo > 3,
+      cutHigh: hi < 8,
+      hasRumble: lo < 3,
+      hasHiss: hi > 8,
+      lostMelodyBands: lostMelodyBands,
+      lostBandsTr: formatBandRanges(lostMelodyBands, 0),
+      lostBandsEn: formatBandRanges(lostMelodyBands, 1)
+    };
+  }
+
   // 6 distinct unseen test utterances (2 acoustic variations per command — NEVER identical to training prototypes!)
   var TEST_UTTERANCES = [
     { id: "t_basla_1", expected: "basla", label: "Test 1 · Başla (Hızlı ton)|Test 1 · Start (Fast pitch)", freq: 228, pattern: [0.76, 0.96, 0.74, 0.38, 0.22, 0.16, 0.14, 0.11, 0.09, 0.07, 0.06, 0.05] },
@@ -7570,6 +7615,7 @@ dialog.pop.k13slide{width:min(1000px,94vw)}
     makeBandSpectrum: makeBandSpectrum,
     applyAcousticNoise: applyAcousticNoise,
     evaluateDenoise: evaluateDenoise,
+    getDenoiseStatus: getDenoiseStatus,
     classifyCommand: classifyCommand,
     evaluateCommandBatch: evaluateCommandBatch,
     trainMarkov: trainMarkov,
@@ -26563,14 +26609,16 @@ function sndDenoiseTab({ s, u, go }) {
   let [pulse, setPulse] = x.useState(1);
   let [expanded, setExpanded] = x.useState(!1);
 
-  let evalD = SND.evaluateDenoise(lowCut, highCut);
+  let evalD = SND.getDenoiseStatus(lowCut, highCut);
   let rawSpec = SND.makeBandSpectrum(5.5, 0.45, 0.85, 0, 11, 1);
   let filteredSpec = SND.makeBandSpectrum(5.5, 0.45, 0.85, lowCut, highCut, 1);
   let showingRaw = compareMode === "raw";
   let spec = showingRaw ? rawSpec : filteredSpec;
   typeof k9UseLive === "function" && k9UseLive("sound", 2, {
-    lowCut: lowCut,
-    highCut: highCut,
+    lowCut: evalD.lowCut,
+    highCut: evalD.highCut,
+    sigPct: evalD.sigPct,
+    cleanPct: evalD.cleanPct,
     clarity: evalD.clarity,
     solved: evalD.solved
   });
@@ -26595,6 +26643,8 @@ function sndDenoiseTab({ s, u, go }) {
     SND.playFilterSample(lowCut, highCut, raw);
   }
 
+  let hasLostMelody = evalD.lostMelodyBands.length > 0;
+
   return W.jsxs(K8Split, {
     className: "nnMainGrid" + (expanded ? " expanded" : ""),
     children: [
@@ -26618,8 +26668,12 @@ function sndDenoiseTab({ s, u, go }) {
             storyText: showingRaw
               ? "Önce (Ham): 1–3. bantlarda uğultu ve 10–12. bantlarda cızırtı açık. 'Sonra (Filtreli)' ile aynı örneği karşılaştır!|Before (Raw): rumble on bands 1–3 and hiss on bands 10–12 are still present. Compare with 'After (Filtered)'!"
               : evalD.solved
-              ? "Tertemiz! Bant " + (lowCut + 1) + "–" + (highCut + 1) + " geçerken uğultu ve cızırtı azaldı, orta melodi korundu!|Crystal clear! Passing bands " + (lowCut + 1) + "–" + (highCut + 1) + " reduced rumble and hiss while keeping the melody!"
-              : "1–3. bantlar uğultu, 10–12. bantlar cızırtı, 4–9. bantlar melodi! İki kaydırıcıyı ayarlayıp aynı örneği önce/sonra karşılaştır.|Bands 1–3 are rumble, 10–12 are hiss, and 4–9 are melody! Adjust both sliders and compare the same clip before/after."
+              ? hasLostMelody
+                ? "Hedefe ulaşıldı! Bant " + (lowCut + 1) + "–" + (highCut + 1) + " geçerken netlik %" + evalD.clarity + ", korunan melodi %" + evalD.sigPct + " (kaybolan: " + evalD.lostBandsTr + ").|Goal reached! Passing bands " + (lowCut + 1) + "–" + (highCut + 1) + " reached " + evalD.clarity + "% clarity and " + evalD.sigPct + "% melody kept (lost: " + evalD.lostBandsEn + ")."
+                : "Tertemiz! Bant " + (lowCut + 1) + "–" + (highCut + 1) + " geçerken uğultu ve cızırtı azaldı, orta melodi korundu (Korunan melodi %" + evalD.sigPct + ", Netlik %" + evalD.clarity + ").|Crystal clear! Passing bands " + (lowCut + 1) + "–" + (highCut + 1) + " reduced rumble and hiss while keeping the melody (Melody kept " + evalD.sigPct + "%, Clarity " + evalD.clarity + "%)."
+              : hasLostMelody
+              ? "Bant " + (lowCut + 1) + "–" + (highCut + 1) + " geçiyor · Kaybolan melodi: " + evalD.lostBandsTr + " (Korunan melodi %" + evalD.sigPct + ", Netlik %" + evalD.clarity + ").|Passing bands " + (lowCut + 1) + "–" + (highCut + 1) + " · Lost melody: " + evalD.lostBandsEn + " (Melody kept " + evalD.sigPct + "%, Clarity " + evalD.clarity + "%)."
+              : "1–3. bantlar uğultu, 10–12. bantlar cızırtı, 4–9. bantlar melodi! Korunan melodi %" + evalD.sigPct + ", Netlik %" + evalD.clarity + ".|Bands 1–3 are rumble, 10–12 are hiss, and 4–9 are melody! Melody kept " + evalD.sigPct + "%, Clarity " + evalD.clarity + "%."
           }),
           W.jsxs("div", {
             className: "sndBandStrip",
@@ -26693,7 +26747,11 @@ function sndDenoiseTab({ s, u, go }) {
                   W.jsx("small", { children: k7LabText("Korunan melodi|Melody kept") }),
                   W.jsx("strong", { children: "%" + evalD.sigPct }),
                   W.jsx("div", { className: "sndMeter", children: W.jsx("i", { style: { width: evalD.sigPct + "%" } }) }),
-                  W.jsx("span", { children: k7LabText("Orta bantlar 4–9|Mid bands 4–9") })
+                  W.jsx("span", {
+                    children: hasLostMelody
+                      ? k7LabText("Kaybolan: " + evalD.lostBandsTr + "|Lost: " + evalD.lostBandsEn)
+                      : k7LabText("Orta bantlar 4–9 tam|Mid bands 4–9 intact")
+                  })
                 ]
               }),
               W.jsxs("div", {
@@ -26707,17 +26765,57 @@ function sndDenoiseTab({ s, u, go }) {
               })
             ]
           }),
-          evalD.sigPct < 100 &&
+          !evalD.solved &&
+            hasLostMelody &&
             W.jsx(q, {
               type: "warn",
               children: k7LabText(
-                "Filtre orta melodi bantlarından (4–9) bir kısmını kesti; korunan melodi %" + evalD.sigPct + "'e düştü.|The filter cut into the middle melody bands (4–9); melody kept dropped to " + evalD.sigPct + "%."
+                (evalD.lostMelodyBands.length === 1 ? "Kaybolan melodi bandı: " : "Kaybolan melodi bantları: ") +
+                  evalD.lostBandsTr +
+                  " · Korunan melodi %" +
+                  evalD.sigPct +
+                  ", Netlik %" +
+                  evalD.clarity +
+                  ".|" +
+                  (evalD.lostMelodyBands.length === 1 ? "Lost melody band: " : "Lost melody bands: ") +
+                  evalD.lostBandsEn +
+                  " · Melody kept " +
+                  evalD.sigPct +
+                  "%, Clarity " +
+                  evalD.clarity +
+                  "%."
               )
             }),
           evalD.solved &&
             W.jsx(q, {
               type: "good",
-              children: k7LabText("Harika! Melodiyi koruyup uğultu ve cızırtıyı temizledin. Aynı örneği Önce/Sonra düğmeleriyle karşılaştır!|Awesome! You kept the melody while trimming rumble and hiss. Compare Before/After on the same sample!")
+              children: hasLostMelody
+                ? k7LabText(
+                    "Hedefe ulaşıldı! Korunan melodi %" +
+                      evalD.sigPct +
+                      ", Netlik %" +
+                      evalD.clarity +
+                      " (kaybolan: " +
+                      evalD.lostBandsTr +
+                      "). İstersen Önce/Sonra düğmeleriyle karşılaştırabilirsin.|Goal reached! Melody kept " +
+                      evalD.sigPct +
+                      "%, Clarity " +
+                      evalD.clarity +
+                      "% (lost: " +
+                      evalD.lostBandsEn +
+                      "). You can compare Before/After if you like."
+                  )
+                : k7LabText(
+                    "Harika! Orta melodi bantları (4–9) korundu (Korunan melodi %" +
+                      evalD.sigPct +
+                      ", Netlik %" +
+                      evalD.clarity +
+                      "). İstersen Önce/Sonra düğmeleriyle karşılaştırabilirsin.|Awesome! Middle melody bands (4–9) stayed intact (Melody kept " +
+                      evalD.sigPct +
+                      "%, Clarity " +
+                      evalD.clarity +
+                      "%). You can compare Before/After if you like."
+                  )
             }),
           gf(s, 2) &&
             W.jsxs("button", {
@@ -35276,7 +35374,7 @@ function k7MapStory(p){
     if(p.onTerrainClick)return G('Renk seç. X ve Y değerlerini değiştirip “Nokta ekle”ye bas.|Choose a color, set X and Y and press “Add point”.');
     if(/tepe|vadi|[3]B|[3]D|dağ/.test(value))return G('Sarı halkalar yanlış tahminleri gösterir. Eğitimden sonra doğruluk oranını ve halkaların sayısını karşılaştır.|Yellow rings mark mistakes. Compare accuracy and ring counts after training.');
   }
-  if(p.kind==='snd'&&p.showFilter)return G('Gri bantlar filtrelendi. “Uğultuyu azalt” ve “Cızırtıyı azalt” kaydırıcılarını ayarlayıp korunan melodi ile netliğe bak.|Gray bars are filtered out. Adjust “Reduce rumble” and “Reduce hiss” and compare melody kept vs clarity.');
+  if(p.kind==='snd'&&p.showFilter&&!value)return G('Gri bantlar filtrelendi. “Uğultuyu azalt” ve “Cızırtıyı azalt” kaydırıcılarını ayarlayıp korunan melodi ile netliğe bak.|Gray bars are filtered out. Adjust “Reduce rumble” and “Reduce hiss” and compare melody kept vs clarity.');
   if(p.kind==='snd'&&/dağ|mountain/i.test(value))return G('Frekans dağılımında sol kalın, orta merkez, sağ ince bölgedir. En yüksek sütunun hangi bölgede olduğuna bak.|In the frequency distribution, left is low, center is mid, and right is high. Find which region holds the tallest bar.');
   return G(k7FlatCopy(value));
 }
@@ -36012,12 +36110,60 @@ function k9ResolveGuide(slug,n,s,done,live){
       ];
       progress=tr+'/3 '+G('komut|cmds')+(acc!=null?' · %'+acc:'');
     }else if(n===2){
-      const lo=L?L.lowCut:0, hi=L?L.highCut:11, clar=L?L.clarity:0;
-      steps=[
-        mk('low',lo>=3?'“Uğultuyu azalt” ile alt gürültüyü azalttın.|You trimmed low-end rumble with “Reduce rumble”.':'“Uğultuyu azalt”ı kaydırarak soldaki uğultuyu azalt (Netlik %'+clar+').|Move “Reduce rumble” to trim left-side rumble (Clarity '+clar+'%).',lo>=3,'Uğultuyu azalt|Reduce rumble'),
-        mk('high','“Cızırtıyı azalt”ı kaydırarak sağdaki cızırtıyı azalt (Netlik %'+clar+').|Move “Reduce hiss” to trim right-side hiss (Clarity '+clar+'%).',done,'Cızırtıyı azalt|Reduce hiss')
-      ];
-      if(L)progress=G('Netlik|Clarity')+' %'+clar;
+      const lo=L?.lowCut??0, hi=L?.highCut??11;
+      const st=typeof window!=='undefined'&&window.__KODERA_SND__?.getDenoiseStatus?window.__KODERA_SND__.getDenoiseStatus(lo,hi):null;
+      const sig=L?.sigPct??st?.sigPct??100;
+      const clar=L?.clarity??st?.clarity??55;
+      const solved=L?.solved??st?.solved??(clar>=90);
+      const cutLow=lo>3, cutHigh=hi<8, hasRumble=lo<3, hasHiss=hi>8;
+      const lostTr=st?.lostBandsTr||'', lostEn=st?.lostBandsEn||'';
+      const lowCtrl='Uğultuyu azalt|Reduce rumble', highCtrl='Cızırtıyı azalt|Reduce hiss';
+      const cutLowStep=mk(
+        'cut-low',
+        'Melodinin başlangıcı kesildi. Uğultuyu azalt ayarını 4. bant görünene kadar sola çek.|The start of the melody is cut off. Drag Reduce rumble left until band 4 is visible.',
+        false,
+        lowCtrl,
+        {hint1:(lostTr?'Kaybolan: '+lostTr+' · ':'')+'Korunan melodi %'+sig+', Netlik %'+clar+'. “Uğultuyu azalt”ı 4. bant görünene kadar sola çek.|'+(lostEn?'Lost: '+lostEn+' · ':'')+'Melody kept '+sig+'%, Clarity '+clar+'%. Drag “Reduce rumble” left until band 4 is visible.'}
+      );
+      const cutHighStep=mk(
+        'cut-high',
+        'Melodinin sonu kesildi. Cızırtıyı azalt ayarını 9. bant görünene kadar sağa çek.|The end of the melody is cut off. Drag Reduce hiss right until band 9 is visible.',
+        false,
+        highCtrl,
+        {hint1:(lostTr?'Kaybolan: '+lostTr+' · ':'')+'Korunan melodi %'+sig+', Netlik %'+clar+'. “Cızırtıyı azalt”ı 9. bant görünene kadar sağa çek.|'+(lostEn?'Lost: '+lostEn+' · ':'')+'Melody kept '+sig+'%, Clarity '+clar+'%. Drag “Reduce hiss” right until band 9 is visible.'}
+      );
+      const lowTrimStep=mk(
+        'low',
+        '“Uğultuyu azalt” ayarını 4. banda doğru sağa çekerek soldaki uğultuyu azalt (Netlik %'+clar+').|Drag “Reduce rumble” right toward band 4 to trim left-side rumble (Clarity '+clar+'%).',
+        false,
+        lowCtrl,
+        {hint1:'1–3. bantlardaki uğultu hâlâ açık (Korunan melodi %'+sig+', Netlik %'+clar+'). “Uğultuyu azalt”ı 4. banda doğru sağa çek.|Rumble on bands 1–3 is still open (Melody kept '+sig+'%, Clarity '+clar+'%). Drag “Reduce rumble” right toward band 4.'}
+      );
+      const highTrimStep=mk(
+        'high',
+        '“Cızırtıyı azalt” ayarını 9. banda doğru sola çekerek sağdaki cızırtıyı azalt (Netlik %'+clar+').|Drag “Reduce hiss” left toward band 9 to trim right-side hiss (Clarity '+clar+'%).',
+        false,
+        highCtrl,
+        {hint1:'10–12. bantlardaki cızırtı hâlâ açık (Korunan melodi %'+sig+', Netlik %'+clar+'). “Cızırtıyı azalt”ı 9. banda doğru sola çek.|Hiss on bands 10–12 is still open (Melody kept '+sig+'%, Clarity '+clar+'%). Drag “Reduce hiss” left toward band 9.'}
+      );
+      const lowDoneStep=mk('low-done','“Uğultuyu azalt” ile alt gürültüyü azalttın.|You trimmed low-end rumble with “Reduce rumble”.',true,lowCtrl);
+      const highDoneStep=mk('high-done','“Cızırtıyı azalt” ile üst cızırtıyı azalttın.|You trimmed high-end hiss with “Reduce hiss”.',true,highCtrl);
+      if(done||solved){
+        steps=[mk('solved','Hedefe ulaşıldı: Netlik %'+clar+', korunan melodi %'+sig+'.|Goal reached: Clarity '+clar+'%, melody kept '+sig+'%.',true,'')];
+      }else if(cutLow&&cutHigh){
+        steps=[cutLowStep,cutHighStep];
+      }else if(cutLow){
+        steps=hasHiss?[cutLowStep,highTrimStep]:[highDoneStep,cutLowStep];
+      }else if(cutHigh){
+        steps=hasRumble?[cutHighStep,lowTrimStep]:[lowDoneStep,cutHighStep];
+      }else if(hasRumble&&hasHiss){
+        steps=[lowTrimStep,highTrimStep];
+      }else if(hasHiss){
+        steps=[lowDoneStep,highTrimStep];
+      }else{
+        steps=[highDoneStep,lowTrimStep];
+      }
+      progress=G('Melodi %'+sig+' · Netlik %'+clar+'|Melody '+sig+'% · Clarity '+clar+'%');
     }else if(n===3){
       const cnt=L?L.noteCount:4, canC=L?L.canCompose:false, rem=Math.max(1,6-cnt);
       steps=[

@@ -588,12 +588,60 @@ function k9ResolveGuide(slug,n,s,done,live){
       ];
       progress=tr+'/3 '+G('komut|cmds')+(acc!=null?' · %'+acc:'');
     }else if(n===2){
-      const lo=L?L.lowCut:0, hi=L?L.highCut:11, clar=L?L.clarity:0;
-      steps=[
-        mk('low',lo>=3?'“Uğultuyu azalt” ile alt gürültüyü azalttın.|You trimmed low-end rumble with “Reduce rumble”.':'“Uğultuyu azalt”ı kaydırarak soldaki uğultuyu azalt (Netlik %'+clar+').|Move “Reduce rumble” to trim left-side rumble (Clarity '+clar+'%).',lo>=3,'Uğultuyu azalt|Reduce rumble'),
-        mk('high','“Cızırtıyı azalt”ı kaydırarak sağdaki cızırtıyı azalt (Netlik %'+clar+').|Move “Reduce hiss” to trim right-side hiss (Clarity '+clar+'%).',done,'Cızırtıyı azalt|Reduce hiss')
-      ];
-      if(L)progress=G('Netlik|Clarity')+' %'+clar;
+      const lo=L?.lowCut??0, hi=L?.highCut??11;
+      const st=typeof window!=='undefined'&&window.__KODERA_SND__?.getDenoiseStatus?window.__KODERA_SND__.getDenoiseStatus(lo,hi):null;
+      const sig=L?.sigPct??st?.sigPct??100;
+      const clar=L?.clarity??st?.clarity??55;
+      const solved=L?.solved??st?.solved??(clar>=90);
+      const cutLow=lo>3, cutHigh=hi<8, hasRumble=lo<3, hasHiss=hi>8;
+      const lostTr=st?.lostBandsTr||'', lostEn=st?.lostBandsEn||'';
+      const lowCtrl='Uğultuyu azalt|Reduce rumble', highCtrl='Cızırtıyı azalt|Reduce hiss';
+      const cutLowStep=mk(
+        'cut-low',
+        'Melodinin başlangıcı kesildi. Uğultuyu azalt ayarını 4. bant görünene kadar sola çek.|The start of the melody is cut off. Drag Reduce rumble left until band 4 is visible.',
+        false,
+        lowCtrl,
+        {hint1:(lostTr?'Kaybolan: '+lostTr+' · ':'')+'Korunan melodi %'+sig+', Netlik %'+clar+'. “Uğultuyu azalt”ı 4. bant görünene kadar sola çek.|'+(lostEn?'Lost: '+lostEn+' · ':'')+'Melody kept '+sig+'%, Clarity '+clar+'%. Drag “Reduce rumble” left until band 4 is visible.'}
+      );
+      const cutHighStep=mk(
+        'cut-high',
+        'Melodinin sonu kesildi. Cızırtıyı azalt ayarını 9. bant görünene kadar sağa çek.|The end of the melody is cut off. Drag Reduce hiss right until band 9 is visible.',
+        false,
+        highCtrl,
+        {hint1:(lostTr?'Kaybolan: '+lostTr+' · ':'')+'Korunan melodi %'+sig+', Netlik %'+clar+'. “Cızırtıyı azalt”ı 9. bant görünene kadar sağa çek.|'+(lostEn?'Lost: '+lostEn+' · ':'')+'Melody kept '+sig+'%, Clarity '+clar+'%. Drag “Reduce hiss” right until band 9 is visible.'}
+      );
+      const lowTrimStep=mk(
+        'low',
+        '“Uğultuyu azalt” ayarını 4. banda doğru sağa çekerek soldaki uğultuyu azalt (Netlik %'+clar+').|Drag “Reduce rumble” right toward band 4 to trim left-side rumble (Clarity '+clar+'%).',
+        false,
+        lowCtrl,
+        {hint1:'1–3. bantlardaki uğultu hâlâ açık (Korunan melodi %'+sig+', Netlik %'+clar+'). “Uğultuyu azalt”ı 4. banda doğru sağa çek.|Rumble on bands 1–3 is still open (Melody kept '+sig+'%, Clarity '+clar+'%). Drag “Reduce rumble” right toward band 4.'}
+      );
+      const highTrimStep=mk(
+        'high',
+        '“Cızırtıyı azalt” ayarını 9. banda doğru sola çekerek sağdaki cızırtıyı azalt (Netlik %'+clar+').|Drag “Reduce hiss” left toward band 9 to trim right-side hiss (Clarity '+clar+'%).',
+        false,
+        highCtrl,
+        {hint1:'10–12. bantlardaki cızırtı hâlâ açık (Korunan melodi %'+sig+', Netlik %'+clar+'). “Cızırtıyı azalt”ı 9. banda doğru sola çek.|Hiss on bands 10–12 is still open (Melody kept '+sig+'%, Clarity '+clar+'%). Drag “Reduce hiss” left toward band 9.'}
+      );
+      const lowDoneStep=mk('low-done','“Uğultuyu azalt” ile alt gürültüyü azalttın.|You trimmed low-end rumble with “Reduce rumble”.',true,lowCtrl);
+      const highDoneStep=mk('high-done','“Cızırtıyı azalt” ile üst cızırtıyı azalttın.|You trimmed high-end hiss with “Reduce hiss”.',true,highCtrl);
+      if(done||solved){
+        steps=[mk('solved','Hedefe ulaşıldı: Netlik %'+clar+', korunan melodi %'+sig+'.|Goal reached: Clarity '+clar+'%, melody kept '+sig+'%.',true,'')];
+      }else if(cutLow&&cutHigh){
+        steps=[cutLowStep,cutHighStep];
+      }else if(cutLow){
+        steps=hasHiss?[cutLowStep,highTrimStep]:[highDoneStep,cutLowStep];
+      }else if(cutHigh){
+        steps=hasRumble?[cutHighStep,lowTrimStep]:[lowDoneStep,cutHighStep];
+      }else if(hasRumble&&hasHiss){
+        steps=[lowTrimStep,highTrimStep];
+      }else if(hasHiss){
+        steps=[lowDoneStep,highTrimStep];
+      }else{
+        steps=[highDoneStep,lowTrimStep];
+      }
+      progress=G('Melodi %'+sig+' · Netlik %'+clar+'|Melody '+sig+'% · Clarity '+clar+'%');
     }else if(n===3){
       const cnt=L?L.noteCount:4, canC=L?L.canCompose:false, rem=Math.max(1,6-cnt);
       steps=[

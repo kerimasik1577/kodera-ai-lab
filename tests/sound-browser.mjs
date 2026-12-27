@@ -12,6 +12,7 @@ const errors = [];
 async function open(width, lang, graphics = 'flat') {
   const p = await browser.newPage({
     viewport: { width, height: width < 600 ? 844 : 768 },
+    hasTouch: width < 600,
     reducedMotion: width < 600 ? 'reduce' : 'no-preference'
   });
   p.setDefaultTimeout(15000);
@@ -153,7 +154,7 @@ async function exerciseMutedVisual(width, lang) {
   assert.equal(await xp.innerText(), '100 XP');
   await checkLayout(p);
 
-  // Mission 2: Gürültü filtresi (Reduce rumble/hiss, before/after, 1-12 band match, cutoff extremes)
+  // Mission 2: Gürültü filtresi (Reduce rumble/hiss, before/after, 1-12 band match, cutoff extremes, Koda melody-loss priority)
   await p.goto(url + 'denoise');
   await p.waitForSelector('.sndBandStrip');
   const denText = await lab.innerText();
@@ -161,31 +162,106 @@ async function exerciseMutedVisual(width, lang) {
   assert.match(denText, lang ? /Reduce rumble/ : /Uğultuyu azalt/);
   assert.match(denText, lang ? /Reduce hiss/ : /Cızırtıyı azalt/);
   assert.equal(await lab.locator('.sndBandCell').count(), 12);
-  // Verify Koda "Show me" targets the renamed "Reduce rumble" slider
-  await p.locator('.k9coach button').filter({ hasText: lang ? 'Show me' : 'Yerini göster' }).first().click();
+  const coach = p.locator('.k9coach');
+  const coachNow = () => coach.locator('.k9steps .isNow p').innerText();
+  const showMe = () => coach.locator('button').filter({ hasText: lang ? 'Show me' : 'Yerini göster' }).first();
+  const hintBtn = () => coach.locator('button').filter({ hasText: lang ? 'Get a hint' : 'İpucu al' }).first();
+  // Verify initial clarity 55% & Koda "Show me" targets "Reduce rumble"
+  assert.match(await lab.locator('.rlStatsRow').innerText(), /%55/);
+  await showMe().click();
   await p.waitForFunction(
     lbl => document.activeElement?.matches('input[type=range]') && document.activeElement.getAttribute('aria-label') === lbl,
     lang ? 'Reduce rumble' : 'Uğultuyu azalt'
   );
 
-  // Test Before / After visual switch
-  await lab.getByRole('button', { name: lang ? /Before \(Raw\)/ : /Önce \(Ham\)/ }).click();
-  await lab.getByRole('button', { name: lang ? /After \(Filtered\)/ : /Sonra \(Filtreli\)/ }).click();
-
   const [loSlider, hiSlider] = [lab.locator('input[type=range]').nth(0), lab.locator('input[type=range]').nth(1)];
-  // Extreme 1: widest (0..11 -> Band 1..12)
+  // Bug repro: drag Reduce rumble all the way right (lo=7) -> clarity drops to 41%, melody 33%, lost 4–7, Koda keeps focus on Reduce rumble
+  await setSlider(loSlider, 7);
+  assert.equal(await pass.count(), 0);
+  assert.match(await lab.locator('.rlStatsRow').innerText(), /%33/);
+  assert.match(await lab.locator('.rlStatsRow').innerText(), /%41/);
+  assert.match(await lab.innerText(), lang ? /bands 4–7/ : /4–7\. bantlar/);
+  const lowCutMsg = await coachNow();
+  assert.equal(
+    lowCutMsg,
+    lang
+      ? 'The start of the melody is cut off. Drag Reduce rumble left until band 4 is visible.'
+      : 'Melodinin başlangıcı kesildi. Uğultuyu azalt ayarını 4. bant görünene kadar sola çek.'
+  );
+  // Before/After view parity: switching to Before (Raw) must keep the exact same guidance & lost bands
+  await lab.getByRole('button', { name: lang ? /Before \(Raw\)/ : /Önce \(Ham\)/ }).click();
+  assert.equal(await coachNow(), lowCutMsg);
+  assert.match(await lab.innerText(), lang ? /bands 4–7/ : /4–7\. bantlar/);
+  await lab.getByRole('button', { name: lang ? /After \(Filtered\)/ : /Sonra \(Filtreli\)/ }).click();
+  assert.equal(await coachNow(), lowCutMsg);
+  // Hint, Show me, and keyboard focus must all target Reduce rumble (without auto-changing slider)
+  await hintBtn().click();
+  assert.match(await coach.locator('.k9bubble').innerText(), lang ? /Reduce rumble/ : /Uğultuyu azalt/);
+  await showMe().click();
+  await p.waitForFunction(
+    lbl => document.activeElement?.matches('input[type=range]') && document.activeElement.getAttribute('aria-label') === lbl,
+    lang ? 'Reduce rumble' : 'Uğultuyu azalt'
+  );
+  assert.equal(await loSlider.inputValue(), '7', 'Show me must never auto-adjust slider');
+  // Keyboard ArrowLeft restores band 4 (7 -> 6 -> 5 -> 4 -> 3)
+  for (let k = 0; k < 4; k++) await p.keyboard.press('ArrowLeft');
+  assert.equal(await loSlider.inputValue(), '3');
+  assert.match(await coachNow(), lang ? /Reduce hiss/ : /Cızırtıyı azalt/);
+
+  // Over-cut upper bound (hi=4 at lo=3) -> Koda asks to drag Reduce hiss right until band 9 is visible
+  await setSlider(hiSlider, 4);
+  assert.equal(await pass.count(), 0);
+  assert.match(await lab.innerText(), lang ? /bands 6–9/ : /6–9\. bantlar/);
+  assert.equal(
+    await coachNow(),
+    lang
+      ? 'The end of the melody is cut off. Drag Reduce hiss right until band 9 is visible.'
+      : 'Melodinin sonu kesildi. Cızırtıyı azalt ayarını 9. bant görünene kadar sağa çek.'
+  );
+  await showMe().click();
+  await p.waitForFunction(
+    lbl => document.activeElement?.matches('input[type=range]') && document.activeElement.getAttribute('aria-label') === lbl,
+    lang ? 'Reduce hiss' : 'Cızırtıyı azalt'
+  );
+
+  // Two-sided over-cut (hi=6 then lo=5 -> Bant 6–7, lost 4–5 & 8–9) -> fixes low first, then high
+  await setSlider(hiSlider, 6);
+  await setSlider(loSlider, 5);
+  assert.equal(await pass.count(), 0);
+  assert.match(await lab.innerText(), lang ? /bands 4–5 and 8–9/ : /4–5 ve 8–9\. bantlar/);
+  assert.equal(
+    await coachNow(),
+    lang
+      ? 'The start of the melody is cut off. Drag Reduce rumble left until band 4 is visible.'
+      : 'Melodinin başlangıcı kesildi. Uğultuyu azalt ayarını 4. bant görünene kadar sola çek.'
+  );
+  await setSlider(loSlider, 3);
+  assert.equal(
+    await coachNow(),
+    lang
+      ? 'The end of the melody is cut off. Drag Reduce hiss right until band 9 is visible.'
+      : 'Melodinin sonu kesildi. Cızırtıyı azalt ayarını 9. bant görünene kadar sağa çek.'
+  );
+
+  // Extreme widest (0..11) and single-sided rumble (0..8)
   await setSlider(loSlider, 0);
   await setSlider(hiSlider, 11);
   assert.equal(await pass.count(), 0);
-  // Extreme 2: over-narrowed / crossing extreme (low=7, high=4 -> clamped, melody drops, no pass)
-  await setSlider(loSlider, 7);
-  await setSlider(hiSlider, 4);
+  await setSlider(hiSlider, 8);
   assert.equal(await pass.count(), 0);
-  // Target: bands 4..9 (low=3, high=8) -> solves >=90%
+  assert.match(await coachNow(), lang ? /Reduce rumble/ : /Uğultuyu azalt/);
+
+  // Target: bands 4..9 (low=3, high=8) -> 100% melody & 100% clarity, solves >=90% without needing audio
   await setSlider(loSlider, 3);
   await setSlider(hiSlider, 8);
   assert.match(await lab.innerText(), lang ? /Band 4–9/ : /Bant 4–9/);
+  assert.match(await lab.locator('.rlStatsRow').innerText(), /%100[\s\S]*%100/);
   await pass.waitFor();
+  assert.equal(await xp.innerText(), '150 XP');
+  assert.equal(await coach.locator('.k9steps .isNow').count(), 0, 'Completed mission must not request another adjustment');
+  // Breaking and re-fixing filter must NOT award duplicate XP
+  await setSlider(loSlider, 7);
+  await setSlider(loSlider, 3);
   assert.equal(await xp.innerText(), '150 XP');
   await checkLayout(p);
 
@@ -286,14 +362,65 @@ async function exerciseAudioLifecycle() {
   await p.close();
 }
 
+async function exerciseDenoiseEdgeAndReload(width) {
+  const p = await open(width, 0);
+  const lab = p.locator('.sndLab');
+  const pass = p.locator('.k8success');
+  const xp = p.locator('.k8head > small');
+  const coach = p.locator('.k9coach');
+
+  // Navigate via mission selector ("Görev seç" -> "Gürültü filtresi")
+  await p.locator('button.k8picker').click();
+  await p.locator('button.listMission[data-mission="2"]').click();
+  await p.waitForSelector('.sndBandStrip');
+
+  const [loSlider, hiSlider] = [lab.locator('input[type=range]').nth(0), lab.locator('input[type=range]').nth(1)];
+  // Touch / pointer tap near right end of low slider at mobile & desktop produces the same melody-cut guidance
+  await loSlider.scrollIntoViewIfNeeded();
+  const box = await loSlider.boundingBox();
+  assert.ok(box && box.width > 40);
+  const pos = { x: Math.max(10, Math.floor(box.width - 4)), y: Math.floor(box.height / 2) };
+  if (width < 600) await loSlider.tap({ position: pos });
+  else await loSlider.click({ position: pos });
+  assert.equal(Number(await loSlider.inputValue()) > 3, true);
+  assert.equal(
+    await coach.locator('.k9steps .isNow p').innerText(),
+    'Melodinin başlangıcı kesildi. Uğultuyu azalt ayarını 4. bant görünene kadar sola çek.'
+  );
+
+  // Alternative valid >=90% pass (lo=4, hi=8 -> 91% clarity, 83% melody) must complete with no extra lock
+  await setSlider(loSlider, 4);
+  await setSlider(hiSlider, 8);
+  await pass.waitFor();
+  assert.equal(await xp.innerText(), '50 XP');
+  assert.equal(await coach.locator('.k9steps .isNow').count(), 0, 'No new setting prompt after >=90% solve');
+  assert.equal(await lab.locator('.note.warn').count(), 0, 'No warning callout once solved');
+
+  // Break, fix, reload, and re-solve: XP must remain 50 XP and debrief must persist
+  await setSlider(loSlider, 7);
+  await setSlider(loSlider, 3);
+  assert.equal(await xp.innerText(), '50 XP');
+  await p.reload();
+  await p.waitForSelector('.sndBandStrip');
+  assert.equal(await xp.innerText(), '50 XP');
+  assert.ok(await coach.locator('.k9debrief').isVisible());
+  await setSlider(lab.locator('input[type=range]').nth(0), 3);
+  await setSlider(lab.locator('input[type=range]').nth(1), 8);
+  assert.equal(await xp.innerText(), '50 XP');
+  await checkLayout(p);
+  await p.close();
+}
+
 try {
   await exerciseMutedVisual(1366, 0);
   await exerciseMutedVisual(390, 0);
   await exerciseMutedVisual(1366, 1);
   await exerciseMutedVisual(390, 1);
+  await exerciseDenoiseEdgeAndReload(1366);
+  await exerciseDenoiseEdgeAndReload(390);
   await exerciseAudioLifecycle();
   assert.deepEqual(errors, []);
-  console.log('OK · sound browser tests passed (1366x768 & 390x844, TR/EN, muted parity, cutoff extremes, non-overlap & stop-on-exit)');
+  console.log('OK · sound browser tests passed (1366x768 & 390x844, TR/EN, muted parity, melody-loss guidance, reload/XP, non-overlap & stop-on-exit)');
 } finally {
   await browser.close();
 }

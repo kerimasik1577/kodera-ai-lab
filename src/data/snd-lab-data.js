@@ -323,6 +323,51 @@
     return { sigPct: sigPct, cleanPct: cleanPct, clarity: clarity, solved: clarity >= 90 };
   }
 
+  function formatBandRanges(bands, lang) {
+    if (!bands || !bands.length) return "";
+    var runs = [];
+    var start = bands[0];
+    var prev = bands[0];
+    for (var i = 1; i < bands.length; i++) {
+      if (bands[i] === prev + 1) {
+        prev = bands[i];
+      } else {
+        runs.push(start === prev ? String(start) : start + "–" + prev);
+        start = bands[i];
+        prev = bands[i];
+      }
+    }
+    runs.push(start === prev ? String(start) : start + "–" + prev);
+    var joined = runs.join(lang ? " and " : " ve ");
+    if (lang) return (bands.length === 1 ? "band " : "bands ") + joined;
+    return joined + (bands.length === 1 ? ". bant" : ". bantlar");
+  }
+
+  function getDenoiseStatus(lowCut, highCut) {
+    var lo = Math.max(0, Math.min(11, lowCut !== undefined ? lowCut : 0));
+    var hi = Math.max(lo, Math.min(11, highCut !== undefined ? highCut : 11));
+    var ev = evaluateDenoise(lo, hi);
+    var lostMelodyBands = [];
+    for (var b = 3; b <= 8; b++) {
+      if (b < lo || b > hi) lostMelodyBands.push(b + 1);
+    }
+    return {
+      lowCut: lo,
+      highCut: hi,
+      sigPct: ev.sigPct,
+      cleanPct: ev.cleanPct,
+      clarity: ev.clarity,
+      solved: ev.solved,
+      cutLow: lo > 3,
+      cutHigh: hi < 8,
+      hasRumble: lo < 3,
+      hasHiss: hi > 8,
+      lostMelodyBands: lostMelodyBands,
+      lostBandsTr: formatBandRanges(lostMelodyBands, 0),
+      lostBandsEn: formatBandRanges(lostMelodyBands, 1)
+    };
+  }
+
   // 6 distinct unseen test utterances (2 acoustic variations per command — NEVER identical to training prototypes!)
   var TEST_UTTERANCES = [
     { id: "t_basla_1", expected: "basla", label: "Test 1 · Başla (Hızlı ton)|Test 1 · Start (Fast pitch)", freq: 228, pattern: [0.76, 0.96, 0.74, 0.38, 0.22, 0.16, 0.14, 0.11, 0.09, 0.07, 0.06, 0.05] },
@@ -622,6 +667,7 @@
     makeBandSpectrum: makeBandSpectrum,
     applyAcousticNoise: applyAcousticNoise,
     evaluateDenoise: evaluateDenoise,
+    getDenoiseStatus: getDenoiseStatus,
     classifyCommand: classifyCommand,
     evaluateCommandBatch: evaluateCommandBatch,
     trainMarkov: trainMarkov,

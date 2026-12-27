@@ -587,7 +587,7 @@
       'galaxy:5':[{ran:true}],
       'sound:0':[{playedCount:2,nextInst:'Flüt|Flute'},{playedCount:3,nextInst:''}],
       'sound:1':[{trainedCount:2,missingLabel:'Zıpla!|Jump!',tested:false,testAcc:null},{trainedCount:3,missingLabel:'',tested:false,testAcc:null},{trainedCount:3,missingLabel:'',tested:true,testAcc:50}],
-      'sound:2':[{lowCut:3,highCut:11,clarity:70}],
+      'sound:2':[{lowCut:3,highCut:11,clarity:70},{lowCut:7,highCut:11},{lowCut:0,highCut:4},{lowCut:5,highCut:6},{lowCut:0,highCut:8}],
       'sound:3':[{noteCount:6,distinctCount:3,canCompose:true}],
       'sound:4':[{solvedCount:1,curSolved:true,nextLabel:'Kayıt B|Clip B'},{solvedCount:1,curSolved:false,nextLabel:'Kayıt B|Clip B'}],
       'sound:5':[{ran:true}],
@@ -841,6 +841,82 @@
     const wrongSnap=k9ExtractSnapshot('city',5,{...cLogPanel,logs:[wrongLog],replay:0},null);
     const wrongSum=k9RenderSummary('city',5,wrongSnap,k9Cards.city[5]);
     assert.ok(wrongSum.changed.includes('yanlış sınıflandırma'));
+  }
+
+  // 7f. Sound M2 (Gürültü filtresi): melody-loss priority, both ends, single-sided noise, valid >=90% passes & TR/EN alignment
+  {
+    const SND=window.__KODERA_SND__;
+    const ss=vu('7A').labs[7];
+    const check=(lo,hi,done=false)=>{
+      const st=SND.getDenoiseStatus(lo,hi);
+      const r=k9ResolveGuide('sound',2,ss,done,{lowCut:st.lowCut,highCut:st.highCut,sigPct:st.sigPct,cleanPct:st.cleanPct,clarity:st.clarity,solved:st.solved});
+      return {st,r};
+    };
+    // Initial 0..11 -> melody 100%, clarity 55%, asks to drag Reduce rumble right
+    let {st,r}=check(0,11);
+    assert.equal(st.sigPct,100);
+    assert.equal(st.clarity,55);
+    assert.equal(st.solved,false);
+    assert.deepEqual(st.lostMelodyBands,[]);
+    assert.equal(r.current.query,'Uğultuyu azalt|Reduce rumble');
+    assert.ok(G(r.current.text,0).includes('sağa çek'));
+    // Bug repro: lowCut=7 (max right) -> melody 33%, clarity 41%, lost 4–7, MUST NOT mark low done or jump to high
+    ({st,r}=check(7,11));
+    assert.equal(st.sigPct,33);
+    assert.equal(st.clarity,41);
+    assert.equal(st.solved,false);
+    assert.deepEqual(st.lostMelodyBands,[4,5,6,7]);
+    assert.equal(st.lostBandsTr,'4–7. bantlar');
+    assert.equal(st.lostBandsEn,'bands 4–7');
+    assert.equal(r.current.id,'cut-low');
+    assert.equal(r.current.query,'Uğultuyu azalt|Reduce rumble');
+    assert.equal(G(r.current.text,0),'Melodinin başlangıcı kesildi. Uğultuyu azalt ayarını 4. bant görünene kadar sola çek.');
+    assert.ok(G(r.current.hint1,0).includes('4–7. bantlar')&&G(r.current.hint1,0).includes('Uğultuyu azalt'));
+    assert.ok(G(r.current.text,1).includes('Reduce rumble')&&G(r.current.text,1).includes('left'));
+    // High over-cut with rumble still open (0..5) -> melody loss takes priority over rumble!
+    ({st,r}=check(0,5));
+    assert.deepEqual(st.lostMelodyBands,[7,8,9]);
+    assert.equal(r.current.id,'cut-high');
+    assert.equal(r.current.query,'Cızırtıyı azalt|Reduce hiss');
+    assert.equal(G(r.current.text,0),'Melodinin sonu kesildi. Cızırtıyı azalt ayarını 9. bant görünene kadar sağa çek.');
+    assert.ok(G(r.current.hint1,0).includes('7–9. bantlar')&&G(r.current.hint1,0).includes('Cızırtıyı azalt'));
+    // High over-cut with rumble already trimmed (3..6) -> low done, active is cut-high
+    ({st,r}=check(3,6));
+    assert.equal(r.steps[0].done,true);
+    assert.equal(r.current.id,'cut-high');
+    assert.equal(r.current.query,'Cızırtıyı azalt|Reduce hiss');
+    // Both ends cut (5..6 -> lost 4-5 and 8-9) -> fix low first, then high once low returns to 3
+    ({st,r}=check(5,6));
+    assert.deepEqual(st.lostMelodyBands,[4,5,8,9]);
+    assert.equal(st.lostBandsTr,'4–5 ve 8–9. bantlar');
+    assert.equal(st.lostBandsEn,'bands 4–5 and 8–9');
+    assert.equal(r.current.id,'cut-low');
+    assert.equal(r.current.query,'Uğultuyu azalt|Reduce rumble');
+    assert.equal(r.steps[1].id,'cut-high');
+    // Single-sided noise: hiss clean (0..8) -> active is low right; rumble clean (3..11) -> active is high left
+    ({st,r}=check(0,8));
+    assert.equal(st.sigPct,100);
+    assert.equal(r.current.id,'low');
+    assert.equal(r.current.query,'Uğultuyu azalt|Reduce rumble');
+    ({st,r}=check(3,11));
+    assert.equal(st.sigPct,100);
+    assert.equal(r.current.id,'high');
+    assert.equal(r.current.query,'Cızırtıyı azalt|Reduce hiss');
+    // Exact band 4–9 (3..8) -> 100% melody & 100% clarity, solved
+    ({st,r}=check(3,8));
+    assert.equal(st.sigPct,100);
+    assert.equal(st.cleanPct,100);
+    assert.equal(st.clarity,100);
+    assert.equal(st.solved,true);
+    assert.equal(r.current.id,'solved');
+    // Other engine-valid >=90% settings must stay solved with no extra lock or adjustment prompt
+    for(const [lo,hi] of [[2,8],[3,9],[4,8],[3,7]]){
+      const alt=check(lo,hi);
+      assert.equal(alt.st.solved,true,'valid >=90% setting '+lo+'..'+hi);
+      assert.equal(alt.r.current.id,'solved','no new adjustment requested at '+lo+'..'+hi);
+    }
+    // Completed mission has no active step
+    assert.equal(check(7,11,true).r.current,null);
   }
 
   // Explicit missing target returns null instead of falling back to an unrelated control

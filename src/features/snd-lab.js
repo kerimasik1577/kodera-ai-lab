@@ -499,14 +499,16 @@ function sndDenoiseTab({ s, u, go }) {
   let [pulse, setPulse] = x.useState(1);
   let [expanded, setExpanded] = x.useState(!1);
 
-  let evalD = SND.evaluateDenoise(lowCut, highCut);
+  let evalD = SND.getDenoiseStatus(lowCut, highCut);
   let rawSpec = SND.makeBandSpectrum(5.5, 0.45, 0.85, 0, 11, 1);
   let filteredSpec = SND.makeBandSpectrum(5.5, 0.45, 0.85, lowCut, highCut, 1);
   let showingRaw = compareMode === "raw";
   let spec = showingRaw ? rawSpec : filteredSpec;
   typeof k9UseLive === "function" && k9UseLive("sound", 2, {
-    lowCut: lowCut,
-    highCut: highCut,
+    lowCut: evalD.lowCut,
+    highCut: evalD.highCut,
+    sigPct: evalD.sigPct,
+    cleanPct: evalD.cleanPct,
     clarity: evalD.clarity,
     solved: evalD.solved
   });
@@ -531,6 +533,8 @@ function sndDenoiseTab({ s, u, go }) {
     SND.playFilterSample(lowCut, highCut, raw);
   }
 
+  let hasLostMelody = evalD.lostMelodyBands.length > 0;
+
   return W.jsxs("div", {
     className: "nnMainGrid" + (expanded ? " expanded" : ""),
     children: [
@@ -554,8 +558,12 @@ function sndDenoiseTab({ s, u, go }) {
             storyText: showingRaw
               ? "Önce (Ham): 1–3. bantlarda uğultu ve 10–12. bantlarda cızırtı açık. 'Sonra (Filtreli)' ile aynı örneği karşılaştır!|Before (Raw): rumble on bands 1–3 and hiss on bands 10–12 are still present. Compare with 'After (Filtered)'!"
               : evalD.solved
-              ? "Tertemiz! Bant " + (lowCut + 1) + "–" + (highCut + 1) + " geçerken uğultu ve cızırtı azaldı, orta melodi korundu!|Crystal clear! Passing bands " + (lowCut + 1) + "–" + (highCut + 1) + " reduced rumble and hiss while keeping the melody!"
-              : "1–3. bantlar uğultu, 10–12. bantlar cızırtı, 4–9. bantlar melodi! İki kaydırıcıyı ayarlayıp aynı örneği önce/sonra karşılaştır.|Bands 1–3 are rumble, 10–12 are hiss, and 4–9 are melody! Adjust both sliders and compare the same clip before/after."
+              ? hasLostMelody
+                ? "Hedefe ulaşıldı! Bant " + (lowCut + 1) + "–" + (highCut + 1) + " geçerken netlik %" + evalD.clarity + ", korunan melodi %" + evalD.sigPct + " (kaybolan: " + evalD.lostBandsTr + ").|Goal reached! Passing bands " + (lowCut + 1) + "–" + (highCut + 1) + " reached " + evalD.clarity + "% clarity and " + evalD.sigPct + "% melody kept (lost: " + evalD.lostBandsEn + ")."
+                : "Tertemiz! Bant " + (lowCut + 1) + "–" + (highCut + 1) + " geçerken uğultu ve cızırtı azaldı, orta melodi korundu (Korunan melodi %" + evalD.sigPct + ", Netlik %" + evalD.clarity + ").|Crystal clear! Passing bands " + (lowCut + 1) + "–" + (highCut + 1) + " reduced rumble and hiss while keeping the melody (Melody kept " + evalD.sigPct + "%, Clarity " + evalD.clarity + "%)."
+              : hasLostMelody
+              ? "Bant " + (lowCut + 1) + "–" + (highCut + 1) + " geçiyor · Kaybolan melodi: " + evalD.lostBandsTr + " (Korunan melodi %" + evalD.sigPct + ", Netlik %" + evalD.clarity + ").|Passing bands " + (lowCut + 1) + "–" + (highCut + 1) + " · Lost melody: " + evalD.lostBandsEn + " (Melody kept " + evalD.sigPct + "%, Clarity " + evalD.clarity + "%)."
+              : "1–3. bantlar uğultu, 10–12. bantlar cızırtı, 4–9. bantlar melodi! Korunan melodi %" + evalD.sigPct + ", Netlik %" + evalD.clarity + ".|Bands 1–3 are rumble, 10–12 are hiss, and 4–9 are melody! Melody kept " + evalD.sigPct + "%, Clarity " + evalD.clarity + "%."
           }),
           W.jsxs("div", {
             className: "sndBandStrip",
@@ -629,7 +637,11 @@ function sndDenoiseTab({ s, u, go }) {
                   W.jsx("small", { children: G("Korunan melodi|Melody kept") }),
                   W.jsx("strong", { children: "%" + evalD.sigPct }),
                   W.jsx("div", { className: "sndMeter", children: W.jsx("i", { style: { width: evalD.sigPct + "%" } }) }),
-                  W.jsx("span", { children: G("Orta bantlar 4–9|Mid bands 4–9") })
+                  W.jsx("span", {
+                    children: hasLostMelody
+                      ? G("Kaybolan: " + evalD.lostBandsTr + "|Lost: " + evalD.lostBandsEn)
+                      : G("Orta bantlar 4–9 tam|Mid bands 4–9 intact")
+                  })
                 ]
               }),
               W.jsxs("div", {
@@ -643,17 +655,57 @@ function sndDenoiseTab({ s, u, go }) {
               })
             ]
           }),
-          evalD.sigPct < 100 &&
+          !evalD.solved &&
+            hasLostMelody &&
             W.jsx(q, {
               type: "warn",
               children: G(
-                "Filtre orta melodi bantlarından (4–9) bir kısmını kesti; korunan melodi %" + evalD.sigPct + "'e düştü.|The filter cut into the middle melody bands (4–9); melody kept dropped to " + evalD.sigPct + "%."
+                (evalD.lostMelodyBands.length === 1 ? "Kaybolan melodi bandı: " : "Kaybolan melodi bantları: ") +
+                  evalD.lostBandsTr +
+                  " · Korunan melodi %" +
+                  evalD.sigPct +
+                  ", Netlik %" +
+                  evalD.clarity +
+                  ".|" +
+                  (evalD.lostMelodyBands.length === 1 ? "Lost melody band: " : "Lost melody bands: ") +
+                  evalD.lostBandsEn +
+                  " · Melody kept " +
+                  evalD.sigPct +
+                  "%, Clarity " +
+                  evalD.clarity +
+                  "%."
               )
             }),
           evalD.solved &&
             W.jsx(q, {
               type: "good",
-              children: G("Harika! Melodiyi koruyup uğultu ve cızırtıyı temizledin. Aynı örneği Önce/Sonra düğmeleriyle karşılaştır!|Awesome! You kept the melody while trimming rumble and hiss. Compare Before/After on the same sample!")
+              children: hasLostMelody
+                ? G(
+                    "Hedefe ulaşıldı! Korunan melodi %" +
+                      evalD.sigPct +
+                      ", Netlik %" +
+                      evalD.clarity +
+                      " (kaybolan: " +
+                      evalD.lostBandsTr +
+                      "). İstersen Önce/Sonra düğmeleriyle karşılaştırabilirsin.|Goal reached! Melody kept " +
+                      evalD.sigPct +
+                      "%, Clarity " +
+                      evalD.clarity +
+                      "% (lost: " +
+                      evalD.lostBandsEn +
+                      "). You can compare Before/After if you like."
+                  )
+                : G(
+                    "Harika! Orta melodi bantları (4–9) korundu (Korunan melodi %" +
+                      evalD.sigPct +
+                      ", Netlik %" +
+                      evalD.clarity +
+                      "). İstersen Önce/Sonra düğmeleriyle karşılaştırabilirsin.|Awesome! Middle melody bands (4–9) stayed intact (Melody kept " +
+                      evalD.sigPct +
+                      "%, Clarity " +
+                      evalD.clarity +
+                      "%). You can compare Before/After if you like."
+                  )
             }),
           gf(s, 2) &&
             W.jsxs("button", {
