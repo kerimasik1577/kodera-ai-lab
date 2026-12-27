@@ -751,6 +751,73 @@
     assert.ok(dLegacy.sourceLabel.includes('Eski kayıt'));
   }
 
+  // 7d. Detective M3 (Bot avı): observation-first step guidance & neutral group focus
+  {
+    const detLab=vu('7A').labs[9];
+    const rNone=k9ResolveGuide('detective',3,detLab,false,{accountId:'human1',hasTiming:false,hasRepeat:false,curOk:false,okCount:0,nextLabel:'@deniz_bilim7a'});
+    assert.equal(rNone.current.query,'@[data-k9-group="det-bot-timing"]');
+    assert.ok(G(rNone.current.text).includes('Saatlere bak. Hesap hiç ara vermiş mi?'));
+
+    const rOnlyTiming=k9ResolveGuide('detective',3,detLab,false,{accountId:'human1',hasTiming:true,hasRepeat:false,curOk:false,okCount:0,nextLabel:'@deniz_bilim7a'});
+    assert.equal(rOnlyTiming.current.query,'@[data-k9-group="det-bot-repeat"]');
+    assert.ok(G(rOnlyTiming.current.text).includes('Mesajlara bak. Aynı cümle sık sık yazılmış mı?'));
+
+    // Second observation selected first -> returns only to missing timing observation
+    const rOnlyRepeat=k9ResolveGuide('detective',3,detLab,false,{accountId:'human1',hasTiming:false,hasRepeat:true,curOk:false,okCount:0,nextLabel:'@deniz_bilim7a'});
+    assert.equal(rOnlyRepeat.current.query,'@[data-k9-group="det-bot-timing"]');
+    assert.ok(G(rOnlyRepeat.current.text).includes('Saatlere bak. Hesap hiç ara vermiş mi?'));
+
+    const rBoth=k9ResolveGuide('detective',3,detLab,false,{accountId:'human1',hasTiming:true,hasRepeat:true,curOk:false,okCount:0,nextLabel:'@deniz_bilim7a'});
+    assert.equal(rBoth.current.query,'@[data-k9-group="det-bot-opts"]');
+    assert.ok(G(rBoth.current.text).includes('İki gözlemi birleştir. Hangi karar daha iyi destekleniyor?'));
+
+    const rSolved=k9ResolveGuide('detective',3,detLab,false,{accountId:'human1',hasTiming:true,hasRepeat:true,curOk:true,okCount:1,nextLabel:'@gece_gozlem_tr'});
+    assert.equal(rSolved.current.query,'gece_gozlem_tr');
+  }
+
+  // 7e. City M5 (Güvenlik freni): all drive states, finished route -> Tekrar sür, 65% non-qualifying log & distinct low-conf vs misclassification debrief
+  {
+    const mkCity=(patch={})=>({...vu('7A').labs[1],...patch});
+    // 1) No model -> deploy
+    const cNoModel=mkCity({mounted:0,fits:[],threshold:100,distance:0,logs:[]});
+    assert.equal(k9ResolveGuide('city',5,cNoModel,false).current.query,'@.deployBtn');
+    // 2) Model ready, threshold 65 -> set 100%
+    const fit={id:1,score:0.9,pool:[0,1,2]};
+    const cNeed100=mkCity({mounted:1,fits:[fit],threshold:65,distance:0,logs:[]});
+    assert.ok(k9ResolveGuide('city',5,cNeed100,false).current.text.includes('%100'));
+    // 3) Model ready, 100%, 0 m -> Sürüşü başlat
+    const cStart=mkCity({mounted:1,fits:[fit],threshold:100,distance:0,running:false,hold:false,logs:[]});
+    assert.equal(k9ResolveGuide('city',5,cStart,false).current.query,'Sürüşü başlat|Start drive');
+    // 4) Paused mid-route -> Devam et
+    const cPaused=mkCity({mounted:1,fits:[fit],threshold:100,distance:60,running:false,hold:false,logs:[]});
+    assert.equal(k9ResolveGuide('city',5,cPaused,false).current.query,'Devam et|Resume');
+    // 5) Red light / running -> waiting/moving with running:true and empty query
+    const cRed=mkCity({mounted:1,fits:[fit],threshold:100,distance:60,running:true,waiting:true,logs:[]});
+    const rRed=k9ResolveGuide('city',5,cRed,false);
+    assert.equal(rRed.current.running,true);
+    assert.equal(rRed.current.query,'');
+    // 6) Finished route (198 m) with only 65% logs -> Tekrar sür (65% event must NOT count as qualifying!)
+    const log65={runId:0,index:0,y:1,b:1,confidence:0.55,threshold:65,wrong:false,unc:true};
+    const cFin=mkCity({mounted:1,fits:[fit],threshold:100,distance:198,running:false,hold:false,runId:0,logs:[log65]});
+    const rFin=k9ResolveGuide('city',5,cFin,false);
+    assert.equal(rFin.current.query,'Tekrar sür|Drive again');
+    assert.ok(G(rFin.current.text).includes('Rota bitti. Yeni deneme için “Tekrar sür”e bas.'));
+    // 7) Qualifying 100% event already present -> straight to Karar kaydı / .logSafety100
+    const log100Low={runId:1,index:0,y:1,b:1,confidence:0.94,threshold:100,wrong:false,unc:true};
+    const cReady=mkCity({mounted:1,fits:[fit],threshold:65,distance:20,runId:1,panel:0,logs:[log100Low]});
+    assert.equal(k9ResolveGuide('city',5,cReady,false).current.query,'Karar kaydı|Decision log');
+    const cLogPanel=mkCity({mounted:1,fits:[fit],threshold:65,distance:20,runId:1,panel:3,logs:[log100Low]});
+    assert.equal(k9ResolveGuide('city',5,cLogPanel,false).current.query,'@.logList .logSafety100, .logList button');
+    // 8) Distinct debrief explanations for correct-but-low-confidence vs misclassification
+    const lowSnap=k9ExtractSnapshot('city',5,{...cLogPanel,replay:0},null);
+    const lowSum=k9RenderSummary('city',5,lowSnap,k9Cards.city[5]);
+    assert.ok(lowSum.changed.includes('doğru tahmin edildi')&&lowSum.changed.includes('düşük güven'));
+    const wrongLog={runId:1,index:0,y:1,b:0,confidence:0.72,threshold:100,wrong:true,unc:true};
+    const wrongSnap=k9ExtractSnapshot('city',5,{...cLogPanel,logs:[wrongLog],replay:0},null);
+    const wrongSum=k9RenderSummary('city',5,wrongSnap,k9Cards.city[5]);
+    assert.ok(wrongSum.changed.includes('yanlış sınıflandırma'));
+  }
+
   // Explicit missing target returns null instead of falling back to an unrelated control
   const fakeStage={querySelectorAll:()=>[],contains:()=>false};
   assert.equal(k9Target(fakeStage,{query:'Dengeli|Balanced'},{control:'@nonexistent',misses:1},null),null);

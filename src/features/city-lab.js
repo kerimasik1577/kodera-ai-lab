@@ -1499,13 +1499,16 @@ function xL({ s: e, ev: t, modal: n = false }) {
 }
 
 function SL({ s: e, logs: t, choose: n, selected: r, brief: i = false }) {
+  let curRun = e?.runId ?? 0;
   return W.jsx(`div`, {
     className: `logList ` + (i ? `brief` : ``),
     children: t.map((e2, t2) => {
       let isPedChanged = e2.y === 2 && !!e2.changed;
+      let isSafety100 = (e2.runId ?? 0) === curRun && e2.threshold === 100 && (e2.wrong || e2.unc);
       return W.jsxs(`button`, {
-        className: (t2 === r ? `chosen ` : ``) + (isPedChanged ? `logPedChanged` : ``),
+        className: (t2 === r ? `chosen ` : ``) + (isPedChanged ? `logPedChanged ` : ``) + (isSafety100 ? `logSafety100` : ``),
         "data-ped-changed": isPedChanged ? `true` : undefined,
+        "data-safety-100": isSafety100 ? `true` : undefined,
         onClick: () => n(t2),
         children: [
           W.jsx(`span`, { className: `logNo ` + iL(e2), children: t2 + 1 }),

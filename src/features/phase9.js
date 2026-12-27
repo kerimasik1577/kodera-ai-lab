@@ -248,13 +248,36 @@ function k9ResolveGuide(slug,n,s,done,live){
         mk('pick','Aynı sürümün dört doğru/toplam sonucunu karşılaştırıp en düşüğü seç.|Compare all four correct/total scores for the same version and choose the lowest.',done,'@.weatherPick button, .weatherCards',{tab:'Hava testi|Weather test',hint1:'Dört karttaki doğru/toplam sayılarını karşılaştır; en küçük değer birden çok havada eşitse hepsi kabul edilir.|Compare the four correct/total scores; if multiple conditions tie for lowest, any of them is accepted.'})
       ];
     }else if(n===5){
+      const curRunId=s?.runId??0;
+      const hasFlag=logs.some(l=>(l.runId??0)===curRunId&&l.threshold===100&&(l.wrong||l.unc));
       const is100=s?.threshold===100;
-      const hasFlag=logs.some(l=>(l.wrong||l.unc)&&(l.threshold==null||l.threshold===100));
-      steps=[
-        mk('t100','“Karar için gereken en düşük güven”i %100 yap.|Set “Minimum confidence to act” to 100%.',is100,threshQ,{tab:'Sürüş|Drive'}),
-        mk('drive','Bir sonraki tabelaya kadar sür.|Drive to the next sign.',hasFlag,driveQ,{tab:'Sürüş|Drive'}),
-        mk('inspect',panel!==3?'“Karar kaydı” sekmesini aç.|Open “Decision log”.':'Düşük güven veya yanlış sınıflandırma kaydını açıp “Araç neden böyle davrandı?” kartını incele.|Open the low-confidence or misclassification log and inspect “Why did the car act this way?”.',done,panel!==3?'Karar kaydı|Decision log':'@.logList button',{tab:panel===3?'Karar kaydı|Decision log':undefined})
-      ];
+      const dist=Math.max(0,Number(s?.distance)||0);
+      const finished=dist>=198;
+      const moving=!!s?.running||!!s?.hold;
+      const redWait=!!s?.waiting&&!!s?.running;
+      const pausedMid=!moving&&dist>0&&!finished;
+      if(hasFlag){
+        steps=[
+          mk('inspect-tab','“Karar kaydı” sekmesini aç.|Open “Decision log”.',panel===3,'Karar kaydı|Decision log'),
+          mk('inspect-row','%100 eşikli düşük güven veya yanlış sınıflandırma kaydını açıp “Araç neden böyle davrandı?” kartını incele.|Open the 100% low-confidence or misclassification event and inspect “Why did the car act this way?”.',done,'@.logList .logSafety100, .logList button',{tab:'Karar kaydı|Decision log'})
+        ];
+      }else{
+        const driveStep=finished
+          ?mk('restart','Rota bitti. Yeni deneme için “Tekrar sür”e bas.|Route finished. Press “Drive again” for a new trial.',false,'Tekrar sür|Drive again',{tab:'Sürüş|Drive'})
+          :redWait
+            ?mk('wait-red','Araç kırmızı ışıkta bekliyor; yeşil yanınca sonraki tabelaya ilerleyecek.|The car is waiting at a red light; it will proceed once green.',false,'',{tab:'Sürüş|Drive',running:true})
+            :moving
+              ?mk('moving','Araç sonraki tabelaya ilerliyor. Yeni olayın kaydedilmesini bekle.|The car is driving to the next sign. Wait for the event to be recorded.',false,'',{tab:'Sürüş|Drive',running:true})
+              :pausedMid
+                ?mk('resume','“Devam et”e bas.|Press “Resume”.',false,'Devam et|Resume',{tab:'Sürüş|Drive'})
+                :mk('start','“Sürüşü başlat”a bas.|Press “Start drive”.',false,'Sürüşü başlat|Start drive',{tab:'Sürüş|Drive'});
+        steps=[
+          ...(!hasModel?[mk('deploy','“Eğit ve araca yükle”ye bas.|Press “Train and deploy”.',false,'@.deployBtn',{tab:'Sürüş|Drive'})]:[]),
+          mk('t100','“Karar için gereken en düşük güven”i %100 yap.|Set “Minimum confidence to act” to 100%.',is100,threshQ,{tab:'Sürüş|Drive'}),
+          driveStep,
+          mk('inspect',panel!==3?'“Karar kaydı” sekmesini aç.|Open “Decision log”.':'%100 eşikli olayı açıp “Araç neden böyle davrandı?” kartını incele.|Open the 100% event and inspect “Why did the car act this way?”.',done,panel!==3?'Karar kaydı|Decision log':'@.logList .logSafety100, .logList button',{tab:panel===3?'Karar kaydı|Decision log':undefined})
+        ];
+      }
     }
   }else if(slug==='llm'){
     if(n===0){
@@ -635,10 +658,27 @@ function k9ResolveGuide(slug,n,s,done,live){
       ];
       progress=cnt+'/3 '+G('kart|cards');
     }else if(n===3){
-      const curOk=L?L.curOk:false, cnt=L?L.okCount:0, nextL=L?.nextLabel||'deniz_bil';
-      steps=[
-        mk('bot',curOk?'Doğru! Sıradaki hesaba geç ('+cnt+'/3): “'+nextL+'”.|Correct! Inspect the next account ('+cnt+'/3): “'+nextL+'”.':'Saatlik örüntü ve mesaj tekrarı gözlemlerini ayırt edip karar ver ('+cnt+'/3).|Distinguish hourly pattern and message repetition, then decide ('+cnt+'/3).',done,curOk?nextL:'@[data-k9-group="det-bot-opts"]')
-      ];
+      const curOk=!!L?.curOk, cnt=L?.okCount||0, nextL=L?.nextLabel||'deniz_bil';
+      const hasTiming=!!L?.hasTiming, hasRepeat=!!L?.hasRepeat, accTag=L?.accountId?'-'+L.accountId:'';
+      let stepId='bot-timing'+accTag, stepText, stepQuery;
+      if(curOk){
+        stepId='bot-next'+accTag;
+        stepText='Doğru! Sıradaki hesaba geç ('+cnt+'/3): “'+nextL+'”.|Correct! Inspect the next account ('+cnt+'/3): “'+nextL+'”.';
+        stepQuery=nextL.replace(/^@/,'');
+      }else if(!hasTiming){
+        stepId='bot-timing'+accTag;
+        stepText='Saatlere bak. Hesap hiç ara vermiş mi?|Look at the hours. Does the account ever take a break?';
+        stepQuery='@[data-k9-group="det-bot-timing"]';
+      }else if(!hasRepeat){
+        stepId='bot-repeat'+accTag;
+        stepText='Mesajlara bak. Aynı cümle sık sık yazılmış mı?|Look at the posts. Is the same sentence repeated often?';
+        stepQuery='@[data-k9-group="det-bot-repeat"]';
+      }else{
+        stepId='bot-verdict'+accTag;
+        stepText='İki gözlemi birleştir. Hangi karar daha iyi destekleniyor?|Combine both observations. Which verdict is better supported?';
+        stepQuery='@[data-k9-group="det-bot-opts"]';
+      }
+      steps=[mk(stepId,stepText,done,stepQuery)];
       progress=cnt+'/3 '+G('hesap|accounts');
     }else if(n===4){
       const curOk=L?L.curOk:false, cnt=L?L.okCount:0, nextL=L?.nextLabel||'Vaka 2|Case 2';
@@ -856,7 +896,7 @@ function k9Target(stage,spec,attempt,last){
   }
   if(attempt.misses&&last&&stage?.contains(last)&&last.getClientRects?.().length){
     const row=last.closest('.nnDeltaRow,[data-k9-group]')||last.parentElement;
-    if(row&&row.querySelectorAll(':scope > button').length>1)return row;
+    if(row&&(row.hasAttribute?.('data-k9-group')||row.querySelectorAll(':scope > button').length>1))return row;
     if(!last.disabled)return last;
   }
   if(!spec?.query&&!spec?.altQuery)return null;
@@ -867,7 +907,8 @@ function k9Highlight(node,jump){
   const ring=node.closest?.('label')||node;
   ring.setAttribute('data-k9-focus','true');
   if(jump){
-    const focusable=node.matches?.('button,input,textarea,select')?node:node.querySelector?.('button:not(:disabled),input:not(:disabled),textarea:not(:disabled),select:not(:disabled)');
+    const isGroupTarget=node.hasAttribute?.('data-k9-group')&&node.hasAttribute?.('tabindex');
+    const focusable=isGroupTarget||node.matches?.('button,input,textarea,select')?node:node.querySelector?.('button:not(:disabled),input:not(:disabled),textarea:not(:disabled),select:not(:disabled)');
     focusable?.focus({preventScroll:true});
     ring.scrollIntoView?.({block:'center',inline:'nearest',behavior:k9Reduced()?'instant':'smooth'});
   }
@@ -1017,7 +1058,26 @@ function k9ExtractSnapshot(slug,n,s,L,patch){
     const fit=s?.fits?.find(f=>f.id===s?.mounted)||s?.fits?.[0];
     if(n===0&&fit)return {score:fit.score};
     if(n===1&&fit)return {score:fit.score,fogDiff:s?.proof?.fogDiff||null};
-    if((n===2||n===5)&&s?.logs?.length)return {threshold:s.threshold,logCount:s.logs.length};
+    if(n===2&&s?.logs?.length)return {threshold:s.threshold,logCount:s.logs.length};
+    if(n===5&&s?.logs?.length){
+      const curRun=s.runId??0;
+      const ev=s.logs[s.replay??0];
+      const picked=(ev&&(ev.runId??0)===curRun&&ev.threshold===100&&(ev.wrong||ev.unc))
+        ?ev
+        :s.logs.find(l=>(l.runId??0)===curRun&&l.threshold===100&&(l.wrong||l.unc));
+      if(picked){
+        return {
+          threshold:picked.threshold,
+          logCount:s.logs.length,
+          y:picked.y,
+          b:picked.b,
+          confidence:Math.round(Number(picked.confidence)*1000)/10,
+          wrong:!!picked.wrong,
+          unc:!!picked.unc
+        };
+      }
+      return {threshold:s.threshold,logCount:s.logs.length};
+    }
     if(n===3&&s?.logs?.length)return {right:s.logs.filter(l=>!l.wrong).length,total:s.logs.length};
     if(n===4&&(s?.testedWeather||s?.bench))return {testedWeather:true};
     return null;
@@ -1298,7 +1358,22 @@ function k9RenderSummary(slug,n,snap,card){
             :G('Sis testinde gerçek fark: '+fd.beforeCorrect+'/'+fd.total+' → '+fd.afterCorrect+'/'+fd.total+' ('+(fd.afterCorrect-fd.beforeCorrect)+' doğru).|Real fog test difference: '+fd.beforeCorrect+'/'+fd.total+' → '+fd.afterCorrect+'/'+fd.total+' ('+(fd.afterCorrect-fd.beforeCorrect)+' correct).'))
         :G('Sis verisi eklendikten sonra güncellenen model '+pct(snap.score)+' test doğruluğu ölçtü.|After adding fog examples and retraining, the updated model measured '+pct(snap.score)+'.');
       why=G('Eğitim setine yeni hava eklemek tek başına yetmez; yeniden eğitim sonrası oluşan gerçek farkı verilerle ölçmek gerekir.|Adding weather examples alone is not enough; you must retrain and measure the real difference.');
-    }else if((n===2||n===5)&&snap.logCount){
+    }else if(n===5&&snap.logCount){
+      const hasEv=snap.y!=null&&snap.b!=null&&typeof hT!=='undefined';
+      did=G('“Karar için gereken en düşük güven”i %'+snap.threshold+' yapıp Karar kaydındaki olayı “Araç neden böyle davrandı?” kartında inceledin.|You set “Minimum confidence to act” to '+snap.threshold+'% and inspected the event in “Why did the car act this way?”.');
+      if(hasEv){
+        const tSign=G(hT[snap.y]),pSign=G(hT[snap.b]);
+        changed=!snap.wrong&&snap.unc
+          ?G('Gerçek tabela ('+tSign+') doğru tahmin edildi, ancak güven (%'+snap.confidence+') %'+snap.threshold+' eşiğinin altında kaldığı için araç düşük güven kuralıyla durdu.|The true sign ('+tSign+') was predicted correctly, yet confidence ('+snap.confidence+'%) fell below the '+snap.threshold+'% threshold, so the low-confidence rule stopped the car.')
+          :snap.wrong&&snap.unc
+            ?G('Gerçek tabela '+tSign+' iken model '+pSign+' tahmin etti ve güven (%'+snap.confidence+') %'+snap.threshold+' eşiğinin altında kaldı; hem yanlış sınıflandırma hem düşük güven freni uygulandı.|The true sign was '+tSign+', the model predicted '+pSign+', and confidence ('+snap.confidence+'%) fell below '+snap.threshold+'%; both misclassification and low-confidence braking applied.')
+            :G('Gerçek tabela '+tSign+' iken model '+pSign+' tahmin etti (%'+snap.confidence+' güven, %'+snap.threshold+' eşik); yanlış sınıflandırma nedeniyle güvenlik freni uygulandı.|The true sign was '+tSign+' while the model predicted '+pSign+' ('+snap.confidence+'% confidence, '+snap.threshold+'% threshold); the safety brake stopped the car for misclassification.');
+        why=G('Doğru tahmin ile yeterli güven ayrıdır: düşük güven doğru tahminde bile aracı durdurabilir, yanlış sınıflandırma ise hatalı tabela tahmininden kaynaklanır.|Correct recognition and enough confidence are separate: low confidence can stop even a right prediction, whereas misclassification comes from predicting the wrong sign.');
+      }else{
+        changed=G('Kayıtta '+snap.logCount+' olayın model tahmini, eşik çizgisi ve uygulanan fren kuralı ayrı ayrı görüldü.|Reviewed '+snap.logCount+' events separating model prediction, threshold line, and applied brake rule.');
+        why=G('Tabelayı doğru tanımak ile yüksek güvenle geçmek ayrı şeylerdir; eşik yalnızca sürüş kuralını değiştirir.|Recognising a sign correctly and meeting the confidence threshold are separate; the threshold only changes the driving rule.');
+      }
+    }else if(n===2&&snap.logCount){
       did=G('“Karar için gereken en düşük güven”i %'+snap.threshold+' yapıp karar kaydındaki olayı inceledin.|You set “Minimum confidence to act” to '+snap.threshold+'% and inspected the log.');
       changed=G('Kayıtta '+snap.logCount+' olayın model tahmini, eşik çizgisi ve uygulanan fren kuralı ayrı ayrı görüldü.|Reviewed '+snap.logCount+' events separating model prediction, threshold line, and applied brake rule.');
       why=G('Tabelayı doğru tanımak ile yüksek güvenle geçmek ayrı şeylerdir; eşik yalnızca sürüş kuralını değiştirir.|Recognising a sign correctly and meeting the confidence threshold are separate; the threshold only changes the driving rule.');

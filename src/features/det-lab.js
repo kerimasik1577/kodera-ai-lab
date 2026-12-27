@@ -552,17 +552,30 @@ function detBotTab({ s, u, go }) {
   let [obsRepeat, setObsRepeat] = x.useState({});
   let [votes, setVotes] = x.useState({});
   let [solved, setSolved] = x.useState({});
+  let [missingHint, setMissingHint] = x.useState({});
   let [expanded, setExpanded] = x.useState(!1);
+  let timingRef = x.useRef(null);
+  let repeatRef = x.useRef(null);
 
+  let isChosen = v => v !== undefined && v !== null && v !== "";
   let acc = DT.BOT_ACCOUNTS[idx];
   let curTiming = obsTiming[acc.id];
   let curRepeat = obsRepeat[acc.id];
   let curVote = votes[acc.id];
   let curSolved = !!solved[acc.id];
+  let curMissing = missingHint[acc.id] || "";
+  let hasTiming = isChosen(curTiming);
+  let hasRepeat = isChosen(curRepeat);
+  let hasVote = isChosen(curVote);
+  let obsComplete = hasTiming && hasRepeat;
   let okCnt = DT.BOT_ACCOUNTS.filter(a => !!solved[a.id]).length;
   let nextAcc = DT.BOT_ACCOUNTS.find(a => !solved[a.id]);
 
   typeof k9UseLive === "function" && k9UseLive("detective", 3, {
+    accountId: acc.id,
+    hasTiming,
+    hasRepeat,
+    hasVote,
     curOk: curSolved,
     okCount: okCnt,
     nextLabel: nextAcc ? nextAcc.name : ""
@@ -572,43 +585,74 @@ function detBotTab({ s, u, go }) {
     let tVal = nextT[accObj.id];
     let rVal = nextR[accObj.id];
     let vVal = nextV[accObj.id];
-    if (vVal === undefined) return;
-    let ready = !!tVal && !!rVal;
-    let allOk = ready && tVal === accObj.expectedTiming && rVal === accObj.expectedRepeat && vVal === accObj.isBot;
+    if (!isChosen(vVal) || !isChosen(tVal) || !isChosen(rVal)) return;
+    let allOk = tVal === accObj.expectedTiming && rVal === accObj.expectedRepeat && vVal === accObj.isBot;
     if (triggerCheck) k9Check(s, 3, allOk);
-    if (allOk) {
+    if (allOk && !solved[accObj.id]) {
       let nextSolved = { ...solved, [accObj.id]: !0 };
       setSolved(nextSolved);
       let cnt = DT.BOT_ACCOUNTS.filter(a => !!nextSolved[a.id]).length;
-      if (cnt === DT.BOT_ACCOUNTS.length) {
+      if (cnt === DT.BOT_ACCOUNTS.length && !gf(s, 3)) {
         u({ botsSolved: !0 }, "detBot", 3, "3/3");
       }
+    }
+  }
+
+  function clearMissing(accId) {
+    if (missingHint[accId]) {
+      let nextM = { ...missingHint };
+      delete nextM[accId];
+      setMissingHint(nextM);
     }
   }
 
   function pickTiming(val) {
     let nextT = { ...obsTiming, [acc.id]: val };
     setObsTiming(nextT);
-    evaluateAccount(acc, nextT, obsRepeat, votes, !1);
+    clearMissing(acc.id);
+    if (!solved[acc.id] && isChosen(votes[acc.id])) {
+      let nextV = { ...votes };
+      delete nextV[acc.id];
+      setVotes(nextV);
+    }
   }
 
   function pickRepeat(val) {
     let nextR = { ...obsRepeat, [acc.id]: val };
     setObsRepeat(nextR);
-    evaluateAccount(acc, obsTiming, nextR, votes, !1);
+    clearMissing(acc.id);
+    if (!solved[acc.id] && isChosen(votes[acc.id])) {
+      let nextV = { ...votes };
+      delete nextV[acc.id];
+      setVotes(nextV);
+    }
   }
 
   function vote(isBotGuess) {
+    if (!obsComplete) {
+      let which = !hasTiming && !hasRepeat ? "both" : !hasTiming ? "timing" : "repeat";
+      setMissingHint({ ...missingHint, [acc.id]: which });
+      let target = (!hasTiming ? timingRef : repeatRef).current;
+      target?.focus?.({ preventScroll: !0 });
+      target?.scrollIntoView?.({ block: "center", inline: "nearest", behavior: typeof k9Reduced === "function" && k9Reduced() ? "instant" : "smooth" });
+      return;
+    }
+    clearMissing(acc.id);
     let nextV = { ...votes, [acc.id]: isBotGuess };
     setVotes(nextV);
     evaluateAccount(acc, obsTiming, obsRepeat, nextV, !0);
   }
 
-  let obsComplete = !!curTiming && !!curRepeat;
-  let allCorrect = obsComplete && curTiming === acc.expectedTiming && curRepeat === acc.expectedRepeat && curVote === acc.isBot;
+  let allCorrect = obsComplete && hasVote && curTiming === acc.expectedTiming && curRepeat === acc.expectedRepeat && curVote === acc.isBot;
 
   function feedbackMessage() {
     if (!obsComplete) {
+      if (curMissing === "timing") {
+        return G("Önce Gözlem 1 · Saatlik örüntü alanını seç. Saatlere bak: hesap hiç ara vermiş mi?|First complete Observation 1 · Hourly pattern. Look at the hours: does the account ever take a break?");
+      }
+      if (curMissing === "repeat") {
+        return G("Önce Gözlem 2 · Mesaj tekrarı alanını seç. Mesajlara bak: aynı cümle sık sık yazılmış mı?|First complete Observation 2 · Message repetition. Look at the posts: is the same sentence repeated often?");
+      }
       return G("Önce yukarıdaki iki gözlemi (Saatlik örüntü ve Mesaj tekrarı) ayrı ayrı seç.|First select both observations above (Hourly pattern and Message repetition).");
     }
     if (allCorrect) return G(acc.clue);
@@ -746,7 +790,12 @@ function detBotTab({ s, u, go }) {
             children: G("Dikkat: Gece paylaşımı tek başına bot kanıtı değildir. Önce iki gözlemi ayrı ayırt et, sonra kararını ver.|Note: Night posting alone never proves a bot. Distinguish both observations first, then decide.")
           }),
           W.jsxs("div", {
+            ref: timingRef,
             className: "detStepCard",
+            tabIndex: -1,
+            role: "group",
+            "data-k9-group": "det-bot-timing",
+            "aria-label": G("Gözlem 1 · Saatlik örüntü|Observation 1 · Hourly pattern"),
             children: [
               W.jsx("b", { children: G("Gözlem 1 · Saatlik örüntü|Observation 1 · Hourly pattern") }),
               W.jsx("div", {
@@ -771,7 +820,12 @@ function detBotTab({ s, u, go }) {
             ]
           }),
           W.jsxs("div", {
+            ref: repeatRef,
             className: "detStepCard",
+            tabIndex: -1,
+            role: "group",
+            "data-k9-group": "det-bot-repeat",
+            "aria-label": G("Gözlem 2 · Mesaj tekrarı|Observation 2 · Message repetition"),
             children: [
               W.jsx("b", { children: G("Gözlem 2 · Mesaj tekrarı|Observation 2 · Message repetition") }),
               W.jsx("div", {
@@ -797,19 +851,22 @@ function detBotTab({ s, u, go }) {
           }),
           W.jsxs("div", {
             className: "detStepCard",
+            tabIndex: -1,
+            role: "group",
+            "data-k9-group": "det-bot-opts",
+            "aria-label": G("Karar · İki gözlemi birleştir|Verdict · Combine both observations"),
             children: [
               W.jsx("b", { children: G("Karar · İki gözlemi birleştir|Verdict · Combine both observations") }),
               W.jsxs("div", {
                 className: "line wrapLine",
-                "data-k9-group": "det-bot-opts",
                 children: [
-                  W.jsx("button", { type: "button", className: curVote === !1 ? "accent" : "", onClick: () => vote(!1), children: G("İnsan Davranışı|Human Pattern") }),
-                  W.jsx("button", { type: "button", className: curVote === !0 ? "accent" : "", onClick: () => vote(!0), children: G("Otomatik Bot Şüphesi|Bot / Automation") })
+                  W.jsx("button", { type: "button", className: curVote === !1 ? "accent" : "", "aria-pressed": curVote === !1, onClick: () => vote(!1), children: G("İnsan Davranışı|Human Pattern") }),
+                  W.jsx("button", { type: "button", className: curVote === !0 ? "accent" : "", "aria-pressed": curVote === !0, onClick: () => vote(!0), children: G("Otomatik Bot Şüphesi|Bot / Automation") })
                 ]
               })
             ]
           }),
-          curVote !== undefined && W.jsx(q, { type: allCorrect ? "good" : "warn", children: feedbackMessage() }),
+          (hasVote || !!curMissing) && W.jsx(q, { type: allCorrect ? "good" : "warn", children: feedbackMessage() }),
           W.jsx("div", {
             className: "line checkpoints",
             children: [[G("3 hesapta iki gözlem ve karar|Both observations & verdict for 3 accounts") + " (" + okCnt + "/3)", okCnt === 3]].map(([lbl, ok], i) =>
