@@ -637,6 +637,120 @@
     U.settings.lang=0;
     assert.ok(checkedTransitions>=300,'Validated 300+ initial & intermediate guide target transitions across all 72 missions');
   }
+  // 7c. Swarm M3 (Kendi AI sistemim / project13): verified A/B error snapshot, tie-neutral summary,
+  // second-topic draft isolation, same-topic update, different-result report, legacy vs missing metrics & invalid drafts.
+  {
+    const mkValid=(topic,first,second,choice,updated)=>k13Draft({
+      step:6,problem:'Okul kantininde temiz ambalaj ayiriyorum',
+      mask:second.mask,limit:second.limit,first,second,choice,
+      reason:'B modeli gereksiz kararlari sifirladi',
+      guard:topic.safe,ethics:'Insan kontrolu belirsiz parcalari korur',
+      pitch:'Sonraki denemede malzeme verisini sınayacağım',updated
+    });
+    const recycle=k13Topics.find(t=>t.id==='recycle');
+    const forest=k13Topics.find(t=>t.id==='forest');
+    const lab=vu('7A').labs[11];
+
+    // Draft-only save must NOT mark completion, award XP, or save missionResults
+    const draftOnly=mkValid(recycle,{mask:3,limit:1},{mask:3,limit:2},1,1001);
+    const earnedDraft=Academy.applyUpdate(lab,11,{final13:{active:'recycle',drafts:{recycle:draftOnly}}},null,null,false);
+    assert.deepEqual(earnedDraft,[]);
+    assert.equal(Academy.done(lab,3),false);
+    assert.equal(lab.missionResults,undefined);
+
+    // Invalid draft passed to project13 must NOT save missionResults
+    const invalidDraft=k13Draft({step:4,problem:'Kisa',mask:3,limit:1,first:{mask:3,limit:1},second:null,choice:-1,updated:1002});
+    const badLab=vu('7A').labs[11];
+    badLab.final13={active:'recycle',drafts:{recycle:invalidDraft},reports:{recycle:invalidDraft}};
+    assert.equal(k9ExtractSnapshot('swarm',3,badLab,null,{final13:badLab.final13}),null);
+
+    // First valid report: recycle, mask 3 (signals 0+1), A 1/2 (6/8, 2 extra, 0 miss), B 2/2 (6/8, 0 extra, 2 miss), B chosen
+    const rep1=mkValid(recycle,{mask:3,limit:1},{mask:3,limit:2},1,2000);
+    const patch1={final13:{active:'recycle',drafts:{recycle:rep1},reports:{recycle:rep1}}};
+    const xpBefore=Academy.xp(lab);
+    const earned1=Academy.applyUpdate(lab,11,patch1,'project13',3,false);
+    assert.deepEqual(earned1,[3]);
+    assert.equal(Academy.xp(lab),xpBefore+50);
+    k9AfterUpdate(lab,11,patch1,'project13',3,earned1,false);
+    const snap1=lab.missionResults?.[3];
+    assert.ok(snap1,'Snapshot persisted on first project13 completion');
+    assert.equal(snap1.topicId,'recycle');
+    assert.equal(snap1.choice,1);
+    assert.equal(snap1.rightA,6);assert.equal(snap1.extraA,2);assert.equal(snap1.missA,0);
+    assert.equal(snap1.rightB,6);assert.equal(snap1.extraB,0);assert.equal(snap1.missB,2);
+    assert.equal(snap1.problem,undefined,'Long student text is never duplicated in missionResults');
+    assert.equal(snap1.reason,undefined);
+
+    const d1=k9LiveDebrief('swarm',3,lab,k9Cards.swarm[3],11,null);
+    assert.equal(d1.source,'completed');
+    assert.ok(d1.sourceLabel.includes('Sürüm B'),'Version label shows chosen model B');
+    assert.ok(d1.changed.includes('İkisi de 6/8 aldı'));
+    assert.ok(d1.changed.includes('2 gereksiz, 0 kaçan'));
+    assert.ok(d1.changed.includes('0 gereksiz, 2 kaçan'));
+    assert.ok(d1.changed.includes('Hangi hata senin için daha önemli?'));
+    assert.ok(d1.why.includes('eşik'));
+    assert.ok(d1.selfCheck.includes('Sorunu, seçtiğin modeli ve göze aldığın hatayı kendi sözlerinle açıkla.'));
+
+    // Reload preserves exact metrics
+    const reloaded=JSON.parse(JSON.stringify(lab));
+    const dReload=k9LiveDebrief('swarm',3,reloaded,k9Cards.swarm[3],11,null);
+    assert.equal(dReload.source,'saved');
+    assert.ok(dReload.sourceLabel.includes('Sürüm B'));
+    assert.equal(dReload.changed,d1.changed);
+
+    // Open draft on a second topic (forest) without completing it -> must NOT overwrite or mix into recycle summary
+    const forestDraft=k13Draft({step:1,problem:'Orman yangini erken uyari taslagi',mask:3,limit:1,updated:2100});
+    Academy.applyUpdate(reloaded,11,{final13:{...reloaded.final13,active:'forest',drafts:{...reloaded.final13.drafts,forest:forestDraft}}},null,null,false);
+    const dWhileDraft=k9LiveDebrief('swarm',3,reloaded,k9Cards.swarm[3],11,null);
+    assert.equal(dWhileDraft.source,'saved');
+    assert.equal(dWhileDraft.changed,d1.changed);
+    assert.ok(dWhileDraft.did.includes('Akıllı geri dönüşüm'));
+
+    // Return to recycle -> identical verified metrics
+    Academy.applyUpdate(reloaded,11,{final13:{...reloaded.final13,active:'recycle'}},null,null,false);
+    const dBack=k9LiveDebrief('swarm',3,reloaded,k9Cards.swarm[3],11,null);
+    assert.equal(dBack.changed,d1.changed);
+
+    // Same topic updated (recycle with A 1/2 -> 6/8, B 2/3 -> 8/8, choosing A -> 6/8) without extra XP
+    const rep1Upd=mkValid(recycle,{mask:3,limit:1},{mask:7,limit:2},0,3000);
+    const patchUpd={final13:{...reloaded.final13,active:'recycle',drafts:{...reloaded.final13.drafts,recycle:rep1Upd},reports:{...reloaded.final13.reports,recycle:rep1Upd}}};
+    const earnedUpd=Academy.applyUpdate(reloaded,11,patchUpd,'project13',3,false);
+    assert.deepEqual(earnedUpd,[],'Updating report never awards duplicate XP');
+    k9AfterUpdate(reloaded,11,patchUpd,'project13',3,earnedUpd,false);
+    assert.equal(reloaded.missionResults[3].rightB,8);
+    assert.equal(reloaded.missionResults[3].choice,0);
+    const dUpd=k9LiveDebrief('swarm',3,reloaded,k9Cards.swarm[3],11,null);
+    assert.ok(dUpd.sourceLabel.includes('Sürüm A'));
+    assert.ok(dUpd.changed.includes('8/8'));
+
+    // Different-result report on second topic (forest: A mask 3 limit 1 -> 4/8, B mask 5 limit 1 -> 4/8 or mask 3 limit 2 -> 6/8)
+    const repForest=mkValid(forest,{mask:3,limit:1},{mask:3,limit:2},1,4000);
+    const patchForest={final13:{...reloaded.final13,active:'forest',drafts:{...reloaded.final13.drafts,forest:repForest},reports:{...reloaded.final13.reports,forest:repForest}}};
+    const earnedForest=Academy.applyUpdate(reloaded,11,patchForest,'project13',3,false);
+    assert.deepEqual(earnedForest,[],'Second topic report never awards duplicate XP');
+    k9AfterUpdate(reloaded,11,patchForest,'project13',3,earnedForest,false);
+    assert.equal(reloaded.missionResults[3].topicId,'forest');
+    const dForest=k9LiveDebrief('swarm',3,reloaded,k9Cards.swarm[3],11,null);
+    assert.ok(dForest.did.includes('Orman yangını'));
+    assert.ok(dForest.sourceLabel.includes('Sürüm B'));
+
+    // Missing measurements on numeric mark -> neutral message (never "Kaydedildi", never "Eski kayıt")
+    const missingLab=vu('7A').labs[11];
+    missingLab.marks[3]=1700000000000;
+    const dMissing=k9LiveDebrief('swarm',3,missingLab,k9Cards.swarm[3],11,null);
+    assert.equal(dMissing.source,'missing');
+    assert.equal(dMissing.sourceLabel,'Tamamlandı');
+    assert.ok(dMissing.changed.includes('Görev tamamlandı. Ayrıntılı ölçüm bulunamadı.'));
+    assert.ok(!dMissing.sourceLabel.includes('Eski kayıt'));
+
+    // Genuinely old legacy boolean mark without measurements -> legacy message
+    const legacySwarm=vu('7A').labs[11];
+    legacySwarm.marks[3]=true;
+    const dLegacy=k9LiveDebrief('swarm',3,legacySwarm,k9Cards.swarm[3],11,null);
+    assert.equal(dLegacy.source,'legacy');
+    assert.ok(dLegacy.sourceLabel.includes('Eski kayıt'));
+  }
+
   // Explicit missing target returns null instead of falling back to an unrelated control
   const fakeStage={querySelectorAll:()=>[],contains:()=>false};
   assert.equal(k9Target(fakeStage,{query:'Dengeli|Balanced'},{control:'@nonexistent',misses:1},null),null);

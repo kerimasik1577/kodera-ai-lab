@@ -36332,7 +36332,32 @@ function k9LivePasses(slug,n,L){
   return false;
 }
 
-function k9ExtractSnapshot(slug,n,s,L){
+function k9Swarm3Snapshot(s,patch){
+  if(typeof k13Outcome!=='function'||typeof k13Topics==='undefined')return null;
+  if(patch?.final13){
+    const tid=patch.final13.active;
+    const t=tid?k13Topics.find(v=>v.id===tid):null;
+    return t?k13Outcome(t,patch.final13.reports?.[t.id]):null;
+  }
+  const activeId=s?.final13?.active;
+  const activeTopic=activeId?k13Topics.find(v=>v.id===activeId):null;
+  if(activeTopic){
+    const activeOut=k13Outcome(activeTopic,s?.final13?.reports?.[activeTopic.id]);
+    if(activeOut)return activeOut;
+  }
+  const saved=s?.missionResults?.[3];
+  if(saved){
+    if(saved.topicId){
+      const savedTopic=k13Topics.find(v=>v.id===saved.topicId);
+      const savedOut=savedTopic?k13Outcome(savedTopic,s?.final13?.reports?.[savedTopic.id]):null;
+      if(savedOut&&(!saved.updated||savedOut.updated>=saved.updated))return savedOut;
+    }
+    if(k9Num(saved.rightA)!=null&&k9Num(saved.rightB)!=null)return saved;
+  }
+  return null;
+}
+
+function k9ExtractSnapshot(slug,n,s,L,patch){
   if(slug==='training'){
     const runs=Array.isArray(s?.runs)?s.runs:[];
     const r0=runs.find(r=>r.id===s?.selected)||runs[0];
@@ -36488,14 +36513,11 @@ function k9ExtractSnapshot(slug,n,s,L){
     if(n===0&&(L?.harmony||s?.harmony||0)>0)return {harmony:L?.harmony||s.harmony};
     if(n===1)return {collisions:0,safetyPct:L?.safetyPct||98};
     if(n===2&&L?.stepsUsed)return {rescuedCount:L.rescuedCount,stepsUsed:L.stepsUsed};
-    if(n===3&&typeof k13Reports==='function'){
-      const reps=k13Reports(s);
-      const active=reps.find(([t])=>t.id===s?.final13?.active)||reps[0];
-      if(active){
-        const [t,rep]=active;
-        const a=k13Trial(t,rep.first),b=k13Trial(t,rep.second);
-        if(a&&b)return {rightA:a.right,rightB:b.right};
-      }
+    if(n===3&&typeof k13Outcome==='function'){
+      const book=patch?.final13||s?.final13;
+      const tid=book?.active;
+      const t=tid&&typeof k13Topics!=='undefined'?k13Topics.find(v=>v.id===tid):null;
+      return t?k13Outcome(t,book?.reports?.[t.id]):null;
     }
     if(n===4&&L?.t2!=null)return {t2:L.t2,t8:L.t8,t14:L.t14};
     if(n===5)return {duel:true};
@@ -36504,13 +36526,13 @@ function k9ExtractSnapshot(slug,n,s,L){
   return null;
 }
 
-function k9SaveSnapshot(s,slot,n,live,now=Date.now(),fromPending=false){
+function k9SaveSnapshot(s,slot,n,live,now=Date.now(),fromPending=false,patch=null){
   if(!s||!Academy.isMission(n))return false;
   const slug=ff[slot];
   if(!slug)return false;
-  // Never overwrite an already-saved successful snapshot unless finalizing the same pending completion.
+  // Never overwrite an already-saved successful snapshot unless finalizing the same pending completion or updating a verified report.
   if(s.missionResults?.[n]&&!fromPending)return false;
-  const snap=k9ExtractSnapshot(slug,n,s,live);
+  const snap=k9ExtractSnapshot(slug,n,s,live,patch);
   if(!snap)return false;
   s.missionResults??={};
   s.missionResults[n]={...snap,savedAt:now};
@@ -36535,12 +36557,14 @@ function k9AfterUpdate(s,slot,patch,event,verdict,earned,projection){
   if(!passed.length)return;
   const now=Date.now();
   for(const m of passed){
-    // Only capture on first completion or when upgrading a legacy completion that has no saved snapshot.
-    if(!earned.includes(m)&&s.missionResults?.[m])continue;
+    const projectUpdate=slug==='swarm'&&m===3&&event==='project13';
+    // Only capture on first completion, when upgrading a legacy completion without a snapshot,
+    // or when a verified final project report is saved/updated.
+    if(!earned.includes(m)&&s.missionResults?.[m]&&!projectUpdate)continue;
     const key=slug+':'+m;
     const isState=stateDriven||(slug==='swarm'&&m===3);
     if(isState){
-      k9SaveSnapshot(s,slot,m,k9ReadLive(slug,m),now,false);
+      k9SaveSnapshot(s,slot,m,k9ReadLive(slug,m),now,projectUpdate,patch);
     }else{
       const curLive=k9ReadLive(slug,m);
       if(curLive&&k9LivePasses(slug,m,curLive)){
@@ -36938,9 +36962,37 @@ function k9RenderSummary(slug,n,snap,card){
       changed=G(snap.rescuedCount+'/4 hedefe 0 çarpışmayla '+snap.stepsUsed+' adımda ulaşıldı.|Reached '+snap.rescuedCount+'/4 targets with 0 collisions in '+snap.stepsUsed+' steps.');
       why=G('Güvenli kaçınma çarpışmaları önledi, işi paralel bölmek ise ziyaret edilmeyen hedef bırakmadı.|Safe avoidance prevented hits while splitting work left zero unvisited targets.');
     }else if(n===3&&snap.rightA!=null&&snap.rightB!=null){
-      did=G('Aynı 8 örnekte A ve B kurallarını sınayıp insan kontrolü gerekçenle portfolyo özetine kaydettin.|You tested rules A and B on the same 8 cases and saved your human oversight rationale to your portfolio.');
-      changed=G('A kuralı '+snap.rightA+'/8, B kuralı '+snap.rightB+'/8 doğru sonuç verdi.|Rule A scored '+snap.rightA+'/8 and rule B scored '+snap.rightB+'/8.');
-      why=G('İki kuralı aynı örneklerde karşılaştırmak hangi hatanın azalıp hangisinin arttığını net gösterir.|Comparing two rules on identical cases reveals which errors shrink or grow.');
+      const topic=snap.topicId&&typeof k13Topics!=='undefined'?k13Topics.find(v=>v.id===snap.topicId):null;
+      const tTitle=topic?G(topic.title):'';
+      const chosen=snap.choice===1?'B':snap.choice===0?'A':'';
+      const hasRules=snap.limitA>0&&snap.signalsA>0&&snap.limitB>0&&snap.signalsB>0;
+      const hasErrors=k9Num(snap.extraA)!=null&&k9Num(snap.missA)!=null&&k9Num(snap.extraB)!=null&&k9Num(snap.missB)!=null;
+      if(hasRules){
+        did=G(
+          (tTitle?tTitle+' konusunda ':'')+'A ('+snap.limitA+'/'+snap.signalsA+' eşiği) ve B ('+snap.limitB+'/'+snap.signalsB+' eşiği) modellerini aynı 8 örnekte sınadın'+(chosen?', '+chosen+' sürümünü seçip raporunu kaydettin.':' ve raporunu kaydettin.')+'|'+
+          (tTitle?'For '+tTitle+', you ':'You ')+'tested models A ('+snap.limitA+'/'+snap.signalsA+' threshold) and B ('+snap.limitB+'/'+snap.signalsB+' threshold) on the same 8 cases'+(chosen?', chose version '+chosen+', and saved your report.':' and saved your report.')
+        );
+      }else{
+        did=G('Aynı 8 örnekte A ve B modellerini sınayıp raporunu kaydettin.|You tested models A and B on the same 8 cases and saved your report.');
+      }
+      if(hasErrors){
+        if(snap.rightA===snap.rightB){
+          changed=G(
+            'İkisi de '+snap.rightA+'/8 aldı. A: '+snap.rightA+'/8 ('+snap.extraA+' gereksiz, '+snap.missA+' kaçan) · B: '+snap.rightB+'/8 ('+snap.extraB+' gereksiz, '+snap.missB+' kaçan). Hangi hata senin için daha önemli?|'+
+            'Both scored '+snap.rightA+'/8. A: '+snap.rightA+'/8 ('+snap.extraA+' extra, '+snap.missA+' missed) · B: '+snap.rightB+'/8 ('+snap.extraB+' extra, '+snap.missB+' missed). Which error matters more to you?'
+          );
+        }else{
+          changed=G(
+            'A: '+snap.rightA+'/8 ('+snap.extraA+' gereksiz, '+snap.missA+' kaçan) · B: '+snap.rightB+'/8 ('+snap.extraB+' gereksiz, '+snap.missB+' kaçan).'+(chosen?' Seçtiğin sürüm: '+chosen+'.':'')+'|'+
+            'A: '+snap.rightA+'/8 ('+snap.extraA+' extra, '+snap.missA+' missed) · B: '+snap.rightB+'/8 ('+snap.extraB+' extra, '+snap.missB+' missed).'+(chosen?' Chosen version: '+chosen+'.':'')
+          );
+        }
+      }else if(snap.rightA===snap.rightB){
+        changed=G('İkisi de '+snap.rightA+'/8 aldı. Hangi hata türünün daha önemli olduğunu karşılaştır.|Both scored '+snap.rightA+'/8. Compare which error type matters more.');
+      }else{
+        changed=G('A modeli '+snap.rightA+'/8, B modeli '+snap.rightB+'/8 doğru sonuç verdi.|Model A scored '+snap.rightA+'/8 and Model B scored '+snap.rightB+'/8.');
+      }
+      why=G('Aynı doğruluk oranında bile eşik değişince hata türü değişebilir: düşük eşik gereksiz kararları, yüksek eşik ise kaçan örnekleri artırabilir.|Even with the same accuracy, changing the threshold can shift the error type: a lower threshold can raise extra actions, while a higher threshold can raise missed cases.');
     }else if(n===4&&snap.t2!=null){
       did=G('2, 8 ve 14 dronluk filoları otomatik kaydedip iki geçişteki süre kazancını karşılaştırdın.|You auto-recorded 2, 8, and 14 drones and compared the time saved in both transitions.');
       changed=G('Tarama süresi '+snap.t2+' sn → '+snap.t8+' sn → '+snap.t14+' sn oldu.|Scan time changed from '+snap.t2+' s → '+snap.t8+' s → '+snap.t14+' s.');
@@ -36970,10 +37022,12 @@ function k9RenderSummary(slug,n,snap,card){
 function k9LiveDebrief(slug,n,s,card,idx,live){
   const L=live||k9ReadLive(slug,n)||null;
   const done=gf(s,n);
-  const saved=s?.missionResults?.[n];
+  const swarm3=slug==='swarm'&&n===3;
+  const saved=swarm3?(done?k9Swarm3Snapshot(s):null):s?.missionResults?.[n];
   const compSig=k9CompletedLive.get(s)?.get(n);
   const curSig=L?k9TrialSig(slug,n,L):'state';
   const sameCompletedRun=!!(compSig&&compSig===curSig);
+  const selfCheck=swarm3?G('Sorunu, seçtiğin modeli ve göze aldığın hatayı kendi sözlerinle açıkla.|Explain the problem, your chosen model, and the error you accept in your own words.'):'';
 
   if(saved){
     const res=k9RenderSummary(slug,n,saved,card);
@@ -36982,16 +37036,34 @@ function k9LiveDebrief(slug,n,s,card,idx,live){
     }
     const source=sameCompletedRun?'completed':'saved';
     const newTrial=sameCompletedRun?'':k9DescribeNewTrial(slug,n,L);
-    const sourceLabel=source==='completed'
-      ?G('Kaydedilen sonuç|Saved result')
-      :G('Kayıtlı başarılı sonuç|Saved completion result');
+    const chosen=swarm3?(saved.choice===1?'B':saved.choice===0?'A':''):'';
+    const sourceLabel=swarm3&&chosen
+      ?(source==='completed'
+        ?G('Kaydedilen rapor · Sürüm '+chosen+'|Saved report · Version '+chosen)
+        :G('Kayıtlı rapor · Sürüm '+chosen+'|Saved report · Version '+chosen))
+      :source==='completed'
+        ?G('Kaydedilen sonuç|Saved result')
+        :G('Kayıtlı başarılı sonuç|Saved completion result');
     const honestNote=source==='completed'
       ?G('Bu özet tamamlanan denemenden kaydedildi; kalıcı ölçüm için Kısa test açık.|Saved from your completed trial; use Quiz to check understanding.')
       :G('Görev tamamlandığında kaydedilen sonucun gösteriliyor; sahnedeki yeni denemeler bu kaydı silmez.|Showing your saved completion result; new experiments on stage won’t erase it.');
-    return {...res,source,sourceLabel,newTrial,honestNote};
+    return {...res,source,sourceLabel,newTrial,honestNote,...(selfCheck?{selfCheck}:{})};
   }
 
   if(done){
+    if(swarm3&&s?.marks?.[n]!==true){
+      return {
+        did:G('Bu görev tamamlanmış görünüyor.|This mission is marked as completed.'),
+        changed:G('Görev tamamlandı. Ayrıntılı ölçüm bulunamadı.|Mission completed. Detailed measurements could not be found.'),
+        why:G(card[2]),
+        tech:G(card[2]),
+        source:'missing',
+        sourceLabel:G('Tamamlandı|Completed'),
+        newTrial:'',
+        honestNote:G('Güvenilir ölçüm kaydı bulunamadığı için ayrıntılı sonuç gösterilmiyor; yeni bir rapor ek XP vermez.|No verified measurement record was found, so detailed scores are omitted; creating a new report won’t add duplicate XP.'),
+        selfCheck
+      };
+    }
     // Legacy completion without saved metrics: never display initial stage state or fake values.
     const newTrial=k9DescribeNewTrial(slug,n,L);
     return {
@@ -37002,7 +37074,8 @@ function k9LiveDebrief(slug,n,s,card,idx,live){
       source:'legacy',
       sourceLabel:G('Tamamlandı · Eski kayıt|Completed · Earlier save'),
       newTrial,
-      honestNote:G('Bu görev önceki bir kayıtta tamamlanmış; yeni bir deneme ek XP vermez.|Completed in an earlier save; new experiments won’t add duplicate XP.')
+      honestNote:G('Bu görev önceki bir kayıtta tamamlanmış; yeni bir deneme ek XP vermez.|Completed in an earlier save; new experiments won’t add duplicate XP.'),
+      ...(selfCheck?{selfCheck}:{})
     };
   }
 
@@ -37225,6 +37298,7 @@ function K9Coach({n,steps,mission,show,paused,initialHint,select}){
           debrief.newTrial&&h('div',{className:'k9newTrial'},
             h('b',null,G(slug==='brain'?'Yeni deneme · Şu anki denemen:|New experiment · Current attempt:':'Yeni deneme (canlı)|New experiment (live)')),
             h('span',null,debrief.newTrial,' · ',G('Kayıtlı sonucun korundu.|Your saved result is kept.'))),
+          debrief.selfCheck&&h('p',{className:'k9honest k9selfCheck'},h('strong',null,G('İsteğe bağlı öz kontrol: |Optional self-check: ')),debrief.selfCheck),
           h('small',{className:'k9honest'},debrief.honestNote)),
         !done&&level>0&&h('div',{className:'k9bubble'},
           h('b',null,bubbleHeading),
@@ -39779,6 +39853,19 @@ function k13Report(topic,raw){
   const d=k13Draft(raw);
   return d.updated>0&&k13Ready(topic,d)?d:null;
 }
+function k13Outcome(topic,raw){
+  const rep=topic&&k13Report(topic,raw);
+  if(!rep)return null;
+  const a=k13Trial(topic,rep.first),b=k13Trial(topic,rep.second);
+  if(!a||!b)return null;
+  return {
+    topicId:topic.id,
+    choice:rep.choice,
+    updated:rep.updated,
+    rightA:a.right,extraA:a.extra,missA:a.miss,limitA:rep.first.limit,signalsA:k13Count(rep.first.mask),
+    rightB:b.right,extraB:b.extra,missB:b.miss,limitB:rep.second.limit,signalsB:k13Count(rep.second.mask)
+  };
+}
 function k13Reports(state){
   return k13Topics.map(t=>[t,k13Report(t,state?.final13?.reports?.[t.id])]).filter(pair=>pair[1]);
 }
@@ -40061,11 +40148,15 @@ function K13Final({s,u,go}){
     field('pitch','Sınıfa sun. Bir sonraki denemede neyi değiştirirdin?|Tell your class what you would change in the next test.',
       'Bir sonraki denememde …|In my next test …'),
     h('p',{className:'k13muted'},G('Gerçek seçimlerin, iki modelin ve gerekçelerin portfolyo özetine eklenir.|Your real choices, both models, and rationales are saved into your portfolio summary.')),
-    finished?h('div',{className:'k13actions'},h('strong',{role:'status'},G('✓ Rapor portfolyonda|✓ Report in your portfolio')),
-      btn('Raporu aç|Open report',()=>open('print')),
-      btn('Sınıfa sun|Present',()=>open('slides'),{className:'accent k13present'}),
-      h('a',{href:'#progress',className:'btn k13portfolio',onClick:()=>{window.__KODERA_PROGRESS_TAB__='portfolio'}},
-        G('Portfolyo özetine git →|Go to portfolio summary →'))):
+    finished?h(x.Fragment,null,
+      h('div',{className:'k13actions'},h('strong',{role:'status'},G('✓ Rapor portfolyonda|✓ Report in your portfolio')),
+        btn('Raporu aç|Open report',()=>open('print')),
+        btn('Sınıfa sun|Present',()=>open('slides'),{className:'accent k13present'}),
+        h('a',{href:'#progress',className:'btn k13portfolio',onClick:()=>{window.__KODERA_PROGRESS_TAB__='portfolio'}},
+          G('Portfolyo özetine git →|Go to portfolio summary →'))),
+      h('p',{className:'k13muted k13selfcheck'},
+        h('strong',null,G('İsteğe bağlı öz kontrol: |Optional self-check: ')),
+        G('Sorunu, seçtiğin modeli ve göze aldığın hatayı kendi sözlerinle açıkla.|Explain the problem, your chosen model, and the error you accept in your own words.'))):
       h('div',{className:'k13actions'},
         btn(report?'Raporu güncelle|Update report':'Raporu oluştur|Create report',()=>save(t,{},true),
           {disabled:!k13Ready(t,d),className:'accent k13create'}),

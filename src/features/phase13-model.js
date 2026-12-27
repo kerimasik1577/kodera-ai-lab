@@ -42,6 +42,19 @@ function k13Report(topic,raw){
   const d=k13Draft(raw);
   return d.updated>0&&k13Ready(topic,d)?d:null;
 }
+function k13Outcome(topic,raw){
+  const rep=topic&&k13Report(topic,raw);
+  if(!rep)return null;
+  const a=k13Trial(topic,rep.first),b=k13Trial(topic,rep.second);
+  if(!a||!b)return null;
+  return {
+    topicId:topic.id,
+    choice:rep.choice,
+    updated:rep.updated,
+    rightA:a.right,extraA:a.extra,missA:a.miss,limitA:rep.first.limit,signalsA:k13Count(rep.first.mask),
+    rightB:b.right,extraB:b.extra,missB:b.miss,limitB:rep.second.limit,signalsB:k13Count(rep.second.mask)
+  };
+}
 function k13Reports(state){
   return k13Topics.map(t=>[t,k13Report(t,state?.final13?.reports?.[t.id])]).filter(pair=>pair[1]);
 }
