@@ -213,13 +213,57 @@
     assert.equal(G(r.steps[0].text,1),'You trained the robot for 60 episodes.');
     assert.equal(r.current.query,'Öğrenilen yolu oynat|Play learned path');
   }
+  // A previous answer is not a clock for the new scene, even before its first live publish.
+  {
+    const saved={bubbleData:{step:12,n:[8,3]}};
+    const guide=live=>k9ResolveGuide('social',2,saved,false,live);
+    assert.equal(guide(null).activeIndex,0);
+    for(const step of [0,1,5,6,7,12]){
+      const live={step,playing:step<6};
+      const r=guide(live);
+      const spec=k9StepSpec('social',2,r.activeIndex,'',saved,live);
+      assert.equal(r.activeIndex,step<6?0:1);
+      if(step<6){
+        for(const lang of [0,1]){
+          assert.ok(G(r.current.text,lang).includes(step+'/6'));
+          assert.doesNotMatch(G(r.current.text,lang),/Turları oynat|Play rounds/);
+          assert.match(G(guide({step,playing:false}).current.text,lang),/Turları oynat|Play rounds/);
+        }
+      }else{
+        assert.equal(spec.query,'@[data-k9-group="social-bubble"]');
+        assert.match(G(r.current.text,0),/Eşit/);
+        assert.match(G(r.current.text,1),/Equal/);
+      }
+    }
+  }
+  // The standard feeds diverge by round 6. Use two identical real series to exercise the tie button.
+  {
+    const before=x, outcomes=[], series=au(0,12,0);
+    try{
+      const values=[];
+      let slot;
+      x={...before,useMemo:()=>[series,series],useState:initial=>{
+        const key=slot++;
+        if(!(key in values))values[key]=initial;
+        return [values[key],v=>{values[key]=v}];
+      }};
+      const draw=()=>{slot=0;return em({s:{},u:(_,event,mark)=>outcomes.push([event,mark])})};
+      const slider=draw().props.children.find(child=>child?.props?.className==='line bubbleControls').props.children.at(-1);
+      slider.props.set(6);
+      const group=draw().props.children.find(child=>child?.props?.['data-k9-group']==='social-bubble');
+      const answers=parts(group,node=>node.type==='button');
+      assert.equal(answers.length,3);
+      for(const answer of answers){assert.ok(!answer.props.disabled);answer.props.onClick()}
+      assert.deepEqual(outcomes,[['feedBubble',null],['feedBubble',null],['feedBubble',2]]);
+    }finally{x=before}
+  }
   // 2b. Equivalent completed steps across shared guide never display zero-remaining or imperative counts
   {
     const checks=[
       ['training',1,s=>{s.pack=1;s.runs=[{id:1,pack:1,source:0,data:wm(1,32),test:{acc:0.7}}];s.data=wm(0,32);s.audit=true;s.stage=0},null,2],
       ['training',3,s=>{s.data=[...wm(0,32),[400,0,1],[401,1,1],[402,2,1],[403,3,1]];s.stage=1},null,0],
       ['city',3,s=>{s.distance=198;s.panel=0},null,0],
-      ['social',2,s=>{s.bubbleData={step:6,n:[2,5]}},null,0],
+      ['social',2,null,{step:6,playing:false},0],
       ['social',3,s=>{s.tests=2;s.lastTest=4},null,1],
       ['rl',1,null,{gap:35,guess:-1,ran:false},0],
       ['rl',3,null,{walls:4,hazards:2,brush:1,ran:false,goal:false},0],

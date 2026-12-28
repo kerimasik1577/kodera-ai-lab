@@ -109,7 +109,7 @@ const koderaStartGuides = {
     ],
     [
       "“Turları oynat”a bas. En az 6 tur ilerle.|Play at least 6 rounds.",
-      "İki akışta da farklı konu renklerini say.|Count distinct topic colours in each feed.",
+      "A ve B’deki farklı konu sayılarını karşılaştır.|Compare the distinct topic counts in A and B.",
       "Daha çok konu gösteren akışı seç. Sayılar aynıysa “Eşit”i seç.|Pick the feed with more topics, or “Equal” for a tie."
     ],
     [
@@ -500,7 +500,7 @@ function koderaHint(lab, m) {
     'llm-5':'Eklediğin iki cümlenin ortak başlangıcından sonra hazır metinlerde olmayan yeni bir sözcük adayı görünüyor mu kontrol et.|Check whether a brand-new candidate word appears after the shared start of your two added sentences.',
     'social-0':'“Geç” klibi hemen değiştirir; beğeni ve kaydı onaylamak için “Sonraki klip”e bas. İlgi puanı ve ilk üç öneri değişebilir ya da aynı kalabilir.|Skip advances immediately; confirm likes and saves with “Next clip”. Your interest score and top three recommendations can change or stay the same.',
     'social-1':'A ve B aynı klibi görür; yalnızca izleme süreleri farklıyken ilgi puanlarının nasıl ayrıştığına bak.|A and B view the same clip; watch how interest scores diverge when only their watch times differ.',
-    'social-2':'En az 6 tur sonunda iki akıştaki kart renklerini say: her farklı renk ayrı bir konuyu gösterir.|After at least 6 rounds, count the distinct card colours in each feed—each colour marks a different topic.',
+    'social-2':'6. turdan itibaren A ve B’nin altındaki sayılara bak. Her konu bir kez sayılır.|From round 6, look at the numbers under A and B. Each topic counts once.',
     'social-3':'Kuralları sınadıktan sonra hangi hedefin eksik kaldığına bak: çeşitlilik eksikse konu sınırını daralt, ilgi düşükse ilgi ağırlığını artır.|After testing your rules, check which goal missed: tighten the topic cap for variety or raise interest weight for relevance.',
     'social-4':'İki sıralamanın ilk 8 kartında aynı klip kimliğinin farklı sıralarda bulunup bulunmadığını karşılaştır.|Compare clip IDs across both top-eight lists—the same clip can appear in different positions.',
     'social-5':'Bir karar varken ve yokken önerilerin nasıl değiştiğine bak; izleme süresinin kesin olarak neyi gösterip neyi göstermediğini düşün.|Compare recommendations with and without one past action, and think about what watch time proves vs. leaves uncertain.',

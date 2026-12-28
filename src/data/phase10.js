@@ -306,7 +306,7 @@ const k10Missions = {
         'Her turda tüm konular her zaman eşit sayıda kalır|Every topic always stays equally represented',
         'Algoritma sevilen konuyu tamamen gizler|The algorithm hides the watched topic completely'
       ],
-      'Gözlemleyelim! En az 6 tur oynat, iki akıştaki farklı konu renklerini say ve kanıtla karşılaştır.|Let’s observe! Play at least 6 rounds, count distinct topic colors in both feeds, and compare.',
+      'En az 6 tur izle. A ve B’deki farklı konu sayılarını karşılaştır.|Watch at least 6 rounds. Compare the distinct topic counts in A and B.',
       'Tek yönlü geri besleme döngüleri akışı daraltıp filtre balonu oluşturabilir; çeşitlilik kuralı bu döngüyü dengeleyebilir.|One-sided feedback loops narrow feeds into filter bubbles; diversity rules help counter that effect.'
     ],
     [

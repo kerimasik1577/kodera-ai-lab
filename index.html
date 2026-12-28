@@ -13330,7 +13330,7 @@ function Tp({ z: e, name: t, k: n, kind: r, previous: i }) {
         children: W.jsxs("svg", {
           role: "img",
           viewBox: "0 0 384 202",
-          "aria-label": G("Sekiz önerinin konu balonları|Topic bubbles of eight recommendations"),
+          "aria-label": t + ", " + o.variety + G(" farklı konu| distinct topics"),
           children: [
             W.jsx("defs", {
               children: W.jsxs("linearGradient", {
@@ -13395,6 +13395,7 @@ function Ep({series:e,step:t,own:n}){let[r,i]=x.useState(0),[a,o]=x.useState(2),
   let [stopAt, setStopAt] = x.useState(6);
   let [c, l] = x.useState(-1);
   let [u, d] = x.useState(!1);
+  k9UseLive("social", 2, { step: i, playing: o, topic: n });
   let f = x.useMemo(() => [0, 3].map(pol => au(n, 12, pol)), [n]);
   let p = u ? [...f].reverse() : f;
 
@@ -13413,6 +13414,13 @@ function Ep({series:e,step:t,own:n}){let[r,i]=x.useState(0),[a,o]=x.useState(2),
   let m = p.map(series => series[i].metrics.variety);
   let h = socCompareVariety(m[0], m[1]);
   let r6Counts = p.map(series => series[6].metrics.variety);
+
+  const question = G("Hangi akışta daha çok farklı konu var?|Which feed has more distinct topics?");
+  function choose(choice) {
+    s(false);
+    l(choice);
+    t({ bubbleData: { n: m, k: n, step: i } }, "feedBubble", h === choice ? 2 : null, m.join(" / "));
+  }
 
   function togglePlayRounds() {
     if (o) {
@@ -13433,7 +13441,45 @@ function Ep({series:e,step:t,own:n}){let[r,i]=x.useState(0),[a,o]=x.useState(2),
     }
   }
 
-  return W.jsxs(K8Bubble,{className:`panel socFlow`,children:[W.jsxs(`div`,{className:`line spread`,children:[W.jsx(`h2`,{children:G(`Bir filtre balonu nasıl oluşur?|How does a filter bubble form?`)}),W.jsxs(Cd,{label:`Ölçümler|Metrics`,children:[W.jsx(`p`,{children:G(`Her kolda aynı sanal izleyici davranışı kullanılır. İlk seçtiği videonun %56’sını izler. Sonra ilk öneride sevdiği konunun %64’ünü izler ve her dört turda bir beğenir. Diğer konuları %25’te geçer. Son klip bir tur dinlenir.|Both virtual viewers use one policy. They watch 56% of the seed clip. Next, they watch 64% of a favourite top pick, liking it every fourth turn, or skip other topics at 25%. The last clip rests for one turn.`)}),W.jsx(`p`,{children:G(`Çeşitlilik, ilk sekiz karttaki farklı konu sayısı ve dağılımla incelenir. Bu sanal deney kişisel akışını değiştirmez.|Variety is examined through distinct topics in the top eight cards. This virtual experiment does not change your personal feed.`)})]})]}),W.jsx(`p`,{children:G(`Sanal izleyicinin sevdiği konuyu seç. İlk turda iki izleyici de seçtiğin konuda aynı klibi açar. Sonraki turlarda ilk öneriye tepki verirler. Bu sanal deney kişisel akışını değiştirmez.|Choose the virtual viewer’s favourite topic. Both start with the same clip in that topic, then react to the first recommendation. Your personal feed is unaffected.`)}),W.jsx(xp,{k:n,set:val=>{s(!1),a(0),setStopAt(6),r(val),l(-1),d(!!(val%2))}}),W.jsx(`div`,{className:`two`,children:p.map((series,idx)=>W.jsx(Tp,{z:series[i],previous:i?series[i-1].act:null,k:n,kind:idx,name:(idx?`B`:`A`)+` · `+G(_l[(+u^idx)*3])},idx))}),W.jsxs(`div`,{className:`line bubbleControls`,children:[W.jsxs(`button`,{type:`button`,className:`accent`,onClick:togglePlayRounds,children:[o?W.jsx(ga,{}):W.jsx(ba,{}),G(o?`Duraklat|Pause`:`Turları oynat|Play rounds`)]}),W.jsxs(`button`,{type:`button`,disabled:i===12,onClick:()=>{s(!1),a(i+1),l(-1)},children:[G(`Bir tur|One round`),W.jsx(dt,{})]}),W.jsx(`button`,{type:`button`,"aria-label":G(`Sıfırla|Reset`),onClick:()=>{s(!1),a(0),setStopAt(6),l(-1)},children:W.jsx(mo,{})}),W.jsx(bd,{label:`Tur|Round`,value:i,min:0,max:12,set:val=>{a(val),s(!1),l(-1)},format:val=>val+`/12`})]}),i>=6&&W.jsxs(`div`,{className:`socRound6Box`,role:`status`,children:[W.jsx(`b`,{children:G(i+`. tur · İlk 8 karttaki farklı konu sayısı|Round `+i+` · Distinct topics in top 8 cards`)}),W.jsx(`div`,{className:`two`,children:[0,1].map(idx=>W.jsxs(`div`,{className:`socRoundSide`,children:[W.jsx(`small`,{children:(idx?`B`:`A`)+` · `+G(_l[(+u^idx)*3])}),W.jsxs(`strong`,{children:[m[idx],`/8 `,G(`farklı konu|distinct topics`)]}),i>6&&W.jsxs(`small`,{children:[G(`6. turda|At round 6`),`: `,r6Counts[idx],`/8`]})]},idx))})]}),W.jsx(`div`,{className:`rounds`,children:p.map((series,idx)=>W.jsxs(`div`,{children:[W.jsx(`b`,{children:idx?`B`:`A`}),series.map((entry,step)=>W.jsxs(`button`,{type:`button`,"aria-label":(idx?`B`:`A`)+` `+G(`Tur|Round`)+` `+step,disabled:step>i,onClick:()=>{a(step),s(!1),l(-1)},style:{"--ht":entry.metrics.variety*11+`%`},children:[W.jsx(`i`,{}),step<=i?entry.metrics.variety:`·`]},step))]},idx))}),W.jsx(`small`,{children:G(`Her sütun o turda ilk sekizdeki farklı konu sayısını gösterir. Renk etiketlerinde konu adları yer alır. Kişisel akışın etkilenmez.|Each column counts distinct topics in the top eight that round. Topic names appear beside every colour. Your personal feed is untouched.`)}),W.jsxs(`div`,{className:`line`,children:[W.jsx(`b`,{children:G(`Hangi akışta daha çok konu var?|Which feed covers more topics?`)}),[`A`,`B`,`Eşit|Equal`].map((lbl,idx)=>W.jsx(`button`,{type:`button`,disabled:i<6,onClick:()=>function(choice){s(!1),l(choice),t({bubbleData:{n:m,k:n,step:i}},`feedBubble`,h===choice?2:null,m.join(` / `))}(idx),className:c===idx?`chosen`:``,children:G(lbl)},idx)),i<6&&W.jsx(`small`,{children:G(`6. turda açılır.|Unlocks at round 6.`)})]}),c>=0&&W.jsxs(q,{type:c===h?`good`:`warn`,children:[G(c===h?(h===2?`Doğru. Bu turda iki akışta da eşit sayıda (`+m[0]+`/8) farklı konu var. |Correct. Both feeds have the same number of distinct topics (`+m[0]+`/8) in this round. `:`Doğru. |Correct. `):`İki akıştaki farklı konu sayılarını yan yana tekrar karşılaştır. |Compare the distinct topic counts side by side and try again. `),h!==2&&G(`Tekrarlanan seçimler benzer içerikleri öne taşıyabilir. Keşif kuralı başka konulara da yer açıyor.|Repeated choices can favour similar content. The discovery rule makes room for other topics.`)]}),c===h&&W.jsx(Ep,{series:f[0],step:i,own:e.own})]});
+  return W.jsxs(K8Bubble,{className:`panel socFlow`,children:[W.jsxs(`div`,{className:`line spread`,children:[W.jsx(`h2`,{children:G(`Bir filtre balonu nasıl oluşur?|How does a filter bubble form?`)}),W.jsxs(Cd,{label:`Ölçümler|Metrics`,children:[W.jsx(`p`,{children:G(`Her kolda aynı sanal izleyici davranışı kullanılır. İlk seçtiği videonun %56’sını izler. Sonra ilk öneride sevdiği konunun %64’ünü izler ve her dört turda bir beğenir. Diğer konuları %25’te geçer. Son klip bir tur dinlenir.|Both virtual viewers use one policy. They watch 56% of the seed clip. Next, they watch 64% of a favourite top pick, liking it every fourth turn, or skip other topics at 25%. The last clip rests for one turn.`)}),W.jsx(`p`,{children:G(`Çeşitlilik, ilk sekiz karttaki farklı konu sayısı ve dağılımla incelenir. Bu sanal deney kişisel akışını değiştirmez.|Variety is examined through distinct topics in the top eight cards. This virtual experiment does not change your personal feed.`)})]})]}),W.jsx(`p`,{children:G(`Sanal izleyicinin sevdiği konuyu seç. İlk turda iki izleyici de seçtiğin konuda aynı klibi açar. Sonraki turlarda ilk öneriye tepki verirler. Bu sanal deney kişisel akışını değiştirmez.|Choose the virtual viewer’s favourite topic. Both start with the same clip in that topic, then react to the first recommendation. Your personal feed is unaffected.`)}),W.jsx(xp,{k:n,set:val=>{s(!1),a(0),setStopAt(6),r(val),l(-1),d(!!(val%2))}}),W.jsx(`div`,{className:`two`,children:p.map((series,idx)=>W.jsx(Tp,{z:series[i],previous:i?series[i-1].act:null,k:n,kind:idx,name:(idx?`B`:`A`)+` · `+G(_l[(+u^idx)*3])},idx))}),W.jsxs(`div`,{className:`line bubbleControls`,children:[W.jsxs(`button`,{type:`button`,className:`accent`,onClick:togglePlayRounds,children:[o?W.jsx(ga,{}):W.jsx(ba,{}),G(o?`Duraklat|Pause`:`Turları oynat|Play rounds`)]}),W.jsxs(`button`,{type:`button`,disabled:i===12,onClick:()=>{s(!1),a(i+1),l(-1)},children:[G(`Bir tur|One round`),W.jsx(dt,{})]}),W.jsx(`button`,{type:`button`,"aria-label":G(`Sıfırla|Reset`),onClick:()=>{s(!1),a(0),setStopAt(6),l(-1)},children:W.jsx(mo,{})}),W.jsx(bd,{label:`Tur|Round`,value:i,min:0,max:12,set:val=>{a(val),s(!1),l(-1)},format:val=>val+`/12`})]}),i>=6&&W.jsxs(`div`,{className:`socRound6Box`,role:`status`,children:[W.jsx(`b`,{children:G(i+`. tur · İlk 8 karttaki farklı konu sayısı|Round `+i+` · Distinct topics in top 8 cards`)}),W.jsx(`div`,{className:`two`,children:[0,1].map(idx=>W.jsxs(`div`,{className:`socRoundSide`,children:[W.jsx(`small`,{children:(idx?`B`:`A`)+` · `+G(_l[(+u^idx)*3])}),W.jsxs(`strong`,{children:[m[idx],`/8 `,G(`farklı konu|distinct topics`)]}),i>6&&W.jsxs(`small`,{children:[G(`6. turda|At round 6`),`: `,r6Counts[idx],`/8`]})]},idx))})]}),
+    W.jsx("div", { className: "rounds", children: p.map((series, idx) => {
+      const feed = idx ? "B" : "A";
+      return W.jsxs("div", { children: [
+        W.jsx("b", { children: feed }),
+        series.map((entry, step) => {
+          const count = entry.metrics.variety;
+          return W.jsxs("button", {
+            type: "button",
+            "aria-label": feed + " " + G("Tur|Round") + " " + step +
+              (step <= i ? ", " + count + G(" farklı konu| distinct topics") : ""),
+            "aria-current": step === i ? "step" : undefined,
+            disabled: step > i,
+            onClick: () => { a(step); s(false); l(-1); },
+            style: { "--ht": count * 11 + "%" },
+            children: [W.jsx("i", {}), step <= i ? count : "·"]
+          }, step);
+        })
+      ] }, idx);
+    }) }),
+    W.jsx("small", { children: G("Her sütun o turdaki ilk 8 kartta kaç farklı konu olduğunu gösterir.|Each column shows the number of distinct topics in the first 8 cards that round.") }),
+    W.jsxs("div", {
+      className: "line", role: "group", "data-k9-group": "social-bubble", tabIndex: -1, "aria-label": question,
+      children: [
+        W.jsx("b", { children: question }),
+        ["A", "B", "Eşit|Equal"].map((lbl, idx) => W.jsx("button", {
+          type: "button", disabled: i < 6, "aria-pressed": c === idx,
+          onClick: () => choose(idx), className: c === idx ? "chosen" : "", children: G(lbl)
+        }, idx)),
+        i < 6 && W.jsx("small", { children: G("6. turda açılır.|Unlocks at round 6.") })
+      ]
+    }),
+    c >= 0 && W.jsx(q, { type: c === h ? "good" : "warn", children: G(
+      c !== h ? "Her akışta aynı konuyu bir kez say. A ve B’yi tekrar karşılaştır.|Count each topic once per feed. Compare A and B again." :
+      h === 2 ? "Doğru. İki akışta da " + m[0] + " farklı konu var.|Correct. Both feeds have " + m[0] + " distinct topics." :
+      "Doğru. Tekrarlanan seçimler benzer içerikleri öne taşıyabilir. Keşif kuralı başka konulara da yer açıyor.|Correct. Repeated choices can favour similar content. The discovery rule makes room for other topics."
+    ) }),
+    c === h && W.jsx(Ep, { series: f[0], step: i, own: e.own })
+  ]});
 }
 var tm=[`İki profilde de ilk kart sevilen konuda|Favourite comes first for both profiles`,`Uzay profilinde en az 5 konu|At least 5 topics for the space fan`,`Uzay profilinde aynı konudan en fazla 3 kart|At most 3 cards per topic for the space fan`,`Spor profilinde en az 5 konu ve konu başına en fazla 3 kart|Sports fan also sees 5 topics and at most 3 cards per topic`];function nm({own:e,update:t,close:n,valid:r}){let[i,a]=x.useState(``),[o,s]=x.useState(0),c=su(e),l=cu(i),u=x.useRef();return W.jsx(Sd,{title:`Kural değiş tokuşu|Exchange a rule`,close:n,kind:`tone3`,children:W.jsxs(`div`,{className:`socFlow social`,children:[W.jsx(q,{icon:wc,children:`Arkadaşınla yalnızca beş ağırlığı ve konu sınırını paylaş. Kod, adını veya izleme geçmişini içermez.|Exchange five weights and the topic cap. The code contains no name or viewing history.`}),r?W.jsxs(`div`,{children:[W.jsx(wd,{text:`Tasarımının kodu|Your rule code`,children:W.jsx(`input`,{ref:u,value:c,readOnly:!0,onFocus:e=>e.target.select()})}),W.jsxs(`div`,{className:`line`,children:[W.jsx(`button`,{onClick:async function(){try{await navigator.clipboard.writeText(c),s(1)}catch{u.current?.select(),s(2)}},children:G(`Kodu kopyala|Copy code`)}),o>0&&W.jsx(`small`,{role:`status`,children:G(o===1?`Kopyalandı|Copied`:`Kod seçildi. Cihazının kopyala komutunu kullan.|Code selected. Use your device’s copy command.`)})]})]}):W.jsx(`small`,{children:G(`Kod oluşturmak için ilk dört ağırlıktan birini artır.|Increase one of the first four weights to create a code.`)}),W.jsxs(`div`,{children:[W.jsx(wd,{text:`Arkadaşının kural kodu|Partner’s rule code`,children:W.jsx(`input`,{placeholder:`K-60-18-12-10-9-8`,maxLength:32,value:i,onChange:e=>a(e.target.value),autoComplete:`off`,spellCheck:!1})}),i&&!l&&W.jsx(`small`,{role:`status`,className:`negative`,children:G(`K ile başla. Beş ağırlık 0–100, konu sınırı 1–8 olmalı. İlk dört ağırlıktan en az biri sıfırdan büyük olmalı.|Start with K. Use five weights between 0 and 100, at least one positive among the first four, and a cap between 1 and 8.`)}),l&&W.jsxs(`div`,{className:`line`,children:[l.weights.map((e,t)=>W.jsxs(`span`,{className:`microTag`,children:[G(vl[t]),` `,e]},t)),W.jsxs(`span`,{className:`microTag`,children:[G(`Sınır|Cap`),` `,l.cap]})]})]}),W.jsx(`small`,{children:G(`Kod taslağın yerini alır. Akışın ancak kuralı sınayıp uyguladığında değişir.|Loading replaces your draft. Your feed changes when you test and apply the rule.`)}),W.jsxs(`button`,{className:`accent`,disabled:!l,onClick:()=>{t(l),n()},children:[G(`Taslağa yükle|Load as draft`),W.jsx(F,{})]})]})})}function rm({ s: e, u: t, go: n }) {
   let [r, i] = x.useState(!1);
@@ -34822,7 +34868,7 @@ const koderaStartGuides = {
     ],
     [
       "“Turları oynat”a bas. En az 6 tur ilerle.|Play at least 6 rounds.",
-      "İki akışta da farklı konu renklerini say.|Count distinct topic colours in each feed.",
+      "A ve B’deki farklı konu sayılarını karşılaştır.|Compare the distinct topic counts in A and B.",
       "Daha çok konu gösteren akışı seç. Sayılar aynıysa “Eşit”i seç.|Pick the feed with more topics, or “Equal” for a tie."
     ],
     [
@@ -35213,7 +35259,7 @@ function koderaHint(lab, m) {
     'llm-5':'Eklediğin iki cümlenin ortak başlangıcından sonra hazır metinlerde olmayan yeni bir sözcük adayı görünüyor mu kontrol et.|Check whether a brand-new candidate word appears after the shared start of your two added sentences.',
     'social-0':'“Geç” klibi hemen değiştirir; beğeni ve kaydı onaylamak için “Sonraki klip”e bas. İlgi puanı ve ilk üç öneri değişebilir ya da aynı kalabilir.|Skip advances immediately; confirm likes and saves with “Next clip”. Your interest score and top three recommendations can change or stay the same.',
     'social-1':'A ve B aynı klibi görür; yalnızca izleme süreleri farklıyken ilgi puanlarının nasıl ayrıştığına bak.|A and B view the same clip; watch how interest scores diverge when only their watch times differ.',
-    'social-2':'En az 6 tur sonunda iki akıştaki kart renklerini say: her farklı renk ayrı bir konuyu gösterir.|After at least 6 rounds, count the distinct card colours in each feed—each colour marks a different topic.',
+    'social-2':'6. turdan itibaren A ve B’nin altındaki sayılara bak. Her konu bir kez sayılır.|From round 6, look at the numbers under A and B. Each topic counts once.',
     'social-3':'Kuralları sınadıktan sonra hangi hedefin eksik kaldığına bak: çeşitlilik eksikse konu sınırını daralt, ilgi düşükse ilgi ağırlığını artır.|After testing your rules, check which goal missed: tighten the topic cap for variety or raise interest weight for relevance.',
     'social-4':'İki sıralamanın ilk 8 kartında aynı klip kimliğinin farklı sıralarda bulunup bulunmadığını karşılaştır.|Compare clip IDs across both top-eight lists—the same clip can appear in different positions.',
     'social-5':'Bir karar varken ve yokken önerilerin nasıl değiştiğine bak; izleme süresinin kesin olarak neyi gösterip neyi göstermediğini düşün.|Compare recommendations with and without one past action, and think about what watch time proves vs. leaves uncertain.',
@@ -35463,7 +35509,7 @@ const k9Cards={
   social:[
     ['=Beğen|=Like','İlk klibi beğenip ilerle. İkincisini kaydet ve ilerle. Üçüncüyü geçince üç farklı tepki oluşur.|Like one clip and advance, save the next and advance, then skip the third. That gives three different signals.','Bir klibe verdiğin tepki ilgi puanını değiştirebilir; etkin kurala ve puan farkına göre ilk üç öneri değişebilir ya da aynı kalabilir.|A reaction can change your interest score; depending on the active rule and score gap, the top three recommendations can change or stay the same.'],
     ['A · İzlenen oran|A · Watched','İki kişi aynı klibin %20 ve %80’ini izledi. Diğer tepkiler eşitse bu model ikinci izleyiciye daha yüksek ilgi puanı verir.|Two viewers watch 20% and 80%. With matching reactions, this model scores the second viewer higher.','İzlenen oran, ilgi puanını etkileyen sinyallerden biridir.|The fraction watched is one signal in an interest score.','Tahminin hesaplanan puanla uyuşmadı. A ve B’nin yüzdelerini ve puanlarını yan yana oku.|Your prediction differed from the scores. Compare the two watched percentages and scores.'],
-    ['Turları oynat|Play rounds','Mavi, mavi, sarı dizisinde 3 kart ama 2 konu vardır. İki akışta da tekrar eden rengi bir kez say.|Blue, blue, yellow gives 3 cards and 2 topics. Count repeated colours once per feed.','Benzer içerikler tekrarlandıkça akıştaki konu çeşitliliği düşebilir.|Repeated recommendations can reduce the variety of topics.','Seçimin farklı konu sayılarıyla uyuşmadı. Son turda her rengi yalnızca bir kez say.|The topic counts disagree with your choice. Count each colour once in the latest round.'],
+    ['Turları oynat|Play rounds','Spor, spor ve müzik üç kartta iki farklı konudur. Spor iki kez görünse de bir kez sayılır.|Sport, sport and music are three cards with two distinct topics. Sport counts only once.','Benzer içerikler tekrarlandıkça akıştaki konu çeşitliliği düşebilir.|Repeated recommendations can reduce the variety of topics.','Her akışta aynı konuyu yalnızca bir kez say. A ve B’yi yeniden karşılaştır.|Count each topic only once per feed. Compare A and B again.'],
     ['Konu başına kart sınırı|Cards per topic','8 kartlık bir listede konu sınırı 2 ise tüm listeyi doldurmak için en az 4 konu gerekir. İki profili de sına.|With 8 slots and a limit of 2 per topic, a full list needs at least 4 topics. Test both profiles.','Bir sıralama kuralı, ilgi ve çeşitlilik arasında denge kurabilir.|Ranking rules can balance interest with variety.','İki profildeki dört koşuldan en az biri eksik. İşaretsiz satır çeşitlilikse konu sınırını düşür, ilgiyse ilgi ağırlığını artır.|At least one of four checks is missing. Lower the topic limit for variety or raise interest weight for relevance.'],
     ['Uzay meraklısı|Space fan','A listesi 1, 4, 6 ve B listesi 6, 1, 8 ise ortaklar 1 ve 6’dır. Sonuç 2.|If A has 1, 4, 6 and B has 6, 1, 8, the shared items are 1 and 6. The count is 2.','Aynı klip iki sıralamada farklı yerlerde görünebilir.|One clip can occupy different positions in two rankings.','Tahminin ortak klip sayısıyla uyuşmadı. Kartların sıra numarası yerine klip kimliğini eşleştir.|Your count missed the overlap. Match clip IDs across positions.'],
     ['Örnek geçmiş|Sample history','Bir öğrenci şaşırdığı için bir klibi iki kez izleyebilir. Süre uzar ama nedeni kesin olarak bilinmez.|A surprised student might replay a clip twice. Viewing time grows while the reason remains unknown.','Dijital izler davranışı kaydeder. Niyeti yorumlamak belirsizlik taşır.|Digital traces record actions. Inferring intent involves uncertainty.','Seçenek, kaydın gösterdiğinden fazlasını varsayıyor. Aynı süreyi açıklayabilecek iki farklı neden düşün.|That choice assumes more than the log shows. Think of two reasons for the same watch time.']
@@ -35920,12 +35966,17 @@ function k9ResolveGuide(slug,n,s,done,live){
         mk('run','“Deneyi çalıştır”a bas.|Press “Run experiment”.',done,'Deneyi çalıştır|Run experiment')
       ];
     }else if(n===2){
-      const stepCnt=s?.bubbleData?.step||0;
+      // bubbleData belongs to the last answer. A new scene always starts at zero.
+      const stepCnt=L?.step??0, ready=stepCnt>=6;
+      const watched='Karar vermek için '+stepCnt+'/6 tur izledin.|You’ve watched '+stepCnt+'/6 rounds. Decide after round 6.';
+      const action=stepCnt?'Devam etmek için “Turları oynat”a bas.|Press “Play rounds” to continue.':'“Turları oynat”a bas.|Press “Play rounds”.';
+      const instruction=ready?stepCnt+' tur izledin.|You watched '+stepCnt+' rounds.':
+        L?.playing?watched:[0,1].map(lang=>G(watched,lang)+' '+G(action,lang)).join('|');
       steps=[
-        mk('play',stepCnt>=6?stepCnt+' tur oynattın.|You played '+stepCnt+' rounds.':'“Turları oynat”a bas ve en az 6 tur ilerle ('+Math.min(6,stepCnt)+'/6).|Press “Play rounds” for at least 6 rounds ('+Math.min(6,stepCnt)+'/6).',stepCnt>=6,'Turları oynat|Play rounds'),
-        mk('count','İki akıştaki farklı renk sayılarını karşılaştırıp kararını seç.|Compare distinct colour counts in both feeds and choose.',done,'@.k8stage .line button:not(:disabled)')
+        mk('play',instruction,ready,L?.playing?'Duraklat|Pause':'Turları oynat|Play rounds'),
+        mk('count-'+stepCnt,'Hangi akışta daha çok farklı konu var? Sayılar aynıysa Eşit’i seç.|Which feed has more distinct topics? If the counts match, choose Equal.',done,'@[data-k9-group="social-bubble"]')
       ];
-      if(stepCnt<6)progress=stepCnt+'/6 '+G('tur|rounds');
+      if(!ready)progress=stepCnt+'/6 '+G('tur|rounds');
     }else if(n===3){
       const met=s?.lastTest||0, tested=(s?.tests||0)>0;
       steps=[
@@ -37080,8 +37131,8 @@ function k9RenderSummary(slug,n,snap,card){
       changed=G('İlgi puanları '+snap.results.join(' ve ')+' olarak hesaplandı.|Interest scores came out to '+snap.results.join(' vs ')+'.');
       why=G('Bir klibi daha uzun izlemek, algoritma için daha yüksek ilgi işareti sayılır.|Watching more of a clip counts as a stronger interest signal.');
     }else if(n===2&&Array.isArray(snap.n)){
-      did=G(snap.step+' tur oynatıp iki akıştaki farklı konu renklerini saydın.|You ran '+snap.step+' rounds and counted distinct topic colours.');
-      changed=G('Son turda iki akışta '+snap.n.join(' ve ')+' farklı konu kaldı.|In the final round, the two feeds kept '+snap.n.join(' vs ')+' different topics.');
+      did=G(snap.step+'. turda iki akıştaki farklı konu sayılarını karşılaştırdın.|You compared distinct topic counts in round '+snap.step+'.');
+      changed=G('A akışında '+snap.n[0]+', B akışında '+snap.n[1]+' farklı konu vardı.|Feed A had '+snap.n[0]+' distinct topics and feed B had '+snap.n[1]+'.');
       why=G('Hep aynı tür klipler önerildikçe diğer konular akıştan kaybolabilir.|Repeating similar recommendations gradually crowds out other topics.');
     }else if(n===3&&snap.balance){
       did=G('Konu sınırı ve ilgi ayarlarını düzenleyip iki profilde sınadın.|You tuned topic limits and interest balance across both profiles.');
@@ -37517,7 +37568,8 @@ function K9Coach({n,steps,mission,show,paused,initialHint,select}){
     const remember=e=>{justChecked.current=false;pressed.current=e.target.closest?.('button,select,input,textarea')||null};
     pane?.addEventListener('click',remember,true);
     const listener={n,receive:action=>{
-      justChecked.current=!action.correct;
+      // A missed bubble answer never advances the round. A later slider keypress starts a fresh comparison.
+      justChecked.current=!action.correct&&!(slug==='social'&&n===2);
       retry.current=action.correct?null:pressed.current;
       ask(false);warn(false);fold(false);
       update(prev=>k9Transition(prev,action));
@@ -38014,7 +38066,7 @@ const k10Missions = {
         'Her turda tüm konular her zaman eşit sayıda kalır|Every topic always stays equally represented',
         'Algoritma sevilen konuyu tamamen gizler|The algorithm hides the watched topic completely'
       ],
-      'Gözlemleyelim! En az 6 tur oynat, iki akıştaki farklı konu renklerini say ve kanıtla karşılaştır.|Let’s observe! Play at least 6 rounds, count distinct topic colors in both feeds, and compare.',
+      'En az 6 tur izle. A ve B’deki farklı konu sayılarını karşılaştır.|Watch at least 6 rounds. Compare the distinct topic counts in A and B.',
       'Tek yönlü geri besleme döngüleri akışı daraltıp filtre balonu oluşturabilir; çeşitlilik kuralı bu döngüyü dengeleyebilir.|One-sided feedback loops narrow feeds into filter bubbles; diversity rules help counter that effect.'
     ],
     [

@@ -384,12 +384,17 @@ function k9ResolveGuide(slug,n,s,done,live){
         mk('run','“Deneyi çalıştır”a bas.|Press “Run experiment”.',done,'Deneyi çalıştır|Run experiment')
       ];
     }else if(n===2){
-      const stepCnt=s?.bubbleData?.step||0;
+      // bubbleData belongs to the last answer. A new scene always starts at zero.
+      const stepCnt=L?.step??0, ready=stepCnt>=6;
+      const watched='Karar vermek için '+stepCnt+'/6 tur izledin.|You’ve watched '+stepCnt+'/6 rounds. Decide after round 6.';
+      const action=stepCnt?'Devam etmek için “Turları oynat”a bas.|Press “Play rounds” to continue.':'“Turları oynat”a bas.|Press “Play rounds”.';
+      const instruction=ready?stepCnt+' tur izledin.|You watched '+stepCnt+' rounds.':
+        L?.playing?watched:[0,1].map(lang=>G(watched,lang)+' '+G(action,lang)).join('|');
       steps=[
-        mk('play',stepCnt>=6?stepCnt+' tur oynattın.|You played '+stepCnt+' rounds.':'“Turları oynat”a bas ve en az 6 tur ilerle ('+Math.min(6,stepCnt)+'/6).|Press “Play rounds” for at least 6 rounds ('+Math.min(6,stepCnt)+'/6).',stepCnt>=6,'Turları oynat|Play rounds'),
-        mk('count','İki akıştaki farklı renk sayılarını karşılaştırıp kararını seç.|Compare distinct colour counts in both feeds and choose.',done,'@.k8stage .line button:not(:disabled)')
+        mk('play',instruction,ready,L?.playing?'Duraklat|Pause':'Turları oynat|Play rounds'),
+        mk('count-'+stepCnt,'Hangi akışta daha çok farklı konu var? Sayılar aynıysa Eşit’i seç.|Which feed has more distinct topics? If the counts match, choose Equal.',done,'@[data-k9-group="social-bubble"]')
       ];
-      if(stepCnt<6)progress=stepCnt+'/6 '+G('tur|rounds');
+      if(!ready)progress=stepCnt+'/6 '+G('tur|rounds');
     }else if(n===3){
       const met=s?.lastTest||0, tested=(s?.tests||0)>0;
       steps=[
@@ -1544,8 +1549,8 @@ function k9RenderSummary(slug,n,snap,card){
       changed=G('İlgi puanları '+snap.results.join(' ve ')+' olarak hesaplandı.|Interest scores came out to '+snap.results.join(' vs ')+'.');
       why=G('Bir klibi daha uzun izlemek, algoritma için daha yüksek ilgi işareti sayılır.|Watching more of a clip counts as a stronger interest signal.');
     }else if(n===2&&Array.isArray(snap.n)){
-      did=G(snap.step+' tur oynatıp iki akıştaki farklı konu renklerini saydın.|You ran '+snap.step+' rounds and counted distinct topic colours.');
-      changed=G('Son turda iki akışta '+snap.n.join(' ve ')+' farklı konu kaldı.|In the final round, the two feeds kept '+snap.n.join(' vs ')+' different topics.');
+      did=G(snap.step+'. turda iki akıştaki farklı konu sayılarını karşılaştırdın.|You compared distinct topic counts in round '+snap.step+'.');
+      changed=G('A akışında '+snap.n[0]+', B akışında '+snap.n[1]+' farklı konu vardı.|Feed A had '+snap.n[0]+' distinct topics and feed B had '+snap.n[1]+'.');
       why=G('Hep aynı tür klipler önerildikçe diğer konular akıştan kaybolabilir.|Repeating similar recommendations gradually crowds out other topics.');
     }else if(n===3&&snap.balance){
       did=G('Konu sınırı ve ilgi ayarlarını düzenleyip iki profilde sınadın.|You tuned topic limits and interest balance across both profiles.');
@@ -1981,7 +1986,8 @@ function K9Coach({n,steps,mission,show,paused,initialHint,select}){
     const remember=e=>{justChecked.current=false;pressed.current=e.target.closest?.('button,select,input,textarea')||null};
     pane?.addEventListener('click',remember,true);
     const listener={n,receive:action=>{
-      justChecked.current=!action.correct;
+      // A missed bubble answer never advances the round. A later slider keypress starts a fresh comparison.
+      justChecked.current=!action.correct&&!(slug==='social'&&n===2);
       retry.current=action.correct?null:pressed.current;
       ask(false);warn(false);fold(false);
       update(prev=>k9Transition(prev,action));
